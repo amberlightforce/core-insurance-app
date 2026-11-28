@@ -1,5 +1,5 @@
 import { Eye, EyeOff, FilePlus2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 
@@ -11,9 +11,13 @@ import {
   Dialog,
   KeyValueList,
   Select,
+  Tabs,
   announce,
+  useTabSearchParam,
   type KeyValueItem,
+  type TabItem,
 } from '../../design-system';
+import { DocumentsTab } from '../documents/DocumentsTab';
 import { formatAfm } from '../../format';
 import { PageHeader, Section } from '../staff/PageHeader';
 import { QueryView } from '../staff/QueryView';
@@ -48,6 +52,14 @@ function PartyDetails({
   const native = party.names.find((n) => n.form === 'NATIVE') ?? party.names[0];
   const latin = party.names.find((n) => n.form !== 'NATIVE');
   const name = displayName(party);
+  const [tab, setTab] = useTabSearchParam('tab', 'overview');
+  const tabItems = useMemo<TabItem[]>(
+    () => [
+      { id: 'overview', label: t('view.tabs.overview') },
+      { id: 'documents', label: t('view.tabs.documents') },
+    ],
+    [t],
+  );
 
   const identity: KeyValueItem[] = [
     { id: 'number', label: t('view.fields.number'), value: party.partyNumber, kind: 'mono' },
@@ -135,47 +147,68 @@ function PartyDetails({
           {t('view.revealedBody')}
         </Banner>
       ) : null}
-      <div className={styles.grid}>
-        <Section title={t('view.sections.identity')}>
-          <KeyValueList items={identity} aria-label={t('view.sections.identity')} />
-        </Section>
-        <Section title={t('view.sections.identifiers')}>
-          {identifierItems.length > 0 ? (
-            <KeyValueList items={identifierItems} aria-label={t('view.sections.identifiers')} />
-          ) : (
-            <p className={styles.muted}>{t('view.noIdentifiers')}</p>
-          )}
-        </Section>
-        <Section title={t('view.sections.addresses')}>
-          {party.addresses.length > 0 ? (
-            <KeyValueList
-              aria-label={t('view.sections.addresses')}
-              items={party.addresses.map((a) => ({
-                id: a.addressId,
-                label: a.types.map((type) => t(`addressType.${type}`)).join(' · '),
-                value: a.formattedLines.join(', '),
-              }))}
+      <Tabs
+        aria-label={t('view.tabs.label')}
+        items={tabItems}
+        {...(tab ? { selectedKey: tab } : {})}
+        onSelectionChange={setTab}
+      >
+        {(item) =>
+          item.id === 'documents' ? (
+            <DocumentsTab
+              subjectModule="PTY"
+              subjectType="Party"
+              subjectId={party.partyId}
+              recipientPartyId={party.partyId}
             />
           ) : (
-            <p className={styles.muted}>{t('view.noAddresses')}</p>
-          )}
-        </Section>
-        <Section title={t('view.sections.contacts')}>
-          {party.contactPoints.length > 0 ? (
-            <KeyValueList
-              aria-label={t('view.sections.contacts')}
-              items={party.contactPoints.map((c) => ({
-                id: c.contactPointId,
-                label: t(`contactType.${c.type}`),
-                value: c.value,
-                kind: 'mono' as const,
-              }))}
-            />
-          ) : (
-            <p className={styles.muted}>{t('view.noContacts')}</p>
-          )}
-        </Section>
-      </div>
+            <div className={styles.grid}>
+              <Section title={t('view.sections.identity')}>
+                <KeyValueList items={identity} aria-label={t('view.sections.identity')} />
+              </Section>
+              <Section title={t('view.sections.identifiers')}>
+                {identifierItems.length > 0 ? (
+                  <KeyValueList
+                    items={identifierItems}
+                    aria-label={t('view.sections.identifiers')}
+                  />
+                ) : (
+                  <p className={styles.muted}>{t('view.noIdentifiers')}</p>
+                )}
+              </Section>
+              <Section title={t('view.sections.addresses')}>
+                {party.addresses.length > 0 ? (
+                  <KeyValueList
+                    aria-label={t('view.sections.addresses')}
+                    items={party.addresses.map((a) => ({
+                      id: a.addressId,
+                      label: a.types.map((type) => t(`addressType.${type}`)).join(' · '),
+                      value: a.formattedLines.join(', '),
+                    }))}
+                  />
+                ) : (
+                  <p className={styles.muted}>{t('view.noAddresses')}</p>
+                )}
+              </Section>
+              <Section title={t('view.sections.contacts')}>
+                {party.contactPoints.length > 0 ? (
+                  <KeyValueList
+                    aria-label={t('view.sections.contacts')}
+                    items={party.contactPoints.map((c) => ({
+                      id: c.contactPointId,
+                      label: t(`contactType.${c.type}`),
+                      value: c.value,
+                      kind: 'mono' as const,
+                    }))}
+                  />
+                ) : (
+                  <p className={styles.muted}>{t('view.noContacts')}</p>
+                )}
+              </Section>
+            </div>
+          )
+        }
+      </Tabs>
     </div>
   );
 }

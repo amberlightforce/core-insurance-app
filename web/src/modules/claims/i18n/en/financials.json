@@ -1,6 +1,11 @@
 {
   "view": {
-    "tabs": { "label": "Claim sections", "overview": "Overview", "financials": "Financials" }
+    "tabs": {
+      "label": "Claim sections",
+      "overview": "Overview",
+      "financials": "Financials",
+      "documents": "Documents"
+    }
   },
   "codes": {
     "costType": { "INDEMNITY": "Indemnity", "EXPENSE_ALLOCATED": "Expense (allocated)" },

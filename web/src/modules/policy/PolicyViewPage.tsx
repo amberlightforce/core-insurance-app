@@ -3,7 +3,16 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { Banner, DatePicker, KeyValueList, StatusPill } from '../../design-system';
+import {
+  Banner,
+  DatePicker,
+  KeyValueList,
+  StatusPill,
+  Tabs,
+  useTabSearchParam,
+  type TabItem,
+} from '../../design-system';
+import { DocumentsTab } from '../documents/DocumentsTab';
 import { InvoiceTable } from '../billing/InvoiceTable';
 import { useInvoices } from '../billing/api';
 import { athensToday } from '../quote/time';
@@ -57,6 +66,14 @@ function PolicyDetails({
   const { policy, term } = data;
   const invoices = useInvoices({ policyId: policy.policyId });
   const groups = useMemo(() => termGroups(data, asOf), [data, asOf]);
+  const [tab, setTab] = useTabSearchParam('tab', 'overview');
+  const tabItems = useMemo<TabItem[]>(
+    () => [
+      { id: 'overview', label: t('tabs.overview') },
+      { id: 'documents', label: t('tabs.documents') },
+    ],
+    [t],
+  );
   const timeline = useTermTimeline(policy.policyId, term?.termId ?? '', asOf, !!term);
   const snapshot = useSnapshotSupersession(policy.policyId, asOf, !!term);
 
@@ -164,117 +181,145 @@ function PolicyDetails({
             : t('file.superseded.body')}
         </Banner>
       ) : null}
-      <div className={styles.split}>
-        <div className={styles.stack}>
-          <Section
-            title={t('file.history.title')}
-            meta={t('file.history.meta')}
-            count={groups.length}
-          >
-            <TransactionHistory policyId={policy.policyId} groups={[...groups].reverse()} />
-          </Section>
-          <Section title={t('invoices.title')}>
-            <QueryView query={invoices}>
-              {(page) => <InvoiceTable items={page.items} label={t('invoices.title')} compact />}
-            </QueryView>
-          </Section>
-          <div className={styles.grid}>
-            <Section title={t('term.title')} family={status === 'IN_FORCE' ? 'success' : 'brand'}>
-              {term ? (
-                <KeyValueList
-                  aria-label={t('term.title')}
-                  items={[
-                    { id: 'number', label: t('term.number'), value: String(term.termNumber) },
-                    { id: 'from', label: t('term.from'), value: fmt.date(term.period.from) },
-                    {
-                      id: 'to',
-                      label: t('term.to'),
-                      value: term.period.to ? fmt.date(term.period.to) : t('term.open'),
-                    },
-                    {
-                      id: 'written',
-                      label: t('term.written'),
-                      value: fmt.date(term.writtenDate),
-                    },
-                    {
-                      id: 'product',
-                      label: t('term.product'),
-                      value: `${policy.productCode} ${term.productVersion}`,
-                      kind: 'mono',
-                    },
-                    {
-                      id: 'plan',
-                      label: t('term.plan'),
-                      value: term.paymentPlanRef,
-                      kind: 'mono',
-                    },
-                    { id: 'currency', label: t('term.currency'), value: term.currency },
-                  ]}
-                />
-              ) : (
-                <p className={styles.muted}>{t('term.none')}</p>
-              )}
-            </Section>
-            <Section title={t('risk.title')}>
-              {vehicle ? (
-                <KeyValueList
-                  aria-label={t('risk.title')}
-                  items={[
-                    { id: 'plate', label: t('risk.plate'), value: vehicle.plate, kind: 'mono' },
-                    {
-                      id: 'vehicle',
-                      label: t('risk.vehicle'),
-                      value: [vehicle.make, vehicle.model].filter(Boolean).join(' '),
-                    },
-                    {
-                      id: 'year',
-                      label: t('risk.year'),
-                      value: vehicle.firstRegistrationYear
-                        ? String(vehicle.firstRegistrationYear)
-                        : null,
-                    },
-                    {
-                      id: 'driver',
-                      label: t('risk.drivers'),
-                      value:
-                        drivers.length > 0
-                          ? t('risk.driverCount', { count: drivers.length })
-                          : null,
-                    },
-                  ]}
-                />
-              ) : (
-                <p className={styles.muted}>{t('risk.none')}</p>
-              )}
-            </Section>
-            <Section title={t('covers.title')} count={selectedCovers.length}>
-              {selectedCovers.length > 0 ? (
-                <KeyValueList
-                  aria-label={t('covers.title')}
-                  items={selectedCovers.map((c) => ({
-                    id: c.coverageCode,
-                    label: c.coverageCode,
-                    value: t('covers.included'),
-                  }))}
-                />
-              ) : (
-                <p className={styles.muted}>{t('covers.none')}</p>
-              )}
-            </Section>
-          </div>
-        </div>
-        <div className={styles.stack}>
-          {term ? (
-            <Section title={t('file.premium.title')} family="success">
-              <TermPremiumCard
-                policyId={policy.policyId}
-                term={term}
-                transactions={timeline.data?.transactions}
-              />
-            </Section>
-          ) : null}
-        </div>
-      </div>
+      <Tabs
+        aria-label={t('tabs.label')}
+        items={tabItems}
+        {...(tab ? { selectedKey: tab } : {})}
+        onSelectionChange={setTab}
+      >
+        {(item) =>
+          item.id === 'documents' ? (
+            <DocumentsTab
+              subjectModule="POL"
+              subjectType="Policy"
+              subjectId={policy.policyId}
+              recipientPartyId={policy.policyholderPartyId}
+            />
+          ) : (
+            <div className={styles.split}>
+              <div className={styles.stack}>
+                <Section
+                  title={t('file.history.title')}
+                  meta={t('file.history.meta')}
+                  count={groups.length}
+                >
+                  <TransactionHistory policyId={policy.policyId} groups={[...groups].reverse()} />
+                </Section>
+                <Section title={t('invoices.title')}>
+                  <QueryView query={invoices}>
+                    {(page) => (
+                      <InvoiceTable items={page.items} label={t('invoices.title')} compact />
+                    )}
+                  </QueryView>
+                </Section>
+                <div className={styles.grid}>
+                  <Section
+                    title={t('term.title')}
+                    family={status === 'IN_FORCE' ? 'success' : 'brand'}
+                  >
+                    {term ? (
+                      <KeyValueList
+                        aria-label={t('term.title')}
+                        items={[
+                          { id: 'number', label: t('term.number'), value: String(term.termNumber) },
+                          { id: 'from', label: t('term.from'), value: fmt.date(term.period.from) },
+                          {
+                            id: 'to',
+                            label: t('term.to'),
+                            value: term.period.to ? fmt.date(term.period.to) : t('term.open'),
+                          },
+                          {
+                            id: 'written',
+                            label: t('term.written'),
+                            value: fmt.date(term.writtenDate),
+                          },
+                          {
+                            id: 'product',
+                            label: t('term.product'),
+                            value: `${policy.productCode} ${term.productVersion}`,
+                            kind: 'mono',
+                          },
+                          {
+                            id: 'plan',
+                            label: t('term.plan'),
+                            value: term.paymentPlanRef,
+                            kind: 'mono',
+                          },
+                          { id: 'currency', label: t('term.currency'), value: term.currency },
+                        ]}
+                      />
+                    ) : (
+                      <p className={styles.muted}>{t('term.none')}</p>
+                    )}
+                  </Section>
+                  <Section title={t('risk.title')}>
+                    {vehicle ? (
+                      <KeyValueList
+                        aria-label={t('risk.title')}
+                        items={[
+                          {
+                            id: 'plate',
+                            label: t('risk.plate'),
+                            value: vehicle.plate,
+                            kind: 'mono',
+                          },
+                          {
+                            id: 'vehicle',
+                            label: t('risk.vehicle'),
+                            value: [vehicle.make, vehicle.model].filter(Boolean).join(' '),
+                          },
+                          {
+                            id: 'year',
+                            label: t('risk.year'),
+                            value: vehicle.firstRegistrationYear
+                              ? String(vehicle.firstRegistrationYear)
+                              : null,
+                          },
+                          {
+                            id: 'driver',
+                            label: t('risk.drivers'),
+                            value:
+                              drivers.length > 0
+                                ? t('risk.driverCount', { count: drivers.length })
+                                : null,
+                          },
+                        ]}
+                      />
+                    ) : (
+                      <p className={styles.muted}>{t('risk.none')}</p>
+                    )}
+                  </Section>
+                  <Section title={t('covers.title')} count={selectedCovers.length}>
+                    {selectedCovers.length > 0 ? (
+                      <KeyValueList
+                        aria-label={t('covers.title')}
+                        items={selectedCovers.map((c) => ({
+                          id: c.coverageCode,
+                          label: c.coverageCode,
+                          value: t('covers.included'),
+                        }))}
+                      />
+                    ) : (
+                      <p className={styles.muted}>{t('covers.none')}</p>
+                    )}
+                  </Section>
+                </div>
+              </div>
+              <div className={styles.stack}>
+                {term ? (
+                  <Section title={t('file.premium.title')} family="success">
+                    <TermPremiumCard
+                      policyId={policy.policyId}
+                      term={term}
+                      transactions={timeline.data?.transactions}
+                    />
+                  </Section>
+                ) : null}
+              </div>
+            </div>
+          )
+        }
+      </Tabs>
     </>
   );
 }

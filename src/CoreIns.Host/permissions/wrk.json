@@ -2,6 +2,51 @@
   "Platform": {
     "Permissions": {
       "Grants": {
+        "wrk.Desktop.get": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Platform.Admin"
+        ],
+        "wrk.Search.global": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Platform.Admin"
+        ],
+        "wrk.Palette.query": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Platform.Admin"
+        ],
+        "wrk.RecentItem.list": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Platform.Admin"
+        ],
+        "wrk.RecentItem.record": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Platform.Admin"
+        ],
         "wrk.Activity.list": [
           "Staff.Underwriter",
           "Staff.UnderwritingManager",
