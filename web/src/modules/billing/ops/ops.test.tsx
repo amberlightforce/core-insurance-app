@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockApi, renderScreen } from '../../../test/mockApi';
 import { AccountCurrentsPage } from './AccountCurrentsPage';
-import { MandatesPage } from './MandatesPage';
 import { PlansPage } from './PlansPage';
 import { SuspensePage } from './SuspensePage';
 
@@ -161,37 +160,6 @@ describe('payment plans, mandates, account-currents', () => {
     const grid = await screen.findByRole('grid');
     expect(within(grid).getByText('POL-100')).toBeInTheDocument();
     expect(within(grid).getByText('MONTHLY')).toBeInTheDocument();
-  });
-
-  it('shows mandates with a masked IBAN', async () => {
-    mockApi([
-      {
-        method: 'GET',
-        path: '/api/bil/v1/migrated-records/mandates',
-        respond: () => ({
-          body: {
-            items: [
-              {
-                mandateId: 'm1',
-                batchId: 'b1',
-                billingAccountId: account,
-                mandateReference: 'UMR-77',
-                signatureDate: '2025-01-02',
-                ibanMasked: 'GR16********0001',
-                status: 'ACTIVE',
-                origin: 'MIGRATION',
-              },
-            ],
-            nextCursor: null,
-            limit: 100,
-          },
-        }),
-      },
-    ]);
-    renderScreen(<MandatesPage />, { path: '/billing/mandates', url: '/billing/mandates' });
-    const grid = await screen.findByRole('grid');
-    expect(within(grid).getByText('UMR-77')).toBeInTheDocument();
-    expect(within(grid).getByText('GR16********0001')).toBeInTheDocument();
   });
 
   it('says account-currents are not available', async () => {

@@ -105,8 +105,8 @@
     },
     "waiting": {
       "title": "A reprint of this notice waits for your decision",
-      "body": "Requested {{when}}.",
-      "reason": "Reason: {{reason}}"
+      "body": "Requested {when}.",
+      "reason": "Reason: {reason}"
     },
     "decide": {
       "approve": "Approve reprint",

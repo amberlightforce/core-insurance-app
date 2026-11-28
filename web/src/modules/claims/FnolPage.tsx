@@ -1,6 +1,6 @@
 import { parseDate } from '@internationalized/date';
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -37,7 +37,7 @@ import { problemOf } from '../staff/problem';
 import { rememberRecent } from '../staff/recent';
 import styles from '../staff/staff.module.css';
 import { useFormat } from '../staff/useFormat';
-import { searchPolicies, submitFnol, usePolicyCoverages, validateFnol } from './api';
+import { saveFnolDraft, searchPolicies, submitFnol, usePolicyCoverages, validateFnol } from './api';
 import { duplicateReasons, lossCauses, receiptMedia } from './codes';
 import { athensInstant, timePattern } from './time';
 
@@ -306,6 +306,45 @@ export function FnolPage() {
       }
     }
   };
+
+  // Autosave (clm.Fnol.saveDraft): once the loss is complete enough to form a request, the draft is stored two
+  // seconds after the last edit. The server keeps it encrypted and without a claim number; a failure never blocks.
+  const draftRef = useRef<{ id: string | null; version: number | null }>({
+    id: null,
+    version: null,
+  });
+  const [draftState, setDraftState] = useState<{
+    kind: 'saving' | 'failed' | 'saved';
+    at?: string;
+  } | null>(null);
+  const draftRequest = created ? null : buildRequest(false);
+  const draftKey = draftRequest ? JSON.stringify(draftRequest) : null;
+  const draftLatest = useRef(draftRequest);
+  draftLatest.current = draftRequest;
+  useEffect(() => {
+    if (!draftKey) return;
+    const timer = setTimeout(() => {
+      const payload = draftLatest.current;
+      if (!payload) return;
+      setDraftState({ kind: 'saving' });
+      saveFnolDraft({
+        fnolPayload: payload,
+        ...(draftRef.current.id
+          ? { draftId: draftRef.current.id, expectedRecordVersion: draftRef.current.version }
+          : {}),
+      })
+        .then((saved) => {
+          draftRef.current = { id: saved.draftId, version: saved.recordVersion };
+          setDraftState({ kind: 'saved', at: saved.savedAt });
+        })
+        .catch(() => {
+          setDraftState({ kind: 'failed' });
+        });
+    }, 2000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [draftKey]);
 
   const busy = check.isPending || submit.isPending;
   const notInForce = validation?.policyInForce === false;
@@ -668,6 +707,15 @@ export function FnolPage() {
           {t('fnol.validate')}
         </Button>
       </div>
+      {draftState ? (
+        <p className="ds-caption" role="status">
+          {draftState.kind === 'saving'
+            ? t('fnol.draft.saving')
+            : draftState.kind === 'failed'
+              ? t('fnol.draft.failed')
+              : t('fnol.draft.saved', { time: fmt.dateTime(draftState.at ?? '') })}
+        </p>
+      ) : null}
     </div>
   );
 }

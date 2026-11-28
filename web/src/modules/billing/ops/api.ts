@@ -53,18 +53,6 @@ export interface PlanInstance {
   cancelledEffective?: string | null;
 }
 
-/** SEPA mandate imported by the migration (`migrated-records/mandates`; masked IBAN only). */
-export interface MigratedMandate {
-  mandateId: string;
-  batchId: string;
-  billingAccountId: string;
-  mandateReference: string;
-  signatureDate: string;
-  ibanMasked?: string | null;
-  status: string;
-  origin: string;
-}
-
 /** bil.Suspense.list: the unapplied-cash items of the legal entity in one state (default OPEN, BO-BIL-08). */
 export function useSuspense(state: SuspenseState = 'OPEN') {
   return useQuery({
@@ -165,17 +153,6 @@ export function usePlanInstances(search: string) {
     queryKey: ['bil', 'ops', 'plans', search],
     queryFn: ({ signal }) =>
       apiRequest<OpsPage<PlanInstance>>(`${base}/billing-ops/plan-instances`, {
-        query: { limit: 100, ...(search ? { search } : {}) },
-        signal,
-      }),
-  });
-}
-
-export function useMandates(search: string) {
-  return useQuery({
-    queryKey: ['bil', 'ops', 'mandates', search],
-    queryFn: ({ signal }) =>
-      apiRequest<OpsPage<MigratedMandate>>(`${base}/migrated-records/mandates`, {
         query: { limit: 100, ...(search ? { search } : {}) },
         signal,
       }),

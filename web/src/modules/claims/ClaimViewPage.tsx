@@ -45,6 +45,9 @@ import { ClaimHistory, ClaimMoney } from './ClaimMoney';
 import { ClaimStatusPill } from './ClaimStatusPill';
 import { closeGuardFindings } from './closeGuard';
 import { closeOutcomes, exposureDuplicateReasons } from './codes';
+import { ExposureActions } from './ExposureActions';
+import { MergeDialog } from './MergeDialog';
+import { ReopenDialog } from './ReopenDialog';
 import { DocumentsTab } from '../documents/DocumentsTab';
 import { FinancialsTab } from './FinancialsTab';
 import { FsCasePanel, useFsHeaderFact } from './fs';
@@ -262,6 +265,7 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
   const fmt = useFormat();
   const summary = claim.summary;
   const open = summary.status === 'OPEN';
+  const [dialog, setDialog] = useState<'reopen' | 'merge' | null>(null);
 
   useEffect(() => {
     rememberRecent('claim', summary.claimId);
@@ -379,6 +383,25 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
             <LinkButton variant="secondary" to={`/parties/${summary.insuredPartyId}`}>
               {t('view.openInsured')}
             </LinkButton>
+            {open ? (
+              <Button
+                variant="secondary"
+                onPress={() => {
+                  setDialog('merge');
+                }}
+              >
+                {t('actions.merge')}
+              </Button>
+            ) : summary.status === 'CLOSED' ? (
+              <Button
+                variant="secondary"
+                onPress={() => {
+                  setDialog('reopen');
+                }}
+              >
+                {t('actions.reopenClaim')}
+              </Button>
+            ) : null}
           </>
         }
       >
@@ -390,6 +413,22 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
         </Banner>
       ) : null}
       <ReverifyBanner claim={claim} />
+      {dialog === 'reopen' ? (
+        <ReopenDialog
+          claim={claim}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      ) : null}
+      {dialog === 'merge' ? (
+        <MergeDialog
+          claim={claim}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      ) : null}
       <Tabs
         aria-label={t('view.tabs.label')}
         items={tabItems}
@@ -427,6 +466,11 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
                     }
                   />
                 </Section>
+                {open && claim.exposures.length > 0 ? (
+                  <Section title={t('exposureActions.title')} meta={t('exposureActions.meta')}>
+                    <ExposureActions claim={claim} />
+                  </Section>
+                ) : null}
                 <Section title={t('view.loss.title')}>
                   <KeyValueList
                     aria-label={t('view.loss.title')}

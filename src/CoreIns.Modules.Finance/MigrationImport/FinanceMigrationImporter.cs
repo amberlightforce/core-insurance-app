@@ -7,6 +7,7 @@ using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Events;
 using CoreIns.Platform.Time;
+using CoreIns.Rules;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Json;
@@ -34,12 +35,16 @@ internal sealed record ImportBalanceLine(string AccountCode, decimal Debit, deci
 /// <summary>The legacy trial-balance totals the lines must reconcile to.</summary>
 internal sealed record ImportTrialBalance(decimal Debit, decimal Credit);
 
-/// <summary>The legacy opening trial balance as at <c>accountingDate</c> (SL6-MIG-BIL-IMPORT).</summary>
+/// <summary>
+/// The legacy opening trial balance as at <c>accountingDate</c> (SL6-MIG-BIL-IMPORT). <c>Currency</c> defaults to the functional currency; in another
+/// currency the lines and totals are in that currency and <c>Rate</c> (functional units per one unit, the migration rate) is required.
+/// </summary>
 internal sealed record ImportOpeningBalancePayload(
     string LegacyId,
     DateOnly AccountingDate,
     string? Book,
     string? Currency,
+    decimal? Rate,
     List<ImportBalanceLine>? Lines,
     ImportTrialBalance? TrialBalance);
 
@@ -55,7 +60,8 @@ internal sealed class FinanceMigrationImporter(
     IEventPublisher events,
     RequestContext context,
     ILegalEntityDirectory legalEntities,
-    IClock clock) : IMigrationImporter
+    IClock clock,
+    FinancePeriods periods) : IMigrationImporter
 {
     private const string Validation = "MIG-ERR-VALIDATION";
 
@@ -102,11 +108,22 @@ internal sealed class FinanceMigrationImporter(
             return Failed("MIG-ERR-DEPENDENCY", $"Book {book} has no posting rule set in force on {payload.AccountingDate:yyyy-MM-dd}.");
         }
 
-        // TODO(hardening): foreign-currency trial balances (would need functional conversion at the migration rate).
-        var currency = Currency.FromCode(payload.Currency ?? profile.FunctionalCurrency.Code);
-        if (currency != setup.FunctionalCurrency)
+        // A closed period is never written to: an opening balance dated in a soft-closed or locked month is refused (the caller re-dates it).
+        var periodState = await periods.StateAsync(legalEntity.Value, FinancePeriods.CodeOf(date), cancellationToken).ConfigureAwait(false);
+        if (periodState != FinancePeriods.Open)
         {
-            return Failed(Validation, $"Only the functional currency {setup.FunctionalCurrency.Code} is imported.");
+            return Failed("MIG-ERR-PERIOD-LOCKED", $"Period {FinancePeriods.CodeOf(date)} is {periodState}; an opening balance is posted into an open period only.");
+        }
+
+        if (!Currency.TryFromCode(payload.Currency ?? profile.FunctionalCurrency.Code, out var currency))
+        {
+            return Failed(Validation, $"Currency {payload.Currency} is unknown.");
+        }
+
+        var foreign = currency != setup.FunctionalCurrency;
+        if (foreign && payload.Rate is not > 0m)
+        {
+            return Failed(Validation, $"A {currency.Code} trial balance needs the migration rate to {setup.FunctionalCurrency.Code} (rate > 0).");
         }
 
         var types = await db.Accounts.AsNoTracking().Where(a => a.LegalEntityCode == legalEntityCode && a.Book == book)
@@ -163,6 +180,11 @@ internal sealed class FinanceMigrationImporter(
             return Failed("MIG-ERR-DUPLICATE", $"Legacy opening balance {payload.LegacyId} is already imported.");
         }
 
+        if (foreign)
+        {
+            drafts = Convert(drafts, payload.Rate!.Value, setup.FunctionalCurrency);
+        }
+
         if (importContext.DryRun)
         {
             return new ImportOutcome(ImportStatus.Imported, null, null, $"Would post opening balance {payload.LegacyId}: debit {debit.ToString("0.00", CultureInfo.InvariantCulture)} = credit {credit.ToString("0.00", CultureInfo.InvariantCulture)}.");
@@ -189,6 +211,33 @@ internal sealed class FinanceMigrationImporter(
 
         events.Publish(written.Posted);
         return new ImportOutcome(ImportStatus.Imported, written.JournalId, null, $"Journal {written.JournalNumber}.");
+    }
+
+    /// <summary>
+    /// Functional amounts at the migration rate. Each side's functional total is the rounded total at the rate, shared over its lines with the
+    /// largest-remainder allocator, so debits and credits tie in the functional currency as well as in the source currency.
+    /// </summary>
+    private static List<JournalLineDraft> Convert(List<JournalLineDraft> lines, decimal rate, Currency functional)
+    {
+        var converted = new List<JournalLineDraft>(lines.Count);
+        var byLine = new Dictionary<int, decimal>();
+        foreach (var side in new[] { Sides.Debit, Sides.Credit })
+        {
+            var group = lines.Where(l => l.Side == side).ToList();
+            var total = DecimalRounding.RoundTo(group.Sum(l => l.Amount.Amount) * rate, functional.MinorUnits, DecimalRounding.DefaultMoneyMode);
+            var parts = CentAllocation.Allocate(total, [.. group.Select(l => l.Amount.Amount)]);
+            for (var i = 0; i < group.Count; i++)
+            {
+                byLine[group[i].LineNo] = parts[i];
+            }
+        }
+
+        foreach (var line in lines)
+        {
+            converted.Add(line with { FunctionalAmount = new Money(byLine[line.LineNo], functional) });
+        }
+
+        return converted;
     }
 
     private static ImportOutcome Failed(string code, string message) => new(ImportStatus.Failed, null, code, message);

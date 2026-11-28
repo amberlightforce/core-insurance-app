@@ -18,6 +18,7 @@ import styles from '../staff/staff.module.css';
 import { useFormat } from '../staff/useFormat';
 import { useBillingAccount, useInvoices } from './api';
 import { InvoiceTable } from './InvoiceTable';
+import { PlanSection } from './PlanSection';
 import { ProposeRefundSection } from './refunds/ProposeRefundSection';
 import { RecordPaymentForm } from './RecordPaymentForm';
 
@@ -115,6 +116,9 @@ function AccountDetails({ data }: { data: BillingAccountGetResponse }) {
         <QueryView query={invoices}>
           {(page) => <InvoiceTable items={page.items} label={t('account.invoices')} />}
         </QueryView>
+      </Section>
+      <Section title={t('plan.title')}>
+        <PlanSection accountId={account.billingAccountId} />
       </Section>
       <Section title={t('payment.title')}>
         <RecordPaymentForm

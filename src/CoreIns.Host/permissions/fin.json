@@ -2,6 +2,12 @@
   "Platform": {
     "Permissions": {
       "Grants": {
+        "fin.Import.openingBalances": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "fin.Import.ifrs17Groups": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "fin.Import.earningBaseline": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "fin.Import.lic": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "fin.Import.reverseBatch": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "fin.Import.convertCurrency": [ "Staff.MigrationManager", "Platform.Admin" ],
         "fin.Journal.get": [ "Staff.Finance", "Staff.Billing", "Platform.Admin" ],
         "fin.Journal.query": [ "Staff.Finance", "Staff.Billing", "Platform.Admin" ],
         "fin.PostingRules.list": [ "Staff.Finance", "Platform.Admin" ],
