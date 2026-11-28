@@ -1052,8 +1052,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Navigation
-         * @description Navigation
+         * Global search
+         * @description Fans out over the modules' read ports (party, policy, claim, quote, document library, notes, activities). A source is asked only
+         *     when the caller holds its read permission; each source is capped; Greek search folding applies. Results carry display names and
+         *     business numbers only: no identifiers, birth dates or free text (P2). A read; POST so the query never travels in a URL (D-SLC-05).
          *
          *     PRD inputs: query, context
          *     PRD outputs: grouped results
@@ -1105,6 +1107,30 @@ export interface paths {
         get: operations["wrk.RecentItem.list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/wrk/v1/recent-items/record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a viewed object
+         * @description Remembers that the caller opened a business object (upsert on user and object; the UI calls it when an object page is viewed).
+         *     Only the object reference and an optional short label (a business number, not a personal name) are stored.
+         *
+         *     PRD inputs: object reference
+         *     PRD outputs: —
+         */
+        post: operations["wrk.RecentItem.record"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1795,20 +1821,30 @@ export interface components {
         };
         /** @description wrk.Search.global request. PRD inputs: "query, context" */
         SearchGlobalRequest: {
-            /** @description PRD: "query" */
-            query?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            /** @description Search text, at least 2 characters; party numbers, policy, claim, quote and document numbers match by prefix, names and notes by Greek-folded text. */
+            query?: string;
+            /** @description Optional comma list of kinds to search (PARTY, POLICY, CLAIM, QUOTE, DOCUMENT, NOTE, ACTIVITY); default all. */
+            context?: string;
+            /** @description Cap per source (default 5). */
+            limitPerSource?: number;
         };
         /** @description wrk.Search.global result. PRD outputs: "grouped results" */
         SearchGlobalResponse: {
             /** @description PRD: "grouped results" */
             groupedResults?: components["schemas"]["Unspecified"];
         };
-        /** @description wrk.Palette.query result. PRD outputs: "grouped results" */
+        /** @description wrk.Palette.query result: one palette entry the caller may use. */
         PaletteQueryItem: {
-            /** @description PRD: "grouped results" */
-            groupedResults?: components["schemas"]["Unspecified"];
+            /** @description Stable entry id, e.g. pol.policies. */
+            id?: string;
+            /** @description Owning module code. */
+            module?: string;
+            /** @description Fallback title (the UI translates by id when it has a key). */
+            title?: string;
+            /** @description UI route the entry opens. */
+            route?: string;
+            /** @description NAVIGATION or COMMAND. */
+            section?: string;
         };
         /** @description Page of wrk.Palette.query results (cursor pagination, contract §3.5.5) */
         PaletteQueryPage: components["schemas"]["PageEnvelope"] & {
@@ -1819,12 +1855,34 @@ export interface components {
             /** @description PRD: "grouped results" */
             groupedResults?: components["schemas"]["Unspecified"];
         };
-        /** @description wrk.CommandRegistry.register request. PRD inputs: "query, context" */
+        /** @description wrk.CommandRegistry.register request. A module registers a palette entry at startup. */
         CommandRegistryRegisterRequest: {
-            /** @description PRD: "query" */
-            query?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            /** @description Stable id, e.g. pol.policies.open. */
+            commandId?: string;
+            /** @description Owning module code. */
+            module?: string;
+            /** @description Title shown in the palette. */
+            title?: string;
+            /** @description UI route the entry opens. */
+            route?: string;
+            /** @description Permission the caller must hold to see the entry. */
+            permission?: string;
+            /** @description NAVIGATION or COMMAND. */
+            section?: string;
+            /** @description Extra search words. */
+            keywords?: string[];
+        };
+        /** @description wrk.RecentItem.record request. */
+        RecentItemRecordRequest: {
+            /** @description MOD/Type/id of the viewed object. */
+            objectRef?: string;
+            /** @description Optional short label, a business number (never a personal name or identifier). */
+            label?: string;
+        };
+        /** @description wrk.RecentItem.record result. */
+        RecentItemRecordResponse: {
+            /** @description True when the item was stored. */
+            recorded?: boolean;
         };
         /** @description wrk.CommandRegistry.register result. PRD outputs: "grouped results" */
         CommandRegistryRegisterResponse: {
@@ -4163,13 +4221,7 @@ export interface operations {
     "wrk.Search.global": {
         parameters: {
             query?: never;
-            header: {
-                /**
-                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
-                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
-                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
-                 */
-                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            header?: {
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
                  *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
@@ -4199,7 +4251,6 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
@@ -4208,6 +4259,8 @@ export interface operations {
     "wrk.Palette.query": {
         parameters: {
             query?: {
+                /** @description Filter text (title and keywords, accent and case insensitive); empty lists every entry the caller may use. */
+                q?: string;
                 /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
@@ -4271,6 +4324,50 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "wrk.RecentItem.record": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecentItemRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentItemRecordResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
