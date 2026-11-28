@@ -4,23 +4,82 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.ClockDef.propose request. PRD inputs: "jurisdiction, code"</summary>
+/// <summary>cmp.ClockDef.propose request: a maker-checker proposal for a clock definition that is not seeded (today CMP_COMPLAINT_ACK, OI-CMP-06). Nothing is active until a second user approves it (cmp.ClockDef.decide).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ClockDefProposeRequest
 {
-    /// <summary>PRD: "jurisdiction"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("jurisdiction")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Jurisdiction { get; init; }
-
-    /// <summary>PRD: "code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Clock code to define; only codes that are not seeded can be proposed (CMP_COMPLAINT_ACK)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("code")]
+    public required global::CoreIns.SharedKernel.Identifiers.ClockCode Code { get; init; }
+
+    /// <summary>ISO 3166-1 alpha-2 country the value applies to</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jurisdiction")]
+    public required string Jurisdiction { get; init; }
+
+    /// <summary>Contract member 'name'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("name")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Code { get; init; }
+    public string? Name { get; init; }
+
+    /// <summary>Contract member 'kind'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("kind")]
+    public required KindValue Kind { get; init; }
+
+    /// <summary>ISO 8601 calendar period (PnYnMnWnD). Business days are not modelled yet: give the calendar equivalent and say so in source</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("duration")]
+    public required string Duration { get; init; }
+
+    /// <summary>Legal status tag. UNVERIFIED and ILLUSTRATIVE values are refused in Production</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
+    public required LegalStatusValue LegalStatus { get; init; }
+
+    /// <summary>Legal or PRD source of the value</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("source")]
+    public required string Source { get; init; }
+
+    /// <summary>ISO 8601 period before the deadline for ClockWarned</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("warnBefore")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? WarnBefore { get; init; }
+
+    /// <summary>Reason or open question for the approver</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("note")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<KindValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum KindValue
+    {
+        /// <summary><c>WAITING_PERIOD</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("WAITING_PERIOD")]
+        WaitingPeriod,
+
+        /// <summary><c>DEADLINE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DEADLINE")]
+        Deadline,
+    }
+
+    /// <summary>Legal status tag. UNVERIFIED and ILLUSTRATIVE values are refused in Production</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<LegalStatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum LegalStatusValue
+    {
+        /// <summary><c>VERIFIED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("VERIFIED")]
+        Verified,
+
+        /// <summary><c>SECONDARY_SOURCE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SECONDARY_SOURCE")]
+        SecondarySource,
+
+        /// <summary><c>ILLUSTRATIVE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ILLUSTRATIVE")]
+        Illustrative,
+
+        /// <summary><c>UNVERIFIED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("UNVERIFIED")]
+        Unverified,
+    }
 }

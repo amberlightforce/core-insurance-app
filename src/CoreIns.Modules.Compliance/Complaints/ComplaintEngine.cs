@@ -174,6 +174,16 @@ internal sealed class ComplaintEngine(
             return started.Error!;
         }
 
+        // BO-CMP-05: the acknowledgement clock runs only when an approved definition exists (OI-CMP-06). Without one (or one that Production
+        // refuses) the complaint is registered without it: fail closed, no period invented.
+        await new StartClockHandler(clocks, db, context, legalEntities).HandleAsync(
+            new StartClock(new ClockStartRequest
+            {
+                ClockCode = ClockCode.Parse(ClockDefinitions.ComplaintAck),
+                SubjectRef = new ObjectRef(ModuleCode.CMP, "Complaint", Key(id)),
+                StartTime = received,
+            }), ct).ConfigureAwait(false);
+
         var links = request.Links ?? [];
         var row = new ComplaintRow
         {
@@ -311,6 +321,16 @@ internal sealed class ComplaintEngine(
         row.Status = ComplaintStatuses.Acknowledged;
         row.AcknowledgedAt = Now;
         row.AcknowledgementNote = request.Note;
+
+        // Stop the acknowledgement clock if one runs (late acknowledgement is recorded as MetLate by the clock engine). A missing or closed clock is fine.
+        _ = await new StopClockHandler(clocks, db, context, legalEntities).HandleAsync(
+            new StopClock(new ClockStopRequest
+            {
+                SubjectRef = new ObjectRef(ModuleCode.CMP, "Complaint", Key(row.ComplaintId)),
+                ClockCode = ClockCode.Parse(ClockDefinitions.ComplaintAck),
+                Outcome = ClockStopRequest.OutcomeValue.Met,
+                StopTime = Now,
+            }), ct).ConfigureAwait(false);
         await SaveAsync(row, ct).ConfigureAwait(false);
         events.Publish(Outgoing(ComplaintAcknowledgedV1.Descriptor, new ComplaintAcknowledgedV1 { ComplaintId = row.ComplaintId }, row.ComplaintId, Now));
         return loaded.Value;

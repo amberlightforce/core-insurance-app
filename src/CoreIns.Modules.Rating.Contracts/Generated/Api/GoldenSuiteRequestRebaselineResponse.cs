@@ -4,23 +4,51 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.GoldenSuite.requestRebaseline result. PRD outputs: "run id, results"</summary>
+/// <summary>rat.GoldenSuite.requestRebaseline result (BO-RAT-07).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record GoldenSuiteRequestRebaselineResponse
 {
-    /// <summary>PRD: "run id"</summary>
+    /// <summary>The run the proposal is based on.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? RunId { get; init; }
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "results"</summary>
+    /// <summary>Contract member 'rebaselineId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'rebaselineId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rebaselineId")]
+    public required global::System.Guid RebaselineId { get; init; }
+
+    /// <summary>Contract member 'approvalRequestId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("approvalRequestId")]
+    public required string ApprovalRequestId { get; init; }
+
+    /// <summary>Contract member 'status'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>The proposed changes (expected is the current value, actual the proposed one).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("results")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Results { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.GoldenCaseResult> Results { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>PENDING</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PENDING")]
+        Pending,
+
+        /// <summary><c>APPLIED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("APPLIED")]
+        Applied,
+
+        /// <summary><c>REJECTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REJECTED")]
+        Rejected,
+    }
 }

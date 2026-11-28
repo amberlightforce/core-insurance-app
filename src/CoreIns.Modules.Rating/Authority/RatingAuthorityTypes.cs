@@ -29,6 +29,12 @@ public static class RatingAuthorityTypes
     /// <summary>The subject type of a release approval.</summary>
     public const string ReleaseSubjectType = "RatingRelease";
 
+    /// <summary>The PLT approval type of a golden-suite rebaseline (BO-RAT-07); decided in the approvals inbox under authority RAT.RELEASE.</summary>
+    public const string GoldenRebaselineApprovalType = "RAT.GoldenRebaseline";
+
+    /// <summary>The subject type of a golden rebaseline approval.</summary>
+    public const string GoldenRebaselineSubjectType = "GoldenRebaseline";
+
     /// <summary>The role whose inbox receives a release approval (illustrative).</summary>
     public const string CheckerRole = "Platform.DesignAuthority";
 

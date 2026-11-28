@@ -23,6 +23,7 @@ internal static class ProductPermissions
     public const string AvailabilityCheck = "pfc.Availability.check";
     public const string ProductDescribe = "pfc.Product.describe";
     public const string PolicyDraftValidate = "pfc.PolicyDraft.validate";
+    public const string RenewalConversionConvert = "pfc.RenewalConversion.convert";
     public const string Resolve ="pfc.ProductVersion.resolve";
     public const string Import = "pfc.ProductVersion.import";
     public const string Fallback = "pfc.ProductVersion.fallback";

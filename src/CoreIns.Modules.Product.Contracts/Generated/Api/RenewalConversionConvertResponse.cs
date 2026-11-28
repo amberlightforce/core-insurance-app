@@ -39,4 +39,12 @@ public sealed record RenewalConversionConvertResponse
     [global::System.Text.Json.Serialization.JsonPropertyName("nonRenewDecision")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? NonRenewDecision { get; init; }
+
+    /// <summary>BO-PFC-07: array of {kind, path, code, reason} for source items with no counterpart in the target version (ELEMENT, FIELD, FIELD-VALUE, COVERAGE, TERM, TERM-VALUE, QUESTION-SET, ANSWER). They are not in convertedSelections.</summary>
+    /// <remarks>
+    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("unmapped")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Text.Json.JsonElement? Unmapped { get; init; }
 }

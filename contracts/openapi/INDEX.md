@@ -18,14 +18,14 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
-| [CMP](#cmp) | 93 | 62 | 31 | 69 | 24 | 21 | 0 | 3 |
+| [CMP](#cmp) | 94 | 62 | 32 | 70 | 24 | 21 | 0 | 3 |
 | [CHN](#chn) | 106 | 62 | 44 | 66 | 40 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 49 | 49 | 0 | 33 | 16 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1235 | 1019 | 216 | 790 | 445 | 127 | 69 | 63 |
+| **Total** | 1236 | 1019 | 217 | 791 | 445 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -903,6 +903,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `cmp.Clock.resume` | POST `/api/cmp/v1/clocks/resume` | C |  | ui | CLM | W2 | full | REQ-CMP-003, REQ-CMP-095..REQ-CMP-104 |
 | `cmp.Clock.start` | POST `/api/cmp/v1/clocks/start` | C | yes | ui | BIL, CLM, FIN, PLT, POL | W2 | full | REQ-CMP-003, REQ-CMP-095..REQ-CMP-104 |
 | `cmp.Clock.stop` | POST `/api/cmp/v1/clocks/stop` | C |  | ui | BIL, CLM, FIN, PLT, POL | W2 | full | REQ-CMP-003, REQ-CMP-095..REQ-CMP-104, REQ-CMP-096 … |
+| `cmp.ClockDef.decide` | POST `/api/cmp/v1/clock-defs/decide` | C |  | ui |  | W2 | minimal | REQ-CMP-092..REQ-CMP-094, REQ-CMP-121 |
 | `cmp.ClockDef.get` | GET `/api/cmp/v1/clock-defs/{id}` | Q |  | ui |  | W2 | minimal | REQ-CMP-092..REQ-CMP-094, REQ-CMP-121 |
 | `cmp.ClockDef.list` | GET `/api/cmp/v1/clock-defs` | Q |  | ui | MKT | W2 | minimal | REQ-CMP-092..REQ-CMP-094, REQ-CMP-121 |
 | `cmp.ClockDef.propose` | POST `/api/cmp/v1/clock-defs/propose` | C |  | ui |  | W2 | minimal | REQ-CMP-092..REQ-CMP-094, REQ-CMP-121 |

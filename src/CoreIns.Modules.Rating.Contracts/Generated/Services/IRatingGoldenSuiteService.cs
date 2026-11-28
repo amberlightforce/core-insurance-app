@@ -11,14 +11,14 @@ namespace CoreIns.Modules.Rating.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public interface IRatingGoldenSuiteService
 {
-    /// <summary>Testing</summary>
+    /// <summary>Run golden suites</summary>
     /// <remarks>
     /// <para>Operation rat.GoldenSuite.run (command; HTTP POST /api/rat/v1/golden-suites/run).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W3.</para>
     /// <para>Exposure: ui; consumers: PFC.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: RAT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: RAT-ERR-UNKNOWN-ARTEFACT (422), RAT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Rating.Contracts.Api.GoldenSuiteRunResponse> RunAsync(global::CoreIns.Modules.Rating.Contracts.Api.GoldenSuiteRunRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

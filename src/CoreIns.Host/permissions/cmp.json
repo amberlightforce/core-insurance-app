@@ -58,8 +58,11 @@
         "cmp.Clock.extend": [ "Platform.Admin" ],
         "cmp.Clock.get": [ "Staff.Billing", "Staff.ComplianceOfficer", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "cmp.Clock.query": [ "Staff.Billing", "Staff.ComplianceOfficer", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
-        "cmp.ClockDef.list": [ "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
-        "cmp.ClockDef.get": [ "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
+        "cmp.ClockDef.list": [ "Staff.Billing", "Staff.ComplianceOfficer", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
+        "cmp.ClockDef.get": [ "Staff.Billing", "Staff.ComplianceOfficer", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
+        // Clock definition proposals (BO-CMP-05): maker-checker, the decider must differ from the proposer.
+        "cmp.ClockDef.propose": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.ClockDef.decide": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         // Regulatory submissions tracker (BO-CMP-09): approve is maker-checker (a different user decides, CMP.SUBMISSION authority).
         "cmp.Submission.create": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Submission.attachContent": [ "Staff.ComplianceOfficer", "Platform.Admin" ],

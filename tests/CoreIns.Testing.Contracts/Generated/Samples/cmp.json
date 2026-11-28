@@ -1443,6 +1443,31 @@
       "deadline": "2026-10-07T09:00:00Z",
       "valueVersion": 1
     },
+    "ClockDefDecideRequest": {
+      "proposalId": "019249e7-16d1-754b-8437-f54fc44ffad0",
+      "decision": "APPROVE",
+      "comment": "sample"
+    },
+    "ClockDefDecideResponse": {
+      "proposal": {
+        "proposalId": "019292b5-4f85-73f1-8643-38fe4890e4bc",
+        "code": "POL_REFUND_DUE",
+        "jurisdiction": "sample",
+        "name": "sample",
+        "kind": "WAITING_PERIOD",
+        "duration": "sample",
+        "legalStatus": "sample",
+        "source": "sample",
+        "warnBefore": "sample",
+        "note": "sample",
+        "status": "PROPOSED",
+        "proposedBy": "sample",
+        "proposedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionComment": "sample"
+      }
+    },
     "ClockDefGetResponse": {
       "code": "POL_REFUND_DUE",
       "name": "sample",
@@ -1482,9 +1507,54 @@
       "nextCursor": "sample",
       "limit": 1
     },
+    "ClockDefProposalView": {
+      "proposalId": "01924f6e-294c-7fe6-8bd3-ddbe48f414df",
+      "code": "POL_REFUND_DUE",
+      "jurisdiction": "sample",
+      "name": "sample",
+      "kind": "WAITING_PERIOD",
+      "duration": "sample",
+      "legalStatus": "sample",
+      "source": "sample",
+      "warnBefore": "sample",
+      "note": "sample",
+      "status": "PROPOSED",
+      "proposedBy": "sample",
+      "proposedAt": "2026-10-07T09:00:00Z",
+      "decidedBy": "sample",
+      "decidedAt": "2026-10-07T09:00:00Z",
+      "decisionComment": "sample"
+    },
     "ClockDefProposeRequest": {
-      "jurisdiction": "unspecified",
-      "code": "unspecified"
+      "code": "POL_REFUND_DUE",
+      "jurisdiction": "GR",
+      "name": "sample",
+      "kind": "WAITING_PERIOD",
+      "duration": "sample",
+      "legalStatus": "VERIFIED",
+      "source": "sample",
+      "warnBefore": "sample",
+      "note": "sample"
+    },
+    "ClockDefProposeResponse": {
+      "proposal": {
+        "proposalId": "0192eea6-a671-7fbd-8bbf-b57b9b586ef2",
+        "code": "POL_REFUND_DUE",
+        "jurisdiction": "sample",
+        "name": "sample",
+        "kind": "WAITING_PERIOD",
+        "duration": "sample",
+        "legalStatus": "sample",
+        "source": "sample",
+        "warnBefore": "sample",
+        "note": "sample",
+        "status": "PROPOSED",
+        "proposedBy": "sample",
+        "proposedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionComment": "sample"
+      }
     },
     "ClockExtendRequest": {
       "instanceId": "01921852-1982-75b1-8adc-5638f8a98905",

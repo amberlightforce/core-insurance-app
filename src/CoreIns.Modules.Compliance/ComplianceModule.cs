@@ -100,6 +100,10 @@ public static class ComplianceModule
         services.AddScoped<IValidator<StopClock>, StopClockValidator>();
         services.AddScoped<IValidator<CancelClock>, CancelClockValidator>();
         services.AddScoped<IValidator<ExtendClock>, ExtendClockValidator>();
+        services.AddScoped<IValidator<ProposeClockDef>, ProposeClockDefValidator>();
+        services.AddScoped<IValidator<DecideClockDef>, DecideClockDefValidator>();
+        services.AddCommand<ProposeClockDef, ClockDefProposeResponse, ProposeClockDefHandler>(CommandDescriptor.For("cmp.ClockDef.propose"));
+        services.AddCommand<DecideClockDef, ClockDefDecideResponse, DecideClockDefHandler>(CommandDescriptor.For("cmp.ClockDef.decide"));
         services.AddCommand<StartClock, ClockStartResponse, StartClockHandler>(CommandDescriptor.For("cmp.Clock.start") with { SupportsDryRun = true });
         services.AddCommand<PauseClock, ClockPauseResponse, PauseClockHandler>(CommandDescriptor.For("cmp.Clock.pause"));
         services.AddCommand<ResumeClock, ClockResumeResponse, ResumeClockHandler>(CommandDescriptor.For("cmp.Clock.resume"));
