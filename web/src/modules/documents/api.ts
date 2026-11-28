@@ -4,8 +4,10 @@ import { apiRequest } from '../../api/client';
 import { newIdempotencyKey } from '../../api/idempotency';
 import { apiFetch } from '../../dev-auth/devAuth';
 import type { components } from '../../api/generated/doc';
+import type { components as pltComponents } from '../../api/generated/plt';
 
 type Schemas = components['schemas'];
+type PltSchemas = pltComponents['schemas'];
 
 /** Delivery of a document (generated from doc.yaml). */
 export type DeliveryView = Schemas['DocumentDeliverySummary'];
@@ -72,8 +74,14 @@ export function useSubjectDocuments(objectRef: string) {
  * doc.Document.search: the document library, newest first. `cursor` is the opaque `nextCursor` of the previous page
  * (keyset). BO-DOC-12 builds the filterable library UI on this.
  */
-export function useDocumentSearch(filters: DocumentSearchFilters, cursor?: string, limit = 50) {
+export function useDocumentSearch(
+  filters: DocumentSearchFilters,
+  cursor?: string,
+  limit = 50,
+  enabled = true,
+) {
   return useQuery({
+    enabled,
     queryKey: ['doc', 'search', filters, cursor ?? null, limit],
     queryFn: ({ signal }) =>
       apiRequest<DocumentSearchPage>(`${base}/documents/search`, {
@@ -103,19 +111,117 @@ export function useEvidencePack(documentId: string) {
   });
 }
 
+/**
+ * What doc.Document.reprint puts in `link` (BO-DOC-03). An ordinary letter is reprinted at once (`REPRINTED`, with the
+ * new delivery); a statutory notice waits for a second person (`PENDING_APPROVAL`, no delivery, `approvalRequestId`).
+ */
+export interface ReprintLink {
+  status: string;
+  documentId?: string;
+  deliveryId?: string | null;
+  approvalRequestId?: string | null;
+}
+
+export const reprintPending = 'PENDING_APPROVAL';
+
 /** doc.Document.reprint. The caller reuses the Idempotency-Key on retry. */
-export function useReprint(documentId: string, onDone: () => void) {
+export function useReprint(documentId: string, onDone: (link: ReprintLink) => void) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ reason, key }: { reason: string; key: string }) =>
-      apiRequest<unknown>(`${base}/documents/reprint`, {
+    mutationFn: async ({ reason, key }: { reason: string; key: string }) => {
+      const result = await apiRequest<{ link?: ReprintLink | null }>(`${base}/documents/reprint`, {
         method: 'POST',
         body: { documentId, reason },
         idempotencyKey: key,
-      }),
-    onSuccess: () => {
+      });
+      return result.link ?? { status: 'REPRINTED' };
+    },
+    onSuccess: (link) => {
       void client.invalidateQueries({ queryKey: ['doc'] });
-      onDone();
+      void client.invalidateQueries({ queryKey: ['plt', 'doc-reprint'] });
+      onDone(link);
+    },
+  });
+}
+
+const reprintApprovalType = 'DOC.STATUTORY_REPRINT';
+
+/**
+ * The statutory reprint of this document waiting for a decision that the signed-in user may take (plt.Approval.list
+ * never lists requests the caller made). Empty when there is none or the caller may not read approvals.
+ */
+export function usePendingReprint(documentId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['plt', 'doc-reprint', documentId],
+    enabled,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const page = await apiRequest<{ items: PltSchemas['ApprovalListItem'][] }>(
+        '/api/plt/v1/approval',
+        {
+          query: { status: 'PendingApproval', limit: 200 },
+          signal,
+        },
+      );
+      // TODO(hardening): the approval list has no object filter; a server-side filter would avoid reading 200 rows.
+      return (
+        page.items.find(
+          (item) =>
+            item.request.type === reprintApprovalType &&
+            item.request.objectRef.module === 'DOC' &&
+            item.request.objectRef.id === documentId,
+        )?.request ?? null
+      );
+    },
+  });
+}
+
+/** doc.Document.decideReprint: the checker approves or rejects a pending statutory reprint. */
+export function useDecideReprint(onDone: (status: string) => void) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      approvalRequestId,
+      decision,
+      comment,
+      key,
+    }: {
+      approvalRequestId: string;
+      decision: 'APPROVE' | 'REJECT';
+      comment: string;
+      key: string;
+    }) =>
+      apiRequest<Schemas['DocumentDecideReprintResponse']>(`${base}/documents/decide-reprint`, {
+        method: 'POST',
+        body: { approvalRequestId, decision, comment },
+        idempotencyKey: key,
+      }),
+    onSuccess: (result) => {
+      void client.invalidateQueries({ queryKey: ['doc'] });
+      void client.invalidateQueries({ queryKey: ['plt'] });
+      onDone(result.status);
+    },
+  });
+}
+
+/** doc.Archive.listForObject: the stored artefacts about one object, read for the PDF rendition of a document. */
+export function useDocumentPdf(document: DocumentView) {
+  return useQuery({
+    queryKey: ['doc', 'archives', document.subject],
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await apiRequest<{ items: Schemas['ArchiveListForObjectItem'][] }>(
+        `${base}/archives/list-for-object`,
+        { query: { objectRef: document.subject }, signal },
+      );
+      return (
+        result.items.find(
+          (a) =>
+            a.documentId === document.documentId &&
+            a.parentArchiveId === document.archiveId &&
+            a.renditionKind === 'PDF',
+        ) ?? null
+      );
     },
   });
 }

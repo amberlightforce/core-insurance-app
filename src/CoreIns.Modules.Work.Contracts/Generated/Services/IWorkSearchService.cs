@@ -11,14 +11,12 @@ namespace CoreIns.Modules.Work.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public interface IWorkSearchService
 {
-    /// <summary>Navigation</summary>
+    /// <summary>Global search</summary>
     /// <remarks>
-    /// <para>Operation wrk.Search.global (command; HTTP POST /api/wrk/v1/search/global).</para>
+    /// <para>Operation wrk.Search.global (query; HTTP POST /api/wrk/v1/search/global).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: ui, partner; consumers: CHN.</para>
-    /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: WRK-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalResponse> GlobalAsync(global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalResponse> GlobalAsync(global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }

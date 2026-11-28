@@ -8,19 +8,18 @@ namespace CoreIns.Modules.Work.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SearchGlobalRequest
 {
-    /// <summary>PRD: "query"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Search text, at least 2 characters; party numbers, policy, claim, quote and document numbers match by prefix, names and notes by Greek-folded text.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("query")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Query { get; init; }
+    public string? Query { get; init; }
 
-    /// <summary>PRD: "context"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Optional comma list of kinds to search (PARTY, POLICY, CLAIM, QUOTE, DOCUMENT, NOTE, ACTIVITY); default all.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("context")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Context { get; init; }
+    public string? Context { get; init; }
+
+    /// <summary>Cap per source (default 5).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("limitPerSource")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? LimitPerSource { get; init; }
 }

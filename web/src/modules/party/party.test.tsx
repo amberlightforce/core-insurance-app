@@ -265,6 +265,49 @@ describe('PartyViewPage', () => {
     respond: (r: { url: URL }) => reveal(r.url.searchParams.get('revealPurpose')),
   });
 
+  it('shows the documents of the customer on its Documents tab', async () => {
+    const api = mockApi([
+      view(() => ({ body: { party: fx.party(false) } })),
+      {
+        method: 'GET',
+        path: '/api/doc/v1/documents/list-for-object',
+        respond: () => ({
+          body: {
+            items: [
+              {
+                documentId: '3f6c8a52-1111-4222-8333-444455556666',
+                documentNumber: 'DOC-000001',
+                documentType: 'POLICY_SCHEDULE',
+                requestNo: 'REQ-1',
+                subject: 'X/Y/1',
+                recipientPartyId: '9f6c8a52-1111-4222-8333-444455556666',
+                language: 'el',
+                status: 'Rendered',
+                medium: 'EMAIL',
+                archiveId: '7f6c8a52-1111-4222-8333-444455556666',
+                contentHash: 'sha256:abc',
+                createdAt: '2026-10-07T09:00:00Z',
+                deliveries: [],
+              },
+            ],
+            nextCursor: null,
+          },
+        }),
+      },
+    ]);
+    const { user } = renderScreen(<PartyViewPage />, {
+      path: '/parties/:partyId',
+      url: `/parties/${fx.partyId}`,
+    });
+    await user.click(await screen.findByRole('tab', { name: 'Έγγραφα' }));
+    expect(await screen.findByText('DOC-000001')).toBeInTheDocument();
+    expect(
+      api
+        .callsTo('GET', '/api/doc/v1/documents/list-for-object')[0]
+        ?.url.searchParams.get('objectRef'),
+    ).toBe(`PTY/Party/${fx.partyId}`);
+  });
+
   it('masks personal data and reveals it only after a purpose is chosen', async () => {
     const api = mockApi([view((purpose) => ({ body: { party: fx.party(purpose !== null) } }))]);
     const { user, container } = renderScreen(<PartyViewPage />, {

@@ -1,3 +1,4 @@
+using CoreIns.Platform.Search;
 using CoreIns.Modules.Party.Commands;
 using CoreIns.Modules.Party.Contracts;
 using CoreIns.Modules.Party.Contracts.Api;
@@ -48,6 +49,7 @@ public static class PartyModule
         services.AddScoped<PartyProtection>();
         services.AddScoped<PartyReader>();
         services.AddScoped<PartySearch>();
+        services.AddGlobalSearchSource<PartyGlobalSearchSource>(); // BO-WRK-14
         services.AddScoped<IntermediaryQueries>();
 
         // Commands through the platform pipeline: validator, auditor, then the decorated handler.
