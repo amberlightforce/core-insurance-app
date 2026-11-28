@@ -78,6 +78,12 @@ public static class FinanceModule
 
         // BO-FIN-07: posting rule authoring (draft, compile, test, previewImpact, submit, decide); an approval appends an effective-dated rule-set version.
         services.AddScoped<Commands.PostingRuleAuthoringService>();
+        services.AddCommand<MigrationImport.ImportOpeningBalances, CoreIns.Modules.Finance.Contracts.Api.ImportOpeningBalancesResponse, MigrationImport.ImportOpeningBalancesHandler>(CommandDescriptor.For("fin.Import.openingBalances") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportIfrs17Groups, CoreIns.Modules.Finance.Contracts.Api.ImportIfrs17GroupsResponse, MigrationImport.ImportIfrs17GroupsHandler>(CommandDescriptor.For("fin.Import.ifrs17Groups") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportEarningBaseline, CoreIns.Modules.Finance.Contracts.Api.ImportEarningBaselineResponse, MigrationImport.ImportEarningBaselineHandler>(CommandDescriptor.For("fin.Import.earningBaseline") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportLic, CoreIns.Modules.Finance.Contracts.Api.ImportLicResponse, MigrationImport.ImportLicHandler>(CommandDescriptor.For("fin.Import.lic") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportReverseBatch, CoreIns.Modules.Finance.Contracts.Api.ImportReverseBatchResponse, MigrationImport.ImportReverseBatchHandler>(CommandDescriptor.For("fin.Import.reverseBatch") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportConvertCurrency, CoreIns.Modules.Finance.Contracts.Api.ImportConvertCurrencyResponse, MigrationImport.ImportConvertCurrencyHandler>(CommandDescriptor.For("fin.Import.convertCurrency") with { SupportsDryRun = true });
         services.AddCommand<Commands.DraftPostingRules, Domain.PostingRulesAuthoringResult, Commands.DraftPostingRulesHandler>(CommandDescriptor.For("fin.PostingRules.draft"));
         services.AddCommand<Commands.CompilePostingRules, Domain.PostingRulesAuthoringResult, Commands.CompilePostingRulesHandler>(CommandDescriptor.For("fin.PostingRules.compile"));
         services.AddCommand<Commands.TestPostingRules, Domain.PostingRulesAuthoringResult, Commands.TestPostingRulesHandler>(CommandDescriptor.For("fin.PostingRules.test") with { SupportsDryRun = true });
@@ -212,6 +218,12 @@ public static class FinanceModule
             .Describe("Το σύνολο κανόνων έχει σφάλματα (άγνωστος λογαριασμός, διπλός κανόνας ή ισοδύναμοι κανόνες).", "The rule set has errors (unknown account, duplicate rule or rules that can tie)."),
         ErrorDefinition.For(ModuleCode.FIN, "GOLDEN", 422, "Αποτυχία δειγματικών γεγονότων", "Sample events fail")
             .Describe("Ένα δειγματικό γεγονός δεν δίνει τον κανόνα ή τον λογαριασμό που αναμενόταν.", "A sample event does not produce the rule or account that was expected."),
+        ErrorDefinition.For(ModuleCode.FIN, "IMPORT", 422, "Μη έγκυρη εισαγωγή", "The legacy import is not valid")
+            .Describe("Τα δεδομένα δεν περνούν τους ελέγχους.", "The legacy data fails the checks (for example it does not tie, or the period is closed); see the detail."),
+        ErrorDefinition.For(ModuleCode.FIN, "IMPORT-REVERSAL-BLOCKED", 409, "Η αναίρεση μπλοκάρεται", "The batch reversal is blocked")
+            .Describe("Υπάρχουν κινήσεις μετά τη μετάπτωση.", "Journals were posted against the opening balance accounts after the migration; nothing is reversed."),
+        ErrorDefinition.For(ModuleCode.FIN, "NOT-AVAILABLE", 501, "Δεν είναι διαθέσιμο", "The operation is not available yet")
+            .Describe("Επόμενο πακέτο εργασίας.", "The operation belongs to a later work package."),
         ErrorDefinition.For(ModuleCode.FIN, "PERIOD-LOCKED", 409, "Η περίοδος είναι κλειδωμένη", "The period is locked")
             .Describe("Η λογιστική περίοδος είναι κλειδωμένη.", "The accounting period is locked."),
     ];
