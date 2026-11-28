@@ -16,8 +16,8 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [BIL](#bil) | 91 | 91 | 0 | 57 | 34 | 6 | 5 | 1 |
 | [CLM](#clm) | 77 | 77 | 0 | 55 | 22 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
-| [FIN](#fin) | 88 | 80 | 8 | 55 | 33 | 10 | 0 | 3 |
-| [DOC](#doc) | 48 | 47 | 1 | 28 | 20 | 4 | 12 | 0 |
+| [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
+| [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
 | [CMP](#cmp) | 93 | 62 | 31 | 69 | 24 | 21 | 0 | 3 |
 | [CHN](#chn) | 106 | 62 | 44 | 66 | 40 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
@@ -732,7 +732,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `fin.Close.tasks` | GET `/api/fin/v1/close/tasks` | Q |  | ui |  | W8 | full | REQ-FIN-007, REQ-FIN-227..REQ-FIN-241 |
 | `fin.Dsar.export` | POST `/api/fin/v1/dsar/export` | C | yes | internal | CMP | W8 | full | REQ-FIN-290 |
 | `fin.Dsar.restrict` | POST `/api/fin/v1/dsar/restrict` | C | yes | internal | CMP | W8 | full | REQ-FIN-290 |
-| `fin.Earning.result` | POST `/api/fin/v1/earning/result` | C |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
+| `fin.Earning.result` | GET `/api/fin/v1/earning/result` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.Earning.run` | POST `/api/fin/v1/earning/run` | C |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.Earning.simulate` | POST `/api/fin/v1/earning/simulate` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.Earning.status` | GET `/api/fin/v1/earning/status` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
@@ -830,6 +830,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `doc.Clause.get` | GET `/api/doc/v1/clauses/{id}` | Q |  | ui | PFC | W2 | full | REQ-DOC-002 |
 | `doc.Delivery.evidenceFor` | GET `/api/doc/v1/deliveries/evidence-for` | Q |  | ui | CLM, CMP | W2 | full | REQ-DOC-005, REQ-DOC-249 |
 | `doc.Delivery.status` | GET `/api/doc/v1/deliveries/status` | Q |  | ui | BIL, CHN, CLM, CMP, POL | W2 | full | REQ-DOC-005, REQ-DOC-249 |
+| `doc.Document.decideReprint` | POST `/api/doc/v1/documents/decide-reprint` | C |  | ui |  | W6 | full | REQ-DOC-205 |
 | `doc.Document.deleteDraft` | POST `/api/doc/v1/documents/delete-draft` | C |  | ui |  | W4 | full | REQ-DOC-278, REQ-DOC-279 |
 | `doc.Document.get` | GET `/api/doc/v1/documents/{id}` | Q |  | ui, partner | CHN, CLM | W4 | full | REQ-DOC-008 |
 | `doc.Document.hide` | POST `/api/doc/v1/documents/hide` | C |  | ui |  | W4 | full | REQ-DOC-278, REQ-DOC-279 |
