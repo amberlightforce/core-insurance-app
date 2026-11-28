@@ -136,6 +136,208 @@ namespace CoreIns.Modules.Rating.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.GoldenCaseRow", b =>
+                {
+                    b.Property<Guid>("CaseId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("case_id");
+
+                    b.Property<int>("BaselineVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("baseline_version");
+
+                    b.Property<DateOnly>("BasisDate")
+                        .HasColumnType("date")
+                        .HasColumnName("basis_date");
+
+                    b.Property<string>("CaseCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("case_code");
+
+                    b.Property<string>("Coverage")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("coverage");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<decimal>("ExpectedPremium")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("expected_premium");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("product_code");
+
+                    b.Property<string>("RiskInput")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("risk_input");
+
+                    b.Property<string>("Suite")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("suite");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("CaseId")
+                        .HasName("pk_golden_case");
+
+                    b.HasIndex("ProductCode")
+                        .HasDatabaseName("ix_golden_case_product");
+
+                    b.HasIndex("Suite", "CaseCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_golden_case_suite_code");
+
+                    b.ToTable("golden_case", "rat", t =>
+                        {
+                            t.HasCheckConstraint("ck_golden_case_premium", "expected_premium >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.GoldenRebaselineRow", b =>
+                {
+                    b.Property<Guid>("RebaselineId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("rebaseline_id");
+
+                    b.Property<Guid>("ApprovalRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approval_request_id");
+
+                    b.Property<string>("ArtefactHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("artefact_hash");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("payload_hash");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("product_code");
+
+                    b.Property<string>("Proposals")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("proposals");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("requested_by");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("RebaselineId")
+                        .HasName("pk_golden_rebaseline");
+
+                    b.HasIndex("RunId");
+
+                    b.HasIndex("ProductCode", "Status")
+                        .HasDatabaseName("ix_golden_rebaseline_product_status");
+
+                    b.ToTable("golden_rebaseline", "rat", t =>
+                        {
+                            t.HasCheckConstraint("ck_golden_rebaseline_status", "status IN ('PENDING', 'APPLIED', 'REJECTED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.GoldenRunRow", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<string>("ArtefactHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("artefact_hash");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("product_code");
+
+                    b.Property<string>("Results")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("results");
+
+                    b.Property<DateTime>("RunAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("run_at");
+
+                    b.Property<string>("RunBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("run_by");
+
+                    b.HasKey("RunId")
+                        .HasName("pk_golden_run");
+
+                    b.HasIndex("ArtefactHash")
+                        .HasDatabaseName("ix_golden_run_artifact");
+
+                    b.ToTable("golden_run", "rat", t =>
+                        {
+                            t.HasCheckConstraint("ck_golden_run_outcome", "outcome IN ('PASSED', 'FAILED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateActivationRow", b =>
                 {
                     b.Property<Guid>("ActivationId")
@@ -549,6 +751,26 @@ namespace CoreIns.Modules.Rating.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_artifact_release_change_set");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.GoldenRebaselineRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Rating.Persistence.GoldenRunRow", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_golden_rebaseline_run");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.GoldenRunRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Rating.Persistence.RatingArtifactRow", null)
+                        .WithMany()
+                        .HasForeignKey("ArtefactHash")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_golden_run_artifact");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateActivationRow", b =>
