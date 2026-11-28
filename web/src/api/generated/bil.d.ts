@@ -577,7 +577,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * SEPA mandates (list)
+         * @description SEPA mandates (list)
+         *
+         *     Added by BO-BIL-20 so the mandates screen reads the mandate table (native and migrated mandates) instead of migrated-records.
+         *     PRD inputs: account, status, reference prefix
+         *     PRD outputs: mandates (masked IBAN only)
+         */
+        get: operations["bil.Mandate.list"];
         put?: never;
         /**
          * SEPA mandates
@@ -2545,6 +2553,10 @@ export interface components {
              */
             vopResult?: "MATCH" | "CLOSE_MATCH" | "NO_MATCH" | "NOT_AVAILABLE";
         };
+        /** @description Page of bil.Mandate.list results (cursor pagination, contract §3.5.5) */
+        MandateListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["MandateView"][];
+        };
         /** @description Page of bil.PaymentInstrument.list results (cursor pagination, contract §3.5.5) */
         PaymentInstrumentListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["PaymentInstrumentListItem"][];
@@ -2672,6 +2684,11 @@ export interface components {
             signatureDate?: components["schemas"]["LocalDate"];
             /** @description Reference of the consent evidence captured at signing */
             signatureEvidenceId?: string;
+            /**
+             * Format: date-time
+             * @description When the mandate was first used in a collection (set by BO-BIL-06b; absent until then). Added by BO-BIL-20.
+             */
+            firstUsedAt?: string;
             amendmentCount: number;
             /** @enum {string} */
             origin: "NATIVE" | "MIGRATION";
@@ -5367,6 +5384,49 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "bil.Mandate.list": {
+        parameters: {
+            query?: {
+                /** @description Only the mandates of this billing account */
+                billingAccountId?: string;
+                /** @description Only mandates in this status */
+                status?: "DRAFT" | "ACTIVE" | "CANCELLED";
+                /** @description Prefix of the mandate reference */
+                search?: string;
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MandateListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["InternalError"];
         };
     };

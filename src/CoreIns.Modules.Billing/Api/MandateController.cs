@@ -24,6 +24,7 @@ internal static class MandatePermissions
     public const string Amend = "bil.Mandate.amend";
     public const string Cancel = "bil.Mandate.cancel";
     public const string Get = "bil.Mandate.get";
+    public const string List = "bil.Mandate.list";
 }
 
 /// <summary>REST facade of payer instruments and SEPA mandates (BO-BIL-06a, contracts/openapi/bil.yaml). No response carries an IBAN.</summary>
@@ -53,6 +54,14 @@ internal sealed class MandateController : ControllerBase
         partyId is null || partyId == Guid.Empty
             ? HttpResults.Problem(DomainError.Of(ModuleCode.BIL, "VALIDATION", "partyId is required."), HttpContext)
             : Results.Ok(await reader.ListInstrumentsAsync(LegalEntity(), new PartyId(partyId.Value), cursor, limit, cancellationToken).ConfigureAwait(false));
+
+    /// <summary>bil.Mandate.list (BO-BIL-20): native and migrated mandates, masked IBAN only.</summary>
+    [HttpGet("mandates")]
+    [Authorize(Policy = MandatePermissions.List)]
+    public async Task<IResult> ListAsync(
+        [FromQuery] Guid? billingAccountId, [FromQuery] string? status, [FromQuery] string? search, [FromQuery] string? cursor, [FromQuery] int? limit,
+        [FromServices] MandateReader reader, CancellationToken cancellationToken) =>
+        Results.Ok(await reader.ListAsync(LegalEntity(), billingAccountId, status, search is { Length: > 64 } ? search[..64] : search, cursor, limit, cancellationToken).ConfigureAwait(false));
 
     /// <summary>bil.Mandate.create, answered 201 with the mandate as Location.</summary>
     [HttpPost("mandates")]
