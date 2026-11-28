@@ -22,7 +22,9 @@
         "rat.RatingArtifact.return": [ "Platform.DesignAuthority", "Platform.Admin" ],
         "rat.RatingArtifact.schedule": [ "Platform.DesignAuthority", "Platform.Admin" ],
         "rat.RatingArtifact.cancelSchedule": [ "Platform.DesignAuthority", "Platform.ReleaseManager", "Platform.Admin" ],
-        "rat.RatingArtifact.rollback": [ "Platform.DesignAuthority", "Platform.ReleaseManager", "Platform.Admin" ]
+        "rat.RatingArtifact.rollback": [ "Platform.DesignAuthority", "Platform.ReleaseManager", "Platform.Admin" ],
+        "rat.GoldenSuite.run": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.ReleaseManager", "Platform.Admin" ],
+        "rat.GoldenSuite.requestRebaseline": [ "Staff.UnderwritingManager", "Platform.ReleaseManager", "Platform.Admin" ]
       }
     },
     "Authority": {

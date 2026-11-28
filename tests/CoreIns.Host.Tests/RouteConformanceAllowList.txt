@@ -335,8 +335,6 @@ CONTRACT_NOT_SERVED POST /api/rat/v1/bonus-malus/transition
 CONTRACT_NOT_SERVED POST /api/rat/v1/comparisons/compare-versions
 CONTRACT_NOT_SERVED POST /api/rat/v1/day-count/year-fraction
 CONTRACT_NOT_SERVED POST /api/rat/v1/dsar/export
-CONTRACT_NOT_SERVED POST /api/rat/v1/golden-suites/request-rebaseline
-CONTRACT_NOT_SERVED POST /api/rat/v1/golden-suites/run
 CONTRACT_NOT_SERVED POST /api/rat/v1/impact-analysises/resume
 CONTRACT_NOT_SERVED POST /api/rat/v1/impact-analysises/run
 CONTRACT_NOT_SERVED POST /api/rat/v1/legacy-ratings/import

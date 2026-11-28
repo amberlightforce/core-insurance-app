@@ -467,7 +467,7 @@ internal sealed class SubmitRatingArtifactValidator : AbstractValidator<SubmitRa
 }
 
 internal sealed class SubmitRatingArtifactHandler(
-    DbSession session, RequestContext context, IClock clock, ILegalEntityDirectory legalEntities, IPlatformApprovalService approvals) : ICommandHandler<SubmitRatingArtifact, RatingArtifactSubmitResponse>
+    DbSession session, RequestContext context, IClock clock, ILegalEntityDirectory legalEntities, IPlatformApprovalService approvals, GoldenSuiteService golden) : ICommandHandler<SubmitRatingArtifact, RatingArtifactSubmitResponse>
 {
     public async Task<Result<RatingArtifactSubmitResponse>> HandleAsync(SubmitRatingArtifact command, CancellationToken cancellationToken)
     {
@@ -485,7 +485,14 @@ internal sealed class SubmitRatingArtifactHandler(
             return LifecycleSupport.State($"The artefact is {release.Status}; only a built or returned artefact can be submitted.");
         }
 
-        // TODO(hardening): a failing golden suite blocks submit (BO-RAT-07, D-REG-03: RAT-ERR-EVIDENCE-INCOMPLETE).
+        // D-REG-03: a failing golden suite blocks submit (BO-RAT-07). A product without golden cases is not guarded.
+        var goldenRun = await golden.EvaluateAsync(release.ArtefactHash, null, cancellationToken).ConfigureAwait(false);
+        if (goldenRun is { Blocks: true })
+        {
+            var failed = string.Join(", ", goldenRun.Cases.Where(c => !c.Passed).Select(c => c.Suite + "/" + c.CaseCode));
+            return DomainError.Of(ModuleCode.RAT, "EVIDENCE-INCOMPLETE", $"The golden suite fails for this artefact ({failed}); fix the tariff or request an approved rebaseline.");
+        }
+
         var hash = LifecycleSupport.ContentHash(legalEntity, release.Jurisdiction, release);
         var maker = LifecycleSupport.ActorKey(context.Actor);
         var editors = new List<string> { maker };

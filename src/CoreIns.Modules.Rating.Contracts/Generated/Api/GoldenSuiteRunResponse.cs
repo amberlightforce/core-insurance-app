@@ -4,23 +4,44 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.GoldenSuite.run result. PRD outputs: "run id, results"</summary>
+/// <summary>rat.GoldenSuite.run result (BO-RAT-07).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record GoldenSuiteRunResponse
 {
-    /// <summary>PRD: "run id"</summary>
+    /// <summary>Contract member 'runId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? RunId { get; init; }
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "results"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'artefactHash'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("artefactHash")]
+    public required global::CoreIns.SharedKernel.Identifiers.Sha256Hash ArtefactHash { get; init; }
+
+    /// <summary>PASSED when every case of every suite passed (and at least one case ran). A FAILED run blocks submit of the artefact.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
+
+    /// <summary>Contract member 'results'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("results")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Results { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.GoldenSuiteResult> Results { get; init; }
+
+    /// <summary>Contract member 'cases'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("cases")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.GoldenCaseResult> Cases { get; init; }
+
+    /// <summary>PASSED when every case of every suite passed (and at least one case ran). A FAILED run blocks submit of the artefact.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>PASSED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PASSED")]
+        Passed,
+
+        /// <summary><c>FAILED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FAILED")]
+        Failed,
+    }
 }
