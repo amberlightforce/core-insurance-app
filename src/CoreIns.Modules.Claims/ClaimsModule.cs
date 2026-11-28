@@ -1,3 +1,4 @@
+using CoreIns.Platform.Search;
 using CoreIns.Modules.Claims.MigrationImport;
 using CoreIns.Modules.Claims.Services.Dsar;
 using CoreIns.Modules.Claims.Authority;
@@ -93,6 +94,7 @@ public static class ClaimsModule
 
         services.AddScoped<ClaimProtection>();
         services.AddScoped<ClaimReader>();
+        services.AddGlobalSearchSource<ClaimGlobalSearchSource>(); // BO-WRK-14
         services.AddScoped<FnolAssessment>();
         services.AddScoped<FnolValidation>();
         services.AddScoped<ICoverageSource, PolicySnapshotAdapter>();

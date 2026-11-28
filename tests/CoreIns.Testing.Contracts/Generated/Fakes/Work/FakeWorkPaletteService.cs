@@ -14,5 +14,5 @@ public sealed class FakeWorkPaletteService : global::CoreIns.Testing.Contracts.F
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.PaletteQueryPage> QueryAsync(string? cursor = null, int? limit = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Work.Contracts.Api.PaletteQueryPage>("wrk.Palette.query", [cursor, limit], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.PaletteQueryPage> QueryAsync(string? q = null, string? cursor = null, int? limit = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Work.Contracts.Api.PaletteQueryPage>("wrk.Palette.query", [q, cursor, limit], cancellationToken);
 }

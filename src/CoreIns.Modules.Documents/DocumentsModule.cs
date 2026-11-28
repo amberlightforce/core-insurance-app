@@ -1,3 +1,4 @@
+using CoreIns.Platform.Search;
 using CoreIns.Modules.Documents.Services.Dsar;
 using CoreIns.SharedKernel.Dsar;
 using CoreIns.Modules.Documents.Commands;
@@ -47,6 +48,7 @@ public static class DocumentsModule
         services.AddModuleDbContext<DocumentsDbContext>(Schema);
         services.AddSingleton<IDsarParticipant, DocumentsDsarParticipant>();
         services.AddScoped<DocumentReader>();
+        services.AddGlobalSearchSource<DocumentGlobalSearchSource>(); // BO-WRK-14
         services.AddScoped<TemplateCatalogue>();
         services.AddScoped<ArchiveCompleteness>();
 
