@@ -1906,6 +1906,70 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/clock-defs/decide:
+    post:
+      operationId: cmp.ClockDef.decide
+      summary: Decide
+      description: |-
+        Decide
+
+        Second-user decision on a clock-definition proposal (maker-checker).
+      tags:
+      - ClockDef
+      x-requirement:
+      - REQ-CMP-092..REQ-CMP-094
+      - REQ-CMP-121
+      x-wave: W2
+      x-work-packages:
+      - W2-CMP-01
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 3
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'idempotency: Required'
+      x-exposure:
+      - ui
+      x-permission: cmp.ClockDef.decide
+      x-error-codes:
+      - code: CMP-ERR-APPROVAL-SAME-USER
+        note: the proposer cannot decide their own proposal
+        status: 403
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-11 §9.1 l.1233
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClockDefDecideRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClockDefDecideResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
   /api/cmp/v1/complaints:
     post:
       operationId: cmp.Complaint.create
@@ -7796,18 +7860,140 @@ components:
       - legalStatus
     ClockDefProposeRequest:
       type: object
-      description: 'cmp.ClockDef.propose request. PRD inputs: "jurisdiction, code"'
+      description: 'cmp.ClockDef.propose request: a maker-checker proposal for a clock definition that is not seeded (today CMP_COMPLAINT_ACK, OI-CMP-06). Nothing is active until a second user approves it (cmp.ClockDef.decide).'
       properties:
-        jurisdiction:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "jurisdiction"'
         code:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "code"'
+          $ref: ../events/common.schema.json#/$defs/ClockCode
+          description: 'Clock code to define; only codes that are not seeded can be proposed (CMP_COMPLAINT_ACK)'
+        jurisdiction:
+          type: string
+          pattern: '^[A-Z]{2}$'
+          description: 'ISO 3166-1 alpha-2 country the value applies to'
+        name:
+          type: string
+          maxLength: 200
+        kind:
+          type: string
+          enum:
+          - WAITING_PERIOD
+          - DEADLINE
+        duration:
+          type: string
+          maxLength: 32
+          description: 'ISO 8601 calendar period (PnYnMnWnD). Business days are not modelled yet: give the calendar equivalent and say so in source'
+        legalStatus:
+          type: string
+          enum:
+          - VERIFIED
+          - SECONDARY_SOURCE
+          - ILLUSTRATIVE
+          - UNVERIFIED
+          description: 'Legal status tag. UNVERIFIED and ILLUSTRATIVE values are refused in Production'
+        source:
+          type: string
+          maxLength: 500
+          description: 'Legal or PRD source of the value'
+        warnBefore:
+          type: string
+          maxLength: 32
+          description: 'ISO 8601 period before the deadline for ClockWarned'
+        note:
+          type: string
+          maxLength: 1000
+          description: 'Reason or open question for the approver'
+      required:
+      - code
+      - jurisdiction
+      - kind
+      - duration
+      - legalStatus
+      - source
+    ClockDefProposalView:
+      type: object
+      description: 'A clock-definition proposal and its decision state'
+      properties:
+        proposalId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        code:
+          $ref: ../events/common.schema.json#/$defs/ClockCode
+        jurisdiction:
+          type: string
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - WAITING_PERIOD
+          - DEADLINE
+        duration:
+          type: string
+        legalStatus:
+          type: string
+        source:
+          type: string
+        warnBefore:
+          type: string
+        note:
+          type: string
+        status:
+          type: string
+          enum:
+          - PROPOSED
+          - APPROVED
+          - REJECTED
+          - SUPERSEDED
+          description: 'PROPOSED is inactive; APPROVED is the active definition; a newer approval supersedes the older one'
+        proposedBy:
+          type: string
+        proposedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decidedBy:
+          type: string
+        decidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decisionComment:
+          type: string
+      required:
+      - proposalId
+      - code
+      - jurisdiction
+      - duration
+      - legalStatus
+      - status
     ClockDefProposeResponse:
       type: object
-      description: 'cmp.ClockDef.propose result. PRD outputs: "definitions"'
+      description: 'cmp.ClockDef.propose result'
+      properties:
+        proposal:
+          $ref: '#/components/schemas/ClockDefProposalView'
+      required:
+      - proposal
       x-status: minimal
+    ClockDefDecideRequest:
+      type: object
+      description: 'cmp.ClockDef.decide request: a user other than the proposer approves or rejects the proposal'
+      properties:
+        proposalId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        comment:
+          type: string
+          maxLength: 1000
+      required:
+      - proposalId
+      - decision
+    ClockDefDecideResponse:
+      type: object
+      description: 'cmp.ClockDef.decide result'
+      properties:
+        proposal:
+          $ref: '#/components/schemas/ClockDefProposalView'
+      required:
+      - proposal
     ComplaintCreateRequest:
       type: object
       description: 'cmp.Complaint.create request: a complaint received from a complainant'

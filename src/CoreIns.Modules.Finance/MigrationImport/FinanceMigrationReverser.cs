@@ -13,11 +13,15 @@ namespace CoreIns.Modules.Finance.MigrationImport;
 /// journal (REQ-FIN-072). It is allowed only while nothing was posted against the opening balance: any other journal that touches one
 /// of its accounts after it (other than another migration opening balance) is post-migration activity and blocks the reversal.
 /// The reversal is dated like the opening balance; when that month is locked it moves to the first day of the next open month
-/// (the same rule as a late correction, <see cref="FinancePeriods.FirstOpenAsync"/>), and when no open month follows the object is
+/// (the same rule as a late correction, <see cref="FinancePeriods.FirstPostableAsync"/>: soft-closed months are skipped too), and when no open month follows the object is
 /// reported as blocked (fail closed) and nothing is posted.
 /// </summary>
 internal sealed class FinanceMigrationReverser(FinanceDbContext db, JournalReversal reversal, FinancePeriods periods, RequestContext context, ILegalEntityDirectory legalEntities) : IMigrationReverser
 {
+    public const string PeriodClosed = "The opening balance's period and every following period are closed; the reversal cannot be dated.";
+
+    public const string AlreadyReversed = "The opening balance is already reversed.";
+
     public string ModuleName => "FIN";
 
     public async Task<IReadOnlyList<ReversalOutcome>> ReverseAsync(Guid batchId, bool dryRun, CancellationToken cancellationToken)
@@ -29,6 +33,13 @@ internal sealed class FinanceMigrationReverser(FinanceDbContext db, JournalRever
         foreach (var import in imports)
         {
             var activity = await ActivityAsync(import, cancellationToken).ConfigureAwait(false);
+            if (activity == AlreadyReversed)
+            {
+                // Idempotent: a repeated reversal of the batch answers the first one and posts nothing.
+                outcomes.Add(new ReversalOutcome(FinanceImportTypes.OpeningBalance, import.JournalId, true, null, AlreadyReversed));
+                continue;
+            }
+
             if (activity is not null)
             {
                 outcomes.Add(Blocked(import, activity));
@@ -41,10 +52,10 @@ internal sealed class FinanceMigrationReverser(FinanceDbContext db, JournalRever
                 continue;
             }
 
-            var date = await periods.FirstOpenAsync(legalEntity.Value, new BusinessDate(import.AccountingDate), cancellationToken).ConfigureAwait(false);
+            var date = await periods.FirstPostableAsync(legalEntity.Value, new BusinessDate(import.AccountingDate), cancellationToken).ConfigureAwait(false);
             if (date is not { } reversalDate)
             {
-                outcomes.Add(Blocked(import, "The opening balance's period and every following period are locked; the reversal cannot be dated."));
+                outcomes.Add(Blocked(import, PeriodClosed));
                 continue;
             }
 
@@ -62,7 +73,7 @@ internal sealed class FinanceMigrationReverser(FinanceDbContext db, JournalRever
     {
         if (await db.Journals.AnyAsync(j => j.ReversesJournalId == import.JournalId, cancellationToken).ConfigureAwait(false))
         {
-            return "The opening balance is already reversed.";
+            return AlreadyReversed;
         }
 
         var opened = await db.Journals.AsNoTracking().Where(j => j.JournalId == import.JournalId).Select(j => j.PostedAt).SingleAsync(cancellationToken).ConfigureAwait(false);

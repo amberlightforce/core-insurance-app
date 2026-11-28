@@ -84,6 +84,100 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Clocks.ClockDefProposalRow", b =>
+                {
+                    b.Property<Guid>("ProposalId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposal_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecisionComment")
+                        .HasColumnType("text")
+                        .HasColumnName("decision_comment");
+
+                    b.Property<string>("Duration")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("duration");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<DateTime>("ProposedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("proposed_at");
+
+                    b.Property<string>("ProposedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("proposed_by");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("WarnBefore")
+                        .HasColumnType("text")
+                        .HasColumnName("warn_before");
+
+                    b.HasKey("ProposalId")
+                        .HasName("pk_clock_def_proposal");
+
+                    b.HasIndex("LegalEntityId", "Code", "Jurisdiction", "Status")
+                        .HasDatabaseName("ix_clock_def_proposal_lookup");
+
+                    b.ToTable("clock_def_proposal", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_clock_def_proposal_kind", "kind IN ('WAITING_PERIOD','DEADLINE')");
+
+                            t.HasCheckConstraint("ck_clock_def_proposal_status", "status IN ('PROPOSED','APPROVED','REJECTED','SUPERSEDED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Compliance.Complaints.ComplaintProcedureRow", b =>
                 {
                     b.Property<Guid>("ProcedureId")

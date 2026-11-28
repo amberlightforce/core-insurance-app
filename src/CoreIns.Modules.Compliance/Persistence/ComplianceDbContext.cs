@@ -1,3 +1,4 @@
+using CoreIns.Modules.Compliance.Clocks;
 using CoreIns.Modules.Compliance.AiRegister;
 using CoreIns.Modules.Compliance.Complaints;
 using CoreIns.Modules.Compliance.Reconciliation;
@@ -41,6 +42,7 @@ internal sealed class ComplianceDbContext(DbContextOptions<ComplianceDbContext> 
         modelBuilder.MapComplaints();
         modelBuilder.MapSubmissions();
         modelBuilder.MapFiscalReconciliation();
+        modelBuilder.MapClockDefProposals();
 
         modelBuilder.Entity<FiscalDocumentRow>(entity =>
         {

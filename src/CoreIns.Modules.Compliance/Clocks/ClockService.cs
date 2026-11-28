@@ -129,11 +129,11 @@ internal sealed class ComplianceClockService(
     private static DomainException NotFound() => new(DomainError.Of(ModuleCode.CMP, "NOT-FOUND", "The clock does not exist in your legal entity."));
 }
 
-/// <summary>The in-process contract <see cref="IComplianceClockDefService"/>: the seeded definitions.</summary>
-internal sealed class ComplianceClockDefService : IComplianceClockDefService
+/// <summary>The in-process contract <see cref="IComplianceClockDefService"/>: the seeded definitions plus the approved proposals.</summary>
+internal sealed class ComplianceClockDefService(ClockEngine engine, RequestContext context, ILegalEntityDirectory legalEntities) : IComplianceClockDefService
 {
-    public Task<ClockDefListPage> ListAsync(string? cursor = null, int? limit = null, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new ClockDefListPage { Items = [.. ClockDefinitions.All.Select(ClockReader.ToItem)], NextCursor = null, Limit = limit });
+    public async Task<ClockDefListPage> ListAsync(string? cursor = null, int? limit = null, CancellationToken cancellationToken = default) =>
+        new() { Items = [.. (await engine.AllDefinitionsAsync(ClockLookup.LegalEntity(context, legalEntities), cancellationToken).ConfigureAwait(false)).Select(ClockReader.ToItem)], NextCursor = null, Limit = limit };
 }
 
 /// <summary>One legacy running clock of <c>cmp.Clock.import</c>.</summary>

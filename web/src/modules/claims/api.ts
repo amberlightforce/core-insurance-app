@@ -9,6 +9,18 @@ import type {
   ApprovalListPage,
   ApprovalView,
   ClaimCloseRequest,
+  ClaimMergeRequest,
+  ClaimMergeResponse,
+  ClaimReopenRequest,
+  ClaimReopenResponse,
+  CoverageDecideRequest,
+  CoverageDecideResponse,
+  ExposureCloseRequest,
+  ExposureCloseResponse,
+  ExposureReopenRequest,
+  ExposureReopenResponse,
+  FnolSaveDraftRequest,
+  FnolSaveDraftResponse,
   ClaimCloseResponse,
   ClaimGetResponse,
   ClaimPaymentView,
@@ -310,5 +322,67 @@ export function useCloseClaim(claimId: string) {
     onError: (error) => {
       refreshOnStale(error, refresh);
     },
+  });
+}
+
+/** One command mutation on a claim: reloads the claim after success and after a stale write. */
+function useClaimCommand<TRequest, TResponse>(
+  claimId: string,
+  call: (request: TRequest, key: string) => Promise<TResponse>,
+) {
+  const refresh = useRefreshClaim(claimId);
+  return useMutation({
+    mutationFn: ({ request, key }: { request: TRequest; key: string }) => call(request, key),
+    onSuccess: () => refresh(),
+    onError: (error) => {
+      refreshOnStale(error, refresh);
+    },
+  });
+}
+
+const post = <TResponse>(path: string, body: unknown, idempotencyKey: string) =>
+  apiRequest<TResponse>(`${clm}/${path}`, { method: 'POST', body, idempotencyKey });
+
+/** clm.Exposure.close. `expectedRecordVersion` is the claim's version (the claim row is locked). */
+export function useCloseExposure(claimId: string) {
+  return useClaimCommand<ExposureCloseRequest, ExposureCloseResponse>(claimId, (r, k) =>
+    post('exposures/close', r, k),
+  );
+}
+
+/** clm.Exposure.reopen (reason code mandatory). */
+export function useReopenExposure(claimId: string) {
+  return useClaimCommand<ExposureReopenRequest, ExposureReopenResponse>(claimId, (r, k) =>
+    post('exposures/reopen', r, k),
+  );
+}
+
+/** clm.Claim.reopen (authority CLM.REOPEN, reason code mandatory). */
+export function useReopenClaim(claimId: string) {
+  return useClaimCommand<ClaimReopenRequest, ClaimReopenResponse>(claimId, (r, k) =>
+    post('claims/reopen', r, k),
+  );
+}
+
+/** clm.Claim.merge: the duplicate closes with outcome DUPLICATE; refused while it carries money. */
+export function useMergeClaim(claimId: string) {
+  return useClaimCommand<ClaimMergeRequest, ClaimMergeResponse>(claimId, (r, k) =>
+    post('claims/merge', r, k),
+  );
+}
+
+/** clm.Coverage.decide: COVERED, DENIED or RESERVATION_OF_RIGHTS with a reason code. */
+export function useDecideCoverage(claimId: string) {
+  return useClaimCommand<CoverageDecideRequest, CoverageDecideResponse>(claimId, (r, k) =>
+    post('coverage/decide', r, k),
+  );
+}
+
+/** clm.Fnol.saveDraft: stores the encrypted draft (no claim number). Each autosave is its own action, so its own key. */
+export function saveFnolDraft(request: FnolSaveDraftRequest) {
+  return apiRequest<FnolSaveDraftResponse>(`${clm}/fnol/save-draft`, {
+    method: 'POST',
+    body: request,
+    idempotencyKey: crypto.randomUUID(),
   });
 }

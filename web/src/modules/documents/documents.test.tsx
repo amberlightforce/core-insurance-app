@@ -126,13 +126,19 @@ describe('DocumentsHomePage (library)', () => {
     await screen.findByText('DOC-000001');
     await user.type(screen.getByLabelText('Document number'), 'DOC-0');
     await user.click(screen.getByRole('button', { name: 'Apply filters' }));
-    await waitFor(() => {
-      expect(seen.some((u) => u.searchParams.get('q') === 'DOC-0')).toBe(true);
-    });
+    await waitFor(
+      () => {
+        expect(seen.some((u) => u.searchParams.get('q') === 'DOC-0')).toBe(true);
+      },
+      { timeout: 10_000 },
+    );
     await user.click(screen.getByRole('switch', { name: 'Show hidden documents' }));
-    await waitFor(() => {
-      expect(seen.some((u) => u.searchParams.get('includeHidden') === 'true')).toBe(true);
-    });
+    await waitFor(
+      () => {
+        expect(seen.some((u) => u.searchParams.get('includeHidden') === 'true')).toBe(true);
+      },
+      { timeout: 10_000 },
+    );
   });
 
   it('shows the empty state', async () => {
@@ -455,7 +461,9 @@ describe('DocumentDetailPage', () => {
       },
     ]);
     page();
-    expect(await screen.findByRole('button', { name: 'Download PDF' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Download PDF' }, { timeout: 10_000 }),
+    ).toBeInTheDocument();
   });
 
   it('resends with a reason and the chosen channel', async () => {

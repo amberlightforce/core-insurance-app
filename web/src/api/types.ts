@@ -83,12 +83,25 @@ export type ClaimView = Clm['schemas']['ClaimView'];
 export type ClaimGetResponse = Clm['schemas']['ClaimGetResponse'];
 export type ClaimSearchCriteria = Clm['schemas']['ClaimSearchCriteria'];
 export type ClaimSearchPage = Clm['schemas']['ClaimSearchPage'];
+export type ClaimSearchItem = Clm['schemas']['ClaimSearchItem'];
 export type ClaimCloseRequest = Clm['schemas']['ClaimCloseRequest'];
 export type ClaimCloseResponse = Clm['schemas']['ClaimCloseResponse'];
 export type ExposureView = Clm['schemas']['ExposureView'];
 export type ExposureKind = Clm['schemas']['ExposureKind'];
 export type ExposureCreateRequest = Clm['schemas']['ExposureCreateRequest'];
 export type ExposureCreateResponse = Clm['schemas']['ExposureCreateResponse'];
+export type ExposureCloseRequest = Clm['schemas']['ExposureCloseRequest'];
+export type ExposureCloseResponse = Clm['schemas']['ExposureCloseResponse'];
+export type ExposureReopenRequest = Clm['schemas']['ExposureReopenRequest'];
+export type ExposureReopenResponse = Clm['schemas']['ExposureReopenResponse'];
+export type ClaimReopenRequest = Clm['schemas']['ClaimReopenRequest'];
+export type ClaimReopenResponse = Clm['schemas']['ClaimReopenResponse'];
+export type ClaimMergeRequest = Clm['schemas']['ClaimMergeRequest'];
+export type ClaimMergeResponse = Clm['schemas']['ClaimMergeResponse'];
+export type CoverageDecideRequest = Clm['schemas']['CoverageDecideRequest'];
+export type CoverageDecideResponse = Clm['schemas']['CoverageDecideResponse'];
+export type FnolSaveDraftRequest = Clm['schemas']['FnolSaveDraftRequest'];
+export type FnolSaveDraftResponse = Clm['schemas']['FnolSaveDraftResponse'];
 
 // Approvals (plt.yaml)
 export type ApprovalView = Plt['schemas']['ApprovalView'];
