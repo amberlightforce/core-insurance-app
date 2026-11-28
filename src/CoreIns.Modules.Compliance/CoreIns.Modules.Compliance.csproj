@@ -23,6 +23,8 @@
     <ProjectReference Include="..\CoreIns.Modules.Market.Contracts\CoreIns.Modules.Market.Contracts.csproj" />
     <!-- Migration SPI (IMigrationImporter): contracts only. -->
     <ProjectReference Include="..\CoreIns.Modules.Migration.Contracts\CoreIns.Modules.Migration.Contracts.csproj" />
+    <!-- IWorkActivityService (wrk.Activity.create, BO-CMP-04): contracts only. -->
+    <ProjectReference Include="..\CoreIns.Modules.Work.Contracts\CoreIns.Modules.Work.Contracts.csproj" />
     <ProjectReference Include="..\CoreIns.Platform\CoreIns.Platform.csproj" />
     <ProjectReference Include="..\CoreIns.SharedKernel\CoreIns.SharedKernel.csproj" />
   </ItemGroup>

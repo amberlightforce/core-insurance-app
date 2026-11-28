@@ -2734,10 +2734,17 @@ export interface components {
             product: components["schemas"]["Code"];
             lineOfBusiness: components["schemas"]["Code"];
             coverages: components["schemas"]["Code"][];
-            /** @description Risk locations (postcode / hazard-zone keys via Geocoder); shape typed by W3-UW (D-API-13) */
-            riskLocations: components["schemas"]["Unspecified"][];
+            /** @description Risk locations (postcode / hazard-zone keys); typed by BO-UW-09 (D-API-13) */
+            riskLocations: components["schemas"]["HoldRiskLocation"][];
             transactionDate: components["schemas"]["LocalDate"];
             effectiveDate: components["schemas"]["LocalDate"];
+        };
+        /** @description One risk location of the quote; give a postcode, a hazard-zone key or both. */
+        HoldRiskLocation: {
+            /** @description Postcode of the risk (garaging postcode for motor); with an asterisk at the end it is a prefix */
+            postcode?: string;
+            /** @description Hazard-zone key (flood, quake, fire) as the geocoder returns it */
+            hazardZone?: components["schemas"]["Code"];
         };
         /** @description Typed from REQ-UW-007. PRD outputs: "holds, issue type" */
         PolicyHoldCheckResponse: {
@@ -2749,77 +2756,127 @@ export interface components {
             /** @description Issue type to raise, e.g. UW_POLICY_HOLD */
             issueType?: components["schemas"]["Code"];
         };
-        /** @description uw.PolicyHold.create request. PRD inputs: "per operation" */
-        PolicyHoldCreateRequest: Record<string, never>;
+        /** @description One scope value of a hold. Within one dimension any value matches; across dimensions all must match. */
+        HoldScopeEntry: {
+            /**
+             * @description What the value is. A POSTCODE ending in an asterisk is a prefix.
+             * @enum {string}
+             */
+            dimension: "POSTCODE" | "HAZARD_ZONE" | "PRODUCT" | "LINE_OF_BUSINESS" | "COVERAGE";
+            value: string;
+        };
+        /** @description uw.PolicyHold.create request (BO-UW-09): a hold on new business, created as a Draft. */
+        PolicyHoldCreateRequest: {
+            /** @description Business code of the hold, unique per legal entity */
+            holdCode: components["schemas"]["Code"];
+            /** @description Why the hold exists */
+            description: string;
+            /** @description First effective date the hold applies to */
+            effectiveFrom: components["schemas"]["LocalDate"];
+            /** @description Last effective date the hold applies to (open ended when absent) */
+            effectiveTo?: components["schemas"]["LocalDate"];
+            /** @description Job types the hold blocks (all when empty), e.g. NEW_BUSINESS */
+            jobTypes?: components["schemas"]["Code"][];
+            /** @description What the hold covers */
+            scopes: components["schemas"]["HoldScopeEntry"][];
+        };
         /** @description uw.PolicyHold.create result. PRD outputs: "hold / impact counts" */
         PolicyHoldCreateResponse: {
-            /** @description PRD: "hold" */
+            /** @description The hold (id, holdCode, status, scopes, recordVersion) */
             hold?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact counts" */
+            /** @description In-force policies the hold would touch (inForcePolicies, byProduct) */
             impactCounts?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.PolicyHold.update request. PRD inputs: "per operation" */
-        PolicyHoldUpdateRequest: Record<string, never>;
+        /** @description uw.PolicyHold.update request (BO-UW-09): change a Draft hold. Scopes and jobTypes replace the stored lists when given. */
+        PolicyHoldUpdateRequest: {
+            /** @description Version the caller read; a different current version is a 409 */
+            recordVersion?: number;
+            description?: string;
+            effectiveFrom?: components["schemas"]["LocalDate"];
+            effectiveTo?: components["schemas"]["LocalDate"];
+            jobTypes?: components["schemas"]["Code"][];
+            scopes?: components["schemas"]["HoldScopeEntry"][];
+        };
         /** @description uw.PolicyHold.update result. PRD outputs: "hold / impact counts" */
         PolicyHoldUpdateResponse: {
-            /** @description PRD: "hold" */
+            /** @description The hold */
             hold?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact counts" */
+            /** @description In-force policies the hold would touch */
             impactCounts?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.PolicyHold.copy request. PRD inputs: "per operation" */
-        PolicyHoldCopyRequest: Record<string, never>;
+        /** @description uw.PolicyHold.copy request (BO-UW-09): a new Draft hold with the scopes of an existing one. */
+        PolicyHoldCopyRequest: {
+            /** @description Hold to copy */
+            holdId: components["schemas"]["Uuid"];
+            /** @description Code of the copy */
+            holdCode: components["schemas"]["Code"];
+        };
         /** @description uw.PolicyHold.copy result. PRD outputs: "hold / impact counts" */
         PolicyHoldCopyResponse: {
-            /** @description PRD: "hold" */
+            /** @description The new Draft hold */
             hold?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact counts" */
+            /** @description In-force policies the hold would touch */
             impactCounts?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.PolicyHold.activate request. PRD inputs: "per operation" */
-        PolicyHoldActivateRequest: Record<string, never>;
+        /** @description uw.PolicyHold.activate request (BO-UW-09): a Draft hold starts to apply. */
+        PolicyHoldActivateRequest: {
+            holdId: components["schemas"]["Uuid"];
+            recordVersion?: number;
+        };
         /** @description uw.PolicyHold.activate result. PRD outputs: "hold / impact counts" */
         PolicyHoldActivateResponse: {
-            /** @description PRD: "hold" */
+            /** @description The Active hold */
             hold?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact counts" */
+            /** @description In-force policies the hold touches */
             impactCounts?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.PolicyHold.release request. PRD inputs: "per operation" */
-        PolicyHoldReleaseRequest: Record<string, never>;
+        /** @description uw.PolicyHold.release request (BO-UW-09): an Active hold stops applying. */
+        PolicyHoldReleaseRequest: {
+            holdId: components["schemas"]["Uuid"];
+            reason: string;
+        };
         /** @description uw.PolicyHold.release result. PRD outputs: "hold / impact counts" */
         PolicyHoldReleaseResponse: {
-            /** @description PRD: "hold" */
+            /** @description The Released hold */
             hold?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact counts" */
+            /** @description In-force policies the hold touched */
             impactCounts?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.PolicyHold.impact request. PRD inputs: "per operation" */
-        PolicyHoldImpactRequest: Record<string, never>;
+        /** @description uw.PolicyHold.impact request (BO-UW-09): how many in-force policies a hold touches. */
+        PolicyHoldImpactRequest: {
+            holdId: components["schemas"]["Uuid"];
+        };
         /** @description uw.PolicyHold.impact result. PRD outputs: "hold / impact counts" */
         PolicyHoldImpactResponse: {
-            /** @description PRD: "hold" */
+            /** @description The hold */
             hold?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact counts" */
+            /** @description inForcePolicies, byProduct and the asOf instant */
             impactCounts?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.Accumulation.check request. PRD inputs: "job ref, peril" */
+        /** @description uw.Accumulation.check request (BO-UW-09): the exposure in force in the zone of a risk, against the configured capacity. */
         AccumulationCheckRequest: {
-            /** @description PRD: "job ref" */
-            jobRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "peril" */
-            peril?: components["schemas"]["Unspecified"];
+            /** @description Job asking (optional) */
+            jobRef?: components["schemas"]["Uuid"];
+            /** @description Peril whose capacity applies, e.g. FLOOD */
+            peril: components["schemas"]["Code"];
+            /** @description The zone to measure */
+            zone: components["schemas"]["HoldRiskLocation"];
+            /** @description Restrict the exposure to one product (optional) */
+            product?: components["schemas"]["Code"];
         };
         /** @description uw.Accumulation.check result. PRD outputs: "band, exposure, capacity, data as of" */
         AccumulationCheckResponse: {
-            /** @description PRD: "band" */
-            band?: components["schemas"]["Unspecified"];
-            /** @description PRD: "exposure" */
+            /**
+             * @description GREEN below 80 percent of capacity, AMBER below capacity, RED at or above it
+             * @enum {string}
+             */
+            band: "GREEN" | "AMBER" | "RED";
+            /** @description In-force policies in the zone (policyCount) */
             exposure?: components["schemas"]["Unspecified"];
-            /** @description PRD: "capacity" */
+            /** @description Configured capacity for the peril (policyCount) */
             capacity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data as of" */
-            dataAs?: components["schemas"]["Unspecified"];
+            /** @description When the exposure was counted */
+            dataAs?: components["schemas"]["Instant"];
         };
         /** @description uw.ExternalReport.order request. PRD inputs: "type, subject, provider, consent ref" */
         ExternalReportOrderRequest: {

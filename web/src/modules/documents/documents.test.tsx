@@ -6,6 +6,7 @@ import { expectNoA11yViolations } from '../../test/axe';
 import { mockApi, problem, renderScreen } from '../../test/mockApi';
 import { DocumentDetailPage } from './DocumentDetailPage';
 import { DocumentsHomePage } from './DocumentsHomePage';
+import { DocumentsTab } from './DocumentsTab';
 import { SubjectDocumentsPage } from './SubjectDocumentsPage';
 import type { DocumentView } from './api';
 
@@ -306,6 +307,16 @@ describe('DocumentDetailPage', () => {
         },
       }),
     },
+    {
+      method: 'GET',
+      path: '/api/doc/v1/archives/list-for-object',
+      respond: () => ({ body: { items: [], nextCursor: null } }),
+    },
+    {
+      method: 'GET',
+      path: '/api/plt/v1/approval',
+      respond: () => ({ body: { items: [], nextCursor: null } }),
+    },
   ];
 
   it('shows the record, deliveries and provider evidence', async () => {
@@ -341,6 +352,110 @@ describe('DocumentDetailPage', () => {
     expect(call?.body).toEqual({ documentId: id, reason: 'Lost in post' });
     expect(call?.headers.get('Idempotency-Key')).toBeTruthy();
     expect(await screen.findByRole('status', { name: 'Reprint requested' })).toBeInTheDocument();
+  });
+
+  const requestId = '8a6c8a52-1111-4222-8333-444455556666';
+  const pendingRequest = {
+    request: {
+      requestId,
+      type: 'DOC.STATUTORY_REPRINT',
+      objectRef: { module: 'DOC', type: 'Document', id },
+      status: 'PendingApproval',
+      reason: 'Lost in post',
+      requestedAt: '2026-10-09T09:00:00Z',
+    },
+  };
+
+  it('shows the pending approval state when a statutory reprint waits for a checker', async () => {
+    const api = mockApi([
+      ...routes(),
+      {
+        method: 'POST',
+        path: '/api/doc/v1/documents/reprint',
+        respond: () => ({
+          body: { link: { status: 'PENDING_APPROVAL', approvalRequestId: requestId } },
+        }),
+      },
+    ]);
+    const { user } = page();
+    await user.type(await screen.findByLabelText(/Reason/), 'Lost in post');
+    await user.click(screen.getByRole('button', { name: 'Request reprint' }));
+    expect(
+      await screen.findByRole('status', { name: 'Waiting for a second person' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(requestId)).toBeInTheDocument();
+    expect(screen.queryByText('Reprint requested')).not.toBeInTheDocument();
+    expect(api.callsTo('POST', '/api/doc/v1/documents/reprint')).toHaveLength(1);
+  });
+
+  it('lets a checker approve a waiting statutory reprint with a comment', async () => {
+    const api = mockApi([
+      ...routes().filter((r) => r.path !== '/api/plt/v1/approval'),
+      {
+        method: 'GET',
+        path: '/api/plt/v1/approval',
+        respond: () => ({ body: { items: [pendingRequest], nextCursor: null } }),
+      },
+      {
+        method: 'POST',
+        path: '/api/doc/v1/documents/decide-reprint',
+        respond: () => ({ body: { status: 'APPROVED', documentId: id, deliveryId: 'd2' } }),
+      },
+    ]);
+    const { user } = page();
+    expect(
+      await screen.findByText('A reprint of this notice waits for your decision'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Approve reprint' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.type(within(dialog).getByLabelText(/Comment/), 'Checked with the customer');
+    await user.click(within(dialog).getByRole('button', { name: 'Approve reprint' }));
+    await waitFor(() => {
+      expect(api.callsTo('POST', '/api/doc/v1/documents/decide-reprint')).toHaveLength(1);
+    });
+    const call = api.callsTo('POST', '/api/doc/v1/documents/decide-reprint')[0];
+    expect(call?.body).toEqual({
+      approvalRequestId: requestId,
+      decision: 'APPROVE',
+      comment: 'Checked with the customer',
+    });
+    expect(await screen.findByRole('status', { name: 'Reprint approved' })).toBeInTheDocument();
+  });
+
+  it('does not offer the decision to a user without the decide role', async () => {
+    session.roles = ['Claims.Handler'];
+    const api = mockApi(routes());
+    page();
+    await screen.findByRole('button', { name: 'Request reprint' });
+    expect(api.callsTo('GET', '/api/plt/v1/approval')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Approve reprint' })).not.toBeInTheDocument();
+  });
+
+  it('offers a PDF download when a PDF rendition exists', async () => {
+    mockApi([
+      ...routes().filter((r) => r.path !== '/api/doc/v1/archives/list-for-object'),
+      {
+        method: 'GET',
+        path: '/api/doc/v1/archives/list-for-object',
+        respond: () => ({
+          body: {
+            items: [
+              {
+                archiveId: 'aa6c8a52-1111-4222-8333-444455556666',
+                hash: 'h',
+                documentId: id,
+                contentType: 'application/pdf',
+                parentArchiveId: doc.archiveId,
+                renditionKind: 'PDF',
+                createdAt: '2026-10-07T09:00:00Z',
+              },
+            ],
+          },
+        }),
+      },
+    ]);
+    page();
+    expect(await screen.findByRole('button', { name: 'Download PDF' })).toBeInTheDocument();
   });
 
   it('resends with a reason and the chosen channel', async () => {
@@ -422,5 +537,42 @@ describe('DocumentDetailPage', () => {
     page();
     expect(await screen.findByText('This document was replaced')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Withdraw' })).toBeDisabled();
+  });
+});
+
+describe('DocumentsTab', () => {
+  const route = (respond: () => { body?: unknown; status?: number }) => ({
+    method: 'GET',
+    path: '/api/doc/v1/documents/list-for-object',
+    respond,
+  });
+  const tab = () =>
+    renderScreen(<DocumentsTab subjectModule="CLM" subjectType="Claim" subjectId="CLM0000001" />, {
+      path: '/',
+      url: '/',
+    });
+
+  it('lists the documents of the subject and opens one', async () => {
+    const api = mockApi([route(() => ({ body: { items: [doc], nextCursor: null } }))]);
+    const { user } = tab();
+    expect(await screen.findByText('DOC-000001')).toBeInTheDocument();
+    expect(
+      api
+        .callsTo('GET', '/api/doc/v1/documents/list-for-object')[0]
+        ?.url.searchParams.get('objectRef'),
+    ).toBe('CLM/Claim/CLM0000001');
+    await user.click(screen.getByText('DOC-000001'));
+  });
+
+  it('shows the empty state', async () => {
+    mockApi([route(() => ({ body: { items: [], nextCursor: null } }))]);
+    tab();
+    expect(await screen.findByText('No documents')).toBeInTheDocument();
+  });
+
+  it('shows the problem with a retry when the read fails', async () => {
+    mockApi([route(() => problem(500, 'DOC-ERR-INTERNAL', 'Server error'))]);
+    tab();
+    expect(await screen.findByRole('button', { name: /retry|try again/i })).toBeInTheDocument();
   });
 });

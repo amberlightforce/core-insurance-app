@@ -45,6 +45,7 @@ import { ClaimHistory, ClaimMoney } from './ClaimMoney';
 import { ClaimStatusPill } from './ClaimStatusPill';
 import { closeGuardFindings } from './closeGuard';
 import { closeOutcomes, exposureDuplicateReasons } from './codes';
+import { DocumentsTab } from '../documents/DocumentsTab';
 import { FinancialsTab } from './FinancialsTab';
 import { FsCasePanel, useFsHeaderFact } from './fs';
 import { LiabilityFactsEditor } from './recoveries/LiabilityFactsEditor';
@@ -309,6 +310,7 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
       { id: 'overview', label: t('view.tabs.overview') },
       { id: 'financials', label: t('view.tabs.financials') },
       { id: 'recoveries', label: t('recovery.tab') },
+      { id: 'documents', label: t('view.tabs.documents') },
     ],
     [t],
   );
@@ -399,6 +401,8 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
             <FinancialsTab claim={claim} />
           ) : item.id === 'recoveries' ? (
             <RecoveriesTab claim={claim} />
+          ) : item.id === 'documents' ? (
+            <DocumentsTab subjectModule="CLM" subjectType="Claim" subjectId={summary.claimId} />
           ) : (
             <div className={styles.split}>
               <div className={styles.stack}>

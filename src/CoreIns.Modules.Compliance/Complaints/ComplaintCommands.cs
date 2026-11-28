@@ -167,7 +167,7 @@ internal sealed class CloseComplaintHandler(ComplaintEngine engine) : ICommandHa
 }
 
 /// <summary>Read side: <c>cmp.Complaint.get</c> and <c>cmp.Complaint.query</c>.</summary>
-internal sealed class ComplaintReader(ComplianceDbContext db, ComplaintEngine engine, RequestContext context, ILegalEntityDirectory legalEntities)
+internal sealed class ComplaintReader(ComplianceDbContext db, ComplaintEngine engine, ClockEngine clocks, RequestContext context, ILegalEntityDirectory legalEntities)
 {
     public Task<ComplaintCase?> GetAsync(Guid id, CancellationToken ct) => engine.FindAsync(id, ct);
 
@@ -193,24 +193,47 @@ internal sealed class ComplaintReader(ComplianceDbContext db, ComplaintEngine en
     }
 
     /// <summary>
-    /// The published complaint-handling procedure (REQ-CMP-141). TODO(hardening): the text is a stand-in until the entity publishes
-    /// its own (versioned, per legal entity); the 50-day period is the secondary-source value of the reply clock.
+    /// The published complaint-handling procedure of the caller's legal entity (REQ-CMP-141): one published row per entity and
+    /// language. An entity without a row gets the stand-in text seeded on first read. TODO(hardening): the stand-in text is not
+    /// legal wording; each entity must publish its own (no publish operation exists yet).
     /// </summary>
-    public static ComplaintProcedureTextResponse ProcedureText(string? language)
+    public async Task<ComplaintProcedureTextResponse> ProcedureTextAsync(string? language, CancellationToken ct)
     {
         var greek = string.Equals(language, "el", StringComparison.OrdinalIgnoreCase) || (language?.StartsWith("el-", StringComparison.OrdinalIgnoreCase) ?? false);
-        return greek
-            ? new ComplaintProcedureTextResponse
+        var code = greek ? "el" : "en";
+        var legalEntity = ClockLookup.LegalEntity(context, legalEntities);
+        var row = await db.Set<ComplaintProcedureRow>().AsNoTracking()
+            .SingleOrDefaultAsync(r => r.LegalEntityId == legalEntity && r.Language == code && r.Published, ct).ConfigureAwait(false);
+        if (row is null)
+        {
+            row = new ComplaintProcedureRow
             {
-                Language = "el",
+                ProcedureId = Guid.CreateVersion7(),
+                LegalEntityId = legalEntity,
+                Language = code,
                 Version = "0.1",
-                Text = "Διαδικασία διαχείρισης παραπόνων: το παράπονο καταγράφεται, επιβεβαιώνεται η παραλαβή του, διερευνάται και απαντάται εγγράφως και αιτιολογημένα εντός 50 ημερολογιακών ημερών. Αν δεν συμφωνείτε με την απάντηση, μπορείτε να προσφύγετε σε φορέα εξωδικαστικής επίλυσης διαφορών.",
-            }
-            : new ComplaintProcedureTextResponse
-            {
-                Language = "en",
-                Version = "0.1",
-                Text = "Complaint-handling procedure: your complaint is recorded, its receipt acknowledged, investigated, and answered in writing with reasons within 50 calendar days. If you disagree with the reply you may refer the matter to an alternative dispute resolution body.",
+                Text = greek ? GreekStandIn : EnglishStandIn,
+                PublishedAt = clocks.Now,
+                Published = true,
             };
+            db.Add(row);
+            try
+            {
+                await db.SaveChangesAsync(ct).ConfigureAwait(false);
+            }
+            catch (DbUpdateException)
+            {
+                // a concurrent first read seeded it: read that one
+                db.Entry(row).State = EntityState.Detached;
+                row = await db.Set<ComplaintProcedureRow>().AsNoTracking()
+                    .SingleAsync(r => r.LegalEntityId == legalEntity && r.Language == code && r.Published, ct).ConfigureAwait(false);
+            }
+        }
+
+        return new ComplaintProcedureTextResponse { Language = row.Language, Version = row.Version, Text = row.Text };
     }
+
+    private const string GreekStandIn = "Διαδικασία διαχείρισης παραπόνων: το παράπονο καταγράφεται, επιβεβαιώνεται η παραλαβή του, διερευνάται και απαντάται εγγράφως και αιτιολογημένα εντός 50 ημερολογιακών ημερών. Αν δεν συμφωνείτε με την απάντηση, μπορείτε να προσφύγετε σε φορέα εξωδικαστικής επίλυσης διαφορών.";
+
+    private const string EnglishStandIn = "Complaint-handling procedure: your complaint is recorded, its receipt acknowledged, investigated, and answered in writing with reasons within 50 calendar days. If you disagree with the reply you may refer the matter to an alternative dispute resolution body.";
 }
