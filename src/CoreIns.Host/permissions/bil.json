@@ -35,6 +35,7 @@
         "bil.Mandate.amend": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Mandate.cancel": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Mandate.get": [ "Staff.Billing", "Staff.BillingManager", "Platform.Admin" ],
+        "bil.Mandate.list": [ "Staff.Billing", "Staff.BillingManager", "Platform.Admin" ],
         // BO-BIL-07: receipt list for billing staff; unallocate/reallocate need BIL.ALLOCATION_REVERSE authority over the amount (checked again by the handler).
         "bil.Receipt.list": [ "Staff.Billing", "Staff.BillingManager", "Platform.Admin" ],
         "bil.Allocation.unallocate": [ "Staff.Billing", "Staff.BillingManager" ],

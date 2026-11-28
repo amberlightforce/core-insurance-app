@@ -1871,6 +1871,80 @@ paths:
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/bil/v1/mandates:
+    get:
+      operationId: bil.Mandate.list
+      summary: SEPA mandates (list)
+      description: |-
+        SEPA mandates (list)
+
+        Added by BO-BIL-20 so the mandates screen reads the mandate table (native and migrated mandates) instead of migrated-records.
+        PRD inputs: account, status, reference prefix
+        PRD outputs: mandates (masked IBAN only)
+      tags:
+      - Mandate
+      x-requirement:
+      - REQ-BIL-106..REQ-BIL-108
+      x-wave: W5
+      x-work-packages:
+      - W5-BIL-03
+      x-status: full
+      x-maturity: pre-release
+      x-typed: REQ-BIL-106..REQ-BIL-108
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-permission: bil.Mandate.list
+      x-bounded: cursor page of the mandates of the legal entity, newest first
+      x-error-codes: []
+      x-source:
+      - PRD-06 §9.1 l.1792
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: billingAccountId
+        in: query
+        required: false
+        description: Only the mandates of this billing account
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        description: Only mandates in this status
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - ACTIVE
+          - CANCELLED
+      - name: search
+        in: query
+        required: false
+        description: Prefix of the mandate reference
+        schema:
+          type: string
+          maxLength: 64
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MandateListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
     post:
       operationId: bil.Mandate.create
       summary: SEPA mandates
@@ -7833,6 +7907,16 @@ components:
           - NOT_AVAILABLE
       required:
       - instrument
+    MandateListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/MandateView'
+      description: Page of bil.Mandate.list results (cursor pagination, contract §3.5.5)
     PaymentInstrumentListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -8125,6 +8209,10 @@ components:
         signatureEvidenceId:
           type: string
           description: Reference of the consent evidence captured at signing
+        firstUsedAt:
+          type: string
+          format: date-time
+          description: When the mandate was first used in a collection (set by BO-BIL-06b; absent until then). Added by BO-BIL-20.
         amendmentCount:
           type: integer
         origin:

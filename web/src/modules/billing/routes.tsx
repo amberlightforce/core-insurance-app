@@ -81,6 +81,18 @@ const routes: RouteObject[] = [
           Component: (await import('../billing/ops/MandatesPage')).MandatesPage,
         }),
       },
+      {
+        path: 'new',
+        lazy: async () => ({
+          Component: (await import('../billing/ops/NewMandatePage')).NewMandatePage,
+        }),
+      },
+      {
+        path: ':mandateId',
+        lazy: async () => ({
+          Component: (await import('../billing/ops/MandateDetailPage')).MandateDetailPage,
+        }),
+      },
     ],
   },
   {
