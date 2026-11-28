@@ -88,6 +88,31 @@
       "WITHDRAWN": "Withdrawn",
       "DUPLICATE": "Duplicate",
       "NO_PAYMENT": "No payment"
+    },
+    "reopenReason": {
+      "NEW_INFORMATION": "New information",
+      "CLOSED_IN_ERROR": "Closed in error",
+      "ADDITIONAL_DAMAGE": "Additional damage",
+      "APPEAL": "Appeal"
+    },
+    "mergeReason": {
+      "SAME_LOSS": "Same loss",
+      "DUPLICATE_NOTIFICATION": "Duplicate notification"
+    },
+    "coverageOutcome": {
+      "COVERED": "Covered",
+      "DENIED": "Denied",
+      "RESERVATION_OF_RIGHTS": "Reservation of rights"
+    },
+    "coverageReason": {
+      "POLICY_IN_FORCE": "Policy in force",
+      "COVERAGE_CONFIRMED": "Cover confirmed",
+      "EXCLUSION_APPLIES": "Exclusion applies",
+      "POLICY_NOT_IN_FORCE": "Policy not in force",
+      "LATE_NOTICE": "Late notice",
+      "NON_DISCLOSURE": "Non-disclosure",
+      "INVESTIGATION_PENDING": "Investigation pending",
+      "COVERAGE_DOUBT": "Doubt about cover"
     }
   },
   "fnol": {
@@ -168,6 +193,11 @@
       "linkTo": "Link to claim",
       "reason": "Reason",
       "reasonIllustrative": "Illustrative code list."
+    },
+    "draft": {
+      "saving": "Saving draft…",
+      "saved": "Draft saved at {time}",
+      "failed": "The draft could not be saved; your entries are still here."
     }
   },
   "view": {
@@ -365,5 +395,83 @@
     },
     "notPending": "The request is no longer waiting for a decision",
     "notPendingBody": "It has already been decided or replaced by a newer request."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "reopenClaim": "Reopen claim",
+    "merge": "Merge duplicate"
+  },
+  "exposureActions": {
+    "title": "Exposure actions",
+    "meta": "Close, reopen or decide coverage per exposure",
+    "close": "Close",
+    "reopen": "Reopen",
+    "coverage": "Coverage decision",
+    "closeNamed": "Close exposure {number}",
+    "reopenNamed": "Reopen exposure {number}",
+    "coverageNamed": "Coverage decision for exposure {number}",
+    "closeSubmit": "Close exposure",
+    "closeTitle": "Close exposure",
+    "closeLead": "Close exposure {number}. It cannot close while it has an open reserve, a pending payment or a statutory clock still running.",
+    "closeFailed": "The exposure was not closed",
+    "closed": "Exposure {number} closed"
+  },
+  "reopen": {
+    "reason": "Reason",
+    "errors": {
+      "reason": "Choose a reason."
+    },
+    "claim": {
+      "title": "Reopen claim",
+      "lead": "A closed claim goes back to handling with its reserve view restored. This needs the reopen authority.",
+      "submit": "Reopen claim",
+      "failed": "The claim was not reopened",
+      "done": "The claim was reopened"
+    },
+    "exposure": {
+      "title": "Reopen exposure",
+      "lead": "Reopen exposure {number} with a reason. Its statutory clocks resume.",
+      "submit": "Reopen exposure",
+      "failed": "The exposure was not reopened",
+      "done": "The exposure was reopened"
+    }
+  },
+  "merge": {
+    "title": "Merge duplicate claim",
+    "lead": "Merge a duplicate into claim {number}. The duplicate closes with outcome Duplicate and keeps its own number. It cannot merge while it has payments, reserves or recoveries.",
+    "number": "Duplicate claim number",
+    "numberHelp": "Look the claim up before merging.",
+    "find": "Find",
+    "notFound": "No other claim has this number.",
+    "searchFailed": "The search failed",
+    "picked": "Duplicate: claim {number} on policy {policy}.",
+    "reason": "Reason",
+    "submit": "Merge claim",
+    "failed": "The claims were not merged",
+    "done": "Claim {number} merged as duplicate",
+    "errors": {
+      "pick": "Find the duplicate claim first.",
+      "reason": "Choose a reason."
+    }
+  },
+  "coverageDecision": {
+    "title": "Coverage decision",
+    "lead": "Decide cover for exposure {number}. A denial blocks new payments; a reservation of rights puts the claim under investigation.",
+    "outcome": "Decision",
+    "reason": "Reason",
+    "comment": "Comment",
+    "commentHelp": "Optional; kept on the claim file, never in events.",
+    "submit": "Record decision",
+    "failed": "The decision was not recorded",
+    "done": "Coverage decision recorded for {number}",
+    "effect": {
+      "COVERED": "Cover is confirmed.",
+      "DENIED": "New payments on this claim are blocked.",
+      "RESERVATION_OF_RIGHTS": "The claim moves under investigation."
+    },
+    "errors": {
+      "outcome": "Choose a decision.",
+      "reason": "Choose a reason."
+    }
   }
 }

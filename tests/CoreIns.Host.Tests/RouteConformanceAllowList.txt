@@ -246,12 +246,6 @@ CONTRACT_NOT_SERVED POST /api/fin/v1/gl-extracts/generate
 CONTRACT_NOT_SERVED POST /api/fin/v1/gl-extracts/replay
 CONTRACT_NOT_SERVED POST /api/fin/v1/group-pack/export
 CONTRACT_NOT_SERVED POST /api/fin/v1/ifrs17-groups/correct-assignment
-CONTRACT_NOT_SERVED POST /api/fin/v1/import/convert-currency
-CONTRACT_NOT_SERVED POST /api/fin/v1/import/earning-baseline
-CONTRACT_NOT_SERVED POST /api/fin/v1/import/ifrs17-groups
-CONTRACT_NOT_SERVED POST /api/fin/v1/import/lic
-CONTRACT_NOT_SERVED POST /api/fin/v1/import/opening-balances
-CONTRACT_NOT_SERVED POST /api/fin/v1/import/reverse-batch
 CONTRACT_NOT_SERVED POST /api/mkt/v1/cross-borders/check
 CONTRACT_NOT_SERVED POST /api/mkt/v1/currencies/convert-fixed
 CONTRACT_NOT_SERVED POST /api/mkt/v1/l10n-ui-languages/resolve
