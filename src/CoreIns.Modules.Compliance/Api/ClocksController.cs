@@ -25,6 +25,8 @@ internal static class ClockPermissions
     public const string Query = "cmp.Clock.query";
     public const string DefList = "cmp.ClockDef.list";
     public const string DefGet = "cmp.ClockDef.get";
+    public const string DefPropose = "cmp.ClockDef.propose";
+    public const string DefDecide = "cmp.ClockDef.decide";
 }
 
 /// <summary>REST facade of <c>cmp.Clock.*</c> and <c>cmp.ClockDef.*</c> (contracts/openapi/cmp.yaml): thin, commands go through the pipeline.</summary>
@@ -96,21 +98,31 @@ internal sealed class ClocksController : ControllerBase
         return page.Items.Count == 0 ? ClockNotFound() : Results.Ok(new ClockGetResponse { Instances = [.. page.Items] });
     }
 
-    /// <summary>cmp.ClockDef.list.</summary>
+    /// <summary>cmp.ClockDef.list: the seeded definitions plus the approved proposals of the legal entity.</summary>
     [HttpGet("api/cmp/v1/clock-defs")]
     [Authorize(Policy = ClockPermissions.DefList)]
-#pragma warning disable CA1822 // Not static: ASP.NET does not route static controller methods.
-    public IResult ListDefinitions() =>
-        Results.Ok(new ClockDefListPage { Items = [.. ClockDefinitions.All.Select(ClockReader.ToItem)], NextCursor = null });
-#pragma warning restore CA1822
+    public async Task<IResult> ListDefinitionsAsync([FromServices] ClockEngine engine, CancellationToken cancellationToken) =>
+        Results.Ok(new ClockDefListPage { Items = [.. (await engine.AllDefinitionsAsync(LegalEntity(), cancellationToken).ConfigureAwait(false)).Select(ClockReader.ToItem)], NextCursor = null });
 
     /// <summary>cmp.ClockDef.get.</summary>
     [HttpGet("api/cmp/v1/clock-defs/{id}")]
     [Authorize(Policy = ClockPermissions.DefGet)]
-    public IResult GetDefinition(string id) =>
-        ClockDefinitions.Find(id) is { } definition
+    public async Task<IResult> GetDefinitionAsync(string id, [FromServices] ClockEngine engine, CancellationToken cancellationToken) =>
+        await engine.FindDefinitionAsync(id, LegalEntity(), null, cancellationToken).ConfigureAwait(false) is { } definition
             ? Results.Ok(ClockReader.ToGet(definition))
             : HttpResults.Problem(DomainError.Of(ModuleCode.CMP, "NOT-FOUND", "The clock definition does not exist."), HttpContext);
+
+    /// <summary>cmp.ClockDef.propose: a maker-checker proposal; nothing is active until it is approved.</summary>
+    [HttpPost("api/cmp/v1/clock-defs/propose")]
+    [Authorize(Policy = ClockPermissions.DefPropose)]
+    public async Task<IResult> ProposeAsync([FromBody] ClockDefProposeRequest request, [FromServices] ICommandHandler<ProposeClockDef, ClockDefProposeResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new ProposeClockDef(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>cmp.ClockDef.decide: a second user approves or rejects.</summary>
+    [HttpPost("api/cmp/v1/clock-defs/decide")]
+    [Authorize(Policy = ClockPermissions.DefDecide)]
+    public async Task<IResult> DecideAsync([FromBody] ClockDefDecideRequest request, [FromServices] ICommandHandler<DecideClockDef, ClockDefDecideResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new DecideClockDef(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     private IResult ClockNotFound() => HttpResults.Problem(DomainError.Of(ModuleCode.CMP, "NOT-FOUND", "The clock does not exist in your legal entity."), HttpContext);
 
