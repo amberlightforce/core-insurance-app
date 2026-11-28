@@ -29,6 +29,7 @@ import {
   type MartRun,
   type MartRunSummary,
 } from './martApi';
+import { LineageDrawer } from './LineageDrawer';
 import local from './reports.module.css';
 import { RunPill } from './RunPill';
 
@@ -132,13 +133,28 @@ function AdjustDialog({
   );
 }
 
-function Compare({ run, others }: { run: MartRun; others: MartRunSummary[] }) {
+function DeltaBar({ delta, max }: { delta: number; max: number }) {
+  const sign = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+  return (
+    <span className={local.deltaCell} data-sign={sign}>
+      <span className={local.deltaBar} aria-hidden="true">
+        <i style={{ width: `${String(Math.round((Math.abs(delta) / max) * 100))}%` }} />
+      </span>
+      <span className={local.delta} data-sign={sign}>
+        {delta > 0 ? '+' : ''}
+        {delta}
+      </span>
+    </span>
+  );
+}
+
+function Compare({ run, others, hl }: { run: MartRun; others: MartRunSummary[]; hl: 2 | 3 }) {
   const { t } = useTranslation('reports');
   const fmt = useFormat();
   const [other, setOther] = useState<string | null>(null);
   const compare = useCompare(other ? run.runId : null, other);
   return (
-    <Section title={t('compare.title')} family="ochre" headingLevel={3}>
+    <Section title={t('compare.title')} family="ochre" headingLevel={hl}>
       {others.length === 0 ? (
         <p className={styles.muted}>{t('compare.none')}</p>
       ) : (
@@ -154,46 +170,54 @@ function Compare({ run, others }: { run: MartRun; others: MartRunSummary[] }) {
           />
           {other ? (
             <QueryView query={compare}>
-              {({ figures, diff }) => (
-                <>
-                  <p className={styles.muted}>
-                    {t('compare.summary', { changed: figures.changed, compared: figures.compared })}
-                  </p>
-                  {diff.length > 0 ? (
-                    <div className={styles.scroll}>
-                      <table className={styles.table}>
-                        <caption>{t('compare.title')}</caption>
-                        <thead>
-                          <tr>
-                            <th scope="col">{t('figures.key')}</th>
-                            <th scope="col" className="num">
-                              {t('compare.a')}
-                            </th>
-                            <th scope="col" className="num">
-                              {t('compare.b')}
-                            </th>
-                            <th scope="col" className="num">
-                              {t('compare.delta')}
-                            </th>
-                            <th scope="col">{t('compare.status')}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {diff.map((d) => (
-                            <tr key={d.key}>
-                              <td>{d.key}</td>
-                              <td className={styles.money}>{d.a ?? '—'}</td>
-                              <td className={styles.money}>{d.b ?? '—'}</td>
-                              <td className={styles.money}>{d.delta}</td>
-                              <td>{t(`compare.state.${d.status}`)}</td>
+              {({ figures, diff }) => {
+                const maxDelta = Math.max(1, ...diff.map((d) => Math.abs(d.delta)));
+                return (
+                  <>
+                    <p className={styles.muted}>
+                      {t('compare.summary', {
+                        changed: figures.changed,
+                        compared: figures.compared,
+                      })}
+                    </p>
+                    {diff.length > 0 ? (
+                      <div className={styles.scroll}>
+                        <table className={styles.table}>
+                          <caption>{t('compare.title')}</caption>
+                          <thead>
+                            <tr>
+                              <th scope="col">{t('figures.key')}</th>
+                              <th scope="col" className="num">
+                                {t('compare.a')}
+                              </th>
+                              <th scope="col" className="num">
+                                {t('compare.b')}
+                              </th>
+                              <th scope="col" className="num">
+                                {t('compare.delta')}
+                              </th>
+                              <th scope="col">{t('compare.status')}</th>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : null}
-                </>
-              )}
+                          </thead>
+                          <tbody>
+                            {diff.map((d) => (
+                              <tr key={d.key}>
+                                <td>{d.key}</td>
+                                <td className={styles.money}>{d.a ?? '—'}</td>
+                                <td className={styles.money}>{d.b ?? '—'}</td>
+                                <td className={styles.money}>
+                                  <DeltaBar delta={d.delta} max={maxDelta} />
+                                </td>
+                                <td>{t(`compare.state.${d.status}`)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
+                  </>
+                );
+              }}
             </QueryView>
           ) : null}
         </div>
@@ -202,16 +226,26 @@ function Compare({ run, others }: { run: MartRun; others: MartRunSummary[] }) {
   );
 }
 
-function Detail({ detail, history }: { detail: MartDetail; history: MartRunSummary[] }) {
+function Detail({
+  detail,
+  history,
+  page,
+}: {
+  detail: MartDetail;
+  history: MartRunSummary[];
+  page: boolean;
+}) {
   const { t } = useTranslation('reports');
   const fmt = useFormat();
   const session = useDevSession();
   const actorKey = session?.user.actorKey ?? (session ? `USER:${session.user.id}` : '');
   const { run, figures } = detail;
+  const hl = page ? 2 : 3;
   const { keyFor, release } = useIdempotencyKey();
   const signOff = useSignOff();
   const exporter = useExportRun();
   const [adjusting, setAdjusting] = useState<MartFigure | null>(null);
+  const [tracing, setTracing] = useState<MartFigure | null>(null);
   const adjustments = run.adjustments ?? [];
   const isMaker = sameActor(actorKey, run.createdBy);
   const isAdjuster = adjustments.some((a) => sameActor(actorKey, a.createdBy));
@@ -230,7 +264,7 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
           mart: t(`catalogue.marts.${run.mart}.name`, { defaultValue: run.mart }),
         })}
         family={signed ? 'success' : 'info'}
-        headingLevel={3}
+        headingLevel={hl}
         meta={t('catalogue.notRegulatory')}
         actions={<RunPill run={run} />}
       >
@@ -264,24 +298,30 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
           <ProblemBanner error={exporter.error} title={t('run.exportFailed')} />
         ) : null}
         <div className={styles.actions}>
-          <Button
-            variant="primary"
-            isLoading={signOff.isPending}
-            {...(signReason ? { disabledReason: signReason } : {})}
-            onPress={() => {
-              signOff.mutate(
-                { runId: run.runId, key: keyFor({ signOff: run.runId, n: adjustments.length }) },
-                {
-                  onSuccess: () => {
-                    release();
-                    announce(t('run.signedOff'));
+          {page && (isMaker || isAdjuster) ? (
+            <Banner variant="info" live="none" title={t('run.makerChecker')}>
+              {signReason}
+            </Banner>
+          ) : (
+            <Button
+              variant="primary"
+              isLoading={signOff.isPending}
+              {...(signReason ? { disabledReason: signReason } : {})}
+              onPress={() => {
+                signOff.mutate(
+                  { runId: run.runId, key: keyFor({ signOff: run.runId, n: adjustments.length }) },
+                  {
+                    onSuccess: () => {
+                      release();
+                      announce(t('run.signedOff'));
+                    },
                   },
-                },
-              );
-            }}
-          >
-            {t('run.signOff')}
-          </Button>
+                );
+              }}
+            >
+              {t('run.signOff')}
+            </Button>
+          )}
           {(['CSV', 'JSON'] as const).map((format) => (
             <Button
               key={format}
@@ -299,7 +339,7 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
           ))}
         </div>
       </Section>
-      <Section title={t('figures.title')} family="teal" headingLevel={3} count={figures.length}>
+      <Section title={t('figures.title')} family="teal" headingLevel={hl} count={figures.length}>
         {figures.length === 0 ? (
           <p className={styles.muted}>{t('figures.empty')}</p>
         ) : (
@@ -334,7 +374,19 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
                     <td className={styles.money}>
                       <FigureValue figure={f} value={f.adjustedValue} />
                     </td>
-                    <td>
+                    <td className={local.rowActions}>
+                      {page ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={t('lineage.openFor', { key: f.key })}
+                          onPress={() => {
+                            setTracing(f);
+                          }}
+                        >
+                          {t('lineage.open')}
+                        </Button>
+                      ) : null}
                       {f.unit === 'EUR' ? (
                         <Button
                           size="sm"
@@ -356,7 +408,12 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
         )}
       </Section>
       {adjustments.length > 0 ? (
-        <Section title={t('adjust.list')} family="plum" headingLevel={3} count={adjustments.length}>
+        <Section
+          title={t('adjust.list')}
+          family="plum"
+          headingLevel={hl}
+          count={adjustments.length}
+        >
           <div className={styles.scroll}>
             <table className={styles.table}>
               <caption>{t('adjust.list')}</caption>
@@ -389,9 +446,19 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
         </Section>
       ) : null}
       <Compare
+        hl={hl}
         run={run}
         others={history.filter((r) => r.mart === run.mart && r.runId !== run.runId)}
       />
+      {tracing ? (
+        <LineageDrawer
+          runId={run.runId}
+          figure={tracing}
+          onClose={() => {
+            setTracing(null);
+          }}
+        />
+      ) : null}
       {adjusting ? (
         <AdjustDialog
           run={run}
@@ -406,9 +473,20 @@ function Detail({ detail, history }: { detail: MartDetail; history: MartRunSumma
 }
 
 /** The selected run: header, figures with adjusted values, adjustments, sign-off, export and compare. */
-export function RunDetail({ runId, history }: { runId: string; history: MartRunSummary[] }) {
+export function RunDetail({
+  runId,
+  history,
+  page = false,
+}: {
+  runId: string;
+  history: MartRunSummary[];
+  /** The full /reports/:martId page: lineage per figure and no sign-off button for the maker. */
+  page?: boolean;
+}) {
   const query = useRunDetail(runId);
   return (
-    <QueryView query={query}>{(detail) => <Detail detail={detail} history={history} />}</QueryView>
+    <QueryView query={query}>
+      {(detail) => <Detail detail={detail} history={history} page={page} />}
+    </QueryView>
   );
 }

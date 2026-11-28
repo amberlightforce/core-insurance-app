@@ -9,10 +9,16 @@ const routes: RouteObject[] = [
       Component: (await import('../reports/ReportsPage')).ReportsPage,
     }),
   },
+  {
+    path: 'reports/:martId',
+    lazy: async () => ({
+      Component: (await import('../reports/MartPage')).MartPage,
+    }),
+  },
 ];
 
 export default {
   order: 130,
   routes,
-  implemented: ['/reports'],
+  implemented: ['/reports', '/reports/:martId'],
 } satisfies ModuleRoutes;
