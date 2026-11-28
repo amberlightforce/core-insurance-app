@@ -554,6 +554,7 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
@@ -571,6 +572,7 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
@@ -2904,6 +2906,7 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
@@ -2925,6 +2928,7 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
@@ -2946,6 +2950,7 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
@@ -2963,9 +2968,32 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
+    },
+    "MandateListPage": {
+      "items": [
+        {
+          "mandateId": "01923630-49f7-742d-8673-e32865dc3e10",
+          "billingAccountId": "019215c5-a6b3-7f9b-853e-4d88f9d1cfbd",
+          "payerPartyId": "0192d3a9-360b-74ee-8e41-a9052d482e59",
+          "instrumentId": "01929a5a-f77c-7028-8cb4-fd53d865828a",
+          "mandateReference": "sample",
+          "scheme": "SEPA_CORE",
+          "sequenceType": "FRST",
+          "status": "DRAFT",
+          "maskedIban": "GR1601101250000000012300695",
+          "signatureDate": "2026-10-07",
+          "signatureEvidenceId": "sample",
+          "firstUsedAt": "2026-10-07T09:00:00Z",
+          "amendmentCount": 1,
+          "origin": "NATIVE"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "MandateSignRequest": {
       "mandateId": "0192168d-ac13-752e-8557-e6e15cdbb686",
@@ -2985,6 +3013,7 @@
         "maskedIban": "GR1601101250000000012300695",
         "signatureDate": "2026-10-07",
         "signatureEvidenceId": "sample",
+        "firstUsedAt": "2026-10-07T09:00:00Z",
         "amendmentCount": 1,
         "origin": "NATIVE"
       }
@@ -3001,6 +3030,7 @@
       "maskedIban": "GR1601101250000000012300695",
       "signatureDate": "2026-10-07",
       "signatureEvidenceId": "sample",
+      "firstUsedAt": "2026-10-07T09:00:00Z",
       "amendmentCount": 1,
       "origin": "NATIVE"
     },

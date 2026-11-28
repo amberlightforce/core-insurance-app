@@ -140,25 +140,92 @@
   "mandates": {
     "title": "SEPA mandates",
     "open": "Mandates",
-    "subtitle": "Direct-debit mandates on record",
-    "scopeNote": "Shows mandates imported by the migration; new mandates are not created here yet.",
+    "subtitle": "Direct-debit mandates: native and migrated, IBAN always masked",
+    "new": "New mandate",
     "listTitle": "Mandates",
     "search": "Reference starts with",
+    "filter": "Status",
+    "allStatuses": "All statuses",
     "emptyTitle": "No mandates",
-    "emptyBody": "Imported SEPA mandates appear here.",
+    "emptyBody": "Create a mandate for a billing account to collect by direct debit.",
+    "notUsed": "Not used yet",
     "columns": {
       "reference": "Reference",
-      "iban": "IBAN",
+      "iban": "IBAN (masked)",
+      "sequence": "Sequence",
       "signed": "Signed",
+      "firstUsed": "First used",
       "status": "Status",
       "origin": "Origin"
     },
     "status": {
+      "DRAFT": "Draft",
       "ACTIVE": "Active",
       "CANCELLED": "Cancelled"
     },
     "origin": {
-      "MIGRATION": "Migrated"
+      "MIGRATION": "Migrated",
+      "NATIVE": "Created here"
+    },
+    "sequence": {
+      "FRST": "First collection",
+      "RCUR": "Recurring",
+      "OOFF": "One-off",
+      "FNAL": "Final"
+    },
+    "detail": {
+      "title": "SEPA mandate",
+      "facts": "Mandate",
+      "account": "Billing account",
+      "back": "All mandates",
+      "amendments": "Amendments",
+      "notFound": "Mandate not found",
+      "draftNote": "This mandate is a draft. It collects nothing until it is signed."
+    },
+    "create": {
+      "title": "New SEPA mandate",
+      "subtitle": "Pick the billing account and the bank account of the payer; the mandate starts as a draft until it is signed.",
+      "account": "Billing account",
+      "accountId": "Billing account id",
+      "accountHint": "Open the account and copy its id from the address.",
+      "accountInvalid": "Enter a valid account id",
+      "accountMissing": "Account not found",
+      "accountNumber": "Account number",
+      "instrument": "Bank account of the payer",
+      "pick": "Bank account",
+      "noInstrument": "The payer has no bank account yet. Add one below.",
+      "submit": "Create draft mandate",
+      "failed": "The mandate was not created"
+    },
+    "sign": {
+      "title": "Sign mandate",
+      "hint": "Record the signature evidence. The mandate becomes active.",
+      "evidence": "Signature evidence id",
+      "evidenceRequired": "Enter the signature evidence id",
+      "date": "Signature date",
+      "submit": "Record signature",
+      "done": "Mandate signed",
+      "failed": "The signature was not recorded"
+    },
+    "amend": {
+      "title": "Change bank account",
+      "hint": "Another bank account needs a new signature; the next collection is a first collection again.",
+      "instrument": "New bank account",
+      "instrumentRequired": "Pick a bank account",
+      "submit": "Amend mandate",
+      "done": "Mandate amended",
+      "failed": "The mandate was not amended"
+    },
+    "cancel": {
+      "title": "Cancel mandate",
+      "hint": "A cancelled mandate cannot collect any more.",
+      "reason": "Reason (optional)",
+      "submit": "Cancel mandate",
+      "confirmTitle": "Cancel this mandate?",
+      "confirmBody": "Mandate {reference} will stop collecting. This cannot be undone.",
+      "confirm": "Cancel mandate",
+      "done": "Mandate cancelled",
+      "failed": "The mandate was not cancelled"
     }
   },
   "accountCurrents": {
@@ -168,5 +235,68 @@
     "listTitle": "Statements",
     "unavailableTitle": "Not available yet",
     "unavailableBody": "Intermediary account-currents are not served by the billing service yet, so there is nothing to show."
+  },
+  "instruments": {
+    "title": "Payer bank accounts",
+    "addTitle": "Add bank account",
+    "iban": "IBAN",
+    "holder": "Account holder",
+    "add": "Add bank account",
+    "remove": "Remove",
+    "added": "Bank account {iban} added",
+    "failed": "The bank account was not added",
+    "removeFailed": "The bank account was not removed",
+    "emptyTitle": "No bank accounts",
+    "emptyBody": "Add the bank account of the payer below.",
+    "errors": {
+      "iban": "Enter a valid IBAN",
+      "holder": "Enter the account holder"
+    },
+    "columns": {
+      "iban": "IBAN (masked)",
+      "holder": "Holder",
+      "status": "Status",
+      "vop": "Name check",
+      "actions": "Actions"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "REMOVED": "Removed"
+    },
+    "vop": {
+      "MATCH": "Name matches",
+      "CLOSE_MATCH": "Name nearly matches",
+      "NO_MATCH": "Name does not match",
+      "NOT_AVAILABLE": "Name check not available"
+    }
+  },
+  "plan": {
+    "title": "Payment plan",
+    "termLabel": "Policy {policy}, term {term}",
+    "current": "Policy {policy}, term {term}: plan {plan}, paid by {method}",
+    "plan": "Plan",
+    "option": "{plan} ({n} instalments)",
+    "method": "Payment method",
+    "dueDay": "Due day of the month (optional)",
+    "dueDayInvalid": "Enter a day from 1 to 31",
+    "preview": "Preview schedule",
+    "apply": "Apply plan",
+    "previewFailed": "The schedule could not be previewed",
+    "failed": "The plan was not changed",
+    "changed": "Plan {plan} applied",
+    "scheduleTitle": "Instalment schedule",
+    "total": "Total",
+    "mandateNeeded": "Direct debit needs an active signed mandate on this account.",
+    "openMandates": "Open mandates",
+    "columns": {
+      "no": "No.",
+      "due": "Due",
+      "amount": "Amount"
+    },
+    "methods": {
+      "BANK_TRANSFER": "Bank transfer",
+      "CASHIER": "Cashier",
+      "DIRECT_DEBIT": "Direct debit"
+    }
   }
 }
