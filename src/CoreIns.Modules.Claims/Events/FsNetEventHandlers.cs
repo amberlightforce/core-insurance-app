@@ -9,6 +9,7 @@ using CoreIns.Platform.Time;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace CoreIns.Modules.Claims.Events;
 
@@ -140,10 +141,13 @@ internal sealed class FsDisbursementStoppedHandler(ClaimsDbContext db, IClock cl
 }
 
 /// <summary>
-/// <c>bil.CashAllocated</c> for an FS net receivable (source FS_CLEARING, statement reference) → the net is Settled once the cash covers it.
-/// TODO(hardening): partial collections keep the net Requested; only a full allocation settles it.
+/// <c>bil.CashAllocated</c> for an FS net receivable (source FS_CLEARING, statement reference), BO-CLM-15: every allocation adds to the
+/// net's collected cash and to its receivable lines pro rata; the net stays Requested until the collected cash covers it, then it is
+/// Settled. An allocation that would collect more than the net is refused (no change, warning logged; the excess is BIL's to hold).
+/// A replayed allocation id is not counted twice.
+/// TODO(hardening): raise a CLM exception / BIL suspense item for a refused over-collection instead of a log line.
 /// </summary>
-internal sealed class FsReceivableCollectedHandler(ClaimsDbContext db, FsNetSettler settler) : IEventHandler<CashAllocatedV1>
+internal sealed partial class FsReceivableCollectedHandler(ClaimsDbContext db, FsNetSettler settler, IClock clock, ILogger<FsReceivableCollectedHandler> logger) : IEventHandler<CashAllocatedV1>
 {
     public const string Name = "CLM.CashAllocated.SettleFsNet";
 
@@ -156,10 +160,65 @@ internal sealed class FsReceivableCollectedHandler(ClaimsDbContext db, FsNetSett
         }
 
         var row = await FsNetRows.ByReferenceAsync(db, payload.StatementRef, cancellationToken).ConfigureAwait(false);
-        if (row is not null && row.Status == FsStatements.Requested && row.ReceivableId == receivableId && cash.Amount >= row.NetAmount)
+        if (row is null || row.Status != FsStatements.Requested || row.ReceivableId != receivableId || cash.Amount <= 0m)
+        {
+            return;
+        }
+
+        if (payload.AllocationId is { } allocationId && row.CollectedAllocationIds.Contains(allocationId))
+        {
+            return; // replay
+        }
+
+        var collected = row.CollectedAmount + cash.Amount;
+        if (collected > row.NetAmount)
+        {
+            LogOverCollection(logger, FsStatements.Ref(row.FsStatementId), cash.Amount, row.CollectedAmount, row.NetAmount);
+            return;
+        }
+
+        var now = clock.Now;
+        row.CollectedAmount = collected;
+        if (payload.AllocationId is { } id)
+        {
+            row.CollectedAllocationIds = [.. row.CollectedAllocationIds, id];
+        }
+
+        await ApplyProRataAsync(row, collected, cancellationToken).ConfigureAwait(false);
+        row.UpdatedAt = now;
+        row.RecordVersion++;
+        if (collected == row.NetAmount)
         {
             await settler.SettleAsync(row, cancellationToken).ConfigureAwait(false);
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "FS net {Statement}: allocation of {Cash} would over-collect (collected {Collected} of {Net}); refused.")]
+    private static partial void LogOverCollection(ILogger logger, string statement, decimal cash, decimal collected, decimal net);
+
+    /// <summary>Spreads the collected cash over the receivable lines by their share of the receivable total; the last line takes the rounding rest.</summary>
+    private async Task ApplyProRataAsync(FsStatementRow row, decimal collected, CancellationToken cancellationToken)
+    {
+        var lines = await db.FsStatementLines.Where(l => l.FsStatementId == row.FsStatementId && l.Direction == FsStatements.Receivable)
+            .OrderBy(l => l.ExternalReference).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var total = lines.Sum(l => l.Amount);
+        if (total <= 0m)
+        {
+            return;
+        }
+
+        var share = Math.Min(1m, collected / total);
+        var allocated = 0m;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var amount = i == lines.Count - 1 ? Math.Min(lines[i].Amount, Math.Round(total * share, 2, MidpointRounding.ToEven) - allocated)
+                : Math.Round(lines[i].Amount * share, 2, MidpointRounding.ToEven);
+            lines[i].CollectedAmount = amount;
+            lines[i].UpdatedAt = clock.Now;
+            lines[i].RecordVersion++;
+            allocated += amount;
         }
     }
 }
