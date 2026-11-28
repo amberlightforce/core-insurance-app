@@ -3559,6 +3559,10 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description QUARANTINED, CLEAN, INFECTED, VERIFIED, REJECTED or SPLIT */
+                state?: string;
+                /** @description Linked business object as MOD/Type/id */
+                objectRef?: string;
             };
             header?: {
                 /**

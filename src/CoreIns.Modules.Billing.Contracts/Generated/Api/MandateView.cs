@@ -62,6 +62,11 @@ public sealed record MandateView
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? SignatureEvidenceId { get; init; }
 
+    /// <summary>When the mandate was first used in a collection (set by BO-BIL-06b; absent until then). Added by BO-BIL-20.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("firstUsedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? FirstUsedAt { get; init; }
+
     /// <summary>Contract member 'amendmentCount'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("amendmentCount")]
     public required int AmendmentCount { get; init; }

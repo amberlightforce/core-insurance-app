@@ -81,7 +81,7 @@ public sealed class ComplaintCaseTests(PostgresFixture database) : IClassFixture
         await Step("acknowledge", new { id, note = "Receipt confirmed" });
         await Step("add-action", new { id, kind = "REVIEW", note = "Claim file reviewed" });
 
-        await Step("submit-reply", new { id, outcome = "UPHELD", replyText = "We apologise and have paid the claim.", rootCause = "STAFFING" });
+        await Step("submit-reply", new { id, outcome = "UPHELD", replyText = "We apologise and have paid the claim.", rootCause = "STAFFING", redressAmount = "600.00" });
 
         // Segregation of duties: the author cannot approve the reply.
         var (same, sameBody) = await Call(HttpMethod.Post, $"{Root}/approve-reply", "clerk", new { id });
@@ -95,7 +95,7 @@ public sealed class ComplaintCaseTests(PostgresFixture database) : IClassFixture
         approvedBody.Text("deadlines.0.status").ShouldBe("MET");
         (await CountAsync($"SELECT count(*) FROM plt.outbox_message WHERE event_type = 'ComplaintAnswered' AND aggregate_id = '{id}'")).ShouldBe(1);
 
-        await Step("close", new { id, reason = "Resolved" });
+        await Step("close", new { id, reason = "Resolved", redressPaymentRef = "PAY-1" });
         var (got, gotBody) = await Call(HttpMethod.Get, $"{Root}/{id}", "clerk");
         got.StatusCode.ShouldBe(HttpStatusCode.OK, gotBody?.ToJsonString());
         gotBody.Text("complaint.status").ShouldBe("CLOSED");
@@ -108,6 +108,62 @@ public sealed class ComplaintCaseTests(PostgresFixture database) : IClassFixture
         var (query, queryBody) = await Call(HttpMethod.Get, $"{Root}/query?limit=200", "clerk");
         query.StatusCode.ShouldBe(HttpStatusCode.OK, queryBody?.ToJsonString());
         queryBody!["items"]!.AsArray().Any(i => i.Text("complaint.complaintId") == id && i.Text("number").StartsWith("CMP-", StringComparison.Ordinal)).ShouldBeTrue();
+    }
+
+    private async Task<string> AcknowledgedAsync()
+    {
+        var id = await Register();
+        await Step("acknowledge", new { id });
+        return id;
+    }
+
+    [Fact]
+    public async Task A_reply_with_small_redress_is_approved_by_the_system_but_a_rejection_waits_for_a_second_user()
+    {
+        var small = await AcknowledgedAsync();
+        var (response, body) = await Call(HttpMethod.Post, $"{Root}/submit-reply", "clerk", new { id = small, outcome = "UPHELD", replyText = "Sorry.", rootCause = "STAFFING", redressAmount = "500.00" });
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("complaint.status").ShouldBe("ANSWERED");
+        body.Text("complaint.replyApprovedBy").ShouldBe("AUTO");
+        body.Text("deadlines.0.status").ShouldBe("MET");
+
+        var rejected = await AcknowledgedAsync();
+        (response, body) = await Call(HttpMethod.Post, $"{Root}/submit-reply", "clerk", new { id = rejected, outcome = "REJECTED", replyText = "Not covered." });
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("complaint.status").ShouldBe("UNDER_INVESTIGATION");
+        body.Text("complaint.replyStatus").ShouldBe("PENDING_APPROVAL");
+
+        var large = await AcknowledgedAsync();
+        (response, body) = await Call(HttpMethod.Post, $"{Root}/submit-reply", "clerk", new { id = large, outcome = "UPHELD", replyText = "Sorry.", rootCause = "X", redressAmount = "500.01" });
+        body.Text("complaint.replyStatus").ShouldBe("PENDING_APPROVAL");
+    }
+
+    [Fact]
+    public async Task An_awarded_complaint_closes_only_with_a_payment_reference_or_a_reason()
+    {
+        var id = await AcknowledgedAsync();
+        await Step("submit-reply", new { id, outcome = "PARTIALLY_UPHELD", replyText = "Partly.", rootCause = "PROCESS", redressAmount = "120.00" });
+
+        var (blocked, blockedBody) = await Call(HttpMethod.Post, $"{Root}/close", "clerk", new { id, reason = "Resolved" });
+        blocked.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity, blockedBody?.ToJsonString());
+        blockedBody.Text("code").ShouldBe("CMP-ERR-REDRESS-UNPAID");
+
+        var (closed, closedBody) = await Call(HttpMethod.Post, $"{Root}/close", "clerk", new { id, reason = "Resolved", redressReason = "Customer waived the payment" });
+        closed.StatusCode.ShouldBe(HttpStatusCode.OK, closedBody?.ToJsonString());
+        closedBody.Text("complaint.status").ShouldBe("CLOSED");
+        (await CountAsync($"SELECT count(*) FROM cmp.complaint WHERE complaint_id = '{id}' AND redress_reason IS NOT NULL")).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_procedure_text_is_one_published_row_per_legal_entity_and_language()
+    {
+        var (first, firstBody) = await Call(HttpMethod.Get, $"{Root}/procedure-text?language=el", "clerk");
+        first.StatusCode.ShouldBe(HttpStatusCode.OK, firstBody?.ToJsonString());
+        firstBody.Text("language").ShouldBe("el");
+        var (second, secondBody) = await Call(HttpMethod.Get, $"{Root}/procedure-text?language=el-GR", "clerk");
+        second.StatusCode.ShouldBe(HttpStatusCode.OK, secondBody?.ToJsonString());
+        secondBody.Text("text").ShouldBe(firstBody.Text("text"));
+        (await CountAsync("SELECT count(*) FROM cmp.complaint_procedure WHERE language = 'el' AND published")).ShouldBe(1);
     }
 
     [Fact]
@@ -144,17 +200,17 @@ public sealed class ComplaintCaseTests(PostgresFixture database) : IClassFixture
     {
         var id = await Register();
         await Step("acknowledge", new { id });
-        await Step("submit-reply", new { id, outcome = "PARTIALLY_UPHELD", replyText = "Draft one" });
+        await Step("submit-reply", new { id, outcome = "PARTIALLY_UPHELD", replyText = "Draft one", redressAmount = "800.00" });
         await Step("approve-reply", new { id, approved = false, comment = "Too short" }, "manager");
-        await Step("submit-reply", new { id, outcome = "PARTIALLY_UPHELD", replyText = "Draft two" });
+        await Step("submit-reply", new { id, outcome = "PARTIALLY_UPHELD", replyText = "Draft two", redressAmount = "800.00" });
         await Step("approve-reply", new { id }, "manager");
 
-        var (blocked, blockedBody) = await Call(HttpMethod.Post, $"{Root}/close", "clerk", new { id });
+        var (blocked, blockedBody) = await Call(HttpMethod.Post, $"{Root}/close", "clerk", new { id, redressReason = "Paid by cheque" });
         blocked.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity, blockedBody?.ToJsonString());
         blockedBody.Text("code").ShouldBe("CMP-ERR-ROOT-CAUSE-REQUIRED");
 
         await Step("escalate", new { id, adrBody = "Consumer Ombudsman", reference = "A-1" });
-        await Step("close", new { id, rootCause = "PROCESS_GAP" });
+        await Step("close", new { id, rootCause = "PROCESS_GAP", redressReason = "Paid by cheque" });
     }
 
     [Fact]

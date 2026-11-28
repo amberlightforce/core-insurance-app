@@ -24,4 +24,14 @@ public sealed record ComplaintCloseRequest
     [global::System.Text.Json.Serialization.JsonPropertyName("rootCause")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? RootCause { get; init; }
+
+    /// <summary>Payment reference of the awarded redress; required to close an awarded complaint unless redressReason is given</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("redressPaymentRef")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? RedressPaymentRef { get; init; }
+
+    /// <summary>Why awarded redress is not paid through the system (waived, paid outside)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("redressReason")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? RedressReason { get; init; }
 }

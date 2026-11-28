@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
 import { expectNoA11yViolations } from '../../test/axe';
 import { mockApi, problem, renderScreen, type MockRoute } from '../../test/mockApi';
+import { MartPage } from './MartPage';
 import { ReportsPage } from './ReportsPage';
 import { groupByStatus, sumByCurrency } from './summarise';
 
@@ -359,5 +360,123 @@ describe('ReportsPage', () => {
       expect(screen.getByText(/150[.,]50/)).toBeInTheDocument();
     });
     expect(screen.getByText(/not available through the API yet/)).toBeInTheDocument();
+  });
+});
+
+describe('MartPage', () => {
+  const page = () =>
+    renderScreen(<MartPage />, { path: '/reports/:martId', url: `/reports/${runId}` });
+
+  it('hides sign-off for the maker and explains maker-checker', async () => {
+    signIn('dev:maker');
+    mockApi([listRoute({ id: runId }), runRoute(runId)]);
+    const { container } = page();
+    expect(await screen.findByText('Maker and checker must differ')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign off' })).not.toBeInTheDocument();
+    await expectNoA11yViolations(container);
+  });
+
+  it('shows sign-off to a checker and the server refusal when it happens', async () => {
+    signIn('dev:checker');
+    mockApi([
+      listRoute({ id: runId }),
+      runRoute(runId),
+      {
+        method: 'POST',
+        path: '/api/dat/v1/marts/sign-off',
+        respond: () => problem(403, 'DAT-ERR-SOD', 'Maker and checker must be different people'),
+      },
+    ]);
+    const { user } = page();
+    await user.click(await screen.findByRole('button', { name: 'Sign off' }));
+    expect(await screen.findByText('The run could not be signed off')).toBeInTheDocument();
+  });
+
+  it('shows the problem banner when an unsigned run export is refused', async () => {
+    signIn('dev:checker');
+    mockApi([
+      listRoute({ id: runId }),
+      runRoute(runId),
+      {
+        method: 'POST',
+        path: '/api/dat/v1/marts/export',
+        respond: () => problem(422, 'DAT-ERR-024', 'The run is not signed off'),
+      },
+    ]);
+    const { user } = page();
+    await user.click(await screen.findByRole('button', { name: 'Export CSV' }));
+    expect(await screen.findByText('The export was refused')).toBeInTheDocument();
+  });
+
+  it('opens the lineage drawer for a figure', async () => {
+    signIn('dev:checker');
+    mockApi([
+      listRoute({ id: runId }),
+      runRoute(runId),
+      {
+        method: 'GET',
+        path: '/api/dat/v1/lineage/trace',
+        respond: () => ({
+          body: {
+            graph: {
+              nodes: [
+                { id: 'source:fact_premium', type: 'source', label: 'fact_premium', rows: 3 },
+              ],
+            },
+            sourceRecordsRef: {
+              runId,
+              figureKey: figure.key,
+              sourceCount: 3,
+              tracedCount: 3,
+              complete: true,
+              rawEvents: [
+                {
+                  eventId: 'e0000000-0000-4000-8000-000000000001',
+                  registry: 'bil.invoice.issued',
+                  producer: 'BIL',
+                  aggregateType: 'Invoice',
+                  aggregateId: 'x',
+                  occurredAt: '2026-10-01T00:00:00Z',
+                  receivedAt: '2026-10-01T00:00:01Z',
+                },
+              ],
+              adjustments: null,
+            },
+            nextCursor: null,
+          },
+        }),
+      },
+    ]);
+    const { user } = page();
+    await user.click(
+      await screen.findByRole('button', { name: 'Lineage of figure GWP|MOTOR|2026-10|' }),
+    );
+    expect(await screen.findByText('3 of 3 source rows traced.')).toBeInTheDocument();
+    expect(screen.getByText('e0000000-0000-4000-8000-000000000001')).toBeInTheDocument();
+  });
+
+  it('renders the compare diff with its change', async () => {
+    signIn('dev:checker');
+    mockApi([
+      listRoute({ id: runId }, { id: otherRunId, over: { createdAt: '2026-11-02T10:00:00Z' } }),
+      runRoute(runId),
+      {
+        method: 'GET',
+        path: '/api/dat/v1/marts/compare',
+        respond: () => ({
+          body: {
+            figures: { compared: 2, changed: 1 },
+            diff: [
+              { key: figure.key, a: 1000, b: 1100, delta: 100, unit: 'EUR', status: 'CHANGED' },
+            ],
+          },
+        }),
+      },
+    ]);
+    const { user } = page();
+    await user.click(await screen.findByRole('button', { name: /Compare with/ }));
+    await user.click(await screen.findByRole('option'));
+    expect(await screen.findByText('1 of 2 figures differ.')).toBeInTheDocument();
+    expect(screen.getByText('+100')).toBeInTheDocument();
   });
 });

@@ -11,7 +11,7 @@ namespace CoreIns.Modules.Claims.Services;
 /// <summary>
 /// FS evidence (D-SL4-12): an at-fault FS notification (kind <c>FS_NOTIFICATION</c>, reference = clearing reference) resolves to the
 /// CLEARING payment of the stored case; amounts come from the stored notification, never from a client.
-/// TODO(SL4-CLM-FS-STATEMENT): resolve <c>FS_STATEMENT_LINE</c> here (statement line → recovery / settlement of the payable).
+/// <c>FS_STATEMENT_LINE</c> (own-insurer statement line → recovery) is resolved by <see cref="FsStatementEvidenceProvider"/>.
 /// </summary>
 internal sealed class FsEvidenceProvider(ClaimsDbContext db, RequestContext context, ClaimProtection protection) : IClaimFinancialEvidenceProvider
 {

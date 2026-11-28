@@ -22,6 +22,40 @@ internal static class ComplaintReplyStatuses
     public const string PendingApproval = "PENDING_APPROVAL";
     public const string Returned = "RETURNED";
     public const string Approved = "APPROVED";
+
+    /// <summary>Recorded as approver when the reply needed no second user (BR-CMP-031).</summary>
+    public const string AutoApprover = "AUTO";
+}
+
+/// <summary>Complaint settings (Compliance:Complaints).</summary>
+internal sealed class ComplaintOptions
+{
+    public const string Section = "Compliance:Complaints";
+
+    /// <summary>
+    /// Redress above this amount (entity currency) needs a second user's approval (BR-CMP-031, EUR 500 entity default).
+    /// TODO(hardening): the threshold is an open user decision (SURVEY-NOTES); move it to entity configuration once decided.
+    /// </summary>
+    public decimal RedressApprovalThreshold { get; set; } = 500m;
+}
+
+/// <summary>The published complaint-handling procedure of one legal entity in one language (REQ-CMP-141).</summary>
+internal sealed class ComplaintProcedureRow
+{
+    public Guid ProcedureId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public string Language { get; set; } = "en";
+
+    public string Version { get; set; } = string.Empty;
+
+    public string Text { get; set; } = string.Empty;
+
+    public Instant PublishedAt { get; set; }
+
+    /// <summary>Exactly one published row per legal entity and language (unique index on published rows).</summary>
+    public bool Published { get; set; }
 }
 
 /// <summary>Reply outcomes.</summary>
@@ -89,6 +123,12 @@ internal sealed class ComplaintRow
 
     public string? RootCause { get; set; }
 
+    /// <summary>Payment reference of the awarded redress; the redress is Paid once this is set (BO-CMP-04).</summary>
+    public string? RedressPaymentRef { get; set; }
+
+    /// <summary>Why awarded redress is not paid through the system (waived, paid outside).</summary>
+    public string? RedressReason { get; set; }
+
     public string? AdrBody { get; set; }
 
     public string? AdrReference { get; set; }
@@ -113,6 +153,19 @@ internal static class ComplaintMapping
 {
     public static void MapComplaints(this ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<ComplaintProcedureRow>(entity =>
+        {
+            entity.ToTable("complaint_procedure");
+            entity.HasKey(e => e.ProcedureId).HasName("pk_complaint_procedure");
+            entity.Property(e => e.ProcedureId).HasColumnName("procedure_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Language).HasColumnName("language");
+            entity.Property(e => e.Version).HasColumnName("version");
+            entity.Property(e => e.Text).HasColumnName("text");
+            entity.Property(e => e.PublishedAt).HasColumnName("published_at").HasColumnType("timestamptz");
+            entity.Property(e => e.Published).HasColumnName("published");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Language }).IsUnique().HasFilter("published").HasDatabaseName("ux_complaint_procedure_published");
+        });
         modelBuilder.Entity<ComplaintRow>(entity =>
         {
             entity.ToTable("complaint", table =>
@@ -149,6 +202,8 @@ internal static class ComplaintMapping
             entity.Property(e => e.ReplyApprovedBy).HasColumnName("reply_approved_by");
             entity.Property(e => e.RedressAmount).HasColumnName("redress_amount");
             entity.Property(e => e.RootCause).HasColumnName("root_cause");
+            entity.Property(e => e.RedressPaymentRef).HasColumnName("redress_payment_ref");
+            entity.Property(e => e.RedressReason).HasColumnName("redress_reason");
             entity.Property(e => e.AdrBody).HasColumnName("adr_body");
             entity.Property(e => e.AdrReference).HasColumnName("adr_reference");
             entity.Property(e => e.AnsweredAt).HasColumnName("answered_at").HasColumnType("timestamptz");

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '../../design-system';
+import { LinkButton } from '../staff/LinkButton';
 import styles from '../staff/staff.module.css';
 import { useFormat } from '../staff/useFormat';
 import type { MartRunSummary } from './martApi';
@@ -57,6 +58,7 @@ export function RunHistory({
                   >
                     {t('catalogue.open')}
                   </Button>
+                  <LinkButton to={`/reports/${r.runId}`}>{t('history.fullPage')}</LinkButton>
                 </td>
               </tr>
             ))}

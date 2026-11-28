@@ -14,6 +14,7 @@ using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Results;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CoreIns.Modules.Compliance.Complaints;
 
@@ -99,7 +100,9 @@ internal sealed class ComplaintEngine(
     ClockEngine clocks,
     RequestContext context,
     ILegalEntityDirectory legalEntities,
-    IEventPublisher events)
+    IEventPublisher events,
+    IOptions<ComplaintOptions> options,
+    ComplaintWorkTasks tasks)
 {
     private Instant Now => clocks.Now;
 
@@ -145,8 +148,9 @@ internal sealed class ComplaintEngine(
         var number = $"CMP-{received.ToBusinessDate(clocks.Zone).Value.Year}-{id.Value.ToString("N", CultureInfo.InvariantCulture)[^10..].ToUpperInvariant()}";
 
         // Fail closed (REQ-CMP-127): without a clock value for the jurisdiction the complaint is still registered, flagged, and
-        // no deadline is invented.
-        // TODO(hardening): raise a WRK task for the missing rule and apply the strictest entity-level value.
+        // no deadline is invented for the jurisdiction. BO-CMP-04: the strictest value the entity knows is applied as a
+        // conservative internal target (variant STRICTEST_FALLBACK, only when that value is itself sourced) and a WRK task
+        // asks staff to confirm or set the rule.
         ClockRow? clock = null;
         var rulesMissing = false;
         var started = await new StartClockHandler(clocks, db, context, legalEntities).HandleAsync(
@@ -163,6 +167,7 @@ internal sealed class ComplaintEngine(
         else if (started.Error!.Code.ToString().EndsWith("CLOCK-NO-VALUE", StringComparison.Ordinal))
         {
             rulesMissing = true;
+            clock = await StartStrictestFallbackAsync(id, received, ct).ConfigureAwait(false);
         }
         else
         {
@@ -192,10 +197,58 @@ internal sealed class ComplaintEngine(
         };
         db.Add(row);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        if (rulesMissing)
+        {
+            await tasks.RaiseMissingRuleAsync(id, ct).ConfigureAwait(false);
+        }
+
         events.Publish(Outgoing(
             ComplaintReceivedV1.Descriptor,
             new ComplaintReceivedV1 { ComplaintId = id, Links = [.. links], ClockInstanceIds = clock is null ? [] : [clock.ClockId.Value] }, id, now));
         return new ComplaintCase(row, clock is null ? [] : [clock]);
+    }
+
+    /// <summary>
+    /// The strictest (shortest) reply period among the known definitions, started as a fallback clock. Nothing is invented: a
+    /// definition that is itself Unverified or Illustrative is not used, and the complaint then stays without a deadline.
+    /// </summary>
+    private async Task<ClockRow?> StartStrictestFallbackAsync(ComplaintId id, Instant received, CancellationToken ct)
+    {
+        var strictest = ClockDefinitions.All
+            .Where(d => d.Code == ClockDefinitions.ComplaintReply && d.LegalStatus is ClockLegalStatus.Verified or ClockLegalStatus.SecondarySource)
+            .OrderBy(d => (d.Period.Years * 366) + (d.Period.Months * 31) + d.Period.Days)
+            .FirstOrDefault();
+        if (strictest is null)
+        {
+            return null;
+        }
+
+        var deadline = ClockMath.Deadline(received, strictest.Period, clocks.Zone);
+        var warnAt = ClockMath.WarnAt(deadline, strictest.WarnBefore, clocks.Zone);
+        var row = new ClockRow
+        {
+            ClockId = StatutoryClockId.New(),
+            LegalEntityId = LegalEntity,
+            Jurisdiction = (context.Jurisdiction ?? throw new InvalidOperationException("The request context has no jurisdiction.")).Value,
+            ClockCode = strictest.Code,
+            SubjectModule = ModuleCode.CMP.ToString(),
+            SubjectType = "Complaint",
+            SubjectId = Key(id),
+            Key = string.Empty,
+            Variant = "STRICTEST_FALLBACK",
+            Kind = strictest.KindCode,
+            Status = ClockStatus.Running,
+            StartedAt = received,
+            Deadline = deadline,
+            WarnAt = warnAt is { } w && w > received ? w : null,
+            ValueVersion = 1,
+            CreatedBy = context.Actor.ToString(),
+            RecordVersion = 1,
+        };
+        db.Clocks.Add(row);
+        clocks.Created(row, Now);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        return row;
     }
 
     public async Task<Result<ComplaintCase>> ClassifyAsync(ComplaintClassifyRequest request, CancellationToken ct)
@@ -299,8 +352,8 @@ internal sealed class ComplaintEngine(
             return Err("COMPLAINT-STATE", "A reply is drafted on an acknowledged complaint that is not yet answered.");
         }
 
-        // TODO(hardening): redress above the entity threshold (EUR 500, BR-CMP-031) and rejected outcomes need approval too;
-        // here every reply needs the second user.
+        // BR-CMP-031: a rejected outcome or redress above the entity threshold needs the second user; any other reply is
+        // approved by the system on submission. An unparsable amount fails closed (it needs approval).
         row.Outcome = ComplaintViews.Snake(request.Outcome.ToString());
         row.ReplyText = request.ReplyText;
         row.RedressAmount = request.RedressAmount;
@@ -309,9 +362,35 @@ internal sealed class ComplaintEngine(
         row.ReplyApprovedBy = null;
         row.ReplyStatus = ComplaintReplyStatuses.PendingApproval;
         row.Status = ComplaintStatuses.UnderInvestigation;
-        await SaveAsync(row, ct).ConfigureAwait(false);
-        return loaded.Value;
+        if (NeedsApproval(row))
+        {
+            await SaveAsync(row, ct).ConfigureAwait(false);
+            return loaded.Value;
+        }
+
+        return await AnswerAsync(loaded.Value, ComplaintReplyStatuses.AutoApprover, ct).ConfigureAwait(false);
     }
+
+    /// <summary>True for a rejected outcome and for redress above the threshold (or one that cannot be read).</summary>
+    private bool NeedsApproval(ComplaintRow row)
+    {
+        if (row.Outcome == ComplaintOutcomes.Rejected)
+        {
+            return true;
+        }
+
+        if (string.IsNullOrWhiteSpace(row.RedressAmount))
+        {
+            return false;
+        }
+
+        return !decimal.TryParse(row.RedressAmount, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount)
+            || amount < 0m
+            || amount > options.Value.RedressApprovalThreshold;
+    }
+
+    private static bool IsAwarded(ComplaintRow row) =>
+        decimal.TryParse(row.RedressAmount, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount) ? amount > 0m : !string.IsNullOrWhiteSpace(row.RedressAmount);
 
     public async Task<Result<ComplaintCase>> ApproveReplyAsync(ComplaintApproveReplyRequest request, CancellationToken ct)
     {
@@ -336,7 +415,6 @@ internal sealed class ComplaintEngine(
             return Err("SOD", "The approver must differ from the author of the reply.");
         }
 
-        var now = Now;
         if (request.Approved == false)
         {
             row.ReplyStatus = ComplaintReplyStatuses.Returned;
@@ -344,8 +422,16 @@ internal sealed class ComplaintEngine(
             return c;
         }
 
+        return await AnswerAsync(c, Actor, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>The reply is approved: the complaint is Answered and the reply clock stops as Met.</summary>
+    private async Task<Result<ComplaintCase>> AnswerAsync(ComplaintCase c, string approver, CancellationToken ct)
+    {
+        var row = c.Row;
+        var now = Now;
         row.ReplyStatus = ComplaintReplyStatuses.Approved;
-        row.ReplyApprovedBy = Actor;
+        row.ReplyApprovedBy = approver;
         row.Status = ComplaintStatuses.Answered;
         row.AnsweredAt = now;
         IReadOnlyList<ClockRow> running = c.Clocks;
@@ -381,6 +467,7 @@ internal sealed class ComplaintEngine(
         row.AdrBody = request.AdrBody ?? row.AdrBody;
         row.AdrReference = request.Reference ?? row.AdrReference;
         await SaveAsync(row, ct).ConfigureAwait(false);
+        await tasks.RaiseEscalatedAsync(row.ComplaintId, ct).ConfigureAwait(false);
         events.Publish(Outgoing(ComplaintEscalatedV1.Descriptor, new ComplaintEscalatedV1 { ComplaintId = row.ComplaintId, AdrBody = row.AdrBody }, row.ComplaintId, Now));
         return loaded.Value;
     }
@@ -400,7 +487,17 @@ internal sealed class ComplaintEngine(
         }
 
         // BR-CMP-032: an upheld complaint needs a root cause.
-        // TODO(hardening): redress must be Paid (or a reason recorded) before an awarded complaint closes.
+        // BO-CMP-04: an awarded complaint closes only once the redress is Paid (a payment reference) or a reason is recorded
+        // why it is not (waived, paid outside the system).
+        var paymentRef = Trim(request.RedressPaymentRef) ?? row.RedressPaymentRef;
+        var redressReason = Trim(request.RedressReason) ?? row.RedressReason;
+        if (IsAwarded(row) && paymentRef is null && redressReason is null)
+        {
+            return Err("REDRESS-UNPAID", "Redress was awarded: give the payment reference (redressPaymentRef) or the reason it is not paid (redressReason) to close.");
+        }
+
+        row.RedressPaymentRef = paymentRef;
+        row.RedressReason = redressReason;
         var rootCause = request.RootCause ?? row.RootCause;
         if (ComplaintOutcomes.IsUpheld(row.Outcome) && string.IsNullOrWhiteSpace(rootCause))
         {
@@ -415,6 +512,8 @@ internal sealed class ComplaintEngine(
         events.Publish(Outgoing(ComplaintClosedV1.Descriptor, new ComplaintClosedV1 { ComplaintId = row.ComplaintId }, row.ComplaintId, Now));
         return loaded.Value;
     }
+
+    private static string? Trim(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static OutgoingEvent Outgoing<TPayload>(EventContract contract, TPayload payload, ComplaintId id, Instant at)
         where TPayload : notnull =>

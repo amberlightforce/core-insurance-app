@@ -81,10 +81,10 @@ internal sealed class ComplaintsController : ControllerBase
 
     [HttpGet("api/cmp/v1/complaints/procedure-text")]
     [Authorize(Policy = P + "procedureText")]
-    public IResult ProcedureText([FromQuery] string? entity, [FromQuery] string? language)
+    public async Task<IResult> ProcedureText([FromQuery] string? entity, [FromQuery] string? language, [FromServices] ComplaintReader reader, CancellationToken ct)
     {
-        _ = entity; // TODO(hardening): one published procedure per legal entity.
-        return Results.Ok(ComplaintReader.ProcedureText(language));
+        _ = entity; // the caller's own legal entity is always served; another entity's procedure is not readable here
+        return Results.Ok(await reader.ProcedureTextAsync(language, ct).ConfigureAwait(false));
     }
 
     [HttpGet("api/cmp/v1/complaints/{id}")]

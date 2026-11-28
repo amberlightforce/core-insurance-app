@@ -13,7 +13,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 82 | 58 | 24 | 57 | 25 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
-| [BIL](#bil) | 91 | 91 | 0 | 57 | 34 | 6 | 5 | 1 |
+| [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 77 | 77 | 0 | 55 | 22 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 49 | 49 | 0 | 33 | 16 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1233 | 1017 | 216 | 790 | 443 | 127 | 69 | 63 |
+| **Total** | 1235 | 1019 | 216 | 790 | 445 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -443,6 +443,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `bil.Mandate.cancel` | POST `/api/bil/v1/mandates/cancel` | C | yes | ui |  | W5 | full | REQ-BIL-106..REQ-BIL-108 |
 | `bil.Mandate.create` | POST `/api/bil/v1/mandates` | C | yes | ui | CHN | W5 | full | REQ-BIL-106..REQ-BIL-108 |
 | `bil.Mandate.get` | GET `/api/bil/v1/mandates/{id}` | Q |  | ui |  | W5 | full | REQ-BIL-106..REQ-BIL-108 |
+| `bil.Mandate.list` | GET `/api/bil/v1/mandates` | Q |  | ui |  | W5 | full | REQ-BIL-106..REQ-BIL-108 |
 | `bil.Mandate.sign` | POST `/api/bil/v1/mandates/sign` | C | yes | ui | CHN | W5 | full | REQ-BIL-106..REQ-BIL-108 |
 | `bil.PayeeAccount.create` | POST `/api/bil/v1/payee-accounts` | C | yes | ui | CHN, CLM | W7 | full | REQ-BIL-343 |
 | `bil.PayeeAccount.get` | GET `/api/bil/v1/payee-accounts/{id}` | Q |  | ui | CHN, CLM, PTY, RI | W7 | full | REQ-BIL-345 |
