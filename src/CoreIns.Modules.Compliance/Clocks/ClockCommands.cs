@@ -96,13 +96,21 @@ internal sealed class StartClockHandler(ClockEngine engine, ComplianceDbContext 
     public async Task<Result<ClockStartResponse>> HandleAsync(StartClock command, CancellationToken cancellationToken)
     {
         var request = command.Request;
-        var definition = ClockDefinitions.Find(request.ClockCode.Value);
+        var jurisdiction = context.Jurisdiction ?? throw new InvalidOperationException("The request context has no jurisdiction.");
+        var definition = await engine.FindDefinitionAsync(request.ClockCode.Value, ClockLookup.LegalEntity(context, legalEntities), jurisdiction.Value, cancellationToken).ConfigureAwait(false);
         if (definition is null)
         {
-            return DomainError.Of(ModuleCode.CMP, "CLOCK-UNKNOWN", $"Clock definition '{request.ClockCode.Value}' does not exist.");
+            // A code that is known but has no approved value (CMP_COMPLAINT_ACK, OI-CMP-06) is a missing value, not an unknown code.
+            return ClockDefProposalSupport.Proposable.Contains(request.ClockCode.Value)
+                ? DomainError.Of(ModuleCode.CMP, "CLOCK-NO-VALUE", $"Clock {request.ClockCode.Value} has no approved value for jurisdiction {jurisdiction.Value} (legal confirmation pending).")
+                : DomainError.Of(ModuleCode.CMP, "CLOCK-UNKNOWN", $"Clock definition '{request.ClockCode.Value}' does not exist.");
         }
 
-        var jurisdiction = context.Jurisdiction ?? throw new InvalidOperationException("The request context has no jurisdiction.");
+        if (ClockDefinitions.Find(definition.Code) is null && ClockDefProposalSupport.FailClosedInProduction(definition) && engine.IsProduction)
+        {
+            return DomainError.Of(ModuleCode.CMP, "CLOCK-UNVERIFIED", $"Clock {definition.Code} has a value that is not legally verified ({definition.LegalStatus}); it is refused in Production.");
+        }
+
         if (!string.Equals(definition.Jurisdiction, jurisdiction.Value, StringComparison.Ordinal))
         {
             return DomainError.Of(ModuleCode.CMP, "CLOCK-NO-VALUE", $"Clock {definition.Code} has no value for jurisdiction {jurisdiction.Value}.");
@@ -306,7 +314,7 @@ internal sealed class ExtendClockHandler(ClockEngine engine, ComplianceDbContext
         }
 
         var row = found.Value;
-        var definition = ClockDefinitions.Find(row.ClockCode)!;
+        var definition = (await engine.FindDefinitionAsync(row.ClockCode, row.LegalEntityId, row.Jurisdiction, cancellationToken).ConfigureAwait(false))!;
         var done = engine.Extend(row, definition, IsoPeriod.Parse(r.Extension), engine.Now, r.Reason);
         if (done.IsFailure)
         {

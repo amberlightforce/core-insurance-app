@@ -11,6 +11,7 @@ using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Json;
 using CoreIns.SharedKernel.Results;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace CoreIns.Modules.Compliance.Clocks;
@@ -39,13 +40,41 @@ internal sealed class ClockEngine(
     RequestContext context,
     IClock clock,
     IEventPublisher events,
-    IOptions<ClockOptions> options)
+    IOptions<ClockOptions> options,
+    IHostEnvironment environment)
 {
     private static readonly TimeSpan LateEmissionAfter = TimeSpan.FromMinutes(5);
 
     public TimeZoneInfo Zone => options.Value.Zone;
 
     public Instant Now => clock.Now;
+
+    public bool IsProduction => environment.IsProduction();
+
+    /// <summary>
+    /// The definition of a clock code: the seeded list, else the APPROVED proposal of the legal entity for the jurisdiction (BO-CMP-05).
+    /// Null when nobody defined it: the caller fails closed.
+    /// </summary>
+    public async Task<ClockDefinition?> FindDefinitionAsync(string code, LegalEntityId legalEntity, string? jurisdiction, CancellationToken cancellationToken)
+    {
+        if (ClockDefinitions.Find(code) is { } seeded)
+        {
+            return seeded;
+        }
+
+        var approved = await db.Set<ClockDefProposalRow>().AsNoTracking()
+            .Where(p => p.LegalEntityId == legalEntity && p.Code == code && p.Status == ClockDefProposalStatuses.Approved && (jurisdiction == null || p.Jurisdiction == jurisdiction))
+            .OrderByDescending(p => p.DecidedAt).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return approved is null ? null : ClockDefProposalSupport.ToDefinition(approved);
+    }
+
+    /// <summary>Seeded definitions plus the approved proposals of the legal entity (for the definition list).</summary>
+    public async Task<IReadOnlyList<ClockDefinition>> AllDefinitionsAsync(LegalEntityId legalEntity, CancellationToken cancellationToken)
+    {
+        var approved = await db.Set<ClockDefProposalRow>().AsNoTracking()
+            .Where(p => p.LegalEntityId == legalEntity && p.Status == ClockDefProposalStatuses.Approved).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return [.. ClockDefinitions.All, .. approved.Select(ClockDefProposalSupport.ToDefinition)];
+    }
 
     /// <summary>Row lock by id (FOR UPDATE), in the caller's transaction.</summary>
     public Task<ClockRow?> LockAsync(LegalEntityId legalEntity, Guid clockId, CancellationToken cancellationToken) =>
