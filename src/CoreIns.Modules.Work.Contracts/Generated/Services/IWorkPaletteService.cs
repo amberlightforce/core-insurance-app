@@ -18,7 +18,8 @@ public interface IWorkPaletteService
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: ui; consumers: MKT.</para>
     /// </remarks>
+    /// <param name="q">Filter text (title and keywords, accent and case insensitive); empty lists every entry the caller may use.</param>
     /// <param name="cursor">Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5).</param>
     /// <param name="limit">Page size, at most 200 (contract §3.5.5).</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.PaletteQueryPage> QueryAsync(string? cursor = null, int? limit = null, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.PaletteQueryPage> QueryAsync(string? q = null, string? cursor = null, int? limit = null, global::System.Threading.CancellationToken cancellationToken = default);
 }

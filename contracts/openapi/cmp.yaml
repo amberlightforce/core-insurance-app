@@ -8103,6 +8103,14 @@ components:
           type: string
           description: 'Root cause'
           maxLength: 128
+        redressPaymentRef:
+          type: string
+          description: 'Payment reference of the awarded redress; required to close an awarded complaint unless redressReason is given'
+          maxLength: 128
+        redressReason:
+          type: string
+          description: 'Why awarded redress is not paid through the system (waived, paid outside)'
+          maxLength: 512
       required:
       - id
     ComplaintCloseResponse:

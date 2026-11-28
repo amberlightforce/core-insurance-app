@@ -118,7 +118,8 @@
       "COMPLETED": "Awaiting sign-off",
       "SIGNED_OFF": "Signed off"
     },
-    "of": "{mart}: run"
+    "of": "{mart}: run",
+    "makerChecker": "Maker and checker must differ"
   },
   "figures": {
     "title": "Figures",
@@ -171,6 +172,25 @@
     "mart": "Report",
     "started": "Started",
     "status": "Status",
-    "openRun": "Open {mart} run from {when}"
+    "openRun": "Open {mart} run from {when}",
+    "fullPage": "Open page"
+  },
+  "page": {
+    "title": "Report run",
+    "overline": "Reports",
+    "back": "All reports",
+    "asOf": "As of (run)"
+  },
+  "lineage": {
+    "title": "Figure lineage",
+    "open": "Lineage",
+    "openFor": "Lineage of figure {key}",
+    "failed": "The lineage could not be read",
+    "counts": "{traced} of {total} source rows traced.",
+    "incomplete": "The traced rows do not match the source count of the figure.",
+    "sources": "Source tables",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "events": "Raw events",
+    "noEvents": "No raw event on this page."
   }
 }

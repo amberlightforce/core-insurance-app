@@ -101,6 +101,11 @@
       "purposeRequired": "Choose a purpose for the reveal.",
       "body": "Every reveal is recorded in the audit log with its purpose and your user.",
       "purpose": "Purpose of the reveal"
+    },
+    "tabs": {
+      "label": "Customer sections",
+      "overview": "Overview",
+      "documents": "Documents"
     }
   },
   "addressType": {

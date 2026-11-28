@@ -216,3 +216,43 @@ export function saveExport(file: MartExportResponse): void {
   link.remove();
   URL.revokeObjectURL(url);
 }
+
+/** The `sourceRecordsRef` payload of dat.Lineage.trace (the contract leaves the shape open). */
+export interface LineageRef {
+  runId: string;
+  figureKey: string;
+  validAt: string;
+  knownAt: string;
+  sourceCount: number;
+  tracedCount: number;
+  complete: boolean;
+  rawEvents: {
+    eventId: string;
+    registry: string;
+    producer: string;
+    aggregateType: string;
+    aggregateId: string;
+    occurredAt: string;
+    receivedAt: string;
+  }[];
+  adjustments:
+    { adjustmentId: string; amount: number | string; currency: string; reason: string }[] | null;
+}
+
+export interface LineageTrace {
+  graph: { nodes: { id: string; type: string; label: string; rows?: number }[] };
+  sourceRecordsRef: LineageRef;
+  nextCursor: string | null;
+}
+
+/** dat.Lineage.trace: figure -> run -> conformed rows -> raw event ids (first page). */
+export function useLineage(runId: string, figureKey: string) {
+  return useQuery({
+    queryKey: ['dat', 'lineage', runId, figureKey],
+    queryFn: ({ signal }) =>
+      apiRequest<LineageTrace>(`${base}/lineage/trace`, {
+        query: { runId, figureKey, limit: 50 },
+        signal,
+      }),
+  });
+}

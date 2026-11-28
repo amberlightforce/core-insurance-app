@@ -1,5 +1,6 @@
 using CoreIns.Modules.Work.Inbound;
 using CoreIns.Modules.Work.Notes;
+using CoreIns.Modules.Work.Search;
 using CoreIns.Platform.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -22,6 +23,8 @@ internal sealed class WorkDbContext(DbContextOptions<WorkDbContext> options) : M
     public DbSet<PatternRow> Patterns => Set<PatternRow>();
 
     public DbSet<NoteRow> Notes => Set<NoteRow>();
+
+    public DbSet<RecentItemRow> RecentItems => Set<RecentItemRow>();
 
     public DbSet<NoteVersionRow> NoteVersions => Set<NoteVersionRow>();
 
@@ -123,6 +126,20 @@ internal sealed class WorkDbContext(DbContextOptions<WorkDbContext> options) : M
             entity.Property(e => e.DeleteReason).HasColumnName("delete_reason");
             entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
             entity.HasIndex(e => new { e.LegalEntityId, e.ObjectModule, e.ObjectType, e.ObjectId, e.CreatedAt }).HasDatabaseName("ix_note_object");
+        });
+
+        modelBuilder.Entity<RecentItemRow>(entity =>
+        {
+            entity.ToTable("recent_item");
+            entity.HasKey(e => new { e.LegalEntityId, e.UserId, e.ObjectModule, e.ObjectType, e.ObjectId }).HasName("pk_recent_item");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.UserId).HasColumnName("user_id").HasMaxLength(200);
+            entity.Property(e => e.ObjectModule).HasColumnName("object_module").HasMaxLength(8);
+            entity.Property(e => e.ObjectType).HasColumnName("object_type").HasMaxLength(128);
+            entity.Property(e => e.ObjectId).HasColumnName("object_id").HasMaxLength(200);
+            entity.Property(e => e.Label).HasColumnName("label").HasMaxLength(80);
+            entity.Property(e => e.ViewedAt).HasColumnName("viewed_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.UserId, e.ViewedAt }).HasDatabaseName("ix_recent_item_user");
         });
 
         modelBuilder.Entity<NoteVersionRow>(entity =>

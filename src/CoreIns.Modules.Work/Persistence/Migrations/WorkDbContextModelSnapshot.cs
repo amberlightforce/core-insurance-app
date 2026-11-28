@@ -744,6 +744,50 @@ namespace CoreIns.Modules.Work.Persistence.Migrations
                     b.ToTable("queue", "wrk");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Work.Search.RecentItemRow", b =>
+                {
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("ObjectModule")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("object_module");
+
+                    b.Property<string>("ObjectType")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("object_type");
+
+                    b.Property<string>("ObjectId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("object_id");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("label");
+
+                    b.Property<DateTime>("ViewedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("viewed_at");
+
+                    b.HasKey("LegalEntityId", "UserId", "ObjectModule", "ObjectType", "ObjectId")
+                        .HasName("pk_recent_item");
+
+                    b.HasIndex("LegalEntityId", "UserId", "ViewedAt")
+                        .HasDatabaseName("ix_recent_item_user");
+
+                    b.ToTable("recent_item", "wrk");
+                });
+
             modelBuilder.Entity("CoreIns.Platform.Persistence.DsarRestrictionRow", b =>
                 {
                     b.Property<Guid>("RestrictionId")

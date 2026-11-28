@@ -3266,9 +3266,11 @@ paths:
   /api/wrk/v1/search/global:
     post:
       operationId: wrk.Search.global
-      summary: Navigation
+      summary: Global search
       description: |-
-        Navigation
+        Fans out over the modules' read ports (party, policy, claim, quote, document library, notes, activities). A source is asked only
+        when the caller holds its read permission; each source is capped; Greek search folding applies. Results carry display names and
+        business numbers only: no identifiers, birth dates or free text (P2). A read; POST so the query never travels in a URL (D-SLC-05).
 
         PRD inputs: query, context
         PRD outputs: grouped results
@@ -3285,8 +3287,8 @@ paths:
       x-status: full
       x-maturity: pre-release
       x-io-shared: 4
-      x-operation-kind: command
-      x-idempotency: required
+      x-operation-kind: query
+      x-idempotency: none
       x-dry-run: false
       x-dry-run-note: 'PRD dry-run: —'
       x-exposure:
@@ -3297,14 +3299,10 @@ paths:
       x-partner-routes:
       - MCP tool search` (staff agents only)
       x-permission: wrk.Search.global
-      x-error-codes:
-      - code: WRK-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
-        status: 409
+      x-error-codes: []
       x-source:
       - PRD-13 §9.1 l.2123
       parameters:
-      - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       requestBody:
@@ -3326,8 +3324,6 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
-        '409':
-          $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '429':
@@ -3371,6 +3367,13 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: q
+        in: query
+        required: false
+        description: Filter text (title and keywords, accent and case insensitive); empty lists every entry the caller may use.
+        schema:
+          type: string
+          maxLength: 100
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
       responses:
@@ -3437,6 +3440,67 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/wrk/v1/recent-items/record:
+    post:
+      operationId: wrk.RecentItem.record
+      summary: Record a viewed object
+      description: |-
+        Remembers that the caller opened a business object (upsert on user and object; the UI calls it when an object page is viewed).
+        Only the object reference and an optional short label (a business number, not a personal name) are stored.
+
+        PRD inputs: object reference
+        PRD outputs: —
+      tags:
+      - RecentItem
+      x-requirement:
+      - REQ-WRK-006
+      x-wave: W2
+      x-work-packages:
+      - W2-WRK-05
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'dry-run: —'
+      x-exposure:
+      - ui
+      x-permission: wrk.RecentItem.record
+      x-error-codes:
+      - code: WRK-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-13 §9.1 l.2123
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecentItemRecordRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecentItemRecordResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/wrk/v1/command-registries/register:
@@ -5033,11 +5097,18 @@ components:
       description: 'wrk.Search.global request. PRD inputs: "query, context"'
       properties:
         query:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "query"'
+          type: string
+          maxLength: 200
+          description: 'Search text, at least 2 characters; party numbers, policy, claim, quote and document numbers match by prefix, names and notes by Greek-folded text.'
         context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+          type: string
+          maxLength: 200
+          description: 'Optional comma list of kinds to search (PARTY, POLICY, CLAIM, QUOTE, DOCUMENT, NOTE, ACTIVITY); default all.'
+        limitPerSource:
+          type: integer
+          minimum: 1
+          maximum: 20
+          description: 'Cap per source (default 5).'
     SearchGlobalResponse:
       type: object
       description: 'wrk.Search.global result. PRD outputs: "grouped results"'
@@ -5047,11 +5118,23 @@ components:
           description: 'PRD: "grouped results"'
     PaletteQueryItem:
       type: object
-      description: 'wrk.Palette.query result. PRD outputs: "grouped results"'
+      description: 'wrk.Palette.query result: one palette entry the caller may use.'
       properties:
-        groupedResults:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grouped results"'
+        id:
+          type: string
+          description: 'Stable entry id, e.g. pol.policies.'
+        module:
+          type: string
+          description: 'Owning module code.'
+        title:
+          type: string
+          description: 'Fallback title (the UI translates by id when it has a key).'
+        route:
+          type: string
+          description: 'UI route the entry opens.'
+        section:
+          type: string
+          description: 'NAVIGATION or COMMAND.'
     PaletteQueryPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -5071,14 +5154,55 @@ components:
           description: 'PRD: "grouped results"'
     CommandRegistryRegisterRequest:
       type: object
-      description: 'wrk.CommandRegistry.register request. PRD inputs: "query, context"'
+      description: 'wrk.CommandRegistry.register request. A module registers a palette entry at startup.'
       properties:
-        query:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "query"'
-        context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+        commandId:
+          type: string
+          maxLength: 100
+          description: 'Stable id, e.g. pol.policies.open.'
+        module:
+          type: string
+          maxLength: 8
+          description: 'Owning module code.'
+        title:
+          type: string
+          maxLength: 120
+          description: 'Title shown in the palette.'
+        route:
+          type: string
+          maxLength: 200
+          description: 'UI route the entry opens.'
+        permission:
+          type: string
+          maxLength: 100
+          description: 'Permission the caller must hold to see the entry.'
+        section:
+          type: string
+          description: 'NAVIGATION or COMMAND.'
+        keywords:
+          type: array
+          items:
+            type: string
+          description: 'Extra search words.'
+    RecentItemRecordRequest:
+      type: object
+      description: 'wrk.RecentItem.record request.'
+      properties:
+        objectRef:
+          type: string
+          maxLength: 400
+          description: 'MOD/Type/id of the viewed object.'
+        label:
+          type: string
+          maxLength: 80
+          description: 'Optional short label, a business number (never a personal name or identifier).'
+    RecentItemRecordResponse:
+      type: object
+      description: 'wrk.RecentItem.record result.'
+      properties:
+        recorded:
+          type: boolean
+          description: 'True when the item was stored.'
     CommandRegistryRegisterResponse:
       type: object
       description: 'wrk.CommandRegistry.register result. PRD outputs: "grouped results"'

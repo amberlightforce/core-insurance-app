@@ -4,23 +4,42 @@
 
 namespace CoreIns.Modules.Work.Contracts.Api;
 
-/// <summary>wrk.CommandRegistry.register request. PRD inputs: "query, context"</summary>
+/// <summary>wrk.CommandRegistry.register request. A module registers a palette entry at startup.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CommandRegistryRegisterRequest
 {
-    /// <summary>PRD: "query"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("query")]
+    /// <summary>Stable id, e.g. pol.policies.open.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("commandId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Query { get; init; }
+    public string? CommandId { get; init; }
 
-    /// <summary>PRD: "context"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("context")]
+    /// <summary>Owning module code.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Context { get; init; }
+    public string? Module { get; init; }
+
+    /// <summary>Title shown in the palette.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("title")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Title { get; init; }
+
+    /// <summary>UI route the entry opens.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("route")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Route { get; init; }
+
+    /// <summary>Permission the caller must hold to see the entry.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("permission")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Permission { get; init; }
+
+    /// <summary>NAVIGATION or COMMAND.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("section")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Section { get; init; }
+
+    /// <summary>Extra search words.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("keywords")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Collections.Generic.IReadOnlyList<string>? Keywords { get; init; }
 }

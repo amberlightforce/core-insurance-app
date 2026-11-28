@@ -101,11 +101,8 @@ CONTRACT_NOT_SERVED GET /api/uw/v1/external-reports/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/inspections/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/intakes/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/renewal-directions/{}
-CONTRACT_NOT_SERVED GET /api/wrk/v1/desktop/get
-CONTRACT_NOT_SERVED GET /api/wrk/v1/palette/query
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
-CONTRACT_NOT_SERVED GET /api/wrk/v1/recent-items
 CONTRACT_NOT_SERVED GET /api/wrk/v1/requests
 CONTRACT_NOT_SERVED GET /api/wrk/v1/requests/{}
 CONTRACT_NOT_SERVED PATCH /api/clm/v1/services/{}
@@ -240,7 +237,6 @@ CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/validate
 CONTRACT_NOT_SERVED POST /api/fin/v1/close/evidence-pack
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/restrict
-CONTRACT_NOT_SERVED POST /api/fin/v1/earning/result
 CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run
 CONTRACT_NOT_SERVED POST /api/fin/v1/fx/revalue
 CONTRACT_NOT_SERVED POST /api/fin/v1/fx/translate
@@ -441,7 +437,6 @@ CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/request-info
 CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/submit
 CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/to-complaint
 CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/withdraw
-CONTRACT_NOT_SERVED POST /api/wrk/v1/search/global
 SERVED_NOT_IN_CONTRACT GET /api/bil/v1/billing-ops/plan-instances
 SERVED_NOT_IN_CONTRACT GET /api/bil/v1/migrated-records/mandates
 SERVED_NOT_IN_CONTRACT GET /api/bil/v1/migrated-records/receivables

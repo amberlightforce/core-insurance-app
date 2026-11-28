@@ -2,14 +2,12 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 
-import { useIdempotencyKey } from '../../api/idempotency';
 import {
   Banner,
   Button,
   EmptyState,
   KeyValueList,
   StatusPill,
-  TextField,
   announce,
   dateColumn,
   statusColumn,
@@ -18,7 +16,6 @@ import {
 } from '../../design-system';
 import { LinkButton } from '../staff/LinkButton';
 import { PageHeader, Section } from '../staff/PageHeader';
-import { ProblemBanner } from '../staff/ProblemBanner';
 import { QueryView } from '../staff/QueryView';
 import { SimpleTable } from '../staff/SimpleTable';
 import styles from '../staff/staff.module.css';
@@ -26,13 +23,13 @@ import { useFormat } from '../staff/useFormat';
 import { ArchivePanel } from './ArchivePanel';
 import { DocumentMarkers, DocumentStatusPill } from './DocumentMarkers';
 import { LifecycleDialog } from './LifecycleDialog';
+import { ReprintPanel } from './ReprintPanel';
 import {
   documentSemantic,
   lifecycleState,
   maskId,
   useDocument,
   useEvidencePack,
-  useReprint,
   type DeliveryView,
   type DocumentView,
   type EvidenceView,
@@ -123,62 +120,6 @@ function EvidenceTable({ documentId }: { documentId: string }) {
         />
       )}
     </QueryView>
-  );
-}
-
-/** Reprint (doc.Document.reprint): a reason is required; one Idempotency-Key per submission, reused on retry. */
-function ReprintForm({ documentId }: { documentId: string }) {
-  const { t } = useTranslation('documents');
-  const { keyFor, release } = useIdempotencyKey();
-  const [reason, setReason] = useState('');
-  const [tried, setTried] = useState(false);
-  const [done, setDone] = useState(false);
-  const mutation = useReprint(documentId, () => {
-    release();
-    setDone(true);
-    setReason('');
-    setTried(false);
-    announce(t('reprint.done'));
-  });
-  const valid = reason.trim().length >= 3;
-  return (
-    <form
-      noValidate
-      className={styles.stack}
-      aria-label={t('reprint.title')}
-      onSubmit={(event) => {
-        event.preventDefault();
-        setTried(true);
-        setDone(false);
-        if (!valid) return;
-        mutation.mutate({
-          reason: reason.trim(),
-          key: keyFor({ documentId, reason: reason.trim() }),
-        });
-      }}
-    >
-      <p className={styles.muted}>{t('reprint.lead')}</p>
-      <TextField
-        label={t('reprint.reason')}
-        isRequired
-        value={reason}
-        onChange={setReason}
-        errorMessage={tried && !valid ? t('reprint.reasonInvalid') : undefined}
-      />
-      {mutation.isError ? (
-        <ProblemBanner error={mutation.error} title={t('reprint.failed')} />
-      ) : null}
-      {done ? (
-        <Banner variant="success" live="status" title={t('reprint.done')}>
-          {t('reprint.doneBody')}
-        </Banner>
-      ) : null}
-      <div className={styles.actions}>
-        <Button type="submit" variant="primary" isLoading={mutation.isPending}>
-          {t('reprint.submit')}
-        </Button>
-      </div>
-    </form>
   );
 }
 
@@ -309,7 +250,7 @@ function DocumentBody({ document }: { document: DocumentView }) {
             <ArchivePanel document={document} />
           </Section>
           <Section family="ochre" title={t('reprint.title')}>
-            <ReprintForm documentId={document.documentId} />
+            <ReprintPanel documentId={document.documentId} />
           </Section>
         </div>
       </div>

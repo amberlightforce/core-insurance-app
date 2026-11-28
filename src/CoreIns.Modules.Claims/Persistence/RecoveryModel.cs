@@ -57,9 +57,12 @@ internal static class RecoveryModel
                 t.HasCheckConstraint("ck_fs_statement_direction", "direction IN ('PAYABLE','RECEIVABLE')");
                 t.HasCheckConstraint("ck_fs_statement_currency", "currency = 'EUR'");
                 t.HasCheckConstraint("ck_fs_statement_net", "net_amount >= 0");
+                t.HasCheckConstraint("ck_fs_statement_collected", "collected_amount >= 0 AND collected_amount <= net_amount");
                 t.HasCheckConstraint("ck_fs_statement_period", "period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
             });
             e.HasIndex(x => new { x.LegalEntityId, x.Period, x.CounterpartyInsurerPartyId }).IsUnique().HasDatabaseName("ux_fs_statement_period_counterparty");
+            e.Property(x => x.CollectedAllocationIds).HasColumnType("uuid[]").HasDefaultValueSql("'{}'");
+            e.Property(x => x.CollectedAmount).HasDefaultValue(0m);
         });
         model.Entity<FsStatementLineRow>(e =>
         {

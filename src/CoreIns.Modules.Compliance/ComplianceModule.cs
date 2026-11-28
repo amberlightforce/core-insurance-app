@@ -136,6 +136,8 @@ public static class ComplianceModule
 
 
         // Complaint handling (W8-CMP-01): register to close, reply with second-user approval, 50-day reply clock.
+        services.AddOptions<ComplaintOptions>().Bind(configuration.GetSection(ComplaintOptions.Section));
+        services.AddScoped<ComplaintWorkTasks>();
         services.AddScoped<ComplaintEngine>();
         services.AddScoped<ComplaintReader>();
         services.AddScoped<IValidator<CreateComplaint>, CreateComplaintValidator>();
@@ -202,6 +204,8 @@ public static class ComplianceModule
             .Describe("Η τρέχουσα κατάσταση του παραπόνου δεν επιτρέπει αυτή την ενέργεια.", "The complaint's current state does not allow this action."),
         ErrorDefinition.For(ModuleCode.CMP, "ROOT-CAUSE-REQUIRED", 422, "Απαιτείται βασική αιτία", "A root cause is required")
             .Describe("Ένα παράπονο που έγινε δεκτό κλείνει μόνο με καταγεγραμμένη βασική αιτία.", "An upheld complaint closes only with a recorded root cause."),
+        ErrorDefinition.For(ModuleCode.CMP, "REDRESS-UNPAID", 422, "Η αποζημίωση δεν έχει καταβληθεί", "The redress is not paid")
+            .Describe("Ένα παράπονο με επιδικασμένη αποζημίωση κλείνει μόνο με αριθμό πληρωμής ή καταγεγραμμένο λόγο μη καταβολής.", "An awarded complaint closes only with a payment reference or a recorded reason it is not paid."),
         ErrorDefinition.For(ModuleCode.CMP, "NOT-A-COMPLAINT", 422, "Δεν πρόκειται για παράπονο", "Not a complaint")
             .Describe("Η γνωστοποίηση ζημιάς δεν είναι παράπονο· καταχωρήστε την ως αίτημα αποζημίωσης.", "A claim notification is not a complaint; register it as a claim."),
         ErrorDefinition.For(ModuleCode.CMP, "NOT-REJECTED", 422, "Το παραστατικό δεν έχει απορριφθεί", "The fiscal document is not rejected")

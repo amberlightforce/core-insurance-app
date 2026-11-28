@@ -14,5 +14,5 @@ public sealed class FakeWorkSearchService : global::CoreIns.Testing.Contracts.Fa
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalResponse> GlobalAsync(global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalResponse>("wrk.Search.global", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalResponse> GlobalAsync(global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalRequest request, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Work.Contracts.Api.SearchGlobalResponse>("wrk.Search.global", [request], cancellationToken);
 }

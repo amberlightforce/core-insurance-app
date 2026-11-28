@@ -16,16 +16,16 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 77 | 77 | 0 | 55 | 22 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
-| [FIN](#fin) | 88 | 80 | 8 | 55 | 33 | 10 | 0 | 3 |
+| [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
 | [CMP](#cmp) | 93 | 62 | 31 | 69 | 24 | 21 | 0 | 3 |
 | [CHN](#chn) | 106 | 62 | 44 | 66 | 40 | 3 | 25 | 2 |
-| [WRK](#wrk) | 60 | 25 | 35 | 41 | 19 | 9 | 3 | 14 |
+| [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 49 | 49 | 0 | 33 | 16 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1234 | 1018 | 216 | 791 | 443 | 127 | 69 | 63 |
+| **Total** | 1235 | 1019 | 216 | 790 | 445 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -733,7 +733,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `fin.Close.tasks` | GET `/api/fin/v1/close/tasks` | Q |  | ui |  | W8 | full | REQ-FIN-007, REQ-FIN-227..REQ-FIN-241 |
 | `fin.Dsar.export` | POST `/api/fin/v1/dsar/export` | C | yes | internal | CMP | W8 | full | REQ-FIN-290 |
 | `fin.Dsar.restrict` | POST `/api/fin/v1/dsar/restrict` | C | yes | internal | CMP | W8 | full | REQ-FIN-290 |
-| `fin.Earning.result` | POST `/api/fin/v1/earning/result` | C |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
+| `fin.Earning.result` | GET `/api/fin/v1/earning/result` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.Earning.run` | POST `/api/fin/v1/earning/run` | C |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.Earning.simulate` | POST `/api/fin/v1/earning/simulate` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.Earning.status` | GET `/api/fin/v1/earning/status` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
@@ -1153,6 +1153,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `wrk.Pattern.upsert` | PUT `/api/wrk/v1/admin/patterns` | C |  | ui |  | W2 | full | REQ-WRK-001 |
 | `wrk.Queue.getNext` | POST `/api/wrk/v1/queues/get-next` | C |  | ui |  | W2 | full | REQ-WRK-126 |
 | `wrk.RecentItem.list` | GET `/api/wrk/v1/recent-items` | Q |  | ui |  | W2 | full | REQ-WRK-006, REQ-WRK-325..REQ-WRK-340 |
+| `wrk.RecentItem.record` | POST `/api/wrk/v1/recent-items/record` | C |  | ui |  | W2 | full | REQ-WRK-006 |
 | `wrk.Request.close` | POST `/api/wrk/v1/requests/close` | C |  | ui | UW | W2 | minimal | REQ-WRK-008, REQ-WRK-210..REQ-WRK-226 |
 | `wrk.Request.get` | GET `/api/wrk/v1/requests/{id}` | Q |  | ui | CHN, UW | W2 | minimal | REQ-WRK-008, REQ-WRK-210..REQ-WRK-226 |
 | `wrk.Request.list` | GET `/api/wrk/v1/requests` | Q |  | ui | CHN, UW | W2 | minimal | REQ-WRK-008, REQ-WRK-210..REQ-WRK-226 |
@@ -1161,7 +1162,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `wrk.Request.submit` | POST `/api/wrk/v1/requests/submit` | C | yes | ui, partner | CHN, UW | W2 | minimal | REQ-WRK-008, REQ-WRK-210..REQ-WRK-226 |
 | `wrk.Request.toComplaint` | POST `/api/wrk/v1/requests/to-complaint` | C |  | ui | UW | W2 | minimal | REQ-WRK-008, REQ-WRK-210..REQ-WRK-226 |
 | `wrk.Request.withdraw` | POST `/api/wrk/v1/requests/withdraw` | C |  | ui | UW | W2 | minimal | REQ-WRK-008, REQ-WRK-210..REQ-WRK-226 |
-| `wrk.Search.global` | POST `/api/wrk/v1/search/global` | C |  | ui, partner | CHN | W2 | full | REQ-WRK-006, REQ-WRK-325..REQ-WRK-340 |
+| `wrk.Search.global` | POST `/api/wrk/v1/search/global` | Q |  | ui, partner | CHN | W2 | full | REQ-WRK-006, REQ-WRK-325..REQ-WRK-340 |
 | `wrk.Team.summary` | GET `/api/wrk/v1/teams/summary` | Q |  | ui |  | W2 | full | REQ-WRK-165 |
 
 Operation families named only as `Resource.*` in the PRD (members named by the owning WP):
@@ -1633,7 +1634,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-WRK-003 | `wrk.Group.*`, `wrk.Membership.*`, `wrk.Queue.*`, `wrk.Skill.*` |  |
 | REQ-WRK-004 | `wrk.Note.create`, `wrk.Note.delete`, `wrk.Note.edit`, `wrk.Note.export` (+4) |  |
 | REQ-WRK-005 | `wrk.InboundDocument.submit` |  |
-| REQ-WRK-006 | `wrk.CommandRegistry.register`, `wrk.Palette.query`, `wrk.RecentItem.list`, `wrk.SavedSearch.*` (+1) |  |
+| REQ-WRK-006 | `wrk.CommandRegistry.register`, `wrk.Palette.query`, `wrk.RecentItem.list`, `wrk.RecentItem.record` (+2) |  |
 | REQ-WRK-007 | `wrk.Follow.*`, `wrk.Notification.*`, `wrk.NotificationPreference.*` |  |
 | REQ-WRK-008 | `wrk.Request.close`, `wrk.Request.get`, `wrk.Request.list`, `wrk.Request.reply` (+4) |  |
 | REQ-WRK-009 | `wrk.SlaPolicy.*` | mapped by builder |

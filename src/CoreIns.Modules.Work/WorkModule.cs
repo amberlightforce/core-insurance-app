@@ -9,6 +9,7 @@ using CoreIns.Modules.Work.Inbound;
 using CoreIns.Modules.Work.Jobs;
 using CoreIns.Modules.Work.Notes;
 using CoreIns.Modules.Work.Persistence;
+using CoreIns.Modules.Work.Search;
 using CoreIns.Modules.Work.Queries;
 using CoreIns.Modules.Work.Services;
 using CoreIns.Modules.Work.Services.Dsar;
@@ -17,6 +18,7 @@ using CoreIns.Platform.Commands;
 using CoreIns.Platform.Errors;
 using CoreIns.Platform.Events;
 using CoreIns.Platform.Persistence;
+using CoreIns.Platform.Search;
 using CoreIns.SharedKernel.Dsar;
 using CoreIns.SharedKernel.Identifiers;
 using FluentValidation;
@@ -120,6 +122,25 @@ public static class WorkModule
         services.AddCommand<ReprocessInbound, InboundDocumentReprocessResponse, ReprocessInboundHandler>(CommandDescriptor.For("wrk.InboundDocument.reprocess"));
         services.AddCommandAuditor<ExportInbound, InboundDocumentExportResponse, ExportInboundAuditor>();
         services.AddCommand<ExportInbound, InboundDocumentExportResponse, ExportInboundHandler>(CommandDescriptor.For("wrk.InboundDocument.export"));
+
+        // BO-WRK-14: desktop, global search over the module read ports, palette and recent items.
+        services.AddScoped<GlobalSearchService>();
+        services.AddScoped<PaletteService>();
+        services.AddScoped<RecentItemService>();
+        services.AddScoped<DesktopService>();
+        services.AddSingleton<PaletteRegistry>();
+        services.AddGlobalSearchSource<NoteGlobalSearchSource>();
+        services.AddGlobalSearchSource<ActivityGlobalSearchSource>();
+        services.AddScoped<IWorkCommandRegistryService, WorkCommandRegistryService>();
+        // TODO(hardening): each module should register its own navigation entries with AddPaletteCommands; Work lists the main areas for now.
+        services.AddPaletteCommands(
+            new PaletteCommand("home", ModuleCode.WRK, "Desktop", "/", null, Keywords: ["home", "αρχική"]),
+            new PaletteCommand("work.inbox", ModuleCode.WRK, "Work inbox", "/work", "wrk.Activity.list", Keywords: ["tasks", "εργασίες"]),
+            new PaletteCommand("pty.parties", ModuleCode.PTY, "Parties", "/parties", "pty.Party.search", Keywords: ["customers", "πελάτες"]),
+            new PaletteCommand("pol.policies", ModuleCode.POL, "Policies", "/policies", "pol.Policy.search", Keywords: ["συμβόλαια"]),
+            new PaletteCommand("uw.underwriting", ModuleCode.UW, "Underwriting", "/underwriting", "pol.Job.list", Keywords: ["quotes", "προσφορές"]),
+            new PaletteCommand("clm.claims", ModuleCode.CLM, "Claims", "/claims", "clm.Claim.search", Keywords: ["αποζημιώσεις"]),
+            new PaletteCommand("doc.documents", ModuleCode.DOC, "Documents", "/documents", "doc.Document.search", Keywords: ["έγγραφα"]));
 
         // D-SL5-10: a pack rollback gets a review activity in the rollback queue.
         services.AddEventHandler<PackRolledBackV1, PackRolledBackReviewHandler>(

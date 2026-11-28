@@ -5,7 +5,13 @@ import { useIdempotencyKey } from '../../api/idempotency';
 import { Banner, Button, KeyValueList, announce } from '../../design-system';
 import { ProblemBanner } from '../staff/ProblemBanner';
 import styles from '../staff/staff.module.css';
-import { downloadArchive, useArchiveVerify, useEvidenceExport, type DocumentView } from './api';
+import {
+  downloadArchive,
+  useArchiveVerify,
+  useDocumentPdf,
+  useEvidenceExport,
+  type DocumentView,
+} from './api';
 import local from './documents.module.css';
 
 /** Stored letter: content hash, integrity check (doc.Archive.verify), download and the sealed evidence pack. */
@@ -13,6 +19,7 @@ export function ArchivePanel({ document }: { document: DocumentView }) {
   const { t } = useTranslation('documents');
   const verify = useArchiveVerify();
   const exportPack = useEvidenceExport();
+  const pdf = useDocumentPdf(document).data;
   const { keyFor, release } = useIdempotencyKey();
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
@@ -63,6 +70,17 @@ export function ArchivePanel({ document }: { document: DocumentView }) {
         >
           {t('archive.download')}
         </Button>
+        {pdf ? (
+          <Button
+            variant="secondary"
+            isLoading={downloading}
+            onPress={() => {
+              void download(pdf.archiveId, `${document.documentNumber}.pdf`);
+            }}
+          >
+            {t('archive.downloadPdf')}
+          </Button>
+        ) : null}
         <Button
           variant="secondary"
           isLoading={exportPack.isPending}
