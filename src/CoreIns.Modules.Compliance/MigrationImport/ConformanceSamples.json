@@ -1,0 +1,56 @@
+{
+  "module": "CMP",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "BureauHandover",
+      "legacyId": "CONF-HO-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-DUPLICATE"
+      ],
+      "payload": {
+        "vehicleRef": "CNF-1234",
+        "handoverDate": "2026-03-01"
+      }
+    },
+    {
+      "name": "invalid-no-date",
+      "objectType": "BureauHandover",
+      "legacyId": "CONF-HO-2",
+      "valid": false,
+      "payload": {
+        "vehicleRef": "CNF-1234"
+      }
+    },
+    {
+      "name": "valid",
+      "objectType": "FiscalContinuity",
+      "legacyId": "CONF-SER-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-CONFLICT"
+      ],
+      "payload": {
+        "seriesId": "CONF-SER-1",
+        "lastLegacyNumber": 10,
+        "marks": [
+          {
+            "number": 10,
+            "mark": "CONF-MARK-10"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-negative-number",
+      "objectType": "FiscalContinuity",
+      "legacyId": "CONF-SER-2",
+      "valid": false,
+      "payload": {
+        "seriesId": "CONF-SER-2",
+        "lastLegacyNumber": -1
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "module": "PTY",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "Person",
+      "legacyId": "CONF-P-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-DUPLICATE",
+        "MIG-ERR-DSAR-RESTRICTED"
+      ],
+      "payload": {
+        "person": {
+          "givenNames": "Νικόλαος",
+          "familyName": "Συνθετικός",
+          "fatherName": "Γεώργιος",
+          "birthDate": "1978-02-11"
+        },
+        "afm": "940123454"
+      }
+    },
+    {
+      "name": "invalid-no-person-block",
+      "objectType": "Person",
+      "legacyId": "CONF-P-2",
+      "valid": false,
+      "payload": {
+        "afm": "940123454"
+      }
+    },
+    {
+      "name": "invalid-object-type",
+      "objectType": "Nope",
+      "legacyId": "CONF-P-3",
+      "valid": false,
+      "payload": {}
+    }
+  ]
+}
