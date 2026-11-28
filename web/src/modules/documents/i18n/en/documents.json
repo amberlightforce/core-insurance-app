@@ -97,7 +97,35 @@
     "submit": "Request reprint",
     "failed": "The reprint failed",
     "done": "Reprint requested",
-    "doneBody": "The copy appears among the deliveries as a reprint."
+    "doneBody": "The copy appears among the deliveries as a reprint.",
+    "pending": {
+      "title": "Waiting for a second person",
+      "body": "This is a statutory notice: the reprint is issued only after another administrator approves it. Nothing has been sent yet.",
+      "request": "Approval request"
+    },
+    "waiting": {
+      "title": "A reprint of this notice waits for your decision",
+      "body": "Requested {{when}}.",
+      "reason": "Reason: {{reason}}"
+    },
+    "decide": {
+      "approve": "Approve reprint",
+      "reject": "Reject",
+      "approveTitle": "Approve the reprint",
+      "rejectTitle": "Reject the reprint",
+      "approveLead": "Approving issues the reprint copy and sends it. Give a comment for the audit trail.",
+      "rejectLead": "Rejecting closes the request; nothing is sent. Give a comment for the audit trail.",
+      "comment": "Comment",
+      "failed": "The decision was not recorded",
+      "done": {
+        "APPROVED": "Reprint approved",
+        "REJECTED": "Reprint rejected"
+      },
+      "doneBody": {
+        "APPROVED": "The copy appears among the deliveries as a reprint.",
+        "REJECTED": "The request is closed and nothing was sent."
+      }
+    }
   },
   "statuses": {
     "Rendered": "Issued",
@@ -158,7 +186,8 @@
     "exported": "Evidence pack ready",
     "exportedBody": "A sealed pack with {count} document(s) was stored.",
     "downloadPack": "Download pack",
-    "exportFailed": "The export failed"
+    "exportFailed": "The export failed",
+    "downloadPdf": "Download PDF"
   },
   "completeness": {
     "title": "Archive completeness",

@@ -349,6 +349,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/doc/v1/documents/decide-reprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide a statutory reprint
+         * @description Decide a statutory reprint (BO-DOC-03)
+         *
+         *     A reprint of a statutory notice is requested through doc.Document.reprint and waits for a second person (plt.Approval, maker is never the checker). This operation records the checker's decision: approve creates the reprint delivery, reject closes the request.
+         */
+        post: operations["doc.Document.decideReprint"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/doc/v1/document-types": {
         parameters: {
             query?: never;
@@ -1346,6 +1368,19 @@ export interface components {
         DocumentWithdrawResponse: {
             status: string;
             withdrawnReason: string;
+        };
+        /** @description doc.Document.decideReprint request (BO-DOC-03): the checker approves or rejects a pending statutory reprint. */
+        DocumentDecideReprintRequest: {
+            approvalRequestId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            comment?: string;
+        };
+        /** @description doc.Document.decideReprint result: APPROVED carries the new delivery, REJECTED none. */
+        DocumentDecideReprintResponse: {
+            status: string;
+            documentId: components["schemas"]["Uuid"];
+            deliveryId?: components["schemas"]["Uuid"];
         };
         /** @description doc.DocumentType.list result: one document type of the catalogue (BO-DOC-05). */
         DocumentTypeListItem: {
@@ -2662,6 +2697,51 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "doc.Document.decideReprint": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentDecideReprintRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDecideReprintResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];

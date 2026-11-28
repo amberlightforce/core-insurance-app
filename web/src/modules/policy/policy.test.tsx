@@ -69,6 +69,46 @@ describe('PolicyViewPage', () => {
     await expectNoA11yViolations(container);
   });
 
+  it('shows the documents of the policy on its Documents tab', async () => {
+    const api = mockApi([
+      ...policyRoutes(() => ({ body: fx.policy('IN_FORCE') })),
+      {
+        method: 'GET',
+        path: '/api/doc/v1/documents/list-for-object',
+        respond: () => ({
+          body: {
+            items: [
+              {
+                documentId: '3f6c8a52-1111-4222-8333-444455556666',
+                documentNumber: 'DOC-000001',
+                documentType: 'POLICY_SCHEDULE',
+                requestNo: 'REQ-1',
+                subject: 'X/Y/1',
+                recipientPartyId: '9f6c8a52-1111-4222-8333-444455556666',
+                language: 'el',
+                status: 'Rendered',
+                medium: 'EMAIL',
+                archiveId: '7f6c8a52-1111-4222-8333-444455556666',
+                contentHash: 'sha256:abc',
+                createdAt: '2026-10-07T09:00:00Z',
+                deliveries: [],
+              },
+            ],
+            nextCursor: null,
+          },
+        }),
+      },
+    ]);
+    const { user } = view();
+    await user.click(await screen.findByRole('tab', { name: 'Έγγραφα' }));
+    expect(await screen.findByText('DOC-000001')).toBeInTheDocument();
+    expect(
+      api
+        .callsTo('GET', '/api/doc/v1/documents/list-for-object')[0]
+        ?.url.searchParams.get('objectRef'),
+    ).toBe(`POL/Policy/${fx.policyId}`);
+  });
+
   it('re-reads the policy as of a chosen date (validAt) and shows the status at that date', async () => {
     const api = mockApi(
       policyRoutes((validAt) => ({

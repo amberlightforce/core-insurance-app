@@ -1,6 +1,11 @@
 {
   "view": {
-    "tabs": { "label": "Ενότητες ζημίας", "overview": "Επισκόπηση", "financials": "Οικονομικά" }
+    "tabs": {
+      "label": "Ενότητες ζημίας",
+      "overview": "Επισκόπηση",
+      "financials": "Οικονομικά",
+      "documents": "Έγγραφα"
+    }
   },
   "codes": {
     "costType": { "INDEMNITY": "Αποζημίωση", "EXPENSE_ALLOCATED": "Έξοδα (κατανεμημένα)" },
