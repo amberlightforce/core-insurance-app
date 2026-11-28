@@ -1,0 +1,161 @@
+/* MTPL offer timeline and certificate cards (BO-CLM-17). Spacing, type and colour come from tokens only. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-raised);
+  min-inline-size: 0;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.cardTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  font: var(--type-label);
+  min-inline-size: 0;
+}
+
+.mono {
+  font: var(--type-mono-sm);
+  overflow-wrap: anywhere;
+}
+
+.clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1_5) var(--space-2);
+  min-inline-size: 0;
+}
+
+.clockLabel {
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+}
+
+.remaining {
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.remaining[data-state='breached'] {
+  color: var(--color-status-danger-fg);
+}
+
+.steps {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--space-4) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.step::before {
+  position: absolute;
+  inset-block: calc(var(--space-4) + var(--space-0_5)) calc(var(--space-3) * -1);
+  inset-inline-start: calc(var(--space-2) - var(--border-width-hairline));
+  border-inline-start: var(--border-width-control) solid var(--color-border-subtle);
+  content: '';
+}
+
+.step:last-child::before {
+  display: none;
+}
+
+.node {
+  z-index: var(--z-raised);
+  inline-size: var(--space-4);
+  block-size: var(--space-4);
+  border: var(--border-width-control) solid var(--color-border-control);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-sheet);
+}
+
+.step[data-state='done'] .node {
+  border-color: var(--color-status-success-solid);
+  background-color: var(--color-status-success-solid);
+}
+
+.step[data-state='current'] .node {
+  border-color: var(--color-interactive-accent-bg);
+  background-color: var(--color-interactive-accent-bg);
+  box-shadow: 0 0 0 var(--space-1) var(--color-state-focus-halo);
+}
+
+.step[data-state='late'] .node {
+  border-color: var(--color-status-danger-solid);
+  background-color: var(--color-status-danger-solid);
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.stepLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1_5) var(--space-2);
+}
+
+.stepLabel {
+  font: var(--type-label);
+}
+
+.stepMeta {
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+  overflow-wrap: anywhere;
+}
+
+.lines {
+  overflow-x: auto;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+@media (width <= 480px) {
+  .card {
+    padding: var(--space-3);
+  }
+}

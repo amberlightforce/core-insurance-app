@@ -978,6 +978,34 @@
       "status": "sample",
       "outcome": "SAMPLE_CODE"
     },
+    "CertificateGetResponse": {
+      "certificate": {
+        "certificateId": "019216aa-f3d9-7d33-817c-2e2024df6585",
+        "certificateNumber": "SAMPLE-000001",
+        "requesterPartyId": "0192fe02-b4ea-7da7-8629-f35e00469ede",
+        "policyNumbers": [
+          "SAMPLE-000001"
+        ],
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "lookbackYears": 1,
+        "legalStatus": "sample",
+        "status": "REQUESTED",
+        "claims": [
+          {
+            "claimNumber": "SAMPLE-000001",
+            "policyNumber": "SAMPLE-000001",
+            "lossDate": "2026-10-07",
+            "lossCause": "SAMPLE_CODE",
+            "status": "sample",
+            "outcome": "SAMPLE_CODE"
+          }
+        ],
+        "documentId": "01927074-97ff-77b0-8e47-016ae41626b1",
+        "issuedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
+    },
     "CertificateIssueRequest": {
       "certificateId": "01926353-4915-71a3-8da1-0c570e3f4361",
       "language": "el"
@@ -1009,6 +1037,38 @@
         "issuedAt": "2026-10-07T09:00:00Z",
         "recordVersion": 1
       }
+    },
+    "CertificateListPage": {
+      "items": [
+        {
+          "certificateId": "0192dc3b-2fdd-78ad-8e83-d8be0bfc0e07",
+          "certificateNumber": "SAMPLE-000001",
+          "requesterPartyId": "0192c820-436a-7be1-85ce-f96237f7dc49",
+          "policyNumbers": [
+            "SAMPLE-000001"
+          ],
+          "periodFrom": "2026-10-07",
+          "periodTo": "2026-10-07",
+          "lookbackYears": 1,
+          "legalStatus": "sample",
+          "status": "REQUESTED",
+          "claims": [
+            {
+              "claimNumber": "SAMPLE-000001",
+              "policyNumber": "SAMPLE-000001",
+              "lossDate": "2026-10-07",
+              "lossCause": "SAMPLE_CODE",
+              "status": "sample",
+              "outcome": "SAMPLE_CODE"
+            }
+          ],
+          "documentId": "019270f1-e4cc-744d-88f8-aa5587aae99d",
+          "issuedAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "CertificateRequestRequest": {
       "requesterPartyId": "0192e10f-aba7-793a-8edd-31fd68408e21",
@@ -4062,6 +4122,34 @@
         "paymentSetId": "01921ff0-8d89-7961-84df-3725154e0c34",
         "recordVersion": 1
       }
+    },
+    "StatutoryOfferListPage": {
+      "items": [
+        {
+          "offerId": "019274ec-3f4d-75b6-812d-0e924eb3369e",
+          "claimId": "01921f77-0acb-7acc-81c3-d70f60b177da",
+          "exposureId": "01926489-86ef-708e-803f-be6ef3a1d095",
+          "kind": "REASONED_OFFER",
+          "status": "ISSUED",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "issuedAt": "2026-10-07T09:00:00Z",
+          "deliveredAt": "2026-10-07T09:00:00Z",
+          "deliveryEvidenceId": "019287dc-e13d-7b03-8ca0-18bffc408937",
+          "documentId": "01925d35-40ee-7712-81f2-7bd3f249bdb4",
+          "clockLegalStatus": "sample",
+          "paymentClockId": "01922fc4-a005-7de6-8555-46f972563112",
+          "repairClockId": "01922285-a2aa-78b6-8470-81f15911003f",
+          "acceptedAt": "2026-10-07T09:00:00Z",
+          "repairAgreedAt": "2026-10-07T09:00:00Z",
+          "paymentSetId": "0192de08-08d9-7234-8277-7e9569f43b07",
+          "recordVersion": 1
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "StatutoryOfferRecordAcceptanceRequest": {
       "offerId": "0192371d-c7a7-7c62-84eb-b6072105c162",
