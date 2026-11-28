@@ -2873,6 +2873,10 @@ export interface components {
             reason?: string;
             /** @description Root cause */
             rootCause?: string;
+            /** @description Payment reference of the awarded redress; required to close an awarded complaint unless redressReason is given */
+            redressPaymentRef?: string;
+            /** @description Why awarded redress is not paid through the system (waived, paid outside) */
+            redressReason?: string;
         };
         /** @description cmp.Complaint.close result */
         ComplaintCloseResponse: {

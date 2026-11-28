@@ -1899,7 +1899,9 @@
     "ComplaintCloseRequest": {
       "id": "0192b555-5a89-794e-8498-5e9170597172",
       "reason": "sample",
-      "rootCause": "sample"
+      "rootCause": "sample",
+      "redressPaymentRef": "sample",
+      "redressReason": "sample"
     },
     "ComplaintCloseResponse": {
       "complaint": {

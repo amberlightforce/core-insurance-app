@@ -84,6 +84,51 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Complaints.ComplaintProcedureRow", b =>
+                {
+                    b.Property<Guid>("ProcedureId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("procedure_id");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<bool>("Published")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version");
+
+                    b.HasKey("ProcedureId")
+                        .HasName("pk_complaint_procedure");
+
+                    b.HasIndex("LegalEntityId", "Language")
+                        .IsUnique()
+                        .HasDatabaseName("ux_complaint_procedure_published")
+                        .HasFilter("published");
+
+                    b.ToTable("complaint_procedure", "cmp");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Compliance.Complaints.ComplaintRow", b =>
                 {
                     b.Property<Guid>("ComplaintId")
@@ -191,6 +236,14 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                     b.Property<string>("RedressAmount")
                         .HasColumnType("text")
                         .HasColumnName("redress_amount");
+
+                    b.Property<string>("RedressPaymentRef")
+                        .HasColumnType("text")
+                        .HasColumnName("redress_payment_ref");
+
+                    b.Property<string>("RedressReason")
+                        .HasColumnType("text")
+                        .HasColumnName("redress_reason");
 
                     b.Property<string>("ReplyApprovedBy")
                         .HasColumnType("text")
