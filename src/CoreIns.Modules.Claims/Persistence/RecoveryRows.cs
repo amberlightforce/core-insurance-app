@@ -67,6 +67,12 @@ internal sealed class FsStatementRow : ClaimsRow
     public ApprovalRequestId? ApprovalRequestId { get; set; }
     public DisbursementId? DisbursementId { get; set; }
     public Guid? ReceivableId { get; set; }
+
+    /// <summary>Cash BIL has collected against a receivable net so far (BO-CLM-15); the net settles when it reaches <see cref="NetAmount"/>.</summary>
+    public decimal CollectedAmount { get; set; }
+
+    /// <summary>BIL allocation ids already counted in <see cref="CollectedAmount"/> (replay guard).</summary>
+    public List<Guid> CollectedAllocationIds { get; set; } = [];
     public Instant UpdatedAt { get; set; }
 }
 
@@ -86,5 +92,8 @@ internal sealed class FsStatementLineRow : ClaimsRow
     public RecoveryId? RecoveryId { get; set; }
     public ClaimPaymentId? ClaimPaymentId { get; set; }
     public string? ExceptionReason { get; set; }
+
+    /// <summary>The pro-rata share of the collected cash for a receivable line (BO-CLM-15); equals <see cref="Amount"/> once the net is collected.</summary>
+    public decimal CollectedAmount { get; set; }
     public Instant UpdatedAt { get; set; }
 }
