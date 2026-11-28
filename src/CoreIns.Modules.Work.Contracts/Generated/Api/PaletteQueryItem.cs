@@ -4,15 +4,32 @@
 
 namespace CoreIns.Modules.Work.Contracts.Api;
 
-/// <summary>wrk.Palette.query result. PRD outputs: "grouped results"</summary>
+/// <summary>wrk.Palette.query result: one palette entry the caller may use.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PaletteQueryItem
 {
-    /// <summary>PRD: "grouped results"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("groupedResults")]
+    /// <summary>Stable entry id, e.g. pol.policies.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("id")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? GroupedResults { get; init; }
+    public string? Id { get; init; }
+
+    /// <summary>Owning module code.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Module { get; init; }
+
+    /// <summary>Fallback title (the UI translates by id when it has a key).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("title")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Title { get; init; }
+
+    /// <summary>UI route the entry opens.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("route")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Route { get; init; }
+
+    /// <summary>NAVIGATION or COMMAND.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("section")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Section { get; init; }
 }

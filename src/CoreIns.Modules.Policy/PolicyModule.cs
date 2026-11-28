@@ -1,3 +1,4 @@
+using CoreIns.Platform.Search;
 using CoreIns.Modules.Policy.Api;
 using CoreIns.Modules.Policy.Commands;
 using CoreIns.Modules.Policy.Commands.Cancellation;
@@ -86,6 +87,8 @@ public static class PolicyModule
         services.AddScoped<PolicyReader>();
         services.AddScoped<PolicySnapshots>();
         services.AddScoped<PolicySearch>();
+        services.AddGlobalSearchSource<PolicyGlobalSearchSource>(); // BO-WRK-14
+        services.AddGlobalSearchSource<QuoteGlobalSearchSource>();
         services.AddScoped<PolicyReads>();
         services.AddScoped<IPolicyInForceQuery, PolicyInForceQuery>();
 
