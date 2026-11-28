@@ -60,3 +60,23 @@ export const closeGuardReasons = ['OPEN_RESERVE', 'PAYMENT_PENDING'] as const;
 export function verificationKey(status: string): string {
   return status.replaceAll('_', '').toLowerCase();
 }
+
+/** Reason codes of reopening a claim or an exposure, and of merging a duplicate (illustrative, REQ-CLM-042/071). */
+export const reopenReasons = [
+  'NEW_INFORMATION',
+  'CLOSED_IN_ERROR',
+  'ADDITIONAL_DAMAGE',
+  'APPEAL',
+] as const;
+export const mergeReasons = ['SAME_LOSS', 'DUPLICATE_NOTIFICATION'] as const;
+
+/** Coverage decision outcomes and their illustrative reason codes (BO-CLM-03). */
+export const coverageOutcomes = ['COVERED', 'DENIED', 'RESERVATION_OF_RIGHTS'] as const;
+export const coverageReasons: Record<(typeof coverageOutcomes)[number], readonly string[]> = {
+  COVERED: ['POLICY_IN_FORCE', 'COVERAGE_CONFIRMED'],
+  DENIED: ['EXCLUSION_APPLIES', 'POLICY_NOT_IN_FORCE', 'LATE_NOTICE', 'NON_DISCLOSURE'],
+  RESERVATION_OF_RIGHTS: ['INVESTIGATION_PENDING', 'COVERAGE_DOUBT'],
+};
+
+/** Exposure close outcomes (the contract list). */
+export const exposureCloseOutcomes = closeOutcomes;

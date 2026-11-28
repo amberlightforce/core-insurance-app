@@ -1436,3 +1436,271 @@ describe('English', () => {
     }
   });
 });
+
+/* ------------------------------------------------- exposure and claim actions (BO-CLM-16) */
+
+const closedExposure = { ...exposure1, status: 'CLOSED' as const, outcome: 'COMPLETED' };
+
+describe('claim and exposure actions', () => {
+  const pick = async (user: User, field: RegExp, option: string) => {
+    await user.click(screen.getByRole('button', { name: field }));
+    await user.click(await screen.findByRole('option', { name: option }));
+  };
+
+  it('closes an exposure, shows the close guard in place and sends the claim version', async () => {
+    const state = { claim: claim() };
+    let attempt = 0;
+    const api = mockApi(
+      viewRoutes(state, [
+        {
+          method: 'POST',
+          path: '/api/clm/v1/exposures/close',
+          respond: () => {
+            if (++attempt === 1) {
+              return problem(
+                422,
+                'CLM-ERR-CLOSE-GUARD',
+                'Guard',
+                'Η έκθεση έχει ανοιχτό αποθεματικό',
+              );
+            }
+            state.claim = claim({ recordVersion: 4 }, [closedExposure]);
+            return { body: { exposure: closedExposure, claim: state.claim.summary } };
+          },
+        },
+      ]),
+    );
+    const { user, container } = claimView();
+    await user.click(
+      await screen.findByRole('button', { name: 'Κλείσιμο έκθεσης CLM000000001-01' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Κλείσιμο έκθεσης' }));
+    expect(await within(dialog).findByText('Επιλέξτε αποτέλεσμα.')).toBeInTheDocument();
+    expect(api.callsTo('POST', '/api/clm/v1/exposures/close')).toHaveLength(0);
+    await user.click(within(dialog).getByRole('button', { name: /Αποτέλεσμα/ }));
+    await user.click(await screen.findByRole('option', { name: 'Ολοκληρώθηκε' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Κλείσιμο έκθεσης' }));
+    expect(await within(dialog).findByText('Η έκθεση δεν έκλεισε')).toBeInTheDocument();
+    expect(within(dialog).getByText('Η έκθεση έχει ανοιχτό αποθεματικό')).toBeInTheDocument();
+    await expectNoA11yViolations(container);
+    await user.click(within(dialog).getByRole('button', { name: 'Κλείσιμο έκθεσης' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    const [first, second] = api.callsTo('POST', '/api/clm/v1/exposures/close');
+    expect(first?.body).toEqual({
+      exposureId: exposure1.exposureId,
+      expectedRecordVersion: 3,
+      outcome: 'COMPLETED',
+    });
+    expect(second?.headers.get('Idempotency-Key')).toBe(first?.headers.get('Idempotency-Key'));
+    expect(
+      await screen.findByRole('button', { name: 'Επανάνοιγμα έκθεσης CLM000000001-01' }),
+    ).toBeInTheDocument();
+  });
+
+  it('reopens a closed exposure with a reason', async () => {
+    const state = { claim: claim({}, [closedExposure]) };
+    const api = mockApi(
+      viewRoutes(state, [
+        {
+          method: 'POST',
+          path: '/api/clm/v1/exposures/reopen',
+          respond: () => ({ body: { exposure: exposure1, claim: summary({ recordVersion: 4 }) } }),
+        },
+      ]),
+    );
+    const { user } = claimView();
+    await user.click(
+      await screen.findByRole('button', { name: 'Επανάνοιγμα έκθεσης CLM000000001-01' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Επανάνοιγμα έκθεσης' }));
+    expect(await within(dialog).findByText('Επιλέξτε αιτιολογία.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Αιτιολογία/ }));
+    await user.click(await screen.findByRole('option', { name: 'Νέα στοιχεία' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Επανάνοιγμα έκθεσης' }));
+    await waitFor(() => {
+      expect(api.callsTo('POST', '/api/clm/v1/exposures/reopen')).toHaveLength(1);
+    });
+    expect(api.callsTo('POST', '/api/clm/v1/exposures/reopen')[0]?.body).toEqual({
+      exposureId: exposure1.exposureId,
+      expectedRecordVersion: 3,
+      reasonCode: 'NEW_INFORMATION',
+    });
+  });
+
+  it('reopens a closed claim and shows an authority refusal in the dialog', async () => {
+    const state = {
+      claim: claim({ status: 'CLOSED', subStatus: null, outcome: 'COMPLETED' }, [closedExposure]),
+    };
+    let attempt = 0;
+    const api = mockApi(
+      viewRoutes(state, [
+        {
+          method: 'POST',
+          path: '/api/clm/v1/claims/reopen',
+          respond: () => {
+            if (++attempt === 1) {
+              return problem(403, 'CLM-ERR-AUTHORITY', 'Δεν έχετε εξουσιοδότηση');
+            }
+            state.claim = claim({ recordVersion: 4 });
+            return { body: { claim: state.claim.summary } };
+          },
+        },
+      ]),
+    );
+    const { user } = claimView();
+    await user.click(await screen.findByRole('button', { name: 'Επανάνοιγμα ζημίας' }));
+    const dialog = await screen.findByRole('dialog');
+    await pick(user, /Αιτιολογία/, 'Ένσταση');
+    await user.click(within(dialog).getByRole('button', { name: 'Επανάνοιγμα ζημίας' }));
+    expect(await within(dialog).findByText('Η ζημία δεν άνοιξε ξανά')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Επανάνοιγμα ζημίας' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(api.callsTo('POST', '/api/clm/v1/claims/reopen')[1]?.body).toEqual({
+      claimId,
+      expectedRecordVersion: 3,
+      reasonCode: 'APPEAL',
+    });
+    expect(
+      await screen.findByRole('button', { name: 'Συγχώνευση διπλότυπου' }),
+    ).toBeInTheDocument();
+  });
+
+  it('records a coverage decision with a reason and explains a refusal', async () => {
+    let attempt = 0;
+    const api = mockApi(
+      viewRoutes({ claim: claim() }, [
+        {
+          method: 'POST',
+          path: '/api/clm/v1/coverage/decide',
+          respond: () =>
+            ++attempt === 1
+              ? problem(403, 'CLM-ERR-AUTHORITY', 'Authority')
+              : {
+                  body: {
+                    claimId,
+                    exposureId: exposure1.exposureId,
+                    outcome: 'DENIED',
+                    coverageIndication: 'NOT_COVERED',
+                    coverageDecision: 'NOT_COVERED',
+                    claimStatus: 'OPEN',
+                    coverageInQuestion: false,
+                    decidedAt: '2026-10-08T07:00:00Z',
+                  },
+                },
+        },
+      ]),
+    );
+    const { user } = claimView();
+    await user.click(
+      await screen.findByRole('button', { name: 'Απόφαση κάλυψης για την έκθεση CLM000000001-01' }),
+    );
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Καταχώριση απόφασης' }));
+    expect(await within(dialog).findByText('Επιλέξτε απόφαση.')).toBeInTheDocument();
+    await pick(user, /^Επιλέξτε… Απόφαση/, 'Απορρίπτεται');
+    expect(
+      within(dialog).getByText('Οι νέες πληρωμές της ζημίας μπλοκάρονται.'),
+    ).toBeInTheDocument();
+    await pick(user, /^Επιλέξτε… Αιτιολογία/, 'Ισχύει εξαίρεση');
+    await user.click(within(dialog).getByRole('button', { name: 'Καταχώριση απόφασης' }));
+    expect(await within(dialog).findByText('Η απόφαση δεν καταχωρίστηκε')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Καταχώριση απόφασης' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(api.callsTo('POST', '/api/clm/v1/coverage/decide')[1]?.body).toEqual({
+      claimId,
+      exposureId: exposure1.exposureId,
+      outcome: 'DENIED',
+      reasonCode: 'EXCLUSION_APPLIES',
+    });
+  });
+
+  it('finds a duplicate by number and merges it, or shows the money refusal', async () => {
+    const duplicateId = 'c1a10000-1111-4222-8333-000000000002';
+    const dup = summary({ claimId: duplicateId, claimNumber: 'CLM000000002' });
+    let attempt = 0;
+    const api = mockApi(
+      viewRoutes({ claim: claim() }, [
+        {
+          method: 'POST',
+          path: '/api/clm/v1/claims/search',
+          respond: () => ({ body: { items: [{ claim: dup }], nextCursor: null } }),
+        },
+        {
+          method: 'POST',
+          path: '/api/clm/v1/claims/merge',
+          respond: () =>
+            ++attempt === 1
+              ? problem(422, 'CLM-ERR-MERGE-FINANCIALS', 'Merge', 'Το διπλότυπο έχει πληρωμές')
+              : { body: { survivor: summary(), duplicate: dup } },
+        },
+      ]),
+    );
+    const { user } = claimView();
+    await user.click(await screen.findByRole('button', { name: 'Συγχώνευση διπλότυπου' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Συγχώνευση ζημίας' }));
+    expect(
+      await within(dialog).findByText('Αναζητήστε πρώτα τη διπλότυπη ζημία.'),
+    ).toBeInTheDocument();
+    await user.type(
+      within(dialog).getByRole('textbox', { name: /Αριθμός διπλότυπης/ }),
+      'CLM000000002',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Αναζήτηση' }));
+    expect(await within(dialog).findByText(/Διπλότυπο: ζημία CLM000000002/)).toBeInTheDocument();
+    expect(api.callsTo('POST', '/api/clm/v1/claims/search')[0]?.body).toEqual({
+      claimNumber: 'CLM000000002',
+    });
+    await pick(user, /Αιτιολογία/, 'Ίδιο συμβάν');
+    await user.click(within(dialog).getByRole('button', { name: 'Συγχώνευση ζημίας' }));
+    expect(await within(dialog).findByText('Το διπλότυπο έχει πληρωμές')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Συγχώνευση ζημίας' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(api.callsTo('POST', '/api/clm/v1/claims/merge')[1]?.body).toEqual({
+      survivorClaimId: claimId,
+      duplicateClaimId: duplicateId,
+      expectedRecordVersion: 3,
+      reasonCode: 'SAME_LOSS',
+    });
+  });
+
+  it('autosaves the FNOL draft after the loss is entered', async () => {
+    const api = mockApi([
+      ...fnolRoutes(),
+      {
+        method: 'POST',
+        path: '/api/clm/v1/fnol/save-draft',
+        respond: () => ({
+          body: {
+            draftId: 'd0000000-1111-4222-8333-000000000001',
+            recordVersion: 1,
+            savedAt: '2026-10-08T07:00:00Z',
+          },
+        }),
+      },
+    ]);
+    const { user } = renderScreen(<FnolPage />, { path: '/claims/new', url: '/claims/new' });
+    await fillFnol(user);
+    await waitFor(
+      () => {
+        expect(api.callsTo('POST', '/api/clm/v1/fnol/save-draft').length).toBeGreaterThanOrEqual(1);
+      },
+      { timeout: 8000 },
+    );
+    expect(await screen.findByText(/Το πρόχειρο αποθηκεύτηκε/)).toBeInTheDocument();
+    const body = api.callsTo('POST', '/api/clm/v1/fnol/save-draft')[0]?.body as {
+      fnolPayload: { policyId: string };
+    };
+    expect(body.fnolPayload.policyId).toBe(policyId);
+  });
+});
