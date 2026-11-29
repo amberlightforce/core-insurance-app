@@ -25,6 +25,7 @@
         "pty.Screening.caseDecide": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "pty.Party.revealP2": [ "Staff.Underwriter", "Service.RenewalRun" ],
         "pty.Intermediary.create": [ "Staff.Underwriter", "Platform.Admin" ],
+        "pty.Intermediary.get": [ "Staff.Underwriter", "Platform.Admin" ],
         "pty.Intermediary.update": [ "Staff.Underwriter", "Platform.Admin" ],
         "pty.Intermediary.suspend": [ "Staff.Underwriter", "Platform.Admin" ],
         "pty.Intermediary.terminate": [ "Staff.Underwriter", "Platform.Admin" ],

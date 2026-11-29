@@ -27,6 +27,7 @@ internal static class PartyPermissions
     public const string Search = "pty.Party.search";
     public const string RevealP2 = "pty.Party.revealP2";
     public const string IntermediaryCreate = "pty.Intermediary.create";
+    public const string IntermediaryGet = "pty.Intermediary.get";
     public const string IntermediaryUpdate = "pty.Intermediary.update";
     public const string IntermediarySuspend = "pty.Intermediary.suspend";
     public const string IntermediaryTerminate = "pty.Intermediary.terminate";
