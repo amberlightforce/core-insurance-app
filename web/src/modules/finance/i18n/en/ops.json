@@ -8,7 +8,8 @@
       "manualJournals": "Manual journals",
       "intake": "Intake exceptions",
       "close": "Period close",
-      "earning": "Earning run"
+      "earning": "Earning run",
+      "returns": "Tax and levy returns"
     },
     "trialBalance": {
       "lead": "Debit, credit and balance per account for one calendar month, in the functional currency.",
