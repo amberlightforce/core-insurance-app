@@ -1,0 +1,47 @@
+{
+  "module": "FIN",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "OpeningBalance",
+      "legacyId": "CONF-OB-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-DEPENDENCY",
+        "MIG-ERR-PERIOD-LOCKED",
+        "MIG-ERR-UNKNOWN-ACCOUNT"
+      ],
+      "payload": {
+        "legacyId": "CONF-OB-1",
+        "accountingDate": "{{date-0d}}",
+        "currency": "EUR",
+        "lines": [
+          {
+            "accountCode": "GL-1210",
+            "debit": 100.0,
+            "credit": 0
+          },
+          {
+            "accountCode": "GL-2110",
+            "debit": 0,
+            "credit": 100.0
+          }
+        ],
+        "trialBalance": {
+          "debit": 100.0,
+          "credit": 100.0
+        }
+      }
+    },
+    {
+      "name": "invalid-no-lines",
+      "objectType": "OpeningBalance",
+      "legacyId": "CONF-OB-2",
+      "valid": false,
+      "payload": {
+        "legacyId": "CONF-OB-2",
+        "accountingDate": "2026-07-31"
+      }
+    }
+  ]
+}

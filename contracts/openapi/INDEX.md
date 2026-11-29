@@ -14,7 +14,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [UW](#uw) | 82 | 58 | 24 | 57 | 25 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
 | [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
-| [CLM](#clm) | 77 | 77 | 0 | 55 | 22 | 10 | 9 | 5 |
+| [CLM](#clm) | 80 | 80 | 0 | 55 | 25 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 49 | 49 | 0 | 33 | 16 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1236 | 1019 | 217 | 791 | 445 | 127 | 69 | 63 |
+| **Total** | 1239 | 1022 | 217 | 791 | 448 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -499,7 +499,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.CatEvent.declare` | POST `/api/clm/v1/cat-events` | C |  | ui |  | W7 | full | REQ-CLM-006, REQ-CLM-210..REQ-CLM-215 |
 | `clm.CatEvent.list` | GET `/api/clm/v1/cat-events` | Q |  | ui |  | W7 | full | REQ-CLM-006, REQ-CLM-210..REQ-CLM-215 |
 | `clm.Certificate.assemble` | POST `/api/clm/v1/certificates/assemble` | C | yes | ui |  | W7 | full | REQ-CLM-008, REQ-CLM-170..REQ-CLM-173 |
+| `clm.Certificate.get` | GET `/api/clm/v1/certificates/{id}` | Q |  | ui |  | W7 | full | REQ-CLM-008 |
 | `clm.Certificate.issue` | POST `/api/clm/v1/certificates/issue` | C | yes | ui |  | W7 | full | REQ-CLM-008, REQ-CLM-170..REQ-CLM-173 |
+| `clm.Certificate.list` | GET `/api/clm/v1/certificates` | Q |  | ui |  | W7 | full | REQ-CLM-008 |
 | `clm.Certificate.request` | POST `/api/clm/v1/certificates/request` | C | yes | ui | CHN | W7 | full | REQ-CLM-008, REQ-CLM-170..REQ-CLM-173 |
 | `clm.Claim.close` | POST `/api/clm/v1/claims/close` | C | yes | ui |  | W7 | full | REQ-CLM-061, REQ-CLM-071..REQ-CLM-074, REQ-CLM-042 |
 | `clm.Claim.get` | GET `/api/clm/v1/claims/{id}` | Q |  | ui | RI | W7 | full | REQ-CLM-061, REQ-CLM-071..REQ-CLM-074, REQ-CLM-042 |
@@ -560,6 +562,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.Service.request` | POST `/api/clm/v1/services/request` | C | yes | ui, partner | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.update` | PATCH `/api/clm/v1/services/{id}` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.StatutoryOffer.issue` | POST `/api/clm/v1/statutory-offers/issue` | C | yes | ui |  | W7 | full | REQ-CLM-007, REQ-CLM-166, REQ-CLM-167 … |
+| `clm.StatutoryOffer.list` | GET `/api/clm/v1/claims/{id}/statutory-offers` | Q |  | ui |  | W7 | full | REQ-CLM-007 |
 | `clm.StatutoryOffer.recordAcceptance` | POST `/api/clm/v1/statutory-offers/record-acceptance` | C | yes | ui | CHN | W7 | full | REQ-CLM-007, REQ-CLM-166, REQ-CLM-167 … |
 | `clm.StatutoryOffer.recordRepairAgreement` | POST `/api/clm/v1/statutory-offers/record-repair-agreement` | C | yes | ui |  | W7 | full | REQ-CLM-007, REQ-CLM-166, REQ-CLM-167 … |
 | `clm.TransactionSet.approve` | POST `/api/clm/v1/transaction-sets/approve` | C | yes | ui | WRK | W7 | full | REQ-CLM-003, REQ-CLM-004, REQ-CLM-107..REQ-CLM-113 |
@@ -1581,8 +1584,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-CLM-004 | `clm.Payment.list`, `clm.Payment.reissue`, `clm.Payment.stop`, `clm.Payment.void` (+5) | mapped by builder |
 | REQ-CLM-005 | — | event contract (claim financial events in contracts/events/clm); secondary: clm.Financials.dailyTotals for FIN reconciliation |
 | REQ-CLM-006 | `clm.CatEvent.*`, `clm.CatEvent.close`, `clm.CatEvent.declare`, `clm.CatEvent.list` |  |
-| REQ-CLM-007 | `clm.StatutoryOffer.issue`, `clm.StatutoryOffer.recordAcceptance`, `clm.StatutoryOffer.recordRepairAgreement` | mapped by builder |
-| REQ-CLM-008 | `clm.Certificate.assemble`, `clm.Certificate.issue`, `clm.Certificate.request` |  |
+| REQ-CLM-007 | `clm.StatutoryOffer.issue`, `clm.StatutoryOffer.list`, `clm.StatutoryOffer.recordAcceptance`, `clm.StatutoryOffer.recordRepairAgreement` | mapped by builder |
+| REQ-CLM-008 | `clm.Certificate.assemble`, `clm.Certificate.get`, `clm.Certificate.issue`, `clm.Certificate.list` (+1) |  |
 | REQ-CLM-009 | `chn.PartnerClaim.getTracking`, `clm.ClaimTracking.get`, `clm.ClaimTracking.list` |  |
 | REQ-CLM-010 | `clm.Import.claim`, `clm.Import.convertCurrency`, `clm.Import.financialHistory`, `clm.Import.reverse` |  |
 | REQ-CLM-011 | `clm.Claim.search`, `clm.Claim.searchByCriteria` |  |

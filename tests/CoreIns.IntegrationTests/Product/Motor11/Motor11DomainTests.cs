@@ -139,7 +139,7 @@ public sealed class Motor11DomainTests
     }
 
     [Fact]
-    public void REQ_PFC_010_1_1_differs_from_1_0_only_in_version_day_count_refund_methods_and_change_permissions_and_windows_so_the_premium_inputs_are_unchanged()
+    public void REQ_PFC_010_1_1_differs_from_1_0_only_in_version_day_count_refund_methods_change_permissions_windows_and_renewal_rules_so_the_premium_inputs_are_unchanged()
     {
         var v10 = JsonNode.Parse(ProductSeeds.MotorPrivateCarJson())!.AsObject();
         var v11 = JsonNode.Parse(ProductSeeds.MotorPrivateCar11Json())!.AsObject();
@@ -148,6 +148,9 @@ public sealed class Motor11DomainTests
             v10.Remove(key);
             v11.Remove(key);
         }
+
+        // BO-PFC-07: 1.1 also carries the renewal-conversion rules (no effect on pricing).
+        v11["references"]!.AsObject().Remove("renewalConversion");
 
         // Rating reference (same algorithm slot, same range), coverages, charge types and windows are identical, so 430.00 + 64.51 is unchanged.
         v11.ToJsonString().ShouldBe(v10.ToJsonString());

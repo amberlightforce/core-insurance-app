@@ -21,4 +21,9 @@ public sealed record ProductReferences
     [global::System.Text.Json.Serialization.JsonPropertyName("paymentPlans")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Collections.Generic.IReadOnlyDictionary<string, global::System.Collections.Generic.IReadOnlyList<string>>? PaymentPlans { get; init; }
+
+    /// <summary>Contract member 'renewalConversion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("renewalConversion")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.Modules.Product.Contracts.Api.RenewalConversionRules? RenewalConversion { get; init; }
 }

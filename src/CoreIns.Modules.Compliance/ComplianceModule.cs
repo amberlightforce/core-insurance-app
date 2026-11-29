@@ -113,6 +113,7 @@ public static class ComplianceModule
         services.AddCommand<SweepClock, string, SweepClockHandler>(CommandDescriptor.For("cmp.Clock.sweep") with { RequiresIdempotencyKey = false, Idempotent = false });
         services.AddScoped<IComplianceClockService, ComplianceClockService>();
         services.AddScoped<IMigrationImporter, MigrationImport.ComplianceMigrationImporter>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(ComplianceModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<IComplianceClockDefService, ComplianceClockDefService>();
         services.AddSingleton<ClockSweepRunner>();
         if (string.Equals(configuration["APP_ROLE"], "worker", StringComparison.OrdinalIgnoreCase))
