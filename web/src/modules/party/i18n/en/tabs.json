@@ -1,0 +1,138 @@
+{
+  "tabs": {
+    "openEnded": "{from} –",
+    "loadMore": "Load more",
+    "columns": { "from": "From", "to": "To", "status": "Status" },
+    "status": { "active": "Active", "ended": "Ended" },
+    "contextType": { "Policy": "Policy", "Claim": "Claim", "Account": "Account" },
+    "role": {
+      "POLICYHOLDER": "Policyholder",
+      "INSURED": "Insured",
+      "BENEFICIARY": "Beneficiary",
+      "CLAIMANT": "Claimant",
+      "PAYEE": "Payee",
+      "VENDOR": "Vendor",
+      "HOUSEHOLD_MEMBER": "Household member"
+    },
+    "relationship": {
+      "SPOUSE_OF": "Spouse of",
+      "PARENT_OF": "Parent of",
+      "CHILD_OF": "Child of",
+      "SUBSIDIARY_OF": "Subsidiary of",
+      "EMPLOYEE_OF": "Employee of",
+      "GUARDIAN_OF": "Guardian of"
+    },
+    "purpose": {
+      "MARKETING": "Marketing",
+      "PROFILING": "Profiling",
+      "THIRD_PARTY_SHARING": "Sharing with third parties",
+      "SERVICE_MESSAGES": "Service messages",
+      "CLAIMS_UPDATES": "Claim updates",
+      "RENEWAL_NOTICES": "Renewal notices",
+      "DOCUMENT_DELIVERY": "Document delivery"
+    },
+    "channel": {
+      "EMAIL": "Email",
+      "SMS": "SMS",
+      "POST": "Post",
+      "PHONE": "Phone",
+      "PORTAL": "Portal"
+    },
+    "medium": { "DIGITAL": "Digital", "PAPER": "Paper" },
+    "source": {
+      "PORTAL": "Portal",
+      "BRANCH": "Branch",
+      "PHONE": "Phone",
+      "PAPER": "Paper",
+      "BROKER": "Broker"
+    },
+    "roles": {
+      "title": "Roles",
+      "partyLevel": "Customer-level role",
+      "emptyTitle": "No roles",
+      "emptyBody": "This customer holds no role yet. Roles appear when the customer is placed on a policy, claim or account.",
+      "columns": { "type": "Role", "context": "Held in" }
+    },
+    "relationships": {
+      "title": "Relationships",
+      "outgoing": "From this customer",
+      "incoming": "To this customer",
+      "emptyTitle": "No relationships",
+      "emptyBody": "No links to other customers are recorded.",
+      "columns": { "type": "Relationship", "direction": "Direction", "other": "Other customer" }
+    },
+    "accounts": {
+      "title": "Accounts and households",
+      "holder": "Holder",
+      "member": "Member",
+      "emptyTitle": "No accounts",
+      "emptyBody": "The customer is neither the holder nor a member of an account.",
+      "type": { "INDIVIDUAL": "Individual", "HOUSEHOLD": "Household", "BUSINESS": "Business" },
+      "status": { "PENDING": "Pending", "ACTIVE": "Active", "WITHDRAWN": "Withdrawn" },
+      "columns": {
+        "number": "Account",
+        "name": "Name",
+        "type": "Type",
+        "role": "Role",
+        "holder": "Holder",
+        "members": "Members"
+      }
+    },
+    "policies": {
+      "title": "Policies",
+      "emptyTitle": "No policies",
+      "emptyBody": "This customer is not the policyholder of any policy. Start a quote from the header.",
+      "columns": { "number": "Policy", "product": "Product" }
+    },
+    "consent": {
+      "title": "Consents",
+      "history": "Show history",
+      "emptyTitle": "No consents recorded",
+      "emptyBody": "Without a consent, marketing and profiling messages are not sent.",
+      "withdraw": "Withdraw",
+      "withdrawLabel": "Withdraw consent for {purpose} by {channel}",
+      "withdrawTitle": "Withdraw consent",
+      "withdrawLead": "The consent for {purpose} by {channel} is withdrawn at once. The earlier records stay in the history.",
+      "withdrawSubmit": "Withdraw consent",
+      "withdrawn": "Consent withdrawn.",
+      "withdrawFailed": "The consent could not be withdrawn",
+      "state": { "GRANTED": "Granted", "WITHDRAWN": "Withdrawn", "OBJECTED": "Objected" },
+      "columns": {
+        "purpose": "Purpose",
+        "channel": "Channel",
+        "source": "Source",
+        "recorded": "Recorded",
+        "actions": "Actions"
+      },
+      "preferencesTitle": "Communication preferences",
+      "preferencesLead": "The channel used today for each purpose, after the customer preferences and consents.",
+      "preferenceDetail": "{language} · {medium}",
+      "preferenceUnknown": "Not available"
+    },
+    "vulnerability": {
+      "title": "Vulnerability",
+      "state": "Status",
+      "flagged": "Flagged vulnerable",
+      "notFlagged": "Not flagged",
+      "record": "Flag as vulnerable",
+      "change": "Change rules",
+      "remove": "Remove flag",
+      "ruleCodes": "Handling rules",
+      "ruleCodesHelp": "Rule codes separated by commas, for example PAPER_ONLY, NO_MARKETING.",
+      "ruleCodesInvalid": "Use capital letters, digits and underscores, up to 20 codes.",
+      "noRules": "No handling rules set.",
+      "emptyBody": "The customer is not flagged. Flagging switches communications to paper and stops marketing.",
+      "privacy": "Reasons and categories are not stored or shown here. Only the flag and the handling rules apply.",
+      "recordTitle": "Flag as vulnerable",
+      "recordLead": "The flag applies at once to every communication with this customer.",
+      "recordSubmit": "Save",
+      "recorded": "Vulnerability flag saved.",
+      "recordFailed": "The flag could not be saved",
+      "removeTitle": "Remove vulnerability flag",
+      "removeLead": "The flag is cleared and normal handling resumes. The change is audited.",
+      "removeSubmit": "Remove flag",
+      "removed": "Vulnerability flag removed.",
+      "removeFailed": "The flag could not be removed"
+    }
+  }
+}

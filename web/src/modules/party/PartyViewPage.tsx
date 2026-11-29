@@ -25,6 +25,12 @@ import styles from '../staff/staff.module.css';
 import { useFormat } from '../staff/useFormat';
 import { LocationSections } from './LocationSections';
 import { revealPurposes, useParty, useRevealParty } from './api';
+import { AccountsTab } from './tabs/AccountsTab';
+import { ConsentTab } from './tabs/ConsentTab';
+import { PoliciesTab } from './tabs/PoliciesTab';
+import { RelationshipsTab } from './tabs/RelationshipsTab';
+import { RolesTab } from './tabs/RolesTab';
+import { VulnerabilityTab } from './tabs/VulnerabilityTab';
 
 const maskedDate = '••/••/••••';
 
@@ -60,6 +66,12 @@ function PartyDetails({
   const tabItems = useMemo<TabItem[]>(
     () => [
       { id: 'overview', label: t('view.tabs.overview') },
+      { id: 'roles', label: t('view.tabs.roles') },
+      { id: 'relationships', label: t('view.tabs.relationships') },
+      { id: 'accounts', label: t('view.tabs.accounts') },
+      { id: 'policies', label: t('view.tabs.policies') },
+      { id: 'consent', label: t('view.tabs.consent') },
+      { id: 'vulnerability', label: t('view.tabs.vulnerability') },
       { id: 'documents', label: t('view.tabs.documents') },
     ],
     [t],
@@ -174,6 +186,18 @@ function PartyDetails({
               subjectId={party.partyId}
               recipientPartyId={party.partyId}
             />
+          ) : item.id === 'roles' ? (
+            <RolesTab partyId={party.partyId} />
+          ) : item.id === 'relationships' ? (
+            <RelationshipsTab partyId={party.partyId} />
+          ) : item.id === 'accounts' ? (
+            <AccountsTab partyId={party.partyId} />
+          ) : item.id === 'policies' ? (
+            <PoliciesTab partyId={party.partyId} />
+          ) : item.id === 'consent' ? (
+            <ConsentTab partyId={party.partyId} />
+          ) : item.id === 'vulnerability' ? (
+            <VulnerabilityTab partyId={party.partyId} />
           ) : (
             <div className={styles.grid}>
               <Section title={t('view.sections.identity')}>
