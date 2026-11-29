@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using CoreIns.IntegrationTests.Party;
 using CoreIns.IntegrationTests.Product;
 using CoreIns.Modules.Reinsurance.Contracts.Events;
 using CoreIns.SharedKernel.Identifiers;
