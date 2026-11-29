@@ -153,6 +153,17 @@ export const migrationWaveRoles = [
   'Platform.Admin',
 ] as const;
 
+/**
+ * Roles that read reconciliation, sign-off and cut-over plans (mig.Recon.results, mig.Signoff.status, mig.Cutover.get) and
+ * that may waive a variance or sign (mig.Signoff.waive/approve/reject): the three signatories' roles.
+ */
+export const migrationSignoffRoles = [
+  'Staff.MigrationManager',
+  'Staff.Finance',
+  'Staff.ComplianceOfficer',
+  'Platform.Admin',
+] as const;
+
 /** Roles that waive a data quality finding (mig.Dq.waive). */
 export const dataStewardRoles = ['Staff.DataSteward', 'Platform.Admin'] as const;
 

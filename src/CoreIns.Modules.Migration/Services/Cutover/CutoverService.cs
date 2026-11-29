@@ -89,6 +89,18 @@ internal sealed class CutoverService(
         return ToView(plan, rows, []);
     }
 
+    public async Task<Result<CutoverPlanView>> GetAsync(Guid planId, CancellationToken cancellationToken)
+    {
+        var legalEntity = LegalEntity;
+        var plan = await db.CutoverPlans.AsNoTracking().FirstOrDefaultAsync(p => p.PlanId == planId && p.LegalEntityId == legalEntity, cancellationToken).ConfigureAwait(false);
+        if (plan is null)
+        {
+            return MigrationErrors.NotFound("The cut-over plan");
+        }
+
+        return ToView(plan, await LoadStepsAsync(planId, cancellationToken).ConfigureAwait(false), []);
+    }
+
     public async Task<Result<CutoverPlanView>> StartStepAsync(CutoverStepBody body, CancellationToken cancellationToken)
     {
         var loaded = await LoadAsync(body.PlanId, body.Seq, cancellationToken).ConfigureAwait(false);

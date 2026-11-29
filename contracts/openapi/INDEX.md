@@ -8,8 +8,8 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 
 | Module | Operations | Full | Minimal | Commands | Queries | In-process only | Partner-facing | Unexpanded families |
 |---|---|---|---|---|---|---|---|---|
-| [PTY](#pty) | 79 | 62 | 17 | 55 | 24 | 5 | 0 | 4 |
-| [PFC](#pfc) | 35 | 32 | 3 | 17 | 18 | 1 | 1 | 0 |
+| [PTY](#pty) | 80 | 63 | 17 | 55 | 25 | 5 | 0 | 4 |
+| [PFC](#pfc) | 36 | 33 | 3 | 17 | 19 | 1 | 1 | 0 |
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
@@ -23,9 +23,9 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
-| [MIG](#mig) | 49 | 49 | 0 | 33 | 16 | 5 | 0 | 12 |
+| [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1241 | 1024 | 217 | 791 | 450 | 127 | 69 | 63 |
+| **Total** | 1244 | 1027 | 217 | 791 | 453 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -72,6 +72,7 @@ Contract anchors: 174; covered by operations or families: 164; not an API (reaso
 | `pty.Identifier.verify` | POST `/api/pty/v1/identifiers/verify` | C |  | ui |  | W2 | full | REQ-PTY-003, REQ-PTY-054 |
 | `pty.Import.reverse` | POST `/api/pty/v1/import/reverse` | C | yes | internal | MIG | unscheduled | full | REQ-PTY-282 |
 | `pty.Intermediary.create` | POST `/api/pty/v1/intermediaries` | C |  | ui |  | W2 | full | REQ-PTY-187..REQ-PTY-202 |
+| `pty.Intermediary.get` | GET `/api/pty/v1/intermediaries/{id}` | Q |  | ui |  | W2 | full | REQ-PTY-187..REQ-PTY-202 |
 | `pty.Intermediary.importRegister` | POST `/api/pty/v1/intermediaries/import-register` | C |  | ui |  | W2 | minimal | REQ-PTY-187..REQ-PTY-202 |
 | `pty.Intermediary.suspend` | POST `/api/pty/v1/intermediaries/suspend` | C |  | ui |  | W2 | minimal | REQ-PTY-187..REQ-PTY-202 |
 | `pty.Intermediary.terminate` | POST `/api/pty/v1/intermediaries/terminate` | C | yes | ui |  | W2 | minimal | REQ-PTY-187..REQ-PTY-202 |
@@ -1390,6 +1391,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mig.Batch.reverse` | POST `/api/mig/v1/batches/reverse` | C | yes | ui |  | W9 | full | REQ-MIG-005, REQ-MIG-066..REQ-MIG-078 |
 | `mig.Batch.start` | POST `/api/mig/v1/batches/start` | C |  | ui |  | W9 | full | REQ-MIG-066..REQ-MIG-078 |
 | `mig.Cutover.completeStep` | POST `/api/mig/v1/cutover/complete-step` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
+| `mig.Cutover.get` | GET `/api/mig/v1/cutover/{planId}` | Q |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
 | `mig.Cutover.plan` | POST `/api/mig/v1/cutover/plan` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
 | `mig.Cutover.rollback` | POST `/api/mig/v1/cutover/rollback` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
 | `mig.Cutover.startStep` | POST `/api/mig/v1/cutover/start-step` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
