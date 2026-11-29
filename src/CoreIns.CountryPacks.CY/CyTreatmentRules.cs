@@ -12,8 +12,11 @@ public sealed class CyTreatmentRules : IVersionedPackConfigurationSource
     /// <summary>The first version: the stub carried no configuration value (D-SL5-07).</summary>
     public const string FirstVersion = "0.1.0";
 
-    /// <summary>Newest version: 0.1.0 plus the synthetic treatment rows (MINOR, REQ-MKT-129).</summary>
-    public const string Version = "0.2.0";
+    /// <summary>0.1.0 plus the synthetic treatment rows (MINOR, REQ-MKT-129).</summary>
+    public const string SecondVersion = "0.2.0";
+
+    /// <summary>Newest version: 0.2.0 plus the explicit capability rows (BO-MKT-05, MINOR).</summary>
+    public const string Version = "0.3.0";
 
     /// <summary>The rule version written into every row, unchanged from before the pack had versions.</summary>
     private const string RuleVersion = "0.1.0";
@@ -35,9 +38,18 @@ public sealed class CyTreatmentRules : IVersionedPackConfigurationSource
     public IReadOnlyList<PackConfigValue> Values { get; } = Build();
 
     /// <inheritdoc />
-    public IReadOnlyList<PackVersionData> Versions { get; } = [new(FirstVersion, []), new(Version, Build())];
+    public IReadOnlyList<PackVersionData> Versions { get; } = [new(FirstVersion, []), new(SecondVersion, BuildTreatment()), new(Version, Build())];
 
     private static List<PackConfigValue> Build()
+    {
+        var values = BuildTreatment();
+
+        // Capability switches (BO-MKT-05): Cyprus states Friendly Settlement explicitly OFF (it is also off by default).
+        values.Add(new PackConfigValue(IFriendlySettlementClearing.CapabilityKey, ConfigValueType.Flag, "false", LegalStatus.Draft, Synthetic, MotorPath: false));
+        return values;
+    }
+
+    private static List<PackConfigValue> BuildTreatment()
     {
         var values = new List<PackConfigValue>();
         foreach (var category in Categories)
