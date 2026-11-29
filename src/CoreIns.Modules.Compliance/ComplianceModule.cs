@@ -1,6 +1,7 @@
 using CoreIns.Modules.Compliance.Services.Dsar;
 using CoreIns.SharedKernel.Dsar;
 using CoreIns.Modules.Compliance.AiRegister;
+using CoreIns.Modules.Compliance.Bureau;
 using CoreIns.Modules.Compliance.Clocks;
 using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Modules.Compliance.Commands;
@@ -160,6 +161,7 @@ public static class ComplianceModule
         services.AddCommand<CloseComplaint, ComplaintCloseResponse, CloseComplaintHandler>(CommandDescriptor.For("cmp.Complaint.close"));
 
         services.AddSubmissions();
+        services.AddBureau(configuration);
 
         services.AddErrorDefinitions(Errors);
         return services;
@@ -230,6 +232,8 @@ public static class ComplianceModule
             .Describe("Σε Production δεν εγκρίνεται ούτε κατατίθεται υποβολή με μη επαληθευμένη προθεσμία.", "In Production a submission with an unverified due date is neither approved nor filed."),
         ErrorDefinition.For(ModuleCode.CMP, "PACK-UNAVAILABLE", 422, "Το αρχείο τεκμηρίωσης δεν είναι διαθέσιμο", "The evidence archive is not available")
             .Describe("Η υπηρεσία αρχείου εγγράφων δεν είναι διαθέσιμη για τη δημιουργία πακέτου.", "The document archive service is not available to build a pack."),
+        ErrorDefinition.For(ModuleCode.CMP, "BUREAU-UNVERIFIED", 422, "Η μορφή αρχείου γραφείου δεν έχει επαληθευτεί νομικά", "The bureau file layout is not legally verified")
+            .Describe("Σε Production δεν παράγεται ούτε καταγράφεται χειροκίνητο αρχείο προς το γραφείο μέχρι να επαληθευτεί η μορφή (OQ-017).", "In Production a manual bureau file is neither generated nor answered until the layout is verified (OQ-017)."),
         ErrorDefinition.For(ModuleCode.CMP, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];
