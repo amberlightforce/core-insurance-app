@@ -32,6 +32,28 @@ export type QuestionSetGetResponse = Pfc['schemas']['QuestionSetGetResponse'];
 export type Question = Pfc['schemas']['Question'];
 export type QuestionSetEvaluateResponse = Pfc['schemas']['QuestionSetEvaluateResponse'];
 
+// Product release lifecycle (BO-PFC-04, fall-back D-SL5-09)
+export type ChangeSetValidation = Pfc['schemas']['ChangeSetValidation'];
+export type ProductVersionSubmitRequest = Pfc['schemas']['ProductVersionSubmitRequest'];
+export type ProductVersionSubmitResponse = Pfc['schemas']['ProductVersionSubmitResponse'];
+export type ProductVersionSignOffRequest = Pfc['schemas']['ProductVersionSignOffRequest'];
+export type ProductVersionSignOffResponse = Pfc['schemas']['ProductVersionSignOffResponse'];
+export type ProductVersionScheduleRequest = Pfc['schemas']['ProductVersionScheduleRequest'];
+export type ProductVersionScheduleResponse = Pfc['schemas']['ProductVersionScheduleResponse'];
+export type ProductVersionCancelScheduleRequest =
+  Pfc['schemas']['ProductVersionCancelScheduleRequest'];
+export type ProductVersionCancelScheduleResponse =
+  Pfc['schemas']['ProductVersionCancelScheduleResponse'];
+export type ProductVersionDiffResponse = Pfc['schemas']['ProductVersionDiffResponse'];
+export type ProductVersionEmergencyFallbackRequest =
+  Pfc['schemas']['ProductVersionEmergencyFallbackRequest'];
+export type ProductVersionEmergencyFallbackResponse =
+  Pfc['schemas']['ProductVersionEmergencyFallbackResponse'];
+export type ProductVersionDecideFallbackRequest =
+  Pfc['schemas']['ProductVersionDecideFallbackRequest'];
+export type ProductVersionDecideFallbackResponse =
+  Pfc['schemas']['ProductVersionDecideFallbackResponse'];
+
 // Policy (pol.yaml)
 export type SubmissionCreateRequest = Pol['schemas']['SubmissionCreateRequest'];
 export type SubmissionCreateResponse = Pol['schemas']['SubmissionCreateResponse'];

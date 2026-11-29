@@ -6,7 +6,8 @@
   "emptyBody": "Products appear here once a product version has been imported.",
   "links": {
     "packs": "Market packs",
-    "rollback": "Pack rollback exceptions"
+    "rollback": "Pack rollback exceptions",
+    "releases": "Release management"
   },
   "open": "Open {product}",
   "back": "All products",
@@ -121,5 +122,152 @@
     "required": "Required",
     "maps": "Feeds field",
     "illustrative": "Data"
+  },
+  "release": {
+    "title": "Release management",
+    "subtitle": "Review submitted product versions, schedule approved releases and run emergency fall-backs.",
+    "tabs": {
+      "label": "Release sections",
+      "review": "Review queue",
+      "release": "Release workbench",
+      "fallback": "Emergency fall-back"
+    },
+    "windows": {
+      "title": "Release windows are not part of the approval",
+      "body": "The activation date and the sales windows are set when the release is scheduled, after sign-off. The checker approves the content of the version only."
+    },
+    "queue": {
+      "lead": "Product versions submitted for sign-off. The person who submitted a version cannot sign it off.",
+      "label": "Releases waiting for sign-off",
+      "product": "Product",
+      "version": "Version",
+      "maker": "Submitted by",
+      "requestedAt": "Submitted",
+      "actions": "Actions",
+      "review": "Review",
+      "emptyTitle": "Nothing waiting for sign-off",
+      "emptyBody": "Submitted product versions appear here for the checker."
+    },
+    "review": {
+      "title": "Review {product} {version}",
+      "lead": "Submitted by {maker}. You can approve or return it, if you did not submit it yourself.",
+      "failed": "The sign-off was refused",
+      "noChangeSet": "This request carries no change set, so it cannot be signed off here.",
+      "decision": "Decision",
+      "decisions": {
+        "APPROVE": "Approve",
+        "RETURN": "Return for changes"
+      },
+      "submit": {
+        "APPROVE": "Approve release",
+        "RETURN": "Return to author"
+      },
+      "comment": "Comment",
+      "commentHelp": "Required when returning. No personal data.",
+      "commentRequired": "Say what must change.",
+      "done": {
+        "APPROVE": "{product} {version} approved.",
+        "RETURN": "{product} {version} returned to its author."
+      },
+      "diffTitle": "Changes between versions",
+      "diffLead": "Compare two locked versions of the product. The draft itself is compared once it is locked.",
+      "diffFrom": "From",
+      "diffTo": "To",
+      "diffNone": "There are not two locked versions to compare.",
+      "diffFailed": "The comparison could not be loaded.",
+      "diffEmpty": "No differences.",
+      "diffTotal": "{count, plural, one {# change} other {# changes}}",
+      "class": {
+        "ADDED": "Added",
+        "REMOVED": "Removed",
+        "CHANGED": "Changed"
+      }
+    },
+    "work": {
+      "title": "Release workbench",
+      "meta": "One change set",
+      "lead": "Check a change set, submit it for approval, then schedule it once approved.",
+      "changeSet": "Change set id",
+      "changeSetInvalid": "Enter the change set id as a UUID.",
+      "recordVersion": "Record version",
+      "recordVersionHelp": "The version number of the draft, shown by the editor.",
+      "recordVersionInvalid": "Enter a whole number.",
+      "check": "Check (dry run)",
+      "submit": "Submit for approval",
+      "schedule": "Schedule",
+      "cancel": "Cancel schedule",
+      "failed": "The release call failed",
+      "lintClean": "The draft is clean and can be submitted.",
+      "lintFindings": "{count, plural, one {# finding blocks} other {# findings block}} the submission",
+      "submitted": "Version {version} submitted for approval."
+    },
+    "schedule": {
+      "title": "Schedule release",
+      "lead": "Set when the approved version goes live and its sales windows.",
+      "activation": "Activation date",
+      "newBusinessTo": "New business until",
+      "renewalFrom": "Renewal from",
+      "renewalTo": "Renewal until",
+      "reason": "Reason",
+      "reasonRequired": "Give a reason.",
+      "check": "Check windows",
+      "submit": "Schedule release",
+      "failed": "The release could not be scheduled",
+      "previewTitle": "Windows accepted",
+      "preview": "Version {version} goes live on {activation}; new business from {from} to {to}.",
+      "open": "open",
+      "done": "Version {version} scheduled."
+    },
+    "cancel": {
+      "title": "Cancel scheduled release",
+      "lead": "The change set stays approved and can be scheduled again.",
+      "reason": "Reason",
+      "submit": "Cancel schedule",
+      "failed": "The schedule could not be cancelled",
+      "done": "Schedule cancelled."
+    },
+    "fallback": {
+      "lead": "An emergency fall-back republishes the version before a defective one. A second person with emergency-change authority decides it.",
+      "request": "Request fall-back",
+      "requestTitle": "Request an emergency fall-back",
+      "requestLead": "Preview first: nothing is created until you request it.",
+      "requestSubmit": "Request fall-back",
+      "requestFailed": "The fall-back was refused",
+      "requested": "Fall-back requested, waiting for a decision.",
+      "product": "Product",
+      "defective": "Defective version",
+      "reason": "Reason",
+      "reasonHelp": "20 to 128 characters. No personal data.",
+      "reasonInvalid": "The reason needs 20 to 128 characters.",
+      "preview": "Preview",
+      "previewTitle": "Preview",
+      "previewBody": "Creates {newVersion} as a copy of {source}, open for new business from {from}. The defective version closes to new business at that date.",
+      "authorityTitle": "Authority",
+      "authority": "The checker needs {type} for {scope}, and cannot be the person who requested it.",
+      "id": "Fall-back",
+      "reasonCol": "Reason",
+      "decide": "Decide",
+      "label": "Fall-backs waiting for a decision",
+      "emptyTitle": "No fall-back waiting",
+      "emptyBody": "Requested fall-backs appear here for the checker.",
+      "decideTitle": "Decide fall-back",
+      "decideLead": "Requested by {maker}: {reason}",
+      "decideFailed": "The decision was refused",
+      "decisions": {
+        "APPROVE": "Approve",
+        "REJECT": "Reject"
+      },
+      "submit": {
+        "APPROVE": "Approve fall-back",
+        "REJECT": "Reject fall-back"
+      },
+      "decisionReason": "Reason",
+      "decisionReasonRequired": "Give a reason for rejecting.",
+      "done": {
+        "APPROVE": "Fall-back approved.",
+        "REJECT": "Fall-back rejected."
+      },
+      "authorityGeneric": "The checker needs {type} for the product line and jurisdiction, and cannot be the person who requested it."
+    }
   }
 }
