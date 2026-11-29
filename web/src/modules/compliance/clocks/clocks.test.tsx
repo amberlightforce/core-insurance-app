@@ -10,7 +10,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const day = 86_400_000;
 const iso = (offset: number) => new Date(Date.now() + offset).toISOString();
-const subject = (id: string) => ({ module: 'CLM', type: 'CLAIM', id });
+const subject = (id: string) => ({ module: 'CLM' as const, type: 'CLAIM', id });
 
 function signIn(roles: string[]) {
   const session: DevSession = {
