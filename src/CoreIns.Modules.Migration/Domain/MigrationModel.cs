@@ -27,6 +27,7 @@ internal static class ItemOutcome
     public const string Imported = "IMPORTED";
     public const string SkippedExisting = "SKIPPED_EXISTING";
     public const string Failed = "FAILED";
+    public const string ExcludedPrefix = "EXCLUDED_";
     public const string Reversed = "REVERSED";
     public const string ReversalBlocked = "REVERSAL_BLOCKED";
 }

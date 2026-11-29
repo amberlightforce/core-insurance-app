@@ -23,8 +23,19 @@ export function currentUserId(): string | undefined {
   return readSession()?.user.id;
 }
 
+/**
+ * The identities the server may report for the signed-in user: the picker id, the canonical actor key
+ * (`USER:dev:finance`) and the actor key without its `USER:` prefix (`dev:finance`, what FIN stores as maker).
+ */
+function identitiesOf(): string[] {
+  const user = readSession()?.user;
+  if (!user) return [];
+  const ids = [user.id];
+  if (user.actorKey) ids.push(user.actorKey, user.actorKey.replace(/^USER:/, ''));
+  return ids;
+}
+
 /** Whether the signed-in user made this journal (so a second user must decide it). */
-export function isMaker(makerId: string | undefined): boolean {
-  const me = currentUserId();
-  return me !== undefined && makerId !== undefined && me === makerId;
+export function isMaker(makerId: string | null | undefined): boolean {
+  return makerId != null && identitiesOf().includes(makerId);
 }

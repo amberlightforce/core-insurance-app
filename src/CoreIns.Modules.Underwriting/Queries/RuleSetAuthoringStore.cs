@@ -75,6 +75,20 @@ internal sealed class RuleSetAuthoringStore(DbSession session, IClock clock, Req
             new { code, version }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
+    /// <summary>The stored versions (code, newest first), optionally filtered by text in the code or product and by status; <paramref name="skip"/> rows are skipped.</summary>
+    public async Task<IReadOnlyList<RuleSetVersionRecord>> SearchAsync(string? text, string? status, int skip, int limit, CancellationToken cancellationToken)
+    {
+        var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        var pattern = text is null ? null : "%" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
+        return [.. await connection.QueryAsync<RuleSetVersionRecord>(new CommandDefinition(
+            $"""
+            SELECT {Columns} FROM uw.rule_set_version
+             WHERE (@status::text IS NULL OR status = @status)
+               AND (@pattern::text IS NULL OR rule_set_code ILIKE @pattern OR product_code ILIKE @pattern)
+             ORDER BY rule_set_code, created_at DESC, version_no DESC LIMIT @limit OFFSET @skip
+            """, new { status, pattern, limit, skip }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false)];
+    }
+
     /// <summary>The latest version of a code (by creation time; null when the code does not exist).</summary>
     public async Task<RuleSetVersionRecord?> LatestAsync(string code, CancellationToken cancellationToken)
     {

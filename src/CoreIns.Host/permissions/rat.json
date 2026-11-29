@@ -8,6 +8,8 @@
         "rat.Rate.getBatchResults": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Platform.Admin" ],
         "rat.Rate.cancelBatch": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Platform.Admin" ],
         "rat.Worksheet.get": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
+        "rat.Breakdown.get": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Platform.Admin" ],
+        "rat.ChangeExplanation.get": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Platform.Admin" ],
         "rat.Worksheet.explain": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Platform.Admin" ],
         "rat.Worksheet.reperform": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "rat.Worksheet.export": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Platform.Admin" ],

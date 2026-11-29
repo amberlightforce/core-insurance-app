@@ -96,6 +96,9 @@ public static class RatingModule
         services.AddScoped<IRatingRatingArtifactService, RatingRatingArtifactService>();
         services.AddScoped<RatingWorksheetService>();
         services.AddScoped<IRatingWorksheetService>(sp => sp.GetRequiredService<RatingWorksheetService>());
+        services.AddScoped<BreakdownService>(); // BO-RAT-03
+        services.AddScoped<IRatingBreakdownService>(sp => sp.GetRequiredService<BreakdownService>());
+        services.AddScoped<IRatingChangeExplanationService, ChangeExplanationService>();
         services.AddScoped<IRatingProrationEngine, RatingProrationEngine>(); // SL3-RAT-PRORATE
         services.AddScoped<IRatingServicingTax, RatingServicingTax>();
 

@@ -35,6 +35,7 @@ internal static class ProductPermissions
     public const string QuestionSetGet = "pfc.QuestionSet.get";
     public const string QuestionSetEvaluate = "pfc.QuestionSet.evaluate";
     public const string ChangeSetCreate = "pfc.ChangeSet.create";
+    public const string ChangeSetGet = "pfc.ChangeSet.get";
     public const string ChangeSetEdit = "pfc.ChangeSet.edit";
     public const string ChangeSetAbandon = "pfc.ChangeSet.abandon";
     public const string ChangeSetRevert = "pfc.ChangeSet.revert";

@@ -22,6 +22,7 @@ describe('module registry', () => {
       '/policies',
       '/policies/quotes',
       '/underwriting',
+      '/underwriting/rules',
       '/policies/pack-rollback',
       '/channels/withdrawals',
       '/claims',

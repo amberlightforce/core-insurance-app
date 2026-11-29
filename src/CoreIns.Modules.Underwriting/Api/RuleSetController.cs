@@ -14,6 +14,8 @@ namespace CoreIns.Modules.Underwriting.Api;
 /// <summary>Permissions of the rule-set authoring operations (the contract's <c>x-permission</c>).</summary>
 internal static class RuleSetPermissions
 {
+    public const string Search = "uw.RuleSet.search";
+    public const string Get = "uw.RuleSet.get";
     public const string Create = "uw.RuleSet.create";
     public const string Draft = "uw.RuleSet.draft";
     public const string Edit = "uw.RuleSet.edit";
@@ -32,6 +34,26 @@ internal static class RuleSetPermissions
 [Route("api/uw/v1/rule-sets")]
 internal sealed class RuleSetController : ControllerBase
 {
+    /// <summary>uw.RuleSet.search: the stored versions with their status, optionally filtered by text and status.</summary>
+    [HttpGet]
+    [Authorize(Policy = RuleSetPermissions.Search)]
+    public async Task<IResult> SearchAsync(
+        [FromQuery] string? q, [FromQuery] string? status, [FromQuery] string? cursor, [FromQuery] int? limit,
+        [FromServices] RuleSetAuthoringQueries queries, CancellationToken cancellationToken)
+    {
+        var result = await queries.SearchAsync(q, status, cursor, limit, cancellationToken).ConfigureAwait(false);
+        return result.IsSuccess ? Results.Ok(result.Value) : Problem(result.Error, HttpContext);
+    }
+
+    /// <summary>uw.RuleSet.get: one stored version with its definition and a fresh validation report.</summary>
+    [HttpGet("{ruleSetCode}/versions/{version}")]
+    [Authorize(Policy = RuleSetPermissions.Get)]
+    public async Task<IResult> GetAsync(string ruleSetCode, string version, [FromServices] RuleSetAuthoringQueries queries, CancellationToken cancellationToken)
+    {
+        var result = await queries.GetAsync(ruleSetCode, version, cancellationToken).ConfigureAwait(false);
+        return result.IsSuccess ? Results.Ok(result.Value) : Problem(result.Error, HttpContext);
+    }
+
     /// <summary>uw.RuleSet.create: a new rule set with a first Draft version.</summary>
     [HttpPost]
     [Authorize(Policy = RuleSetPermissions.Create)]

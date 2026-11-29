@@ -10,6 +10,12 @@ export const claimsRoles = ['Staff.ClaimsHandler', 'Staff.ClaimsManager'] as con
 /** Roles that work underwriting referrals (permission uw.Referral.list; dev users `uwsenior`, `superuser`). */
 export const underwritingRoles = ['Staff.UnderwritingManager', 'Platform.Admin'] as const;
 
+/**
+ * Roles that author and release underwriting rule sets and the issue-type catalogue (permissions uw.RuleSet.*,
+ * uw.IssueType.upsert). A sub-role of the underwriting roles: the managers, who are also the release checkers.
+ */
+export const ruleSetAuthorRoles = underwritingRoles;
+
 /** Roles that review pack-rollback exceptions (the same reviewers as the referral workbench). */
 export const packRollbackReviewerRoles = underwritingRoles;
 
