@@ -1,0 +1,159 @@
+{
+  "mtpl": {
+    "tab": "MTPL",
+    "exposureLabel": "MTPL exposure {number}",
+    "timelineLabel": "Statutory offer timeline",
+    "noClocks": "No statutory clocks are tracked on this exposure.",
+    "deadline": "due {when}",
+    "remaining": {
+      "leftDays": "{days} d {hours} h left",
+      "leftHours": "{hours} h {minutes} min left",
+      "overdueDays": "{days} d {hours} h overdue",
+      "overdueHours": "{hours} h {minutes} min overdue"
+    },
+    "clockState": {
+      "running": "Running",
+      "dueSoon": "Due soon",
+      "paused": "Paused",
+      "met": "Met",
+      "breached": "Breached",
+      "cancelled": "Cancelled"
+    },
+    "clockCode": {
+      "CLM_MTPL_OFFER": "Offer period",
+      "CLM_MTPL_PAYMENT": "Payment period",
+      "CLM_MTPL_REPAIR": "Repair period"
+    },
+    "offerKind": {
+      "REASONED_OFFER": "Reasoned offer",
+      "REASONED_REPLY": "Reasoned reply"
+    },
+    "legal": {
+      "confirmed": "Legally confirmed",
+      "unverified": "Unverified",
+      "bannerTitle": "Clock value unverified",
+      "bannerBody": "The legal status of the payment period is not confirmed (OQ-008). The deadline shown is illustrative, and Production refuses to issue a reasoned offer until the value is confirmed."
+    },
+    "step": {
+      "offerPeriod": "Offer period",
+      "issuedAt": "issued {when}",
+      "delivered": "Delivered with proof",
+      "deliveredAt": "{when} · evidence {evidence}",
+      "paymentPeriod": "Payment period",
+      "accepted": "Accepted by the claimant",
+      "acceptedAt": "accepted {when}",
+      "paymentSet": "Open draft payment set",
+      "repairAgreed": "Repair in kind agreed",
+      "repairAt": "agreed {when}"
+    },
+    "actions": {
+      "issue": "Issue offer or reply",
+      "accept": "Record acceptance",
+      "repair": "Record repair agreement"
+    },
+    "offers": {
+      "title": "Statutory offer",
+      "meta": "third-party MTPL exposures",
+      "emptyTitle": "No third-party MTPL exposure",
+      "emptyBody": "A statutory offer applies to a third-party MTPL exposure with tracked clocks."
+    },
+    "issue": {
+      "title": "Issue statutory offer",
+      "lead": "Record the reasoned offer or reply of {number} at its proven delivery. This stops the offer clock; an offer starts the payment clock.",
+      "submit": "Issue",
+      "failed": "The offer was not issued",
+      "done": "Offer recorded for {number}",
+      "kind": "Type",
+      "amount": "Offered amount",
+      "content": "Reasoning shown in the letter",
+      "contentHelp": "Up to 4000 characters.",
+      "deliveredOn": "Delivered on",
+      "deliveredAt": "Delivery time (HH:mm, Athens)",
+      "evidence": "Proof of delivery (evidence id)",
+      "evidenceHelp": "The id of the delivery evidence record in Documents.",
+      "language": "Letter language",
+      "errors": {
+        "amount": "Enter a positive amount.",
+        "content": "Enter the reasoning.",
+        "date": "Pick the delivery date.",
+        "time": "Use HH:mm.",
+        "evidence": "Enter the evidence id (a UUID)."
+      }
+    },
+    "accept": {
+      "title": "Record acceptance",
+      "lead": "The claimant accepted the offer. Exactly one draft payment set is released for the offered amount.",
+      "submit": "Record acceptance",
+      "failed": "The acceptance was not recorded",
+      "done": "Acceptance recorded",
+      "account": "Payee account",
+      "accountHelp": "Captured on the Financials tab.",
+      "noAccount": "No payee account is captured on this claim yet. Capture one on the Financials tab first.",
+      "errors": { "account": "Pick the payee account." }
+    },
+    "repair": {
+      "title": "Record repair agreement",
+      "lead": "The parties agreed repair in kind instead of payment. The payment clock is cancelled and the repair clock starts.",
+      "submit": "Record agreement",
+      "failed": "The agreement was not recorded",
+      "done": "Repair agreement recorded"
+    },
+    "cert": {
+      "title": "Claims-history certificates",
+      "meta": "of the insured",
+      "request": "Request certificate",
+      "emptyTitle": "No certificates yet",
+      "emptyBody": "Request a claims-history certificate for the insured of this claim.",
+      "status": { "REQUESTED": "Requested", "ASSEMBLED": "Assembled", "ISSUED": "Issued" },
+      "unnumbered": "Certificate (not numbered yet)",
+      "cardLabel": "Certificate {number}",
+      "period": "{from} to {to} (look-back {years} years)",
+      "allPolicies": "all policies",
+      "issuedAt": "issued {when}",
+      "unverifiedTitle": "Look-back unverified",
+      "unverifiedBody": "The look-back of {years} years is not legally confirmed. Production refuses to issue this certificate until it is.",
+      "notAssembled": "Not assembled yet. Assemble to collect the claims of the period.",
+      "noClaims": "No claims in the period.",
+      "lines": "Claims on the certificate",
+      "columns": {
+        "claim": "Claim",
+        "policy": "Policy",
+        "loss": "Loss date",
+        "cause": "Cause",
+        "status": "Status"
+      },
+      "assemble": "Assemble",
+      "reassemble": "Re-assemble",
+      "issue": "Issue",
+      "assembled": "Certificate assembled",
+      "issued": "Certificate issued",
+      "assembleFailed": "The certificate was not assembled",
+      "requestTitle": "Request claims-history certificate",
+      "requestLead": "Leave the period empty for the full look-back window ending today.",
+      "requestSubmit": "Request",
+      "requestFailed": "The certificate was not requested",
+      "requested": "Certificate requested",
+      "change": "Change",
+      "search": "Find the requester",
+      "scope": "Policies",
+      "scopeAll": "All policies of the insured",
+      "scopePolicy": "Only policy {number}",
+      "from": "Period from",
+      "to": "Period to",
+      "errors": { "requester": "Pick the requester." },
+      "issueTitle": "Issue certificate",
+      "issueLead": "Issue the certificate with {count, plural, one {# claim} other {# claims}}. An issued certificate no longer changes.",
+      "issueSubmit": "Issue",
+      "issueFailed": "The certificate was not issued"
+    },
+    "page": {
+      "overline": "Claims",
+      "title": "Claims-history certificates",
+      "list": "Certificates",
+      "meta": "newest first",
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "emptyBody": "No certificate matches the filter."
+    }
+  }
+}

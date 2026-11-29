@@ -12,5 +12,12 @@ export default {
       icon: 'fsStatements',
       roles: claimsRoles,
     },
+    {
+      id: 'claims',
+      to: '/claims/certificates',
+      label: 'claimCertificates',
+      icon: 'claimCertificates',
+      roles: claimsRoles,
+    },
   ],
 } satisfies ModuleNav;
