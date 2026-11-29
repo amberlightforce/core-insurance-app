@@ -14,6 +14,7 @@ internal sealed class SampleGenerator(Documents docs)
     private static readonly Dictionary<string, string> Patterns = new(StringComparer.Ordinal)
     {
         ["^[A-Z]{3}$"] = "EUR",
+        ["^[0-9]{1,18}$"] = "1",
         ["^[A-Z]{2}$"] = "GR",
         ["^[a-z]{2,3}(-[A-Z]{2})?$"] = "el",
         ["^\\d+\\.\\d+$"] = "1.0",

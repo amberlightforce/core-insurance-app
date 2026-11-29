@@ -14,5 +14,5 @@ public sealed class FakePlatformJobService : global::CoreIns.Testing.Contracts.F
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RunAsync(global::CoreIns.Platform.Contracts.Api.JobRunRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.Job.run", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.JobRunResponse> RunAsync(global::CoreIns.Platform.Contracts.Api.JobRunRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.JobRunResponse>("plt.Job.run", [request, options], cancellationToken);
 }

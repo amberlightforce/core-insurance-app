@@ -4,15 +4,15 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Number.reserve result. PRD outputs: "reservation"</summary>
+/// <summary>plt.Number.reserve result: the reservation (nothing is stored on a dry run).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record NumberReserveResponse
 {
-    /// <summary>PRD: "reservation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'reservation'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("reservation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Reservation { get; init; }
+    public required global::CoreIns.Platform.Contracts.Api.NumberReservation Reservation { get; init; }
+
+    /// <summary>Contract member 'dryRun'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dryRun")]
+    public required bool DryRun { get; init; }
 }

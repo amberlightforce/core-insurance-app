@@ -3836,6 +3836,16 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: jobCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/JobRunStatus'
       responses:
         '200':
           description: Success
@@ -5032,6 +5042,8 @@ paths:
       - PTY
       x-permission: plt.Number.next
       x-error-codes:
+      - code: PLT-ERR-NUMBERING-SCHEME-UNKNOWN
+        status: 500
       - code: PLT-ERR-RANGE-EXHAUSTED
         status: 422
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
@@ -5043,6 +5055,7 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/ValidAt
       requestBody:
         required: true
         content:
@@ -5100,6 +5113,12 @@ paths:
       - MIG
       x-permission: plt.Number.reserve
       x-error-codes:
+      - code: PLT-ERR-NUMBER-FORMAT
+        note: a legacy number does not follow the series format or spans several series
+        status: 422
+      - code: PLT-ERR-NUMBER-IN-USE
+        note: a legacy number lies behind the counter of the series
+        status: 422
       - code: PLT-ERR-RANGE-EXHAUSTED
         status: 422
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
@@ -5112,6 +5131,7 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/ValidAt
       - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
@@ -5169,6 +5189,15 @@ paths:
       - internal
       x-permission: plt.Number.void
       x-error-codes:
+      - code: PLT-ERR-NUMBER-FORMAT
+        status: 422
+      - code: PLT-ERR-NUMBER-NOT-ISSUED
+        status: 422
+      - code: PLT-ERR-NUMBER-VOID-NOT-ALLOWED
+        note: only gapless series can void a number
+        status: 422
+      - code: PLT-ERR-NUMBER-ALREADY-VOIDED
+        status: 409
       - code: PLT-ERR-RANGE-EXHAUSTED
         status: 422
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
@@ -6199,12 +6228,6 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - name: context
-        in: query
-        required: false
-        description: 'PRD: "context"'
-        schema:
-          type: string
       responses:
         '200':
           description: Success
@@ -6929,6 +6952,8 @@ paths:
       - internal
       x-permission: plt.Expression.check
       x-error-codes:
+      - code: PLT-ERR-EXPRESSION-EVALUATION
+        status: 422
       - code: PLT-ERR-EXPRESSION-TYPE
         status: 422
       - code: PLT-ERR-EXPRESSION-COST
@@ -6987,6 +7012,8 @@ paths:
       - internal
       x-permission: plt.Expression.evaluate
       x-error-codes:
+      - code: PLT-ERR-EXPRESSION-EVALUATION
+        status: 422
       - code: PLT-ERR-EXPRESSION-TYPE
         status: 422
       - code: PLT-ERR-EXPRESSION-COST
@@ -8767,41 +8794,143 @@ components:
       x-status: minimal
     JobRunRequest:
       type: object
-      description: 'plt.Job.run request. PRD inputs: "job code"'
+      description: 'plt.Job.run request (BO-PLT-09): queues one run of a registered job. The job runs on the worker; poll plt.Job.history for the outcome.'
+      required:
+      - jobCode
       properties:
         jobCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "job code"'
+          type: string
+          minLength: 3
+          maxLength: 64
+          description: Code of a registered job (for example plt.audit.verify)
     JobRunResponse:
       type: object
-      description: 'plt.Job.run result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Job.run result
+      required:
+      - runId
+      - jobCode
+      - status
+      - queuedAt
+      properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        jobCode:
+          type: string
+        status:
+          $ref: '#/components/schemas/JobRunStatus'
+        queuedAt:
+          type: string
+          format: date-time
     JobStopRequest:
       type: object
-      description: 'plt.Job.stop request. PRD inputs: "job code"'
+      description: 'plt.Job.stop request (BO-PLT-09): removes the recurring schedule of the job and cancels its queued runs. A run that already started is reported, not interrupted.'
+      required:
+      - jobCode
       properties:
         jobCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "job code"'
+          type: string
+          minLength: 3
+          maxLength: 64
     JobStopResponse:
       type: object
-      description: 'plt.Job.stop result. PRD outputs: "—"'
-      x-status: minimal
-    JobScheduleRequest:
-      type: object
-      description: 'plt.Job.schedule request. PRD inputs: "job code"'
+      description: plt.Job.stop result
+      required:
+      - jobCode
+      - unscheduled
+      - cancelledRuns
+      - runningRuns
       properties:
         jobCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "job code"'
+          type: string
+        unscheduled:
+          type: boolean
+          description: True when the job had an enabled recurring schedule that was removed
+        cancelledRuns:
+          type: integer
+          description: Queued runs that were cancelled
+        runningRuns:
+          type: integer
+          description: Runs that had already started and keep running to their end
+    JobScheduleRequest:
+      type: object
+      description: 'plt.Job.schedule request (BO-PLT-09): sets the recurring schedule of a registered job (five-field cron, UTC).'
+      required:
+      - jobCode
+      - cron
+      properties:
+        jobCode:
+          type: string
+          minLength: 3
+          maxLength: 64
+        cron:
+          type: string
+          minLength: 9
+          maxLength: 100
+          description: Five-field cron expression (minute hour day-of-month month day-of-week), evaluated in UTC
     JobScheduleResponse:
       type: object
-      description: 'plt.Job.schedule result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Job.schedule result
+      required:
+      - jobCode
+      - cron
+      - enabled
+      properties:
+        jobCode:
+          type: string
+        cron:
+          type: string
+        enabled:
+          type: boolean
+    JobRunStatus:
+      type: string
+      enum:
+      - Queued
+      - Running
+      - Succeeded
+      - Failed
+      - Cancelled
     JobHistoryItem:
       type: object
-      description: 'plt.Job.history result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Job.history result row (one run of a job)
+      required:
+      - runId
+      - jobCode
+      - trigger
+      - status
+      - requestedBy
+      - queuedAt
+      properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        jobCode:
+          type: string
+        trigger:
+          type: string
+          enum:
+          - Manual
+          - Schedule
+        status:
+          $ref: '#/components/schemas/JobRunStatus'
+        requestedBy:
+          type: string
+        queuedAt:
+          type: string
+          format: date-time
+        startedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        finishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        error:
+          type:
+          - string
+          - 'null'
+          description: Failure summary (never a stack trace)
     JobHistoryPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -9092,66 +9221,137 @@ components:
           description: 'PRD: "rate id"'
     NumberNextRequest:
       type: object
-      description: 'plt.Number.next request. PRD inputs: "scheme, context"'
+      description: 'plt.Number.next request: the next number of a series for the caller''s legal entity.'
+      required:
+      - identifierType
       properties:
-        scheme:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scheme"'
-        context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+        identifierType:
+          type: string
+          description: Identifier type with a series definition (for example POLICY)
+    NumberIssued:
+      type: object
+      required:
+      - value
+      - identifierType
+      - seriesId
+      - sequence
+      properties:
+        value:
+          type: string
+          description: The formatted business number
+        identifierType:
+          type: string
+        seriesId:
+          type: string
+        sequence:
+          type: string
+          pattern: ^[0-9]{1,18}$
+          description: Sequence within the series (decimal digits; the range reaches 10^18)
     NumberNextResponse:
       type: object
-      description: 'plt.Number.next result. PRD outputs: "number"'
+      description: 'plt.Number.next result: the issued number.'
+      required:
+      - number
       properties:
         number:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "number"'
+          $ref: '#/components/schemas/NumberIssued'
     NumberReserveRequest:
       type: object
-      description: 'plt.Number.reserve request. PRD inputs: "scheme, context, range or legacy numbers"'
+      description: 'plt.Number.reserve request (BO-PLT-09): reserves a range of numbers of a series, or registers legacy numbers as used so the series never issues them. Exactly one of count and legacyNumbers. Legacy numbers must follow the series format, belong to one series and lie ahead of its counter.'
+      required:
+      - identifierType
       properties:
-        scheme:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scheme"'
-        context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
-        rangeNumbers:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "range or legacy numbers" (optional)'
+        identifierType:
+          type: string
+        count:
+          type: integer
+          minimum: 1
+          maximum: 10000
         legacyNumbers:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "range or legacy numbers" (optional)'
+          type: array
+          maxItems: 5000
+          items:
+            type: string
       oneOf:
       - required:
-        - rangeNumbers
+        - count
       - required:
         - legacyNumbers
+    NumberReservation:
+      type: object
+      required:
+      - reservationId
+      - identifierType
+      - seriesId
+      - kind
+      - count
+      - firstSequence
+      - lastSequence
+      - firstNumber
+      - lastNumber
+      properties:
+        reservationId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        identifierType:
+          type: string
+        seriesId:
+          type: string
+        kind:
+          type: string
+          enum:
+          - Range
+          - Legacy
+        count:
+          type: integer
+        firstSequence:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        lastSequence:
+          type: string
+          pattern: ^[0-9]{1,18}$
+        firstNumber:
+          type: string
+        lastNumber:
+          type: string
     NumberReserveResponse:
       type: object
-      description: 'plt.Number.reserve result. PRD outputs: "reservation"'
+      description: 'plt.Number.reserve result: the reservation (nothing is stored on a dry run).'
+      required:
+      - reservation
+      - dryRun
       properties:
         reservation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reservation"'
+          $ref: '#/components/schemas/NumberReservation'
+        dryRun:
+          type: boolean
     NumberVoidRequest:
       type: object
-      description: 'plt.Number.void request. PRD inputs: "scheme, context"'
+      description: 'plt.Number.void request (BO-PLT-09): marks an issued number of a gapless series as void. The number stays in the sequence and is never issued again.'
+      required:
+      - identifierType
+      - number
+      - reason
       properties:
-        scheme:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scheme"'
-        context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+        identifierType:
+          type: string
+        number:
+          type: string
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
     NumberVoidResponse:
       type: object
-      description: 'plt.Number.void result. PRD outputs: "number"'
+      description: plt.Number.void result
+      required:
+      - number
+      - voidedAt
       properties:
         number:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "number"'
+          $ref: '#/components/schemas/NumberIssued'
+        voidedAt:
+          type: string
+          format: date-time
     AiInvokeRequest:
       type: object
       description: 'plt.Ai.invoke request (SL6-PLT-AI). Inputs are an allow-listed JSON object; the provider is a deterministic
@@ -9764,11 +9964,20 @@ components:
           type: integer
     TimeNowResponse:
       type: object
-      description: 'plt.Time.now result. PRD outputs: "instant (offset applied in non-production)"'
+      description: 'plt.Time.now result: the platform clock. In non-production the dev clock offset is applied.'
+      required:
+      - instant
+      - offset
+      - shifted
       properties:
         instant:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "instant (offset applied in non-production)"'
+          type: string
+          format: date-time
+        offset:
+          type: string
+          description: ISO 8601 duration the platform clock is ahead of the system clock (PT0S in production)
+        shifted:
+          type: boolean
     ImportUsersRequest:
       type: object
       description: 'plt.Import.users request. PRD inputs: "batch id, records"'
@@ -9990,50 +10199,99 @@ components:
           description: 'PRD: "ordered steps with keys and trace links"'
     ExpressionCheckRequest:
       type: object
-      description: 'plt.Expression.check request. PRD inputs: "expression, declared types, inputs"'
+      description: 'plt.Expression.check request (BO-PLT-09): a rule-expression (CoreIns.Rules, CEL subset). declaredTypes maps each input name to a type: int, decimal, string, bool, date, timestamp, duration or list<T>; a trailing ? makes it nullable.'
+      required:
+      - expression
       properties:
         expression:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "expression"'
+          type: string
+          minLength: 1
+          maxLength: 8192
         declaredTypes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "declared types"'
+          type: object
+          additionalProperties:
+            type: string
         inputs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "inputs"'
+          type: object
+          additionalProperties: true
+          description: Input values by name (evaluate only; ignored by check)
+    ExpressionDiagnostic:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          description: Stable rule-engine code, for example RULE-UNKNOWN-IDENTIFIER
+        message:
+          type: string
+        line:
+          type:
+          - integer
+          - 'null'
+        column:
+          type:
+          - integer
+          - 'null'
+    ExpressionTypeCheck:
+      type: object
+      required:
+      - valid
+      - errors
+      properties:
+        valid:
+          type: boolean
+        resultType:
+          type:
+          - string
+          - 'null'
+        contentHash:
+          type:
+          - string
+          - 'null'
+          description: SHA-256 of the canonical expression, result type and environment
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpressionDiagnostic'
     ExpressionCheckResponse:
       type: object
-      description: 'plt.Expression.check result. PRD outputs: "type check result; value"'
+      description: 'plt.Expression.check result: the type-check outcome (always 200; an invalid expression is reported in typeCheckResult).'
+      required:
+      - typeCheckResult
       properties:
         typeCheckResult:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type check result"'
-        value:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "value"'
+          $ref: '#/components/schemas/ExpressionTypeCheck'
     ExpressionEvaluateRequest:
       type: object
-      description: 'plt.Expression.evaluate request. PRD inputs: "expression, declared types, inputs"'
+      description: 'plt.Expression.evaluate request (BO-PLT-09): a rule-expression (CoreIns.Rules, CEL subset). declaredTypes maps each input name to a type: int, decimal, string, bool, date, timestamp, duration or list<T>; a trailing ? makes it nullable.'
+      required:
+      - expression
       properties:
         expression:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "expression"'
+          type: string
+          minLength: 1
+          maxLength: 8192
         declaredTypes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "declared types"'
+          type: object
+          additionalProperties:
+            type: string
         inputs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "inputs"'
+          type: object
+          additionalProperties: true
+          description: Input values by name (evaluate only; ignored by check)
     ExpressionEvaluateResponse:
       type: object
-      description: 'plt.Expression.evaluate result. PRD outputs: "type check result; value"'
+      description: plt.Expression.evaluate result. A compile error is PLT-ERR-EXPRESSION-TYPE (422), a cost or time budget breach PLT-ERR-EXPRESSION-COST (422), any other evaluation failure PLT-ERR-EXPRESSION-EVALUATION (422).
+      required:
+      - typeCheckResult
+      - value
       properties:
         typeCheckResult:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type check result"'
+          $ref: '#/components/schemas/ExpressionTypeCheck'
         value:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "value"'
+          description: The result as JSON (decimals keep their scale, dates are yyyy-MM-dd)
     PipelineE2eGateRequest:
       type: object
       description: 'plt.Pipeline.e2eGate request. PRD inputs: "release candidate, pack set"'

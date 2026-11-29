@@ -50,6 +50,11 @@ public static class ProductModule
         services.AddScoped<RuntimeQueries>();
         services.AddScoped<ProductSourceQueries>();
         services.AddScoped<ChangeSetQueries>();
+        services.AddScoped<ReferenceTableQueries>();
+
+        // BO-PFC-06b: reference tables and legacy cross-references are loaded as data (no REST write route).
+        services.AddCommand<PublishReferenceTable, string, PublishReferenceTableHandler>(CommandDescriptor.For("pfc.ReferenceTable.publish") with { RequiresIdempotencyKey = false, Idempotent = false });
+        services.AddCommand<LoadLegacyXrefs, int, LoadLegacyXrefsHandler>(CommandDescriptor.For("pfc.LegacyXref.load") with { RequiresIdempotencyKey = false, Idempotent = false });
 
         // The one state-changing path: import a product source document (the seed and, later, the authoring workflow).
         services.AddScoped<IValidator<ImportProductVersion>, ImportProductVersionValidator>();
@@ -178,6 +183,10 @@ public static class ProductModule
             .Describe("Η ενέργεια δεν επιτρέπεται στην τρέχουσα κατάσταση της κυκλοφορίας (υποβολή, έγκριση, προγραμματισμός).", "The action is not allowed in the release's current state (submitted, approved, scheduled)."),
         ErrorDefinition.For(ModuleCode.PFC, "INVALID-WINDOW", 422, "Μη έγκυρο παράθυρο", "Invalid window")
             .Describe("Η ημερομηνία ενεργοποίησης ή τα παράθυρα δεν είναι έγκυρα.", "The activation date or the windows are not valid."),
+        ErrorDefinition.For(ModuleCode.PFC, "UNKNOWN-REFERENCE-TABLE", 422, "Άγνωστος πίνακας αναφοράς", "Unknown reference table")
+            .Describe("Δεν υπάρχει πίνακας αναφοράς με αυτόν τον κωδικό και την έκδοση ή ημερομηνία ισχύος.", "No reference table with this code and version or effective date exists."),
+        ErrorDefinition.For(ModuleCode.PFC, "UNKNOWN-XREF", 422, "Άγνωστος κωδικός παλαιού συστήματος", "Unknown legacy code")
+            .Describe("Δεν αντιστοιχεί κωδικός προϊόντος στον κωδικό του παλαιού συστήματος.", "No core code is mapped to this legacy code."),
         ErrorDefinition.For(ModuleCode.PFC, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];

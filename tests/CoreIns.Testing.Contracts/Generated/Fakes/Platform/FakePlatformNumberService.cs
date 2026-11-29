@@ -14,10 +14,10 @@ public sealed class FakePlatformNumberService : global::CoreIns.Testing.Contract
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberNextResponse> NextAsync(global::CoreIns.Platform.Contracts.Api.NumberNextRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.NumberNextResponse>("plt.Number.next", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberNextResponse> NextAsync(global::CoreIns.Platform.Contracts.Api.NumberNextRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.NumberNextResponse>("plt.Number.next", [request, options, validAt], cancellationToken);
 
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberReserveResponse> ReserveAsync(global::CoreIns.Platform.Contracts.Api.NumberReserveRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.NumberReserveResponse>("plt.Number.reserve", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberReserveResponse> ReserveAsync(global::CoreIns.Platform.Contracts.Api.NumberReserveRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.NumberReserveResponse>("plt.Number.reserve", [request, options, validAt], cancellationToken);
 
     /// <inheritdoc />
     public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberVoidResponse> VoidAsync(global::CoreIns.Platform.Contracts.Api.NumberVoidRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.NumberVoidResponse>("plt.Number.void", [request, options], cancellationToken);

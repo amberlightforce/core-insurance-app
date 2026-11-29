@@ -1,4 +1,5 @@
 using System.Reflection;
+using CoreIns.Modules.Product.Commands;
 using CoreIns.Modules.Product.Contracts.Api;
 using CoreIns.SharedKernel.Json;
 
@@ -29,6 +30,26 @@ public static class ProductSeeds
             ?? throw new InvalidOperationException("The motor 1.1 seed is empty."),
         Lock = lockVersion,
     };
+
+    /// <summary>Code of the seeded reference table: vehicle make to rating group for MOTOR-GR (REQ-PFC-063).</summary>
+    public const string MotorMakeGroupsTableCode = "MOTOR-GR.VEHICLE-MAKE-GROUPS";
+
+    /// <summary>Rows of <see cref="MotorMakeGroupsTableCode"/> version 2026.1 (illustrative groups, TODO(hardening): real rating groups from the actuarial team).</summary>
+    public static IReadOnlyList<ReferenceTableRowInput> MotorMakeGroupRows() =>
+    [
+        new("TOYOTA", new Dictionary<string, string> { ["group"] = "A", ["origin"] = "JP" }),
+        new("VOLKSWAGEN", new Dictionary<string, string> { ["group"] = "B", ["origin"] = "DE" }),
+        new("BMW", new Dictionary<string, string> { ["group"] = "C", ["origin"] = "DE" }),
+        new("FERRARI", new Dictionary<string, string> { ["group"] = "E", ["origin"] = "IT" }),
+    ];
+
+    /// <summary>Legacy (scheme, code) to core code mappings for MOTOR-GR (REQ-PFC-241).</summary>
+    public static IReadOnlyList<LegacyXrefInput> MotorLegacyXrefs() =>
+    [
+        new("LEGACY-POLICY-ADMIN", "MTR01", "MOTOR-GR", null),
+        new("LEGACY-POLICY-ADMIN", "MTR01-TPL", "MOTOR-GR", "MTPL"),
+        new("LEGACY-POLICY-ADMIN", "MTR01-OD", "MOTOR-GR", "OWN_DAMAGE"),
+    ];
 
     private static string ReadResource(string name)
     {

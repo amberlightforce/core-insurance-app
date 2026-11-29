@@ -484,6 +484,34 @@
       "nextCursor": "sample",
       "limit": 1
     },
+    "PartnerClaimGetTrackingResponse": {
+      "claimNumber": "SAMPLE-000001",
+      "policyNumber": "SAMPLE-000001",
+      "status": "sample",
+      "milestone": "sample",
+      "lossDate": "2026-10-07",
+      "noticeOn": "2026-10-07",
+      "reportedAt": "2026-10-07T09:00:00Z"
+    },
+    "PartnerClaimReportRequest": {
+      "policyNumber": "SAMPLE-000001",
+      "lossAt": "2026-10-07T09:00:00Z",
+      "lossCause": "SAMPLE_CODE",
+      "lossLocation": "sample",
+      "description": "sample",
+      "attachmentRefs": [
+        "0192ef60-42b8-7b3c-8851-c38c27096f7f"
+      ],
+      "partnerReference": "sample"
+    },
+    "PartnerClaimReportResponse": {
+      "claimNumber": "SAMPLE-000001",
+      "policyNumber": "SAMPLE-000001",
+      "status": "sample",
+      "requiredDocuments": [
+        "sample"
+      ]
+    },
     "PartnerCommissionStatementListPage": {
       "items": [
         {
@@ -671,6 +699,59 @@
       "policyId": "01923ac5-6262-7508-8ff8-c6ae10a0afd2",
       "outcome": "REQUESTED",
       "ticketId": "019227e2-3c54-75d1-8828-738d4fb0d89b"
+    },
+    "PortalClaim": {
+      "claimNumber": "SAMPLE-000001",
+      "policyNumber": "SAMPLE-000001",
+      "status": "sample",
+      "milestone": "sample",
+      "lossDate": "2026-10-07",
+      "noticeOn": "2026-10-07",
+      "reportedAt": "2026-10-07T09:00:00Z"
+    },
+    "PortalClaimListPage": {
+      "items": [
+        {
+          "claimNumber": "SAMPLE-000001",
+          "policyNumber": "SAMPLE-000001",
+          "status": "sample",
+          "milestone": "sample",
+          "lossDate": "2026-10-07",
+          "noticeOn": "2026-10-07",
+          "reportedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
+    "PortalClaimPayeeProposalRequest": {
+      "relationship": "CLAIMANT",
+      "note": "sample"
+    },
+    "PortalClaimPayeeProposalResponse": {
+      "proposalId": "01921dea-e7f4-7d72-87fa-47e2d4322400",
+      "claimNumber": "SAMPLE-000001",
+      "status": "PROPOSED",
+      "ticketId": "0192c13b-1525-77b4-8a43-7489ed4a44dc"
+    },
+    "PortalClaimReportRequest": {
+      "policyId": "01922d5a-498b-7f55-859f-66eaf0a4a499",
+      "lossAt": "2026-10-07T09:00:00Z",
+      "lossCause": "SAMPLE_CODE",
+      "lossLocation": "sample",
+      "description": "sample",
+      "attachmentRefs": [
+        "0192db0f-edc9-7811-8e42-c2a5cd372aea"
+      ],
+      "consentAcknowledged": true
+    },
+    "PortalClaimReportResponse": {
+      "claimNumber": "SAMPLE-000001",
+      "policyNumber": "SAMPLE-000001",
+      "status": "sample",
+      "requiredDocuments": [
+        "sample"
+      ]
     },
     "PortalContactAddress": {
       "addressId": "0192361f-d1b2-7ec8-898c-8179e920f4fe",

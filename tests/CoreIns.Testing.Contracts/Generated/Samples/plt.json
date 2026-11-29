@@ -326,11 +326,34 @@
       ]
     },
     "plt.Expression.check": {
-      "typeCheckResult": "unspecified",
-      "value": "unspecified"
+      "typeCheckResult": {
+        "valid": true,
+        "resultType": "sample",
+        "contentHash": "sample",
+        "errors": [
+          {
+            "code": "sample",
+            "message": "sample",
+            "line": 1,
+            "column": 1
+          }
+        ]
+      }
     },
     "plt.Expression.evaluate": {
-      "typeCheckResult": "unspecified",
+      "typeCheckResult": {
+        "valid": true,
+        "resultType": "sample",
+        "contentHash": "sample",
+        "errors": [
+          {
+            "code": "sample",
+            "message": "sample",
+            "line": 1,
+            "column": 1
+          }
+        ]
+      },
       "value": "unspecified"
     },
     "plt.ExternalUser.invite": {
@@ -370,7 +393,10 @@
       "legacyXrefEntries": "unspecified"
     },
     "plt.Job.run": {
-      "key": "value"
+      "runId": "019299ef-6505-72e7-8d33-20cebedbb717",
+      "jobCode": "sample",
+      "status": "Queued",
+      "queuedAt": "2026-10-07T09:00:00Z"
     },
     "plt.LegalHold.check": {
       "held": true,
@@ -392,13 +418,35 @@
       ]
     },
     "plt.Number.next": {
-      "number": "unspecified"
+      "number": {
+        "value": "sample",
+        "identifierType": "sample",
+        "seriesId": "sample",
+        "sequence": "1"
+      }
     },
     "plt.Number.reserve": {
-      "reservation": "unspecified"
+      "reservation": {
+        "reservationId": "0192d6d7-ccc1-738b-8221-d201a1077c2d",
+        "identifierType": "sample",
+        "seriesId": "sample",
+        "kind": "Range",
+        "count": 1,
+        "firstSequence": "1",
+        "lastSequence": "1",
+        "firstNumber": "sample",
+        "lastNumber": "sample"
+      },
+      "dryRun": true
     },
     "plt.Number.void": {
-      "number": "unspecified"
+      "number": {
+        "value": "sample",
+        "identifierType": "sample",
+        "seriesId": "sample",
+        "sequence": "1"
+      },
+      "voidedAt": "2026-10-07T09:00:00Z"
     },
     "plt.Outbox.publish": {
       "eventId": "01928fad-5cc5-73f8-80c2-30907338526b",
@@ -489,7 +537,9 @@
       ]
     },
     "plt.Time.now": {
-      "instant": "unspecified"
+      "instant": "2026-10-07T09:00:00Z",
+      "offset": "sample",
+      "shifted": true
     },
     "plt.Token.exchange": {
       "token": "unspecified"
@@ -1408,22 +1458,72 @@
       "limit": 1
     },
     "ExpressionCheckRequest": {
-      "expression": "unspecified",
-      "declaredTypes": "unspecified",
-      "inputs": "unspecified"
+      "expression": "sample",
+      "declaredTypes": {
+        "sample": "sample"
+      },
+      "inputs": {
+        "key": "value"
+      }
     },
     "ExpressionCheckResponse": {
-      "typeCheckResult": "unspecified",
-      "value": "unspecified"
+      "typeCheckResult": {
+        "valid": true,
+        "resultType": "sample",
+        "contentHash": "sample",
+        "errors": [
+          {
+            "code": "sample",
+            "message": "sample",
+            "line": 1,
+            "column": 1
+          }
+        ]
+      }
+    },
+    "ExpressionDiagnostic": {
+      "code": "sample",
+      "message": "sample",
+      "line": 1,
+      "column": 1
     },
     "ExpressionEvaluateRequest": {
-      "expression": "unspecified",
-      "declaredTypes": "unspecified",
-      "inputs": "unspecified"
+      "expression": "sample",
+      "declaredTypes": {
+        "sample": "sample"
+      },
+      "inputs": {
+        "key": "value"
+      }
     },
     "ExpressionEvaluateResponse": {
-      "typeCheckResult": "unspecified",
+      "typeCheckResult": {
+        "valid": true,
+        "resultType": "sample",
+        "contentHash": "sample",
+        "errors": [
+          {
+            "code": "sample",
+            "message": "sample",
+            "line": 1,
+            "column": 1
+          }
+        ]
+      },
       "value": "unspecified"
+    },
+    "ExpressionTypeCheck": {
+      "valid": true,
+      "resultType": "sample",
+      "contentHash": "sample",
+      "errors": [
+        {
+          "code": "sample",
+          "message": "sample",
+          "line": 1,
+          "column": 1
+        }
+      ]
     },
     "ExternalUserInviteRequest": {
       "partyRef": "unspecified",
@@ -1495,23 +1595,60 @@
       "perRecordOutcomes": "unspecified",
       "legacyXrefEntries": "unspecified"
     },
+    "JobHistoryItem": {
+      "runId": "01925927-57c7-76e9-8340-62ca14bda5c1",
+      "jobCode": "sample",
+      "trigger": "Manual",
+      "status": "Queued",
+      "requestedBy": "sample",
+      "queuedAt": "2026-10-07T09:00:00Z",
+      "startedAt": "2026-10-07T09:00:00Z",
+      "finishedAt": "2026-10-07T09:00:00Z",
+      "error": "sample"
+    },
     "JobHistoryPage": {
       "items": [
         {
-          "key": "value"
+          "runId": "01928708-dc7b-78c9-82e0-180e00df48de",
+          "jobCode": "sample",
+          "trigger": "Manual",
+          "status": "Queued",
+          "requestedBy": "sample",
+          "queuedAt": "2026-10-07T09:00:00Z",
+          "startedAt": "2026-10-07T09:00:00Z",
+          "finishedAt": "2026-10-07T09:00:00Z",
+          "error": "sample"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "JobRunRequest": {
-      "jobCode": "unspecified"
+      "jobCode": "sample"
+    },
+    "JobRunResponse": {
+      "runId": "019205dd-c8ec-787b-8a89-9dec54e0ae07",
+      "jobCode": "sample",
+      "status": "Queued",
+      "queuedAt": "2026-10-07T09:00:00Z"
     },
     "JobScheduleRequest": {
-      "jobCode": "unspecified"
+      "jobCode": "sample",
+      "cron": "samplexxx"
+    },
+    "JobScheduleResponse": {
+      "jobCode": "sample",
+      "cron": "sample",
+      "enabled": true
     },
     "JobStopRequest": {
-      "jobCode": "unspecified"
+      "jobCode": "sample"
+    },
+    "JobStopResponse": {
+      "jobCode": "sample",
+      "unscheduled": true,
+      "cancelledRuns": 1,
+      "runningRuns": 1
     },
     "LegalHoldApplyRequest": {
       "partyId": "0192034c-a6c1-7e72-8250-0b464e0c2a2c",
@@ -1597,27 +1734,65 @@
     "LineageWalkResponse": {
       "orderedStepsKeysAndTraceLinks": "unspecified"
     },
+    "NumberIssued": {
+      "value": "sample",
+      "identifierType": "sample",
+      "seriesId": "sample",
+      "sequence": "1"
+    },
     "NumberNextRequest": {
-      "scheme": "unspecified",
-      "context": "unspecified"
+      "identifierType": "sample"
     },
     "NumberNextResponse": {
-      "number": "unspecified"
+      "number": {
+        "value": "sample",
+        "identifierType": "sample",
+        "seriesId": "sample",
+        "sequence": "1"
+      }
+    },
+    "NumberReservation": {
+      "reservationId": "0192f49a-e2ac-79b9-8276-6992a93cb858",
+      "identifierType": "sample",
+      "seriesId": "sample",
+      "kind": "Range",
+      "count": 1,
+      "firstSequence": "1",
+      "lastSequence": "1",
+      "firstNumber": "sample",
+      "lastNumber": "sample"
     },
     "NumberReserveRequest": {
-      "scheme": "unspecified",
-      "context": "unspecified",
-      "rangeNumbers": "unspecified"
+      "identifierType": "sample",
+      "count": 1
     },
     "NumberReserveResponse": {
-      "reservation": "unspecified"
+      "reservation": {
+        "reservationId": "0192fd50-0e5d-7419-836e-f9e5a9866d43",
+        "identifierType": "sample",
+        "seriesId": "sample",
+        "kind": "Range",
+        "count": 1,
+        "firstSequence": "1",
+        "lastSequence": "1",
+        "firstNumber": "sample",
+        "lastNumber": "sample"
+      },
+      "dryRun": true
     },
     "NumberVoidRequest": {
-      "scheme": "unspecified",
-      "context": "unspecified"
+      "identifierType": "sample",
+      "number": "sample",
+      "reason": "sample"
     },
     "NumberVoidResponse": {
-      "number": "unspecified"
+      "number": {
+        "value": "sample",
+        "identifierType": "sample",
+        "seriesId": "sample",
+        "sequence": "1"
+      },
+      "voidedAt": "2026-10-07T09:00:00Z"
     },
     "OutboxPublishRequest": {
       "eventType": "sample",
@@ -1917,7 +2092,9 @@
       ]
     },
     "TimeNowResponse": {
-      "instant": "unspecified"
+      "instant": "2026-10-07T09:00:00Z",
+      "offset": "sample",
+      "shifted": true
     },
     "TokenExchangeRequest": {
       "subjectToken": "unspecified",

@@ -3495,7 +3495,12 @@
       "asyncResult": "unspecified"
     },
     "LegacyXrefGetResponse": {
-      "coreCodes": "unspecified"
+      "legacyScheme": "sample",
+      "legacyCode": "sample",
+      "coreCodes": {
+        "productCode": "SAMPLE_CODE",
+        "coverageCode": "SAMPLE_CODE"
+      }
     },
     "LocalizedText": {
       "el": "Sample text",
@@ -5878,9 +5883,25 @@
       "answered": true
     },
     "ReferenceTableGetResponse": {
+      "code": "SAMPLE_CODE",
+      "version": "1",
+      "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "effectiveFrom": "2026-10-07",
+      "effectiveTo": "2026-10-07",
       "rows": [
-        "unspecified"
+        {
+          "key": "sample",
+          "values": {
+            "sample": "sample"
+          }
+        }
       ]
+    },
+    "ReferenceTableRow": {
+      "key": "sample",
+      "values": {
+        "sample": "sample"
+      }
     },
     "RefundMethodDef": {
       "source": "SAMPLE_CODE",

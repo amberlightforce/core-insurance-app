@@ -4,29 +4,22 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Expression.check request. PRD inputs: "expression, declared types, inputs"</summary>
+/// <summary>plt.Expression.check request (BO-PLT-09): a rule-expression (CoreIns.Rules, CEL subset). declaredTypes maps each input name to a type: int, decimal, string, bool, date, timestamp, duration or list&lt;T&gt;; a trailing ? makes it nullable.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ExpressionCheckRequest
 {
-    /// <summary>PRD: "expression"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'expression'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("expression")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Expression { get; init; }
+    public required string Expression { get; init; }
 
-    /// <summary>PRD: "declared types"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'declaredTypes'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("declaredTypes")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DeclaredTypes { get; init; }
+    public global::System.Collections.Generic.IReadOnlyDictionary<string, string>? DeclaredTypes { get; init; }
 
-    /// <summary>PRD: "inputs"</summary>
+    /// <summary>Input values by name (evaluate only; ignored by check)</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Open object: members not defined by the contract yet.</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("inputs")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
