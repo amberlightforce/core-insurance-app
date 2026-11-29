@@ -1121,7 +1121,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Read one intermediary
+         * @description Read one intermediary with its producer code, authorities, register status, hierarchy parent and computed CPD status.
+         *     A read; the record version it returns is the one the lifecycle commands (update, suspend, terminate) expect.
+         */
+        get: operations["pty.Intermediary.get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2773,6 +2778,10 @@ export interface components {
             /** @description Optimistic concurrency (REQ-PTY-043) */
             expectedRecordVersion: number;
             reason?: components["schemas"]["Code"] | null;
+        };
+        /** @description pty.Intermediary.get result. */
+        IntermediaryGetResponse: {
+            intermediary: components["schemas"]["IntermediaryView"];
         };
         /** @description pty.Intermediary.update result. Typed by SL-0. */
         IntermediaryUpdateResponse: {
@@ -5808,6 +5817,42 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "pty.Intermediary.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the Intermediary */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntermediaryGetResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
         };
     };

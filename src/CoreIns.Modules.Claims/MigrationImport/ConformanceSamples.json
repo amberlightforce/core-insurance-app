@@ -35,6 +35,38 @@
         "notifiedOn": "{{date-3d}}",
         "lossCause": "COLLISION"
       }
+    },
+    {
+      "name": "valid-short-tail-excluded",
+      "objectType": "Claim",
+      "legacyId": "CONF-CLM-3",
+      "valid": true,
+      "payload": {
+        "legacyNumber": "CONF-CLM-3",
+        "policyId": "11111111-2222-4333-8444-555555555555",
+        "lossAt": "{{now-12d}}",
+        "notifiedOn": "{{date-3d}}",
+        "lossCause": "COLLISION",
+        "exposureKind": "MTPL_PD",
+        "reserve": {
+          "amount": 500.0,
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "name": "invalid-closed-without-date",
+      "objectType": "Claim",
+      "legacyId": "CONF-CLM-4",
+      "valid": false,
+      "payload": {
+        "legacyNumber": "CONF-CLM-4",
+        "policyId": "11111111-2222-4333-8444-555555555555",
+        "lossAt": "{{now-12d}}",
+        "notifiedOn": "{{date-3d}}",
+        "lossCause": "COLLISION",
+        "status": "CLOSED"
+      }
     }
   ]
 }
