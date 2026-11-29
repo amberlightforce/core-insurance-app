@@ -220,6 +220,8 @@ public static class FinanceModule
             .Describe("Το λογιστικό υπόλοιπο και οι φορολογικές γραμμές της τιμολόγησης διαφέρουν και η διαφορά δεν έχει εξηγηθεί.", "The ledger and the BIL tax lines differ and the difference is not explained."),
         ErrorDefinition.For(ModuleCode.FIN, "RETURN-NOT-APPROVED", 422, "Η δήλωση δεν έχει εγκριθεί", "The return is not approved")
             .Describe("Η ενέργεια απαιτεί δήλωση που έχει εγκριθεί από δεύτερο πρόσωπο.", "The action needs a return that a second person approved."),
+        ErrorDefinition.For(ModuleCode.FIN, "EXTRACT-STATE", 422, "Η κατάσταση δεν επιτρέπει την εξαγωγή", "The state does not allow the extract")
+            .Describe("Η εξαγωγή γίνεται από κλειδωμένη περίοδο· η διορθωτική μετά από επανάνοιγμα.", "An extract is made from a locked period; a corrective one follows a reopen and a new lock."),
         ErrorDefinition.For(ModuleCode.FIN, "SPI-UNBOUND", 422, "Οι φορολογικοί κανόνες δεν είναι διαθέσιμοι", "The tax rules are not available")
             .Describe("Το πακέτο χώρας δεν διαθέτει οριστικοποιημένους κανόνες ΦΠΑ ασφαλίστρων για τη νομική οντότητα (στην παραγωγή απαιτείται νομική οριστικοποίηση).", "The country pack holds no settled IPT rules for the legal entity (Production needs legal settlement)."),
         ErrorDefinition.For(ModuleCode.FIN, "COMPILE", 422, "Οι κανόνες καταχώρισης δεν μεταγλωττίζονται", "The posting rules do not compile")
