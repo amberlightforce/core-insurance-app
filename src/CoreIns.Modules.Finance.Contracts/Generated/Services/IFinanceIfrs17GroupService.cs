@@ -29,6 +29,7 @@ public interface IFinanceIfrs17GroupService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W8.</para>
     /// <para>Exposure: ui; consumers: CLM, DAT.</para>
+    /// <para>Errors: FIN-ERR-NOT-FOUND (404).</para>
     /// </remarks>
     /// <param name="id">Identifier of the Ifrs17Group (PRD input: "group id or filters")</param>
     /// <param name="filters">PRD: "group id or filters" (optional)</param>

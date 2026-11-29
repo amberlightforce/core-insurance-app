@@ -70,7 +70,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): fin.Dsar.restrict, fin.Earning.result, fin.Ifrs17Group.assignment, fin.Ifrs17Group.riHeldAssignment, fin.Journal.get.</para>
+    /// <para>Declared by 6 operation(s): fin.Dsar.restrict, fin.Earning.result, fin.Ifrs17Group.assignment, fin.Ifrs17Group.get, fin.Ifrs17Group.riHeldAssignment, fin.Journal.get.</para>
     /// </remarks>
     public const string NotFound = "FIN-ERR-NOT-FOUND";
 
@@ -148,7 +148,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-VALIDATION (HTTP 400).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): fin.Journal.query, fin.PostingRules.list.</para>
+    /// <para>Declared by 4 operation(s): fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
     /// </remarks>
     public const string Validation = "FIN-ERR-VALIDATION";
 

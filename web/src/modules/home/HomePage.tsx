@@ -40,6 +40,7 @@ import { approvalTypeKey } from '../claims/approvalFormat';
 import { cx } from '../../design-system/utils/cx';
 import { athensToday } from '../quote/time';
 import { Section } from '../staff/PageHeader';
+import { useRecentEntries } from '../../app-shell/paletteApi';
 import { readRecent } from '../staff/recent';
 import { useRecentLabels, type RecentLabel } from '../staff/useRecentLabels';
 import staff from '../staff/staff.module.css';
@@ -145,20 +146,33 @@ export function HomePage() {
     [approvals.data],
   );
 
-  // Only ids are remembered in the browser; the numbers are read from the API (cached).
+  // Recent policies and claims come from the server (`recent-items`, labels are business numbers). The local id
+  // store is only a fallback when that call fails; invoices and accounts are not tracked by the server.
+  const serverRecent = useRecentEntries(Boolean(session));
+  const fallback = serverRecent.isError;
+  const fromServer = (module: string, type: string): RecentLabel[] =>
+    (serverRecent.data ?? [])
+      .filter((r) => r.objectRef.startsWith(`${module}/${type}/`))
+      .slice(0, 4)
+      .map((r) => {
+        const id = r.objectRef.split('/')[2] ?? '';
+        return { id, label: r.label ?? id.slice(0, 8) };
+      });
   const recentIds = useMemo(
     () => ({
-      policy: readRecent('policy').slice(0, 4),
+      policy: fallback ? readRecent('policy').slice(0, 4) : [],
       invoice: readRecent('invoice').slice(0, 4),
       account: readRecent('account').slice(0, 4),
-      claim: seesApprovals ? readRecent('claim').slice(0, 4) : [],
+      claim: seesApprovals && fallback ? readRecent('claim').slice(0, 4) : [],
     }),
-    [seesApprovals],
+    [seesApprovals, fallback],
   );
-  const recentPolicies = useRecentLabels('policy', recentIds.policy);
+  const localPolicies = useRecentLabels('policy', recentIds.policy);
+  const recentPolicies = fallback ? localPolicies : fromServer('POL', 'Policy');
   const recentInvoices = useRecentLabels('invoice', recentIds.invoice);
   const recentAccounts = useRecentLabels('account', recentIds.account);
-  const recentClaims = useRecentLabels('claim', recentIds.claim);
+  const localClaims = useRecentLabels('claim', recentIds.claim);
+  const recentClaims = fallback ? localClaims : seesApprovals ? fromServer('CLM', 'Claim') : [];
   const recent: RecentLink[] = [
     ...recentPolicies.map((r) => ({ ...r, kind: 'policy' as const, to: `/policies/${r.id}` })),
     ...recentInvoices.map((r) => ({

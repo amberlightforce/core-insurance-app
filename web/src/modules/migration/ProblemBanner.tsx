@@ -7,8 +7,10 @@ import { problemOf } from '../staff/problem';
 export function ProblemBanner({ error }: { error: unknown }) {
   const { t } = useTranslation('migration');
   const problem = problemOf(error);
+  // A bare 403 is a role problem; a 403 with a MIG rule code (separation of duties) carries its own explanation.
+  const rule = problem.status === 403 && (problem.code?.startsWith('MIG-ERR-') ?? false);
   const message =
-    problem.status === 403
+    problem.status === 403 && !rule
       ? t('errors.forbidden')
       : (problem.detail ?? problem.title ?? t('errors.generic'));
   return (

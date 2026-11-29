@@ -4,23 +4,31 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Ifrs17Group.correctAssignment result. PRD outputs: "new assignment version, approval ref"</summary>
+/// <summary>fin.Ifrs17Group.correctAssignment result: the reversal of the current version and the new version. With X-Dry-Run nothing is stored.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record Ifrs17GroupCorrectAssignmentResponse
 {
-    /// <summary>PRD: "new assignment version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'newAssignmentVersion'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("newAssignmentVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? NewAssignmentVersion { get; init; }
+    public required int NewAssignmentVersion { get; init; }
 
-    /// <summary>PRD: "approval ref"</summary>
+    /// <summary>Contract member 'reversedVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reversedVersion")]
+    public required int ReversedVersion { get; init; }
+
+    /// <summary>Contract member 'dryRun'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dryRun")]
+    public required bool DryRun { get; init; }
+
+    /// <summary>Contract member 'assignment'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("assignment")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.Modules.Finance.Contracts.Api.Ifrs17AssignmentView? Assignment { get; init; }
+
+    /// <summary>Always null until the two-person approval of corrections (actuary and controller) is wired (TODO hardening).</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'approvalRef' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("approvalRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ApprovalRef { get; init; }
+    public global::System.Guid? ApprovalRef { get; init; }
 }
