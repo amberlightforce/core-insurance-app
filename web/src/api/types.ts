@@ -61,6 +61,13 @@ export type QuestionSetEvaluateResponse = Pfc['schemas']['QuestionSetEvaluateRes
 
 // Product release lifecycle (BO-PFC-04, fall-back D-SL5-09)
 export type ChangeSetValidation = Pfc['schemas']['ChangeSetValidation'];
+export type ChangeSetState = Pfc['schemas']['ChangeSetState'];
+export type ChangeSetFinding = Pfc['schemas']['ChangeSetFinding'];
+export type ChangeSetEditEntry = Pfc['schemas']['ChangeSetEditEntry'];
+export type ChangeSetCreateResponse = Pfc['schemas']['ChangeSetCreateResponse'];
+export type ChangeSetPatchOperation = Pfc['schemas']['ChangeSetPatchOperation'];
+export type ProductImportImportResponse = Pfc['schemas']['ProductImportImportResponse'];
+export type ProductVersionExportResponse = Pfc['schemas']['ProductVersionExportResponse'];
 export type ProductVersionSubmitRequest = Pfc['schemas']['ProductVersionSubmitRequest'];
 export type ProductVersionSubmitResponse = Pfc['schemas']['ProductVersionSubmitResponse'];
 export type ProductVersionSignOffRequest = Pfc['schemas']['ProductVersionSignOffRequest'];

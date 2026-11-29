@@ -1,0 +1,199 @@
+/* Authoring editor: tree | node form | side panels. Stacks below the tablet width. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(280px, 380px);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  }
+
+  .side {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.side {
+  min-inline-size: 0;
+}
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.groupTitle {
+  margin: var(--space-0) var(--space-0) var(--space-1);
+  color: var(--color-text-tertiary);
+  font: var(--type-caption);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nodeList {
+  display: grid;
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-0);
+  inline-size: 100%;
+  min-block-size: var(--size-control-md);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-primary);
+  font: var(--type-body-compact);
+  text-align: start;
+  cursor: pointer;
+}
+
+.node:hover {
+  background-color: var(--color-surface-sunken);
+}
+
+.node:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-border-focus);
+  outline-offset: calc(var(--focus-ring-offset) * -1);
+}
+
+.node[aria-current='true'] {
+  background-color: var(--color-surface-sunken);
+  box-shadow: inset 3px 0 0 var(--color-border-focus);
+  font-weight: 600;
+}
+
+.nodeCode {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+}
+
+.badge {
+  margin-inline-start: var(--space-2);
+  min-inline-size: 1.25rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill, 999px);
+  background-color: var(--color-status-danger-subtle, var(--color-surface-sunken));
+  color: var(--color-status-danger-text, var(--color-text-primary));
+  font: var(--type-caption);
+  text-align: center;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+
+.findings,
+.history,
+.diffList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.finding,
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-sheet);
+  overflow-wrap: anywhere;
+}
+
+.entryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.path {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+}
+
+.value {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.removed {
+  color: var(--color-status-danger-text, var(--color-text-primary));
+}
+
+.added {
+  color: var(--color-status-success-text, var(--color-text-primary));
+}
+
+.source {
+  inline-size: 100%;
+  min-block-size: 12rem;
+  padding: var(--space-2);
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-sheet);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8125rem;
+  resize: vertical;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.fileButton {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+}
+
+.sourceLabel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+  font: var(--type-caption);
+}

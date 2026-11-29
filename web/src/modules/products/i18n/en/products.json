@@ -269,5 +269,178 @@
       },
       "authorityGeneric": "The checker needs {type} for the product line and jurisdiction, and cannot be the person who requested it."
     }
+  },
+  "authoring": {
+    "overline": "Product authoring",
+    "title": "Draft of {product}",
+    "notFound": "This draft does not exist.",
+    "base": "Based on",
+    "recordVersion": "Record version",
+    "backToProduct": "Back to product",
+    "submit": "Submit for release",
+    "saved": "Draft saved",
+    "failed": "The change was not saved",
+    "panels": "Checks and history",
+    "start": "Start draft from {version}",
+    "startDone": "Draft created",
+    "startFailed": "The draft could not be created",
+    "status": {
+      "OPEN": "Open",
+      "ABANDONED": "Abandoned",
+      "SUBMITTED": "Submitted"
+    },
+    "readOnly": {
+      "ABANDONED": "This draft was abandoned and can no longer be edited.",
+      "SUBMITTED": "This draft was submitted for release and can no longer be edited.",
+      "OPEN": ""
+    },
+    "stale": {
+      "title": "Someone else changed this draft",
+      "body": "Your last change was not saved. Reload the draft to see the current version, then repeat the change.",
+      "reload": "Reload"
+    },
+    "kind": {
+      "element": "Element",
+      "coverage": "Coverage",
+      "chargeType": "Charge type"
+    },
+    "tabs": {
+      "findings": "Findings",
+      "history": "History",
+      "diff": "Changes"
+    },
+    "tree": {
+      "title": "Structure",
+      "label": "Draft structure",
+      "product": "Product",
+      "elements": "Elements",
+      "coverages": "Coverages",
+      "chargeTypes": "Charge types",
+      "hasFindings": "Has findings"
+    },
+    "field": {
+      "nameEl": "Name (Greek)",
+      "nameEn": "Name (English)",
+      "defaultTerm": "Default term",
+      "dayCount": "Day-count convention",
+      "offeringRequired": "Offering required",
+      "parent": "Parent element",
+      "minimum": "Minimum occurrences",
+      "maximum": "Maximum occurrences",
+      "existence": "Existence",
+      "removal": "Removal",
+      "coveredElement": "Covered element",
+      "category": "Category",
+      "handling": "Handling",
+      "taxClass": "Tax class",
+      "glKey": "Ledger key",
+      "writtenPremium": "Written premium",
+      "commissionable": "Commissionable",
+      "riCedable": "Cedable to reinsurance"
+    },
+    "node": {
+      "save": "{count, plural, =0 {Save changes} one {Save # change} other {Save # changes}}",
+      "discard": "Discard",
+      "optional": "Optional, leave empty to remove",
+      "required": "Enter a value.",
+      "integer": "Enter a whole number.",
+      "findingsHere": "{count, plural, one {# finding} other {# findings}} on this item"
+    },
+    "lint": {
+      "clean": "No findings: the draft can be submitted.",
+      "cleanShort": "Clean",
+      "count": "{count, plural, one {# finding} other {# findings}}",
+      "blocks": "Findings never block saving, but they block submitting the draft.",
+      "go": "Show",
+      "PFC-LINT-ANSWERS": "A question answer is not allowed here",
+      "PFC-LINT-CARDINALITY": "The minimum and maximum occurrences are inconsistent",
+      "PFC-LINT-CHANGE-FIELD": "A change permission names an unknown field",
+      "PFC-LINT-CHANNELS": "The sales channels are not valid",
+      "PFC-LINT-CHOICES": "The choice list is not valid",
+      "PFC-LINT-COVERED-ELEMENT": "The covered element does not exist",
+      "PFC-LINT-CURRENCY": "The currency is not valid",
+      "PFC-LINT-DAY-COUNT": "The day-count convention is not valid",
+      "PFC-LINT-DUPLICATE": "A code is used twice",
+      "PFC-LINT-ELEMENT-PARENT": "The parent is not another element of this version",
+      "PFC-LINT-FISCAL-KEY": "The fiscal category key is not valid",
+      "PFC-LINT-LANGUAGES": "The languages are not valid",
+      "PFC-LINT-LEGAL-ENTITY": "The legal entity does not match the product",
+      "PFC-LINT-OPTIONS": "The option list is not valid",
+      "PFC-LINT-ORPHAN-CHARGE": "A charge type points at a coverage that does not exist",
+      "PFC-LINT-PRODUCT-JURISDICTION": "The product and jurisdiction do not match",
+      "PFC-LINT-QUESTION-CONDITION": "A question condition is not valid",
+      "PFC-LINT-QUESTION-FIELD": "A question points at an unknown field",
+      "PFC-LINT-RANGE": "A value is out of range",
+      "PFC-LINT-REF-001": "A reference is missing or unknown",
+      "PFC-LINT-REFUND-SOURCE": "The refund method names an unknown cancellation source",
+      "PFC-LINT-REFUND-STATUS": "The refund method status is not valid",
+      "PFC-LINT-REQUIRED-REMOVABLE": "A required coverage cannot be removable",
+      "PFC-LINT-REQUIRES": "A coverage requirement is not met",
+      "PFC-LINT-SCHEMA": "The definition does not match the product schema",
+      "PFC-LINT-STATUTORY-001": "A statutory value is missing or unverified",
+      "PFC-LINT-TAX-BASE": "The tax base is not valid",
+      "PFC-LINT-TAX-SHAPE": "The tax definition is not valid",
+      "PFC-LINT-TERMS": "The policy terms are not valid",
+      "PFC-LINT-WINDOWS": "The sales windows are not valid",
+      "PFC-LINT-WRITTEN-PREMIUM": "The written-premium flag is not valid for this charge"
+    },
+    "history": {
+      "label": "Edit history",
+      "empty": "No edits yet",
+      "revert": "Revert",
+      "reverted": "Edit reverted"
+    },
+    "diff": {
+      "loading": "Comparing with the base version",
+      "failed": "The comparison could not be loaded",
+      "none": "The draft is identical to version {version}",
+      "summary": "{count, plural, one {# change} other {# changes}} against version {version}",
+      "class": {
+        "ADDED": "Added",
+        "REMOVED": "Removed",
+        "CHANGED": "Changed"
+      },
+      "area": {
+        "product": "Product",
+        "elements": "Elements",
+        "coverages": "Coverages",
+        "chargeTypes": "Charge types",
+        "terms": "Terms",
+        "windows": "Windows",
+        "questionSets": "Question sets"
+      }
+    },
+    "abandon": {
+      "open": "Abandon",
+      "title": "Abandon this draft",
+      "lead": "The draft is closed and can no longer be edited or submitted. Locked versions are not affected.",
+      "submit": "Abandon draft",
+      "failed": "The draft was not abandoned",
+      "done": "Draft abandoned"
+    },
+    "rebase": {
+      "open": "Rebase",
+      "title": "Rebase onto a newer version",
+      "lead": "Merge your edits with the changes made after version {version}. If both sides changed the same item, nothing changes and the conflicts are listed.",
+      "target": "Rebase onto",
+      "latest": "Latest locked version",
+      "nothingNewer": "There is no locked version newer than {version}.",
+      "submit": "Rebase",
+      "failed": "The draft was not rebased",
+      "done": "Draft rebased onto version {version}"
+    },
+    "import": {
+      "open": "Import YAML",
+      "title": "Import a product definition",
+      "lead": "Paste or load a YAML or JSON definition. It becomes a new draft based on version {version}; nothing is released.",
+      "download": "Download version {version} as YAML",
+      "exportFailed": "The download failed",
+      "file": "Load a file",
+      "source": "Definition (YAML or JSON)",
+      "required": "Paste or load a definition.",
+      "check": "Check (dry run)",
+      "submit": "Import as new draft",
+      "failed": "The import failed"
+    }
   }
 }
