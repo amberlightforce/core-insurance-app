@@ -4,31 +4,69 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.Rate.getBatchResults result. PRD outputs: "batch id, status, paged results"</summary>
+/// <summary>rat.Rate.getBatchResults result (BO-RAT-01): one item with its outcome. A rated item carries the worksheet id (read with rat.Worksheet.get) and the totals of a single rat.Rate.rate; a failed one the RAT-ERR code and message.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RateGetBatchResultsItem
 {
-    /// <summary>PRD: "batch id"</summary>
-    /// <remarks>
-    /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? BatchId { get; init; }
+    /// <summary>Contract member 'itemKey'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("itemKey")]
+    public required string ItemKey { get; init; }
 
-    /// <summary>PRD: "status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    /// <summary>Position of the item in the submitted batch, from 1.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("seq")]
+    public required int Seq { get; init; }
 
-    /// <summary>PRD: "paged results"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("pagedResults")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PagedResults { get; init; }
+    /// <summary>Contract member 'outcome'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
+
+    /// <summary>Contract member 'worksheetId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("worksheetId")]
+    public required string? WorksheetId { get; init; }
+
+    /// <summary>Contract member 'coveragePremiumTotal'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("coveragePremiumTotal")]
+    public required global::CoreIns.SharedKernel.Money? CoveragePremiumTotal { get; init; }
+
+    /// <summary>Contract member 'taxTotal'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("taxTotal")]
+    public required global::CoreIns.SharedKernel.Money? TaxTotal { get; init; }
+
+    /// <summary>Contract member 'grossTotal'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("grossTotal")]
+    public required global::CoreIns.SharedKernel.Money? GrossTotal { get; init; }
+
+    /// <summary>Contract member 'errorCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("errorCode")]
+    public required string? ErrorCode { get; init; }
+
+    /// <summary>Contract member 'errorMessage'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("errorMessage")]
+    public required string? ErrorMessage { get; init; }
+
+    /// <summary>Contract member 'ratedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ratedAt")]
+    public required string? RatedAt { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>PENDING</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PENDING")]
+        Pending,
+
+        /// <summary><c>RATED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RATED")]
+        Rated,
+
+        /// <summary><c>FAILED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FAILED")]
+        Failed,
+
+        /// <summary><c>CANCELLED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("CANCELLED")]
+        Cancelled,
+    }
 }

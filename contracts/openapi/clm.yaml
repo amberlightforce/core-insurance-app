@@ -3004,6 +3004,172 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/claims/{id}/statutory-offers:
+    get:
+      operationId: clm.StatutoryOffer.list
+      summary: Statutory offers of a claim
+      description: |-
+        The statutory offers and replies recorded on a claim, oldest first (BO-CLM-17); the claim view joins their clock ids to the exposure clocks.
+      tags:
+      - StatutoryOffer
+      x-requirement:
+      - REQ-CLM-007
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-bounded: 'Offers and replies of one claim (at most one reasoned offer per exposure); no cursor'
+      x-permission: clm.StatutoryOffer.list
+      x-error-codes: []
+      x-source:
+      - BO-CLM-17
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the Claim
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatutoryOfferListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/certificates:
+    get:
+      operationId: clm.Certificate.list
+      summary: Claims-history certificates
+      description: |-
+        Certificate requests, newest first; filter by requester party and status (BO-CLM-17).
+      tags:
+      - Certificate
+      x-requirement:
+      - REQ-CLM-008
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-permission: clm.Certificate.list
+      x-error-codes: []
+      x-source:
+      - BO-CLM-17
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: party
+        in: query
+        required: false
+        description: Only certificates requested for this party id
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        description: REQUESTED, ASSEMBLED or ISSUED
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/certificates/{id}:
+    get:
+      operationId: clm.Certificate.get
+      summary: One claims-history certificate
+      description: |-
+        One certificate request with its assembled claim lines (BO-CLM-17).
+      tags:
+      - Certificate
+      x-requirement:
+      - REQ-CLM-008
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-permission: clm.Certificate.get
+      x-error-codes: []
+      x-source:
+      - BO-CLM-17
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the certificate
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateGetResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
   /api/clm/v1/claim-trackings/{id}:
     get:
       operationId: clm.ClaimTracking.get
@@ -8686,6 +8852,33 @@ components:
           $ref: '#/components/schemas/CertificateView'
       required:
       - certificate
+    StatutoryOfferListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/StatutoryOfferView'
+      description: Page of clm.StatutoryOffer.list results (one claim, no cursor in practice)
+    CertificateGetResponse:
+      type: object
+      properties:
+        certificate:
+          $ref: '#/components/schemas/CertificateView'
+      required:
+      - certificate
+    CertificateListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/CertificateView'
+      description: Page of clm.Certificate.list results (cursor pagination, contract §3.5.5)
     ClaimTrackingView:
       type: object
       description: Claim tracking view (BO-CLM-08, REQ-CLM-009); derived from the claim and its approved financials, no stored state of its own

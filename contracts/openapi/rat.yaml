@@ -235,28 +235,34 @@ paths:
       - ui
       x-permission: rat.Rate.getBatch
       x-error-codes:
-      - code: RAT-ERR-BATCH-LIMIT
-        status: 422
+      - code: RAT-ERR-BATCH-NOT-FOUND
+        status: 404
       x-source:
       - PRD-03 §9.1 l.1210
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/Cursor
-      - $ref: common.yaml#/components/parameters/Limit
+      - name: batchId
+        in: query
+        required: true
+        description: 'Contract addition (BO-RAT-01): the batch to read'
+        schema:
+          $ref: ../events/common.schema.json#/$defs/Uuid
       responses:
         '200':
           description: Success
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RateGetBatchPage'
+                $ref: '#/components/schemas/RateGetBatchResponse'
         '400':
           $ref: common.yaml#/components/responses/BadRequest
         '401':
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -291,8 +297,8 @@ paths:
       - ui
       x-permission: rat.Rate.getBatchResults
       x-error-codes:
-      - code: RAT-ERR-BATCH-LIMIT
-        status: 422
+      - code: RAT-ERR-BATCH-NOT-FOUND
+        status: 404
       x-source:
       - PRD-03 §9.1 l.1210
       parameters:
@@ -300,6 +306,18 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: batchId
+        in: query
+        required: true
+        description: 'Contract addition (BO-RAT-01): the batch whose item results are listed (in submission order)'
+        schema:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      - name: outcome
+        in: query
+        required: false
+        description: 'Contract addition (BO-RAT-01): filter by item outcome (PENDING, RATED, FAILED, CANCELLED)'
+        schema:
+          type: string
       responses:
         '200':
           description: Success
@@ -313,6 +331,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -349,6 +369,8 @@ paths:
       x-error-codes:
       - code: RAT-ERR-BATCH-LIMIT
         status: 422
+      - code: RAT-ERR-BATCH-NOT-FOUND
+        status: 404
       - code: RAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -377,6 +399,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -3512,68 +3536,118 @@ components:
       description: 'Typed from REQ-RAT-001, REQ-RAT-030, REQ-RAT-035, REQ-RAT-036, REQ-RAT-038..041. PRD outputs: "rates per
         element × charge type × segment, taxes, signals, warnings, defaults used, automated-decision flag, bindable, worksheet
         id and hash"'
+    RateBatchItemInput:
+      type: object
+      description: 'Contract addition (BO-RAT-01): one item of a rating batch: the caller''s key for it and the same request rat.Rate.rate takes.'
+      properties:
+        itemKey:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Caller's key of the item; unique within the batch and echoed in the results.
+        request:
+          $ref: '#/components/schemas/RateRateRequest'
+      required: [itemKey, request]
     RateRateBatchRequest:
       type: object
-      description: 'rat.Rate.rateBatch request. PRD inputs: "items with item keys, priority class, origin"'
+      description: 'rat.Rate.rateBatch request (BO-RAT-01). PRD inputs: "items with item keys, priority class, origin"'
       properties:
-        itemsItemKeys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "items with item keys"'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/RateBatchItemInput'
+          description: 'PRD: "items with item keys". At most the configured batch limit (RAT-ERR-BATCH-LIMIT).'
         priorityClass:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "priority class"'
+          type: string
+          enum: [HIGH, NORMAL, LOW]
+          description: 'PRD: "priority class". NORMAL when absent; the worker takes HIGH batches first.'
         origin:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "origin"'
+          type: string
+          enum: [LIVE, MIGRATION]
+          description: 'PRD: "origin". LIVE when absent; the origin the events of the rated items carry.'
+      required: [items]
+    RateBatchStatus:
+      type: string
+      enum: [QUEUED, RUNNING, COMPLETED, COMPLETED_WITH_ERRORS, CANCELLED]
+      description: 'Contract addition (BO-RAT-01): QUEUED until a worker takes it; COMPLETED_WITH_ERRORS when at least one item failed; CANCELLED when the remaining items were stopped.'
     RateRateBatchResponse:
       type: object
-      description: 'rat.Rate.rateBatch result. PRD outputs: "batch id, status, paged results"'
+      description: 'rat.Rate.rateBatch result (BO-RAT-01). PRD outputs: "batch id, status, paged results" (the results are read with rat.Rate.getBatchResults).'
       properties:
         batchId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "batch id"'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
-        pagedResults:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "paged results"'
-    RateGetBatchItem:
+          $ref: '#/components/schemas/RateBatchStatus'
+        itemCount:
+          type: integer
+      required: [batchId, status, itemCount]
+    RateGetBatchResponse:
       type: object
-      description: 'rat.Rate.getBatch result. PRD outputs: "batch id, status, paged results"'
+      description: 'rat.Rate.getBatch result (BO-RAT-01). PRD outputs: "batch id, status, paged results" (progress here, items in getBatchResults).'
       properties:
         batchId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "batch id"'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
-        pagedResults:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "paged results"'
-    RateGetBatchPage:
-      allOf:
-      - $ref: common.yaml#/components/schemas/PageEnvelope
-      - type: object
-        properties:
-          items:
-            type: array
-            items:
-              $ref: '#/components/schemas/RateGetBatchItem'
-      description: Page of rat.Rate.getBatch results (cursor pagination, contract §3.5.5)
+          $ref: '#/components/schemas/RateBatchStatus'
+        priorityClass:
+          type: string
+          enum: [HIGH, NORMAL, LOW]
+        origin:
+          type: string
+          enum: [LIVE, MIGRATION]
+        itemCount:
+          type: integer
+        ratedCount:
+          type: integer
+        failedCount:
+          type: integer
+        cancelledCount:
+          type: integer
+        pendingCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: [string, 'null']
+          format: date-time
+      required: [batchId, status, priorityClass, origin, itemCount, ratedCount, failedCount, cancelledCount, pendingCount, createdAt, finishedAt]
     RateGetBatchResultsItem:
       type: object
-      description: 'rat.Rate.getBatchResults result. PRD outputs: "batch id, status, paged results"'
+      description: 'rat.Rate.getBatchResults result (BO-RAT-01): one item with its outcome. A rated item carries the worksheet id (read with rat.Worksheet.get) and the totals of a single rat.Rate.rate; a failed one the RAT-ERR code and message.'
       properties:
-        batchId:
-          $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "batch id"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
-        pagedResults:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "paged results"'
+        itemKey:
+          type: string
+        seq:
+          type: integer
+          description: Position of the item in the submitted batch, from 1.
+        outcome:
+          type: string
+          enum: [PENDING, RATED, FAILED, CANCELLED]
+        worksheetId:
+          type: [string, 'null']
+        coveragePremiumTotal:
+          oneOf:
+          - $ref: common.yaml#/components/schemas/Money
+          - type: 'null'
+        taxTotal:
+          oneOf:
+          - $ref: common.yaml#/components/schemas/Money
+          - type: 'null'
+        grossTotal:
+          oneOf:
+          - $ref: common.yaml#/components/schemas/Money
+          - type: 'null'
+        errorCode:
+          type: [string, 'null']
+        errorMessage:
+          type: [string, 'null']
+        ratedAt:
+          type: [string, 'null']
+          format: date-time
+      required: [itemKey, seq, outcome, worksheetId, coveragePremiumTotal, taxTotal, grossTotal, errorCode, errorMessage, ratedAt]
     RateGetBatchResultsPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -3586,30 +3660,23 @@ components:
       description: Page of rat.Rate.getBatchResults results (cursor pagination, contract §3.5.5)
     RateCancelBatchRequest:
       type: object
-      description: 'rat.Rate.cancelBatch request. PRD inputs: "items with item keys, priority class, origin"'
-      properties:
-        itemsItemKeys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "items with item keys"'
-        priorityClass:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "priority class"'
-        origin:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "origin"'
-    RateCancelBatchResponse:
-      type: object
-      description: 'rat.Rate.cancelBatch result. PRD outputs: "batch id, status, paged results"'
+      description: 'rat.Rate.cancelBatch request (BO-RAT-01): the batch to stop.'
       properties:
         batchId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "batch id"'
+      required: [batchId]
+    RateCancelBatchResponse:
+      type: object
+      description: 'rat.Rate.cancelBatch result (BO-RAT-01): the remaining pending items are CANCELLED; items already rated keep their worksheet. Cancelling a finished batch changes nothing.'
+      properties:
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
-        pagedResults:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "paged results"'
+          $ref: '#/components/schemas/RateBatchStatus'
+        cancelledCount:
+          type: integer
+          description: Items cancelled by this call.
+      required: [batchId, status, cancelledCount]
     WorksheetGetResponse:
       type: object
       description: 'rat.Worksheet.get result. PRD outputs: "worksheet, explanation, match result, document"'
