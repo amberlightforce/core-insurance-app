@@ -2,6 +2,7 @@ import { Eye, EyeOff, FilePlus2, Pencil } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import { useRecordRecentItem } from '../../app-shell/paletteApi';
 
 import { isApiError } from '../../api/client';
 import type { PartyView } from '../../api/types';
@@ -64,6 +65,7 @@ function PartyDetails({
   const native = party.names.find((n) => n.form === 'NATIVE') ?? party.names[0];
   const latin = party.names.find((n) => n.form !== 'NATIVE');
   const name = displayName(party);
+  useRecordRecentItem(`PTY/Party/${party.partyId}`, party.partyNumber);
   const [tab, setTab] = useTabSearchParam('tab', 'overview');
   const tabItems = useMemo<TabItem[]>(
     () => [
