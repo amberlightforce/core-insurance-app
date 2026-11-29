@@ -796,8 +796,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Testing
-         * @description Testing
+         * Run golden suites
+         * @description Runs the golden cases (expected premium per case) of the artefact's product against a candidate artefact and returns the result per suite (suite, total, passed, failedCases) and per case. A failing suite blocks rat.RatingArtifact.submit (D-REG-03).
          *
          *     PRD inputs: slot, artefact, suites
          *     PRD outputs: run id, results
@@ -819,8 +819,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Testing
-         * @description Testing
+         * Request a golden rebaseline
+         * @description Proposes the actual premiums of a candidate artefact as the new expected values of its failing cases and opens a PLT approval (RAT.GoldenRebaseline). Expected values change only when the approval is approved; they are never edited directly.
          *
          *     PRD inputs: slot, artefact, suites
          *     PRD outputs: run id, results
@@ -1219,67 +1219,87 @@ export interface components {
             /** @description Equals worksheetId (D-API-12); kept because the PRD names both */
             worksheetHash: components["schemas"]["Sha256"];
         };
-        /** @description rat.Rate.rateBatch request. PRD inputs: "items with item keys, priority class, origin" */
-        RateRateBatchRequest: {
-            /** @description PRD: "items with item keys" */
-            itemsItemKeys?: components["schemas"]["Unspecified"];
-            /** @description PRD: "priority class" */
-            priorityClass?: components["schemas"]["Unspecified"];
-            /** @description PRD: "origin" */
-            origin?: components["schemas"]["Unspecified"];
+        /** @description Contract addition (BO-RAT-01): one item of a rating batch: the caller's key for it and the same request rat.Rate.rate takes. */
+        RateBatchItemInput: {
+            /** @description Caller's key of the item; unique within the batch and echoed in the results. */
+            itemKey: string;
+            request: components["schemas"]["RateRateRequest"];
         };
-        /** @description rat.Rate.rateBatch result. PRD outputs: "batch id, status, paged results" */
+        /** @description rat.Rate.rateBatch request (BO-RAT-01). PRD inputs: "items with item keys, priority class, origin" */
+        RateRateBatchRequest: {
+            /** @description PRD: "items with item keys". At most the configured batch limit (RAT-ERR-BATCH-LIMIT). */
+            items: components["schemas"]["RateBatchItemInput"][];
+            /**
+             * @description PRD: "priority class". NORMAL when absent; the worker takes HIGH batches first.
+             * @enum {string}
+             */
+            priorityClass?: "HIGH" | "NORMAL" | "LOW";
+            /**
+             * @description PRD: "origin". LIVE when absent; the origin the events of the rated items carry.
+             * @enum {string}
+             */
+            origin?: "LIVE" | "MIGRATION";
+        };
+        /**
+         * @description Contract addition (BO-RAT-01): QUEUED until a worker takes it; COMPLETED_WITH_ERRORS when at least one item failed; CANCELLED when the remaining items were stopped.
+         * @enum {string}
+         */
+        RateBatchStatus: "QUEUED" | "RUNNING" | "COMPLETED" | "COMPLETED_WITH_ERRORS" | "CANCELLED";
+        /** @description rat.Rate.rateBatch result (BO-RAT-01). PRD outputs: "batch id, status, paged results" (the results are read with rat.Rate.getBatchResults). */
         RateRateBatchResponse: {
             /** @description PRD: "batch id" */
-            batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "paged results" */
-            pagedResults?: components["schemas"]["Unspecified"];
+            batchId: components["schemas"]["Uuid"];
+            status: components["schemas"]["RateBatchStatus"];
+            itemCount: number;
         };
-        /** @description rat.Rate.getBatch result. PRD outputs: "batch id, status, paged results" */
-        RateGetBatchItem: {
-            /** @description PRD: "batch id" */
-            batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "paged results" */
-            pagedResults?: components["schemas"]["Unspecified"];
+        /** @description rat.Rate.getBatch result (BO-RAT-01). PRD outputs: "batch id, status, paged results" (progress here, items in getBatchResults). */
+        RateGetBatchResponse: {
+            batchId: components["schemas"]["Uuid"];
+            status: components["schemas"]["RateBatchStatus"];
+            /** @enum {string} */
+            priorityClass: "HIGH" | "NORMAL" | "LOW";
+            /** @enum {string} */
+            origin: "LIVE" | "MIGRATION";
+            itemCount: number;
+            ratedCount: number;
+            failedCount: number;
+            cancelledCount: number;
+            pendingCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
         };
-        /** @description Page of rat.Rate.getBatch results (cursor pagination, contract §3.5.5) */
-        RateGetBatchPage: components["schemas"]["PageEnvelope"] & {
-            items?: components["schemas"]["RateGetBatchItem"][];
-        };
-        /** @description rat.Rate.getBatchResults result. PRD outputs: "batch id, status, paged results" */
+        /** @description rat.Rate.getBatchResults result (BO-RAT-01): one item with its outcome. A rated item carries the worksheet id (read with rat.Worksheet.get) and the totals of a single rat.Rate.rate; a failed one the RAT-ERR code and message. */
         RateGetBatchResultsItem: {
-            /** @description PRD: "batch id" */
-            batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "paged results" */
-            pagedResults?: components["schemas"]["Unspecified"];
+            itemKey: string;
+            /** @description Position of the item in the submitted batch, from 1. */
+            seq: number;
+            /** @enum {string} */
+            outcome: "PENDING" | "RATED" | "FAILED" | "CANCELLED";
+            worksheetId: string | null;
+            coveragePremiumTotal: components["schemas"]["Money"] | null;
+            taxTotal: components["schemas"]["Money"] | null;
+            grossTotal: components["schemas"]["Money"] | null;
+            errorCode: string | null;
+            errorMessage: string | null;
+            /** Format: date-time */
+            ratedAt: string | null;
         };
         /** @description Page of rat.Rate.getBatchResults results (cursor pagination, contract §3.5.5) */
         RateGetBatchResultsPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["RateGetBatchResultsItem"][];
         };
-        /** @description rat.Rate.cancelBatch request. PRD inputs: "items with item keys, priority class, origin" */
+        /** @description rat.Rate.cancelBatch request (BO-RAT-01): the batch to stop. */
         RateCancelBatchRequest: {
-            /** @description PRD: "items with item keys" */
-            itemsItemKeys?: components["schemas"]["Unspecified"];
-            /** @description PRD: "priority class" */
-            priorityClass?: components["schemas"]["Unspecified"];
-            /** @description PRD: "origin" */
-            origin?: components["schemas"]["Unspecified"];
+            batchId: components["schemas"]["Uuid"];
         };
-        /** @description rat.Rate.cancelBatch result. PRD outputs: "batch id, status, paged results" */
+        /** @description rat.Rate.cancelBatch result (BO-RAT-01): the remaining pending items are CANCELLED; items already rated keep their worksheet. Cancelling a finished batch changes nothing. */
         RateCancelBatchResponse: {
-            /** @description PRD: "batch id" */
-            batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "paged results" */
-            pagedResults?: components["schemas"]["Unspecified"];
+            batchId: components["schemas"]["Uuid"];
+            status: components["schemas"]["RateBatchStatus"];
+            /** @description Items cancelled by this call. */
+            cancelledCount: number;
         };
         /** @description rat.Worksheet.get result. PRD outputs: "worksheet, explanation, match result, document" */
         WorksheetGetResponse: {
@@ -1850,37 +1870,63 @@ export interface components {
             artefactStatus: "DRAFT" | "SUBMITTED" | "APPROVED" | "SCHEDULED" | "ACTIVE" | "SUPERSEDED" | "WITHDRAWN";
             governanceBundleId: components["schemas"]["Uuid"];
         };
-        /** @description rat.GoldenSuite.run request. PRD inputs: "slot, artefact, suites" */
+        /** @description rat.GoldenSuite.run request (BO-RAT-07): run the golden cases of the artefact's product against a candidate artefact. Read-only: nothing is stored but the run record. */
         GoldenSuiteRunRequest: {
-            /** @description PRD: "slot" */
-            slot?: components["schemas"]["Unspecified"];
-            /** @description PRD: "artefact" */
-            artefact?: components["schemas"]["Unspecified"];
-            /** @description PRD: "suites" */
-            suites?: components["schemas"]["Unspecified"];
+            /** @description The candidate artefact (any built artefact, active or not). */
+            artefactHash: components["schemas"]["Sha256"];
+            /** @description Suite names to run; every suite of the artefact's product when absent. */
+            suites?: string[];
         };
-        /** @description rat.GoldenSuite.run result. PRD outputs: "run id, results" */
+        /** @description Contract addition (BO-RAT-07): the result of one suite. Same shape as mkt PackGoldenSuiteResult (suite, total, passed, failedCases) so a caller can attach it to a pack certification. */
+        GoldenSuiteResult: {
+            suite: string;
+            total: number;
+            passed: number;
+            /** @description Case codes of the failed cases. */
+            failedCases: string[];
+        };
+        /** @description Contract addition (BO-RAT-07): one golden case run, the expected and the actual premium of one coverage. */
+        GoldenCaseResult: {
+            suite: string;
+            caseCode: string;
+            description?: string;
+            coverage: string;
+            expectedPremium: components["schemas"]["Decimal"];
+            /** @description Absent when the artefact cannot rate the case (see error). */
+            actualPremium?: components["schemas"]["Decimal"];
+            passed: boolean;
+            /** @description Why the case could not be rated. */
+            error?: string;
+        };
+        /** @description rat.GoldenSuite.run result (BO-RAT-07). */
         GoldenSuiteRunResponse: {
-            /** @description PRD: "run id" */
-            runId?: components["schemas"]["Uuid"];
-            /** @description PRD: "results" */
-            results?: components["schemas"]["Unspecified"];
+            runId: components["schemas"]["Uuid"];
+            artefactHash: components["schemas"]["Sha256"];
+            /**
+             * @description PASSED when every case of every suite passed (and at least one case ran). A FAILED run blocks submit of the artefact.
+             * @enum {string}
+             */
+            outcome: "PASSED" | "FAILED";
+            results: components["schemas"]["GoldenSuiteResult"][];
+            cases: components["schemas"]["GoldenCaseResult"][];
         };
-        /** @description rat.GoldenSuite.requestRebaseline request. PRD inputs: "slot, artefact, suites" */
+        /** @description rat.GoldenSuite.requestRebaseline request (BO-RAT-07): propose the actual premiums of a candidate artefact as the new expected values of the failing cases. Opens a PLT approval (type RAT.GoldenRebaseline); the expected values change only once it is approved. */
         GoldenSuiteRequestRebaselineRequest: {
-            /** @description PRD: "slot" */
-            slot?: components["schemas"]["Unspecified"];
-            /** @description PRD: "artefact" */
-            artefact?: components["schemas"]["Unspecified"];
-            /** @description PRD: "suites" */
-            suites?: components["schemas"]["Unspecified"];
+            artefactHash: components["schemas"]["Sha256"];
+            /** @description Suite names; every suite of the artefact's product when absent. */
+            suites?: string[];
+            reason: string;
         };
-        /** @description rat.GoldenSuite.requestRebaseline result. PRD outputs: "run id, results" */
+        /** @description rat.GoldenSuite.requestRebaseline result (BO-RAT-07). */
         GoldenSuiteRequestRebaselineResponse: {
-            /** @description PRD: "run id" */
-            runId?: components["schemas"]["Uuid"];
-            /** @description PRD: "results" */
-            results?: components["schemas"]["Unspecified"];
+            /** @description The run the proposal is based on. */
+            runId: components["schemas"]["Uuid"];
+            rebaselineId: components["schemas"]["Uuid"];
+            approvalRequestId: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPLIED" | "REJECTED";
+            /** @description The proposed changes (expected is the current value, actual the proposed one). */
+            results: components["schemas"]["GoldenCaseResult"][];
         };
         /** @description rat.Comparison.compareVersions request. PRD inputs: "artefact hashes, input set" */
         ComparisonCompareVersionsRequest: {
@@ -2363,11 +2409,9 @@ export interface operations {
     };
     "rat.Rate.getBatch": {
         parameters: {
-            query?: {
-                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
-                cursor?: components["parameters"]["Cursor"];
-                /** @description Page size, at most 200 (contract §3.5.5). */
-                limit?: components["parameters"]["Limit"];
+            query: {
+                /** @description Contract addition (BO-RAT-01): the batch to read */
+                batchId: components["schemas"]["Uuid"];
             };
             header?: {
                 /**
@@ -2389,23 +2433,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RateGetBatchPage"];
+                    "application/json": components["schemas"]["RateGetBatchResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
     "rat.Rate.getBatchResults": {
         parameters: {
-            query?: {
+            query: {
                 /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Contract addition (BO-RAT-01): the batch whose item results are listed (in submission order) */
+                batchId: components["schemas"]["Uuid"];
+                /** @description Contract addition (BO-RAT-01): filter by item outcome (PENDING, RATED, FAILED, CANCELLED) */
+                outcome?: string;
             };
             header?: {
                 /**
@@ -2433,6 +2482,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
@@ -2476,6 +2526,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
