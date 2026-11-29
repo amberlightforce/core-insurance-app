@@ -25,6 +25,10 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
 
     public DbSet<StatutoryOfferRow> StatutoryOffers => Set<StatutoryOfferRow>();
 
+    public DbSet<ServiceRequestRow> ServiceRequests => Set<ServiceRequestRow>();
+
+    public DbSet<VendorRefRow> VendorRefs => Set<VendorRefRow>();
+
     public DbSet<ClaimantRow> Claimants => Set<ClaimantRow>();
 
     public DbSet<IncidentRow> Incidents => Set<IncidentRow>();
@@ -256,6 +260,56 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).HasDatabaseName("ix_statutory_offer_claim");
             entity.HasIndex(e => e.ExposureId).IsUnique().HasFilter("kind = 'REASONED_OFFER'").HasDatabaseName("ux_statutory_offer_exposure");
+        });
+
+        modelBuilder.Entity<ServiceRequestRow>(entity =>
+        {
+            entity.ToTable("service_request", table =>
+            {
+                CommonChecks(table, "service_request");
+                table.HasCheckConstraint("ck_service_request_type", "service_type IN ('REPAIRER', 'ASSESSOR', 'TOW')");
+                table.HasCheckConstraint("ck_service_request_status", "status IN ('REQUESTED', 'ACCEPTED', 'COMPLETED', 'CANCELLED')");
+                table.HasCheckConstraint("ck_service_request_estimate", "(estimate_amount IS NULL) = (estimate_currency IS NULL) AND (estimate_amount IS NULL OR estimate_amount > 0)");
+                table.HasCheckConstraint("ck_service_request_accepted", "status NOT IN ('ACCEPTED', 'COMPLETED') OR accepted_at IS NOT NULL");
+                table.HasCheckConstraint("ck_service_request_completed", "status <> 'COMPLETED' OR completed_at IS NOT NULL");
+                table.HasCheckConstraint("ck_service_request_cancelled", "status <> 'CANCELLED' OR (cancelled_at IS NOT NULL AND cancel_reason IS NOT NULL)");
+                table.HasCheckConstraint("ck_service_request_masked_iban", "masked_iban IS NULL OR masked_iban !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,}$'");
+            });
+            entity.HasKey(e => e.ServiceId).HasName("pk_service_request");
+            entity.Property(e => e.ServiceId).HasColumnName("service_id");
+            MapCommon(entity);
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.ExposureId).HasColumnName("exposure_id");
+            entity.Property(e => e.ServiceType).HasColumnName("service_type");
+            entity.Property(e => e.VendorPartyId).HasColumnName("vendor_party_id");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.EstimateAmount).HasColumnName("estimate_amount").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.EstimateCurrency).HasColumnName("estimate_currency").HasColumnType("char(3)");
+            entity.Property(e => e.ScheduledFor).HasColumnName("scheduled_for");
+            entity.Property(e => e.PayeeAccountId).HasColumnName("payee_account_id");
+            entity.Property(e => e.MaskedIban).HasColumnName("masked_iban");
+            entity.Property(e => e.PayeeVerification).HasColumnName("payee_verification");
+            entity.Property(e => e.CancelReason).HasColumnName("cancel_reason");
+            entity.Property(e => e.RequestedAt).HasColumnName("requested_at").HasColumnType("timestamptz");
+            entity.Property(e => e.AcceptedAt).HasColumnName("accepted_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CompletedAt).HasColumnName("completed_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CancelledAt).HasColumnName("cancelled_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.RequestedAt }).HasDatabaseName("ix_service_request_claim");
+            entity.HasIndex(e => new { e.LegalEntityId, e.VendorPartyId }).HasDatabaseName("ix_service_request_vendor");
+        });
+
+        modelBuilder.Entity<VendorRefRow>(entity =>
+        {
+            entity.ToTable("vendor_ref", table => CommonChecks(table, "vendor_ref"));
+            entity.HasKey(e => e.VendorRefId).HasName("pk_vendor_ref");
+            entity.Property(e => e.VendorRefId).HasColumnName("vendor_ref_id");
+            MapCommon(entity);
+            entity.Property(e => e.VendorPartyId).HasColumnName("vendor_party_id");
+            entity.Property(e => e.VendorName).HasColumnName("vendor_name");
+            entity.Property(e => e.PayeeAccountId).HasColumnName("payee_account_id");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.VendorPartyId }).IsUnique().HasDatabaseName("ux_vendor_ref_party");
         });
 
         modelBuilder.Entity<ClaimantRow>(entity =>

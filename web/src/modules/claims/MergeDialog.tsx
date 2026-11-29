@@ -26,7 +26,7 @@ export function MergeDialog({ claim, onClose }: { claim: ClaimView; onClose: () 
   const find = useMutation({
     mutationFn: (claimNumber: string) => searchClaims({ claimNumber }),
     onSuccess: (page) => {
-      const hit = ((page.items ?? []) as ClaimSearchItem[]).find(
+      const hit = (page.items as ClaimSearchItem[]).find(
         (i) => i.claim.claimId !== claim.summary.claimId,
       );
       setDuplicate(hit?.claim ?? 'none');

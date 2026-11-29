@@ -2167,6 +2167,137 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.ServiceRequestRow", b =>
+                {
+                    b.Property<Guid>("ServiceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_id");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("text")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal?>("EstimateAmount")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("estimate_amount");
+
+                    b.Property<string>("EstimateCurrency")
+                        .HasColumnType("char(3)")
+                        .HasColumnName("estimate_currency");
+
+                    b.Property<Guid?>("ExposureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("exposure_id");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("MaskedIban")
+                        .HasColumnType("text")
+                        .HasColumnName("masked_iban");
+
+                    b.Property<Guid?>("PayeeAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payee_account_id");
+
+                    b.Property<string>("PayeeVerification")
+                        .HasColumnType("text")
+                        .HasColumnName("payee_verification");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<DateOnly?>("ScheduledFor")
+                        .HasColumnType("date")
+                        .HasColumnName("scheduled_for");
+
+                    b.Property<string>("ServiceType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("service_type");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VendorPartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_party_id");
+
+                    b.HasKey("ServiceId")
+                        .HasName("pk_service_request");
+
+                    b.HasIndex("LegalEntityId", "VendorPartyId")
+                        .HasDatabaseName("ix_service_request_vendor");
+
+                    b.HasIndex("LegalEntityId", "ClaimId", "RequestedAt")
+                        .HasDatabaseName("ix_service_request_claim");
+
+                    b.ToTable("service_request", "clm", t =>
+                        {
+                            t.HasCheckConstraint("ck_service_request_accepted", "status NOT IN ('ACCEPTED', 'COMPLETED') OR accepted_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_service_request_cancelled", "status <> 'CANCELLED' OR (cancelled_at IS NOT NULL AND cancel_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_service_request_completed", "status <> 'COMPLETED' OR completed_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_service_request_estimate", "(estimate_amount IS NULL) = (estimate_currency IS NULL) AND (estimate_amount IS NULL OR estimate_amount > 0)");
+
+                            t.HasCheckConstraint("ck_service_request_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_service_request_masked_iban", "masked_iban IS NULL OR masked_iban !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,}$'");
+
+                            t.HasCheckConstraint("ck_service_request_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_service_request_status", "status IN ('REQUESTED', 'ACCEPTED', 'COMPLETED', 'CANCELLED')");
+
+                            t.HasCheckConstraint("ck_service_request_type", "service_type IN ('REPAIRER', 'ASSESSOR', 'TOW')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.SetApprovalRow", b =>
                 {
                     b.Property<Guid>("ApprovalRequestId")
@@ -2580,6 +2711,68 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                             t.HasCheckConstraint("ck_transaction_set_rejected_shape", "status <> 'REJECTED' OR rejection_reason IS NOT NULL");
 
                             t.HasCheckConstraint("ck_transaction_set_status", "status IN ('DRAFT', 'SUBMITTED', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'POSTED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.VendorRefRow", b =>
+                {
+                    b.Property<Guid>("VendorRefId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_ref_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid?>("PayeeAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payee_account_id");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VendorName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("vendor_name");
+
+                    b.Property<Guid>("VendorPartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_party_id");
+
+                    b.HasKey("VendorRefId")
+                        .HasName("pk_vendor_ref");
+
+                    b.HasIndex("LegalEntityId", "VendorPartyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vendor_ref_party");
+
+                    b.ToTable("vendor_ref", "clm", t =>
+                        {
+                            t.HasCheckConstraint("ck_vendor_ref_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_vendor_ref_record_version", "record_version >= 1");
                         });
                 });
 

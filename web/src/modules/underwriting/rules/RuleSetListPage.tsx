@@ -35,12 +35,10 @@ import {
 } from './api';
 import { IssueTypesTab } from './IssueTypesTab';
 import local from './rules.module.css';
+import { ruleSetPath } from './ruleSetPath';
 import { RuleSetStatusPill } from './RuleSetStatusPill';
 
 const checkpoints = ['PRE_QUOTE', 'PRE_BIND'] as const;
-
-export const ruleSetPath = (code: string, version: string) =>
-  `/underwriting/rules/${encodeURIComponent(code)}/${encodeURIComponent(version)}`;
 
 function NewRuleSetDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('underwriting');

@@ -4,31 +4,34 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.GLExtract.generate request. PRD inputs: "target, range / ack data"</summary>
+/// <summary>fin.GLExtract.generate request: the summarised GL file of one LOCKED period for a target (idempotent: the current extract of the period, target and book is returned again).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record GLExtractGenerateRequest
 {
-    /// <summary>PRD: "target"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'period'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("period")]
+    public required string Period { get; init; }
+
+    /// <summary>Contract member 'target'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("target")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Target { get; init; }
+    public required TargetValue Target { get; init; }
 
-    /// <summary>PRD: "range"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("range")]
+    /// <summary>Contract member 'book'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("book")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Range { get; init; }
+    public string? Book { get; init; }
 
-    /// <summary>PRD: "ack data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("ackData")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? AckData { get; init; }
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<TargetValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum TargetValue
+    {
+        /// <summary><c>SUMMARY_CSV</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SUMMARY_CSV")]
+        SummaryCsv,
+
+        /// <summary><c>ERP_JOURNAL_V1</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ERP_JOURNAL_V1")]
+        ErpJournalV1,
+    }
 }

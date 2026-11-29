@@ -350,3 +350,69 @@ internal sealed class StatutoryOfferRow : ClaimsRow
 
     public Instant UpdatedAt { get; set; }
 }
+
+/// <summary>
+/// <c>clm.service_request</c>: a vendor service (repairer, assessor, tow) requested on a claim (BO-CLM-09, REQ-CLM-188..200). The vendor is a PTY
+/// organisation party. The payee account columns are BIL's read model (account id, masked IBAN, verification status; R-38): CLM never holds an IBAN.
+/// </summary>
+internal sealed class ServiceRequestRow : ClaimsRow
+{
+    public const string Requested = "REQUESTED";
+    public const string Accepted = "ACCEPTED";
+    public const string Completed = "COMPLETED";
+    public const string Cancelled = "CANCELLED";
+
+    public Guid ServiceId { get; set; }
+
+    public ClaimId ClaimId { get; set; }
+
+    public ExposureId? ExposureId { get; set; }
+
+    /// <summary>REPAIRER, ASSESSOR or TOW.</summary>
+    public string ServiceType { get; set; } = string.Empty;
+
+    public PartyId VendorPartyId { get; set; }
+
+    public string Status { get; set; } = Requested;
+
+    public decimal? EstimateAmount { get; set; }
+
+    public string? EstimateCurrency { get; set; }
+
+    public BusinessDate? ScheduledFor { get; set; }
+
+    public Guid? PayeeAccountId { get; set; }
+
+    public string? MaskedIban { get; set; }
+
+    public string? PayeeVerification { get; set; }
+
+    public string? CancelReason { get; set; }
+
+    public Instant RequestedAt { get; set; }
+
+    public Instant? AcceptedAt { get; set; }
+
+    public Instant? CompletedAt { get; set; }
+
+    public Instant? CancelledAt { get; set; }
+
+    public Instant UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// <c>clm.vendor_ref</c>: CLM's reference to a vendor party (BO-CLM-09): the party id, the organisation name as PTY showed it when the vendor was first
+/// used (a display copy, hidden on restricted claims) and the last BIL payee account linked. No bank detail is kept.
+/// </summary>
+internal sealed class VendorRefRow : ClaimsRow
+{
+    public Guid VendorRefId { get; set; }
+
+    public PartyId VendorPartyId { get; set; }
+
+    public string VendorName { get; set; } = string.Empty;
+
+    public Guid? PayeeAccountId { get; set; }
+
+    public Instant UpdatedAt { get; set; }
+}

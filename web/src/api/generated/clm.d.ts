@@ -1059,11 +1059,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Vendor services and invoices (partner API through CHN)
-         * @description Vendor services and invoices (partner API through CHN)
-         *
-         *     PRD inputs: service data; invoice
-         *     PRD outputs: status
+         * Request a vendor service
+         * @description Requests a vendor service (repairer, assessor or tow) on a claim from a PTY organisation party holding the VENDOR role (BO-CLM-09)
          */
         post: operations["clm.Service.request"];
         delete?: never;
@@ -1086,11 +1083,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Vendor services and invoices (partner API through CHN)
-         * @description Vendor services and invoices (partner API through CHN)
-         *
-         *     PRD inputs: service data; invoice
-         *     PRD outputs: status
+         * Update a vendor service request
+         * @description Accepts or completes a service request, or changes its estimate, schedule or payee account (BO-CLM-09)
          */
         patch: operations["clm.Service.update"];
         trace?: never;
@@ -1105,13 +1099,30 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Vendor services and invoices (partner API through CHN)
-         * @description Vendor services and invoices (partner API through CHN)
-         *
-         *     PRD inputs: service data; invoice
-         *     PRD outputs: status
+         * Cancel a vendor service request
+         * @description Cancels a service request that is not completed (BO-CLM-09)
          */
         post: operations["clm.Service.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clm/v1/claims/{id}/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Service requests of a claim
+         * @description The vendor service requests of a claim, oldest first (BO-CLM-09). The vendor name is left out (null) when the claim is under a data-subject restriction.
+         */
+        get: operations["clm.Service.list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3119,41 +3130,66 @@ export interface components {
         CatEventListResponse: {
             events: components["schemas"]["CatEventView"][];
         };
-        /** @description clm.Service.request request. PRD inputs: "service data; invoice" */
+        /** @description A vendor service request on a claim (BO-CLM-09). vendorName is null when the claim is under a data-subject restriction; the payee account shows the masked IBAN only (BIL holds the IBAN encrypted). */
+        ServiceView: {
+            serviceId: components["schemas"]["Uuid"];
+            claimId: components["schemas"]["Uuid"];
+            exposureId?: components["schemas"]["Uuid"] | null;
+            /** @enum {string} */
+            serviceType: "REPAIRER" | "ASSESSOR" | "TOW";
+            vendorPartyId: components["schemas"]["Uuid"];
+            vendorName?: string | null;
+            /** @enum {string} */
+            status: "REQUESTED" | "ACCEPTED" | "COMPLETED" | "CANCELLED";
+            estimate?: components["schemas"]["Money"] | null;
+            scheduledFor?: components["schemas"]["LocalDate"] | null;
+            payeeAccountId?: components["schemas"]["Uuid"] | null;
+            maskedIban?: string | null;
+            /** @description BIL verification status of the vendor payee account (BIL-09) */
+            payeeVerification?: string | null;
+            cancelReason?: components["schemas"]["Code"] | null;
+            requestedAt: components["schemas"]["Instant"];
+            acceptedAt?: components["schemas"]["Instant"] | null;
+            completedAt?: components["schemas"]["Instant"] | null;
+            cancelledAt?: components["schemas"]["Instant"] | null;
+            recordVersion: number;
+        };
+        /** @description clm.Service.request request: asks a vendor (a PTY organisation party holding the VENDOR role) for a repair, assessment or tow on a claim */
         ServiceRequestRequest: {
-            /** @description PRD: "service data" */
-            serviceData?: components["schemas"]["Unspecified"];
-            /** @description PRD: "invoice" */
-            invoice?: components["schemas"]["Unspecified"];
+            claimId: components["schemas"]["Uuid"];
+            exposureId?: components["schemas"]["Uuid"] | null;
+            /** @enum {string} */
+            serviceType: "REPAIRER" | "ASSESSOR" | "TOW";
+            vendorPartyId: components["schemas"]["Uuid"];
+            estimate?: components["schemas"]["Money"] | null;
+            scheduledFor?: components["schemas"]["LocalDate"] | null;
         };
-        /** @description clm.Service.request result. PRD outputs: "status" */
         ServiceRequestResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            service: components["schemas"]["ServiceView"];
         };
-        /** @description clm.Service.update request. PRD inputs: "service data; invoice" */
+        /** @description clm.Service.update request: moves the request to ACCEPTED or COMPLETED and/or changes the estimate, schedule or vendor payee account (a BIL payee account of the vendor) */
         ServiceUpdateRequest: {
-            /** @description PRD: "service data" */
-            serviceData?: components["schemas"]["Unspecified"];
-            /** @description PRD: "invoice" */
-            invoice?: components["schemas"]["Unspecified"];
+            expectedRecordVersion: number;
+            status?: ("ACCEPTED" | "COMPLETED") | null;
+            estimate?: components["schemas"]["Money"] | null;
+            scheduledFor?: components["schemas"]["LocalDate"] | null;
+            payeeAccountId?: components["schemas"]["Uuid"] | null;
         };
-        /** @description clm.Service.update result. PRD outputs: "status" */
         ServiceUpdateResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            service: components["schemas"]["ServiceView"];
         };
-        /** @description clm.Service.cancel request. PRD inputs: "service data; invoice" */
+        /** @description clm.Service.cancel request: cancels a service request that is not completed */
         ServiceCancelRequest: {
-            /** @description PRD: "service data" */
-            serviceData?: components["schemas"]["Unspecified"];
-            /** @description PRD: "invoice" */
-            invoice?: components["schemas"]["Unspecified"];
+            serviceId: components["schemas"]["Uuid"];
+            reasonCode: components["schemas"]["Code"];
+            expectedRecordVersion: number;
         };
-        /** @description clm.Service.cancel result. PRD outputs: "status" */
         ServiceCancelResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            service: components["schemas"]["ServiceView"];
+        };
+        /** @description Page of clm.Service.list results (one claim, no cursor in practice) */
+        ServiceListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["ServiceView"][];
         };
         /** @description clm.VendorInvoice.submit request. PRD inputs: "service data; invoice" */
         VendorInvoiceSubmitRequest: {
@@ -6105,6 +6141,43 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "clm.Service.list": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the Claim */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ServiceListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
         };
