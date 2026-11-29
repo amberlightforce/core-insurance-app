@@ -65,6 +65,41 @@ internal sealed class ClaimsClaimService(RequestContext context, ClaimProtection
         InProcess.Unwrap(await ClaimSearch.RunAsync(reader, protection.Current(context), request, limit, cursor, cancellationToken).ConfigureAwait(false));
 }
 
+/// <summary>
+/// The in-process contract <see cref="IClaimsClaimTrackingService"/> (BO-CHN-07): the watch-list reader for channel modules. It returns the full
+/// tracking view (reserves, handler, large-loss flag); the caller owns the minimisation and the ownership check (CHN portal and partner API).
+/// </summary>
+internal sealed class ClaimsClaimTrackingService(RequestContext context, ClaimProtection protection, ClaimTrackingReader reader) : IClaimsClaimTrackingService
+{
+    public async Task<ClaimTrackingGetResponse> GetAsync(string id, string? claim = null, string? party = null, string? policy = null, CancellationToken cancellationToken = default)
+    {
+        var view = await reader.GetAsync(protection.Current(context), id, cancellationToken).ConfigureAwait(false);
+        return view is null ? throw new DomainException(ClaimSupport.NotFound("claim")) : new ClaimTrackingGetResponse { TrackingView = view };
+    }
+
+    public async Task<ClaimTrackingListPage> ListAsync(
+        string? cursor = null, int? limit = null, string? claim = null, string? party = null, string? policy = null, string? status = null, string? catCode = null,
+        bool? largeLoss = null, int? minAgeDays = null, CancellationToken cancellationToken = default)
+    {
+        var upper = status?.ToUpperInvariant() ?? ClaimStates.Open;
+        if (!ClaimTrackingReader.TryPage(limit, out var take) || minAgeDays is < 0 || upper is not (ClaimStates.Open or ClaimStates.Closed or ClaimStates.Draft)
+            || (party is not null && !Guid.TryParse(party, out _)) || cursor is { Length: > 128 })
+        {
+            throw new DomainException(DomainError.Of(ModuleCode.CLM, "VALIDATION", "limit must be 1..200, status OPEN or CLOSED, party a UUID, minAgeDays at least 0."));
+        }
+
+        try
+        {
+            return await reader.ListAsync(protection.Current(context), new TrackingFilter(upper, claim, party, policy, catCode, largeLoss, minAgeDays), cursor, take, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (FormatException)
+        {
+            throw new DomainException(DomainError.Of(ModuleCode.CLM, "VALIDATION", "The cursor is not valid."));
+        }
+    }
+}
+
 /// <summary>The in-process contract <see cref="IClaimsFinancialsService"/>: derived balances as of a record time (REQ-CLM-101); dailyTotals is later.</summary>
 internal sealed class ClaimsFinancialsService(RequestContext context, ClaimProtection protection, FinancialsReader reader, CoreIns.Platform.Time.IClock clock) : IClaimsFinancialsService
 {

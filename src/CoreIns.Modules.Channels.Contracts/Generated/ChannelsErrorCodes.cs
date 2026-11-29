@@ -40,7 +40,7 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 66 operation(s): chn.Agent.mcp, chn.Aggregator.quote, chn.ApiProduct.create, chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, ….</para>
+    /// <para>Declared by 68 operation(s): chn.Agent.mcp, chn.Aggregator.quote, chn.ApiProduct.create, chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "CHN-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -70,13 +70,13 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 32 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Dsar.erase, chn.Dsar.export, chn.Dsar.restrict, chn.Message.reply, chn.Message.send, chn.NotificationSubscription.list, chn.Portal.dashboard, chn.Portal.me, chn.Portal.policies, ….</para>
+    /// <para>Declared by 36 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Dsar.erase, chn.Dsar.export, chn.Dsar.restrict, chn.Message.reply, chn.Message.send, chn.NotificationSubscription.list, chn.Portal.dashboard, chn.Portal.me, chn.Portal.policies, ….</para>
     /// </remarks>
     public const string NotFound = "CHN-ERR-NOT-FOUND";
 
     /// <summary>CHN-ERR-NOT-PERMITTED (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 9 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Message.list, chn.Message.send, chn.PortalCancellation.submit, chn.PortalContact.update, chn.PortalRenewal.accept, chn.PortalRenewal.decline.</para>
+    /// <para>Declared by 11 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Message.list, chn.Message.send, chn.PortalCancellation.submit, chn.PortalClaim.proposePayee, chn.PortalClaim.report, chn.PortalContact.update, chn.PortalRenewal.accept, chn.PortalRenewal.decline.</para>
     /// </remarks>
     public const string NotPermitted = "CHN-ERR-NOT-PERMITTED";
 

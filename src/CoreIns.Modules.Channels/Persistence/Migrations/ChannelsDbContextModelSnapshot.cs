@@ -93,6 +93,129 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ClaimPayeeProposalRow", b =>
+                {
+                    b.Property<Guid>("ProposalId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposal_id");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<string>("ClaimNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("claim_number");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<string>("Relationship")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("relationship");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TicketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_id");
+
+                    b.HasKey("ProposalId")
+                        .HasName("pk_claim_payee_proposal");
+
+                    b.HasIndex("LegalEntityId", "ClaimId", "CreatedAt")
+                        .HasDatabaseName("ix_claim_payee_proposal_claim");
+
+                    b.ToTable("claim_payee_proposal", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_claim_payee_proposal_relationship", "relationship IN ('CLAIMANT', 'REPAIRER', 'OTHER')");
+
+                            t.HasCheckConstraint("ck_claim_payee_proposal_status", "status IN ('PROPOSED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ClaimReportRow", b =>
+                {
+                    b.Property<Guid>("ReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<string>("ClaimNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("claim_number");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<Guid>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<string>("ProducerCode")
+                        .HasColumnType("text")
+                        .HasColumnName("producer_code");
+
+                    b.Property<DateTime>("ReportedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("reported_at");
+
+                    b.Property<string>("ReportedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reported_by");
+
+                    b.HasKey("ReportId")
+                        .HasName("pk_claim_report");
+
+                    b.HasIndex("LegalEntityId", "ClaimId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_claim_report_claim");
+
+                    b.HasIndex("LegalEntityId", "PartyId", "ReportedAt")
+                        .HasDatabaseName("ix_claim_report_party");
+
+                    b.ToTable("claim_report", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_claim_report_reporter", "party_id IS NOT NULL OR producer_code IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Channels.Domain.DocumentOpenRow", b =>
                 {
                     b.Property<Guid>("DocumentOpenId")
