@@ -37,7 +37,7 @@ internal sealed record AssignTarget(string Type, string Id)
 /// pipeline, event handler or sweeper) so the row and its events commit together.
 /// </summary>
 internal sealed class ActivityEngine(WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, IEventPublisher events,
-    AssignmentRouter router, IWorkUserDirectory directory, WorkCatalogue catalogue)
+    AssignmentRouter router, IWorkUserDirectory directory, WorkCatalogue catalogue, SlaCalendars calendars)
 {
     private const int MaxSecondaryObjects = 20;
     private const int MaxFieldLength = 2000;
@@ -113,6 +113,7 @@ internal sealed class ActivityEngine(WorkDbContext db, RequestContext context, I
         }
 
         var now = clock.Now;
+        var calendar = calendars.For(context.LegalEntity!.Value, context.Jurisdiction);
         var id = Guid.CreateVersion7();
         var row = new ActivityRow
         {
@@ -139,8 +140,10 @@ internal sealed class ActivityEngine(WorkDbContext db, RequestContext context, I
             QueueCode = pattern.Queue,
             CreatedAt = now,
             CreatedBy = context.Actor.ToString(),
-            TargetAt = now.Plus(TimeSpan.FromMinutes(targetMinutes)),
-            EscalationAt = now.Plus(TimeSpan.FromMinutes(escalationMinutes)),
+            AmountBand = input.AmountBand is { Length: > 0 and <= 32 } band ? band : null,
+            // SLA minutes count in business time of the legal entity (BO-WRK-05); the sweeper compares the stored instant, so it needs no calendar.
+            TargetAt = calendar.AddBusinessMinutes(now, targetMinutes),
+            EscalationAt = calendar.AddBusinessMinutes(now, escalationMinutes),
             UpdatedAt = now,
         };
         db.Activities.Add(row);
@@ -462,8 +465,12 @@ internal sealed class ActivityEngine(WorkDbContext db, RequestContext context, I
         var candidates = await db.Activities
             .Where(a => a.LegalEntityId == legalEntity && a.State == ActivityRow.Open && a.AssigneeType == ActivityRow.Queue && scope.Contains(a.QueueCode))
             .OrderBy(a => a.Priority == "HIGH" ? 0 : 1).ThenBy(a => a.TargetAt == null).ThenBy(a => a.TargetAt).ThenBy(a => a.CreatedAt).ThenBy(a => a.ActivityId)
-            .Take(5).ToListAsync(cancellationToken).ConfigureAwait(false);
-        foreach (var row in candidates)
+            .Take(200).ToListAsync(cancellationToken).ConfigureAwait(false);
+        // The explained priority score (age, SLA risk, amount band) ranks the candidates; the stable sort keeps the former order for ties.
+        // TODO(hardening): rank in SQL when a queue holds more than 200 open unassigned activities.
+        var scoredAt = clock.Now;
+        var ranked = candidates.OrderByDescending(r => PriorityScore.Compute(r, scoredAt)?.Total ?? 0).Take(5).ToList();
+        foreach (var row in ranked)
         {
             Assign(row, ActivityRow.User, actor.UserId, "CLAIM");
             var saved = await SaveAsync(row, cancellationToken).ConfigureAwait(false);

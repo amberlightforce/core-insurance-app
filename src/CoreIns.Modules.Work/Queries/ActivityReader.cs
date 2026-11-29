@@ -18,6 +18,9 @@ namespace CoreIns.Modules.Work.Queries;
 /// <summary>An assignee on the wire.</summary>
 internal sealed record AssigneeView(string Type, string Id);
 
+/// <summary>The points of each priority score factor.</summary>
+internal sealed record PriorityFactorsView(int Priority, int Age, int SlaRisk, int AmountBand);
+
 /// <summary>An activity as the staff inbox sees it (the shape inside <c>activity</c> of the loosely typed contract responses).</summary>
 internal sealed record ActivityView
 {
@@ -70,13 +73,25 @@ internal sealed record ActivityView
     /// <summary>True when the asking user could take it from the queue now.</summary>
     public required bool ClaimableByMe { get; init; }
 
-    public static ActivityView From(ActivityRow row, WorkActor actor)
+    public string? AmountBand { get; init; }
+
+    /// <summary>The explained priority score (REQ-WRK-091) of an open activity at <c>now</c>; null when closed or when no clock was given.</summary>
+    public int? PriorityScore { get; init; }
+
+    /// <summary>Points per factor of <see cref="PriorityScore"/>.</summary>
+    public PriorityFactorsView? PriorityFactors { get; init; }
+
+    public static ActivityView From(ActivityRow row, WorkActor actor, Instant? now = null)
     {
         ArgumentNullException.ThrowIfNull(row);
         ArgumentNullException.ThrowIfNull(actor);
         var mine = ActivityEngine.IsMine(row, actor);
+        var score = now is { } at ? Domain.PriorityScore.Compute(row, at) : null;
         return new ActivityView
         {
+            AmountBand = row.AmountBand,
+            PriorityScore = score?.Total,
+            PriorityFactors = score is null ? null : new PriorityFactorsView(score.PriorityPoints, score.AgePoints, score.SlaRiskPoints, score.AmountPoints),
             Id = row.ActivityId,
             Number = row.Number,
             PatternCode = row.PatternCode,
@@ -119,7 +134,7 @@ internal sealed record ActivityView
 }
 
 /// <summary>Reads activities for the staff inbox: my tasks, the team queue, one activity, and the gate query.</summary>
-internal sealed class ActivityReader(WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, WorkCatalogue catalogue, IClock clock)
+internal sealed class ActivityReader(WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, WorkCatalogue catalogue, IClock clock, SlaCalendars calendars)
 {
     private const int DefaultLimit = 25;
 
@@ -165,7 +180,7 @@ internal sealed class ActivityReader(WorkDbContext db, RequestContext context, I
         var (page, next) = KeysetPaging.Slice(rows, take, CursorOf);
         return new ActivityListPage
         {
-            Items = [.. page.Select(r => new ActivityListItem { Activity = ActivityView.From(r, actor).ToElement() })],
+            Items = [.. page.Select(r => new ActivityListItem { Activity = ActivityView.From(r, actor, clock.Now).ToElement() })],
             NextCursor = next,
             Limit = take,
         };
@@ -194,9 +209,9 @@ internal sealed class ActivityReader(WorkDbContext db, RequestContext context, I
     }
 
     /// <summary>
-    /// <c>wrk.Team.summary</c>: per visible queue the open, due today (UTC day), breached and unassigned counts, and the open and breached
+    /// <c>wrk.Team.summary</c>: per visible queue the open, due today (local day of the legal entity), breached and unassigned counts, and the open and breached
     /// counts per assignee. <paramref name="groups"/> limits the queues (comma list of codes); <paramref name="grouping"/> is <c>queue</c>.
-    /// TODO(hardening): "due today" in the legal entity's time zone; assignee display names from the directory.
+    /// TODO(hardening): assignee display names from the directory.
     /// </summary>
     public async Task<Result<TeamSummaryResponse>> TeamSummaryAsync(string? groups, string? grouping, CancellationToken cancellationToken)
     {
@@ -215,9 +230,7 @@ internal sealed class ActivityReader(WorkDbContext db, RequestContext context, I
         var actor = await catalogue.ActorAsync(cancellationToken).ConfigureAwait(false);
         var queues = actor.VisibleQueues.Where(q => wanted is null || wanted.Contains(q, StringComparer.Ordinal)).ToList();
         var legalEntity = legalEntities.Resolve(context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity."));
-        var now = clock.Now.ToUtcDateTime();
-        var dayStart = Instant.FromUtcDateTime(now.Date);
-        var dayEnd = Instant.FromUtcDateTime(now.Date.AddTicks(TimeSpan.TicksPerDay));
+        var (dayStart, dayEnd) = calendars.For(context.LegalEntity!.Value, context.Jurisdiction).LocalDayBounds(clock.Now);
         var open = db.Activities.AsNoTracking().Where(a => a.LegalEntityId == legalEntity && a.State == ActivityRow.Open && queues.Contains(a.QueueCode));
         var perQueue = await open.GroupBy(a => a.QueueCode).Select(g => new
         {
@@ -328,7 +341,7 @@ internal sealed class ActivityReader(WorkDbContext db, RequestContext context, I
             return WorkErrors.NotFound();
         }
 
-        return new ActivityGetPage { Items = [new ActivityGetItem { Activity = ActivityView.From(row, actor).ToElement() }], NextCursor = null, Limit = 1 };
+        return new ActivityGetPage { Items = [new ActivityGetItem { Activity = ActivityView.From(row, actor, clock.Now).ToElement() }], NextCursor = null, Limit = 1 };
     }
 
     /// <summary>The gate query: open gate-blocking activities on an object (<c>MOD/Type/id</c>).</summary>
