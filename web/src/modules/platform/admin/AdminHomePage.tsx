@@ -3,18 +3,14 @@ import { Link } from 'react-router';
 
 import { aiAdminRoles, packRoles } from '../../../auth/roles';
 import { useDevSession } from '../../../dev-auth/devAuth';
-import { defaultNavItems, visibleNavItems, type NavItem } from '../../../app-shell/navigation';
+import { defaultNavItems } from '../../../app-shell/navigation';
+import { adminTiles } from './tiles';
 import { Icon, moduleIcons, StatusPill } from '../../../design-system';
 import { PageHeader, Section } from '../../staff/PageHeader';
 import staff from '../../staff/staff.module.css';
 import { useFeatureStates, knownFeatures } from '../ai/api';
 import { usePacks } from '../../market/packs/api';
 import styles from './AdminHome.module.css';
-
-/** Every settings screen a module registered in the rail under `/admin/…`, limited to what the roles may open. */
-export function adminTiles(items: NavItem[], roles: readonly string[]): NavItem[] {
-  return visibleNavItems(items, roles).filter((item) => item.to.startsWith('/admin/'));
-}
 
 const holds = (roles: readonly string[], allowed: readonly string[]) =>
   roles.some((role) => allowed.includes(role));

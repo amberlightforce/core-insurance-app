@@ -5,7 +5,8 @@ import { adminNavItem, currentNavItem, defaultNavItems } from '../../../app-shel
 import i18n from '../../../i18n';
 import { expectNoA11yViolations } from '../../../test/axe';
 import { mockApi, renderScreen } from '../../../test/mockApi';
-import { AdminHomePage, adminTiles } from './AdminHomePage';
+import { AdminHomePage } from './AdminHomePage';
+import { adminTiles } from './tiles';
 
 const session = vi.hoisted(() => ({ roles: ['Platform.Admin'] as string[] }));
 vi.mock('../../../dev-auth/devAuth', async (importOriginal) => ({
@@ -75,7 +76,9 @@ describe('admin settings home', () => {
     );
     expect(screen.getByRole('link', { name: /AI control/ }).getAttribute('href')).toBe('/admin/ai');
     expect(await screen.findByText('GR 2.1.0')).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('5 AI features on')).toBeTruthy());
+    await waitFor(() => {
+      expect(screen.getByText('5 AI features on')).toBeTruthy();
+    });
     await expectNoA11yViolations();
   });
 

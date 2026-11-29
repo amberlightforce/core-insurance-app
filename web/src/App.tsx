@@ -38,7 +38,7 @@ export function AppLayout() {
   const session = useDevSession();
   // Role-gated entries (claims) follow the signed-in user.
   const navItems = useMemo(
-    () => visibleNavItems(currentNavItem, defaultNavItems, session?.user.roles ?? []),
+    () => visibleNavItems(defaultNavItems, session?.user.roles ?? []),
     [session],
   );
   const work = useWorkNotifications();
