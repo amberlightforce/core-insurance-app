@@ -31,6 +31,8 @@ import {
 } from './api';
 import { countLabel, objectLink, useQueueName, useTaskTitle } from './parts';
 import { TaskFlags } from './TaskFlags';
+import { TeamView } from './TeamView';
+import { useIsSupervisor } from './teamApi';
 import styles from './Work.module.css';
 
 function TaskRow({ task, scope }: { task: Task; scope: TaskScope }) {
@@ -186,6 +188,7 @@ function Inbox() {
   const { t } = useTranslation('work');
   const [tab, setTab] = useTabSearchParam('tab', 'mine');
   const [message, setMessage] = useState<string | null>(null);
+  const supervisor = useIsSupervisor();
   const mine = useTaskDigest('mine');
   const queue = useTaskDigest('queue');
   const digests = { mine: mine.data, queue: queue.data, team: undefined };
@@ -204,9 +207,13 @@ function Inbox() {
         {...(tab ? { selectedKey: tab } : {})}
         onSelectionChange={setTab}
       >
-        {(item) => (
-          <TaskList scope={item.id === 'queue' || item.id === 'team' ? item.id : 'mine'} />
-        )}
+        {(item) =>
+          item.id === 'team' && supervisor ? (
+            <TeamView />
+          ) : (
+            <TaskList scope={item.id === 'queue' || item.id === 'team' ? item.id : 'mine'} />
+          )
+        }
       </Tabs>
     </Section>
   );

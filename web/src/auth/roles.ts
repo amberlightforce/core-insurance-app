@@ -29,6 +29,25 @@ export const workInboxRoles = [
   'Platform.Admin',
 ] as const;
 
+/** Roles that work the inbound document intake (wrk.InboundDocument.* in Work's permission grants). */
+export const inboundRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Staff.Billing',
+  'Staff.BillingManager',
+  'Staff.ClaimsHandler',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
+
+/** Managers of those areas: relink, redact and export of inbound documents. */
+export const inboundManagerRoles = [
+  'Staff.UnderwritingManager',
+  'Staff.BillingManager',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
+
 /** Roles that work distance-withdrawal requests (permission chn.Withdrawal.list). */
 export const withdrawalRoles = ['Staff.Underwriter', 'Staff.Billing', 'Platform.Admin'] as const;
 
