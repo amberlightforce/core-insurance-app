@@ -308,7 +308,22 @@
       "evaluationId": "0192e6f9-2d45-76ab-8fbc-a784d0eea95b"
     },
     "plt.Erasure.execute": {
-      "key": "value"
+      "runId": "0192ff21-90c4-798b-8053-6499f31f3443",
+      "status": "Completed",
+      "dryRun": true,
+      "modules": [
+        {
+          "module": "sample",
+          "outcomes": [
+            {
+              "recordClass": "sample",
+              "kind": "Erased",
+              "recordCount": 1,
+              "detail": "sample"
+            }
+          ]
+        }
+      ]
     },
     "plt.Expression.check": {
       "typeCheckResult": "unspecified",
@@ -358,7 +373,23 @@
       "key": "value"
     },
     "plt.LegalHold.check": {
-      "key": "value"
+      "held": true,
+      "holds": [
+        {
+          "holdId": "01920bc2-c372-71be-84e1-8d1a9e15b3d7",
+          "partyId": "0192f43b-0f97-7646-8695-dda681a023f9",
+          "objectType": "sample",
+          "objectId": "sample",
+          "reason": "sample",
+          "caseReference": "sample",
+          "status": "Active",
+          "appliedBy": "sample",
+          "appliedAt": "2026-10-07T09:00:00Z",
+          "releasedBy": "sample",
+          "releasedAt": "2026-10-07T09:00:00Z",
+          "releaseReason": "sample"
+        }
+      ]
     },
     "plt.Number.next": {
       "number": "unspecified"
@@ -384,11 +415,44 @@
       "policyVersion": "unspecified"
     },
     "plt.Retention.registerDataset": {
-      "key": "value"
+      "dataset": {
+        "datasetId": "0192367d-a6e0-787d-8ea2-6491093a99c8",
+        "module": "sample",
+        "recordClass": "sample",
+        "description": "sample",
+        "personalData": true,
+        "rcCode": "sample",
+        "jurisdiction": "sample",
+        "retentionPeriod": "sample",
+        "legalStatus": "Unverified",
+        "registeredBy": "sample",
+        "registeredAt": "2026-10-07T09:00:00Z"
+      },
+      "created": true
     },
     "plt.Retention.schedule": {
-      "schedule": "unspecified",
-      "changeApprovalRequest": "unspecified"
+      "schedule": {
+        "rcCode": "sample",
+        "jurisdiction": "sample",
+        "retentionPeriod": "sample",
+        "legalStatus": "Unverified",
+        "datasets": [
+          {
+            "datasetId": "0192fbcf-4448-7845-823b-47ebee12edae",
+            "module": "sample",
+            "recordClass": "sample",
+            "description": "sample",
+            "personalData": true,
+            "rcCode": "sample",
+            "jurisdiction": "sample",
+            "retentionPeriod": "sample",
+            "legalStatus": "Unverified",
+            "registeredBy": "sample",
+            "registeredAt": "2026-10-07T09:00:00Z"
+          }
+        ]
+      },
+      "changeApprovalRequest": "019229be-ba83-7473-86f5-440a0f833605"
     },
     "plt.Schema.check": {
       "subject": "sample",
@@ -407,7 +471,22 @@
       ]
     },
     "plt.Subject.export": {
-      "key": "value"
+      "partyId": "0192701f-febb-76b8-8545-1f4cc9753f95",
+      "generatedAt": "2026-10-07T09:00:00Z",
+      "modules": [
+        {
+          "module": "sample",
+          "outcomes": [
+            {
+              "recordClass": "sample",
+              "kind": "Erased",
+              "recordCount": 1,
+              "detail": "sample"
+            }
+          ],
+          "payload": "sample"
+        }
+      ]
     },
     "plt.Time.now": {
       "instant": "unspecified"
@@ -1253,6 +1332,51 @@
       ],
       "evaluationId": "019275a9-a837-76f5-8c06-b2632ae60710"
     },
+    "ErasureExecuteRequest": {
+      "partyId": "019236be-b82b-7ac1-84a7-bb54f65136ca",
+      "caseId": "0192f1ba-a7ff-7123-8d6d-aeb9f12227bb",
+      "approvedBy": "sample",
+      "knownIdentifiers": {
+        "sample": [
+          "sample"
+        ]
+      }
+    },
+    "ErasureExecuteResponse": {
+      "runId": "01920018-76e4-7ed0-886e-ceccc9bdc2c0",
+      "status": "Completed",
+      "dryRun": true,
+      "modules": [
+        {
+          "module": "sample",
+          "outcomes": [
+            {
+              "recordClass": "sample",
+              "kind": "Erased",
+              "recordCount": 1,
+              "detail": "sample"
+            }
+          ]
+        }
+      ]
+    },
+    "ErasureModuleOutcome": {
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "detail": "sample"
+        }
+      ]
+    },
+    "ErasureRecordOutcome": {
+      "recordClass": "sample",
+      "kind": "Erased",
+      "recordCount": 1,
+      "detail": "sample"
+    },
     "ExchangeSearchItem": {
       "exchangeId": "0192464b-f563-755d-89b5-dc32ec3b4a3f",
       "direction": "Inbound",
@@ -1389,6 +1513,87 @@
     "JobStopRequest": {
       "jobCode": "unspecified"
     },
+    "LegalHoldApplyRequest": {
+      "partyId": "0192034c-a6c1-7e72-8250-0b464e0c2a2c",
+      "objectType": "sample",
+      "objectId": "sample",
+      "reason": "sample",
+      "caseReference": "sample"
+    },
+    "LegalHoldApplyResponse": {
+      "hold": {
+        "holdId": "0192fa76-0be1-788b-83e1-a09be1f56769",
+        "partyId": "0192663f-364a-7dfe-84f1-92435bf0b53e",
+        "objectType": "sample",
+        "objectId": "sample",
+        "reason": "sample",
+        "caseReference": "sample",
+        "status": "Active",
+        "appliedBy": "sample",
+        "appliedAt": "2026-10-07T09:00:00Z",
+        "releasedBy": "sample",
+        "releasedAt": "2026-10-07T09:00:00Z",
+        "releaseReason": "sample"
+      }
+    },
+    "LegalHoldCheckRequest": {
+      "partyId": "0192ff55-a19a-7f21-86b0-ae9b6e357b62",
+      "objectType": "sample",
+      "objectId": "sample"
+    },
+    "LegalHoldCheckResponse": {
+      "held": true,
+      "holds": [
+        {
+          "holdId": "0192543f-ef9b-71f6-81a7-5c9f97d6af47",
+          "partyId": "01924f47-6f20-7f8d-8eba-628c4dff7df6",
+          "objectType": "sample",
+          "objectId": "sample",
+          "reason": "sample",
+          "caseReference": "sample",
+          "status": "Active",
+          "appliedBy": "sample",
+          "appliedAt": "2026-10-07T09:00:00Z",
+          "releasedBy": "sample",
+          "releasedAt": "2026-10-07T09:00:00Z",
+          "releaseReason": "sample"
+        }
+      ]
+    },
+    "LegalHoldReleaseRequest": {
+      "holdId": "01927dfc-0612-7e8b-80fd-379586464970",
+      "reason": "sample"
+    },
+    "LegalHoldReleaseResponse": {
+      "hold": {
+        "holdId": "01927c1d-8644-7515-8a75-8b1b839ced0c",
+        "partyId": "01928c81-0e8e-7b3b-8e8b-86ce186bf047",
+        "objectType": "sample",
+        "objectId": "sample",
+        "reason": "sample",
+        "caseReference": "sample",
+        "status": "Active",
+        "appliedBy": "sample",
+        "appliedAt": "2026-10-07T09:00:00Z",
+        "releasedBy": "sample",
+        "releasedAt": "2026-10-07T09:00:00Z",
+        "releaseReason": "sample"
+      }
+    },
+    "LegalHoldView": {
+      "holdId": "01921898-3225-7619-8da8-7ffb4c95d07f",
+      "partyId": "0192c334-0a54-725f-8c56-7e7c7e65e67f",
+      "objectType": "sample",
+      "objectId": "sample",
+      "reason": "sample",
+      "caseReference": "sample",
+      "status": "Active",
+      "appliedBy": "sample",
+      "appliedAt": "2026-10-07T09:00:00Z",
+      "releasedBy": "sample",
+      "releasedAt": "2026-10-07T09:00:00Z",
+      "releaseReason": "sample"
+    },
     "LineageWalkResponse": {
       "orderedStepsKeysAndTraceLinks": "unspecified"
     },
@@ -1448,22 +1653,130 @@
       "reason": "unspecified",
       "policyVersion": "unspecified"
     },
+    "RetentionDatasetView": {
+      "datasetId": "01920255-240f-7c95-87f2-200de946fb77",
+      "module": "sample",
+      "recordClass": "sample",
+      "description": "sample",
+      "personalData": true,
+      "rcCode": "sample",
+      "jurisdiction": "sample",
+      "retentionPeriod": "sample",
+      "legalStatus": "Unverified",
+      "registeredBy": "sample",
+      "registeredAt": "2026-10-07T09:00:00Z"
+    },
+    "RetentionRegisterDatasetRequest": {
+      "module": "sample",
+      "recordClass": "sample",
+      "description": "sample",
+      "personalData": true,
+      "rcCode": "sample",
+      "jurisdiction": "sample"
+    },
+    "RetentionRegisterDatasetResponse": {
+      "dataset": {
+        "datasetId": "01923e55-76d5-769c-836d-76e2aa7af686",
+        "module": "sample",
+        "recordClass": "sample",
+        "description": "sample",
+        "personalData": true,
+        "rcCode": "sample",
+        "jurisdiction": "sample",
+        "retentionPeriod": "sample",
+        "legalStatus": "Unverified",
+        "registeredBy": "sample",
+        "registeredAt": "2026-10-07T09:00:00Z"
+      },
+      "created": true
+    },
+    "RetentionRunsItem": {
+      "runId": "019234c6-fcbe-74db-8578-5ff5819c171b",
+      "kind": "Erasure",
+      "status": "Completed",
+      "dryRun": true,
+      "caseId": "01922b2c-4a21-7b2a-88ee-944f6d1488e0",
+      "startedAt": "2026-10-07T09:00:00Z",
+      "modules": 1,
+      "erased": 1,
+      "anonymised": 1,
+      "restricted": 1,
+      "notHeld": 1,
+      "notBuilt": 1,
+      "triggeredBy": "sample"
+    },
     "RetentionRunsPage": {
       "items": [
         {
-          "key": "value"
+          "runId": "0192add5-a9d8-78b5-84dd-f28ee83c1ad7",
+          "kind": "Erasure",
+          "status": "Completed",
+          "dryRun": true,
+          "caseId": "0192388e-a976-7b31-8c73-112ed287061b",
+          "startedAt": "2026-10-07T09:00:00Z",
+          "modules": 1,
+          "erased": 1,
+          "anonymised": 1,
+          "restricted": 1,
+          "notHeld": 1,
+          "notBuilt": 1,
+          "triggeredBy": "sample"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "RetentionScheduleRequest": {
-      "rcCode": "unspecified",
-      "jurisdiction": "unspecified"
+      "rcCode": "sample",
+      "jurisdiction": "sample",
+      "proposedPeriod": "sample",
+      "legalSource": "sample",
+      "approvalRequestId": "019270c8-4350-74e3-8b93-53a3b0287488"
     },
     "RetentionScheduleResponse": {
-      "schedule": "unspecified",
-      "changeApprovalRequest": "unspecified"
+      "schedule": {
+        "rcCode": "sample",
+        "jurisdiction": "sample",
+        "retentionPeriod": "sample",
+        "legalStatus": "Unverified",
+        "datasets": [
+          {
+            "datasetId": "019284a4-bf59-7df3-8621-f461b469b695",
+            "module": "sample",
+            "recordClass": "sample",
+            "description": "sample",
+            "personalData": true,
+            "rcCode": "sample",
+            "jurisdiction": "sample",
+            "retentionPeriod": "sample",
+            "legalStatus": "Unverified",
+            "registeredBy": "sample",
+            "registeredAt": "2026-10-07T09:00:00Z"
+          }
+        ]
+      },
+      "changeApprovalRequest": "01920540-cc43-728a-8550-83c233ab95e6"
+    },
+    "RetentionScheduleView": {
+      "rcCode": "sample",
+      "jurisdiction": "sample",
+      "retentionPeriod": "sample",
+      "legalStatus": "Unverified",
+      "datasets": [
+        {
+          "datasetId": "0192b215-8288-7ba8-8916-a27b3f50cb8c",
+          "module": "sample",
+          "recordClass": "sample",
+          "description": "sample",
+          "personalData": true,
+          "rcCode": "sample",
+          "jurisdiction": "sample",
+          "retentionPeriod": "sample",
+          "legalStatus": "Unverified",
+          "registeredBy": "sample",
+          "registeredAt": "2026-10-07T09:00:00Z"
+        }
+      ]
     },
     "RoleAssignmentGrantRequest": {
       "userId": "01921299-09fd-7e16-8644-e0c34e2927ed",
@@ -1528,6 +1841,14 @@
       "revokedAt": "2026-10-07T09:00:00Z",
       "revokedBy": "sample"
     },
+    "RorExportRequest": {
+      "templateCode": "sample"
+    },
+    "RorExportResponse": {
+      "templateCode": "sample",
+      "legalStatus": "Unverified",
+      "rowCount": 1
+    },
     "SchemaCheckRequest": {
       "subject": "sample",
       "schema": {
@@ -1554,6 +1875,45 @@
       "version": 1,
       "issues": [
         "sample"
+      ]
+    },
+    "SubjectExportModule": {
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "detail": "sample"
+        }
+      ],
+      "payload": "sample"
+    },
+    "SubjectExportRequest": {
+      "partyId": "0192c34c-fd2c-708b-8c05-cfe5748ee758",
+      "caseId": "019214c3-7d6b-7e59-8d81-67341f603e78",
+      "knownIdentifiers": {
+        "sample": [
+          "sample"
+        ]
+      }
+    },
+    "SubjectExportResponse": {
+      "partyId": "0192f35f-cbd3-785a-823c-ffb893cca303",
+      "generatedAt": "2026-10-07T09:00:00Z",
+      "modules": [
+        {
+          "module": "sample",
+          "outcomes": [
+            {
+              "recordClass": "sample",
+              "kind": "Erased",
+              "recordCount": 1,
+              "detail": "sample"
+            }
+          ],
+          "payload": "sample"
+        }
       ]
     },
     "TimeNowResponse": {

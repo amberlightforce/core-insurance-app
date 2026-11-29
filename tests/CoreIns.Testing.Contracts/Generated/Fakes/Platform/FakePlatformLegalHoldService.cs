@@ -14,5 +14,5 @@ public sealed class FakePlatformLegalHoldService : global::CoreIns.Testing.Contr
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> CheckAsync(global::System.Text.Json.JsonElement request, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.LegalHold.check", [request], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.LegalHoldCheckResponse> CheckAsync(global::CoreIns.Platform.Contracts.Api.LegalHoldCheckRequest request, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.LegalHoldCheckResponse>("plt.LegalHold.check", [request], cancellationToken);
 }
