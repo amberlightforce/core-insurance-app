@@ -49,6 +49,7 @@ public static class ProductModule
         services.AddScoped<ProductListQueries>();
         services.AddScoped<RuntimeQueries>();
         services.AddScoped<ProductSourceQueries>();
+        services.AddScoped<ChangeSetQueries>();
 
         // The one state-changing path: import a product source document (the seed and, later, the authoring workflow).
         services.AddScoped<IValidator<ImportProductVersion>, ImportProductVersionValidator>();

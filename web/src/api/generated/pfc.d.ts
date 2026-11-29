@@ -372,6 +372,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pfc/v1/change-sets/{changeSetId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a change set
+         * @description Read a change set (BO-PFC-11): the draft, its edit log, its record version and the lint findings, so the authoring editor can open a draft by id.
+         */
+        get: operations["pfc.ChangeSet.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/pfc/v1/change-sets/edit": {
         parameters: {
             query?: never;
@@ -1214,6 +1234,28 @@ export interface components {
             paymentPlans?: {
                 [key: string]: components["schemas"]["Code"][];
             };
+            renewalConversion?: components["schemas"]["RenewalConversionRules"];
+        };
+        /** @description How a term sold on an earlier version of the product converts to this version at renewal (BO-PFC-07, REQ-PFC-008). Element fields, coverages, terms and answers that exist under the same code in this version carry over unchanged; the maps and defaults below cover what changed. */
+        RenewalConversionRules: {
+            /** @description Optional allow-list of "element.field" paths to carry; omit to carry every field that still exists. */
+            carryFields?: string[];
+            /** @description Old "element.field" to the new field code of the same element. */
+            fieldRenames?: {
+                [key: string]: string;
+            };
+            /** @description "element.field" to the value given to a field that is new in this version and missing from the term. */
+            fieldDefaults?: {
+                [key: string]: string;
+            };
+            /** @description Old coverage code to the coverage of this version that replaces it (one to one). */
+            coverageMap?: {
+                [key: string]: components["schemas"]["Code"];
+            };
+            /** @description Question code to the answer given to a question that is new in this version. */
+            answerDefaults?: {
+                [key: string]: string;
+            };
         };
         /** @description The compiled product version (PRD-02 §7.6): the canonical JSON whose SHA-256 is the artefact hash. The same document, hand-authored, is the product source the import path accepts (the seed and, later, the authoring workflow). The slice carries the policy line, elements, coverages, question sets, charge types and references; the rest of the PRD-02 hierarchy arrives with its work packages. */
         ProductArtefact: {
@@ -1342,6 +1384,8 @@ export interface components {
             referrals?: components["schemas"]["Unspecified"];
             /** @description PRD: "non-renew decision" */
             nonRenewDecision?: components["schemas"]["Unspecified"];
+            /** @description BO-PFC-07: array of {kind, path, code, reason} for source items with no counterpart in the target version (ELEMENT, FIELD, FIELD-VALUE, COVERAGE, TERM, TERM-VALUE, QUESTION-SET, ANSWER). They are not in convertedSelections. */
+            unmapped?: components["schemas"]["Unspecified"];
         };
         /** @description pfc.Availability.check request (BO-PFC-05): which products can be sold on a channel for a transaction type. The decision date is the validAt query parameter (default today, Athens). */
         AvailabilityCheckRequest: {
@@ -2711,6 +2755,40 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "pfc.ChangeSet.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                changeSetId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeSetCreateResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
         };
     };

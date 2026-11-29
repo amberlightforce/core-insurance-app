@@ -137,6 +137,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `pfc.ChangeSet.abandon` | POST `/api/pfc/v1/change-sets/abandon` | C |  | ui |  | W2 | full | REQ-PFC-182..REQ-PFC-188 |
 | `pfc.ChangeSet.create` | POST `/api/pfc/v1/change-sets` | C |  | ui |  | W2 | full | REQ-PFC-182..REQ-PFC-188 |
 | `pfc.ChangeSet.edit` | POST `/api/pfc/v1/change-sets/edit` | C |  | ui |  | W2 | full | REQ-PFC-182..REQ-PFC-188 |
+| `pfc.ChangeSet.get` | GET `/api/pfc/v1/change-sets/{changeSetId}` | Q |  | ui |  | W2 | full | REQ-PFC-182..REQ-PFC-188 |
 | `pfc.ChangeSet.rebase` | POST `/api/pfc/v1/change-sets/rebase` | C |  | ui |  | W2 | full | REQ-PFC-182..REQ-PFC-188 |
 | `pfc.ChangeSet.revert` | POST `/api/pfc/v1/change-sets/revert` | C |  | ui |  | W2 | full | REQ-PFC-182..REQ-PFC-188 |
 | `pfc.ChargeType.list` | GET `/api/pfc/v1/charge-types` | Q |  | ui | BIL, FIN, POL, PTY, RAT, RI | W2 | full | REQ-PFC-004 |
