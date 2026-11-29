@@ -58,7 +58,21 @@
       }
     },
     "pty.Account.merge": {
-      "request": "unspecified"
+      "request": {
+        "requestId": "0192202b-76eb-74fa-8f2b-095e38352c45",
+        "kind": "MERGE",
+        "status": "REQUESTED",
+        "sourceAccountId": "01921786-f6bf-701f-8561-2c0e30443973",
+        "targetAccountId": "01929007-8fff-76de-8f8a-5d82a1439e86",
+        "policyIds": [
+          "01921f0a-65d0-7272-88d1-562db0808079"
+        ],
+        "movedMemberPartyIds": [
+          "019223d7-f2df-754a-8e73-701cb5e14928"
+        ],
+        "workActivityRef": "sample",
+        "requestedOn": "2026-10-07"
+      }
     },
     "pty.Account.removeMember": {
       "account": {
@@ -80,7 +94,21 @@
       }
     },
     "pty.Account.requestPolicyMove": {
-      "request": "unspecified"
+      "request": {
+        "requestId": "01926e81-4607-7743-8a99-f88405057841",
+        "kind": "MERGE",
+        "status": "REQUESTED",
+        "sourceAccountId": "0192aa7b-c1c7-722c-8a9c-0ad6841db0bf",
+        "targetAccountId": "019292ce-6544-79ae-889d-a47a3953f5b8",
+        "policyIds": [
+          "01926f8c-c674-711b-8ac2-1728643440d6"
+        ],
+        "movedMemberPartyIds": [
+          "0192e25e-d658-75b4-8d87-d2d6bc24276c"
+        ],
+        "workActivityRef": "sample",
+        "requestedOn": "2026-10-07"
+      }
     },
     "pty.Account.search": {
       "items": [
@@ -117,7 +145,21 @@
       }
     },
     "pty.Account.split": {
-      "request": "unspecified"
+      "request": {
+        "requestId": "019237cd-46b0-7634-8a3b-8df3625e1a4a",
+        "kind": "MERGE",
+        "status": "REQUESTED",
+        "sourceAccountId": "01927b85-5e1b-78e6-8443-e4193df6b21c",
+        "targetAccountId": "0192c013-e45b-7f44-86fd-b85d7c938f04",
+        "policyIds": [
+          "0192bc92-1667-7c35-8a3c-9c68280795d6"
+        ],
+        "movedMemberPartyIds": [
+          "0192f1bd-de58-7d16-84de-ba1d4eb28aa7"
+        ],
+        "workActivityRef": "sample",
+        "requestedOn": "2026-10-07"
+      }
     },
     "pty.Account.withdraw": {
       "account": {
@@ -1062,12 +1104,28 @@
       "addedOn": "2026-10-07"
     },
     "AccountMergeRequest": {
-      "source": "unspecified",
-      "target": "unspecified",
-      "policies": "unspecified"
+      "sourceAccountId": "01924543-9deb-7e11-84f9-7afdab01c4ea",
+      "targetAccountId": "0192d12b-da27-77ad-84b5-8dc6a123b209",
+      "policyIds": [
+        "019280c6-eb0c-7364-8bc2-b88f4e037f3e"
+      ]
     },
     "AccountMergeResponse": {
-      "request": "unspecified"
+      "request": {
+        "requestId": "01926fbd-aa5a-7ce7-8793-feae360819ec",
+        "kind": "MERGE",
+        "status": "REQUESTED",
+        "sourceAccountId": "019246a3-f5fa-70f6-8f4b-7a458e9c233b",
+        "targetAccountId": "01924b9b-739c-79cf-827e-0075a71f1757",
+        "policyIds": [
+          "0192e2ca-757c-7a62-8f92-7d6f48406421"
+        ],
+        "movedMemberPartyIds": [
+          "019212ec-995f-7917-83fb-380ad791fc7a"
+        ],
+        "workActivityRef": "sample",
+        "requestedOn": "2026-10-07"
+      }
     },
     "AccountRemoveMemberRequest": {
       "accountId": "0192bee0-e371-79cf-86d6-3dde19ee5894",
@@ -1093,12 +1151,43 @@
       }
     },
     "AccountRequestPolicyMoveRequest": {
-      "source": "unspecified",
-      "target": "unspecified",
-      "policies": "unspecified"
+      "sourceAccountId": "019202bd-36ad-7261-8315-05d8e2a3bf23",
+      "targetAccountId": "0192e459-2c91-751f-862f-baa2a058fd7e",
+      "policyIds": [
+        "0192f63f-c4f5-7d44-8e8c-8c883bfce025"
+      ]
     },
     "AccountRequestPolicyMoveResponse": {
-      "request": "unspecified"
+      "request": {
+        "requestId": "0192b25a-f6a2-7fec-8d16-f12b956042f9",
+        "kind": "MERGE",
+        "status": "REQUESTED",
+        "sourceAccountId": "01925db6-3291-71c5-8d33-151f4cea06ca",
+        "targetAccountId": "0192d81d-6967-7880-802b-aed603a1a365",
+        "policyIds": [
+          "01921eba-a6ca-7fc0-83eb-85e6a7d2302c"
+        ],
+        "movedMemberPartyIds": [
+          "01922c3a-7c2c-7700-8f81-d999b415e7de"
+        ],
+        "workActivityRef": "sample",
+        "requestedOn": "2026-10-07"
+      }
+    },
+    "AccountRestructureView": {
+      "requestId": "01922dc7-66b7-79bd-8fa1-380557969dec",
+      "kind": "MERGE",
+      "status": "REQUESTED",
+      "sourceAccountId": "0192e216-9377-7cfe-8cdc-413fc690e728",
+      "targetAccountId": "0192687a-faa8-793a-8b00-fcfd935687d4",
+      "policyIds": [
+        "01927797-8eff-798d-8fa4-06284a5fd937"
+      ],
+      "movedMemberPartyIds": [
+        "0192c8fa-5bb5-7663-8514-779d0536cced"
+      ],
+      "workActivityRef": "sample",
+      "requestedOn": "2026-10-07"
     },
     "AccountSearchItem": {
       "accountId": "019272fa-5a4a-7ba8-812a-9894a3c09f78",
@@ -1148,12 +1237,31 @@
       }
     },
     "AccountSplitRequest": {
-      "source": "unspecified",
-      "target": "unspecified",
-      "policies": "unspecified"
+      "sourceAccountId": "01928fd5-0246-7557-8e07-e11f2ed3c20c",
+      "targetAccountId": "01926e7f-a9b7-7507-877a-03dd53ce1249",
+      "memberPartyIds": [
+        "01926ab0-f510-796a-85a0-9517909847b2"
+      ],
+      "policyIds": [
+        "01925e27-e592-7a03-83d5-0d175df320dc"
+      ]
     },
     "AccountSplitResponse": {
-      "request": "unspecified"
+      "request": {
+        "requestId": "01921e62-2ab6-7db5-8a0d-89b7d2756129",
+        "kind": "MERGE",
+        "status": "REQUESTED",
+        "sourceAccountId": "0192a46a-ac61-7242-82c8-1e9e6618481b",
+        "targetAccountId": "01926822-a9f2-70f2-8656-f71059bca1a2",
+        "policyIds": [
+          "01921b08-91be-7e6d-82f5-22447cc5c7d6"
+        ],
+        "movedMemberPartyIds": [
+          "0192b0d2-2aac-7828-8b49-31e6ade80745"
+        ],
+        "workActivityRef": "sample",
+        "requestedOn": "2026-10-07"
+      }
     },
     "AccountView": {
       "accountId": "019284e4-26e4-7472-8a57-f299217006ad",
@@ -2356,31 +2464,108 @@
       "sourceDocumentRef": "sample"
     },
     "LifeEventCompleteRequest": {
-      "type": "unspecified",
-      "party": "unspecified",
-      "data": "unspecified"
+      "lifeEventId": "01928735-66a0-76a0-8773-e734aee933d4"
     },
     "LifeEventCompleteResponse": {
-      "lifeEvent": "unspecified",
-      "createdActivities": "unspecified"
+      "lifeEvent": {
+        "lifeEventId": "0192bd61-ba0e-7ac9-8573-1a81b1106a8b",
+        "type": "MARRIAGE",
+        "partyId": "01928660-3040-77aa-8ddd-0359b6791299",
+        "status": "STARTED",
+        "effectiveDate": "2026-10-07",
+        "accountId": "01927e18-4b39-775b-8866-7c3d613ba11b",
+        "memberRole": "sample",
+        "evidenceRef": "sample",
+        "effects": [
+          {
+            "kind": "MEMBER_ADDED",
+            "accountId": "0192a793-22d0-740d-8362-3af3517e7ad7",
+            "partyId": "01921c71-1bbd-782f-8b91-9871a1af4056"
+          }
+        ]
+      },
+      "createdActivities": [
+        "sample"
+      ]
+    },
+    "LifeEventEffect": {
+      "kind": "MEMBER_ADDED",
+      "accountId": "0192fd36-d5ac-71f4-8068-18dfd03629d4",
+      "partyId": "01921b4a-9c09-7ab0-894f-f0465106cbb0"
     },
     "LifeEventReverseRequest": {
-      "type": "unspecified",
-      "party": "unspecified",
-      "data": "unspecified"
+      "lifeEventId": "0192646d-52dd-742e-81e1-33462dd1b0c7",
+      "reason": "sample"
     },
     "LifeEventReverseResponse": {
-      "lifeEvent": "unspecified",
-      "createdActivities": "unspecified"
+      "lifeEvent": {
+        "lifeEventId": "019205d0-57ad-7080-8400-eb054ceb3497",
+        "type": "MARRIAGE",
+        "partyId": "0192e32b-6a33-7c76-8ab7-ead59e002190",
+        "status": "STARTED",
+        "effectiveDate": "2026-10-07",
+        "accountId": "01929de3-9bbc-769d-8515-031c5b4c0448",
+        "memberRole": "sample",
+        "evidenceRef": "sample",
+        "effects": [
+          {
+            "kind": "MEMBER_ADDED",
+            "accountId": "019262cc-085b-7104-85fe-0c2380475dd6",
+            "partyId": "01923056-e8a1-703a-8e94-c113adb35cc7"
+          }
+        ]
+      },
+      "createdActivities": [
+        "sample"
+      ]
     },
     "LifeEventStartRequest": {
-      "type": "unspecified",
-      "party": "unspecified",
-      "data": "unspecified"
+      "type": "MARRIAGE",
+      "partyId": "0192f4ee-85d5-77f3-800f-acac15c1ce48",
+      "effectiveDate": "2026-10-07",
+      "accountId": "01927a17-8682-721b-852e-3df9aa73458e",
+      "memberRole": "sample",
+      "evidenceRef": "sample",
+      "note": "sample"
     },
     "LifeEventStartResponse": {
-      "lifeEvent": "unspecified",
-      "createdActivities": "unspecified"
+      "lifeEvent": {
+        "lifeEventId": "01924d4a-7deb-7c22-8591-cdd0cc61456c",
+        "type": "MARRIAGE",
+        "partyId": "0192d734-dc20-78cb-8f5a-2a437aa20edb",
+        "status": "STARTED",
+        "effectiveDate": "2026-10-07",
+        "accountId": "0192807e-19a5-7d51-827b-a40e3be487d3",
+        "memberRole": "sample",
+        "evidenceRef": "sample",
+        "effects": [
+          {
+            "kind": "MEMBER_ADDED",
+            "accountId": "01920410-8a9f-7a53-848c-b6d42c34c45c",
+            "partyId": "0192eef6-9ba2-7235-8ecd-96b2729f5eb5"
+          }
+        ]
+      },
+      "createdActivities": [
+        "sample"
+      ]
+    },
+    "LifeEventView": {
+      "lifeEventId": "01926131-af9d-7b01-8b6c-f751f36a0f56",
+      "type": "MARRIAGE",
+      "partyId": "01926855-5ef2-712c-8ac6-ef57d218ebbe",
+      "status": "STARTED",
+      "effectiveDate": "2026-10-07",
+      "accountId": "0192cde8-eed6-7030-8d17-c0368774fb0e",
+      "memberRole": "sample",
+      "evidenceRef": "sample",
+      "effects": [
+        {
+          "kind": "MEMBER_ADDED",
+          "accountId": "01928e73-f570-7683-8196-aeaf9b80630d",
+          "partyId": "019289b1-3477-72f0-8807-10d16a6ecdb5"
+        }
+      ]
     },
     "LocationAddRequest": {
       "partyId": "019277c2-3886-7eea-8885-d11a0213e40f",

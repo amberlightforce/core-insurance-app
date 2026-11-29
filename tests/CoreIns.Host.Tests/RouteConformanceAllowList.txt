@@ -271,17 +271,11 @@ CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/rebase
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/release-lease
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/resolve-conflicts
 CONTRACT_NOT_SERVED POST /api/pol/v1/policy-moves/execute
-CONTRACT_NOT_SERVED POST /api/pty/v1/accounts/merge
-CONTRACT_NOT_SERVED POST /api/pty/v1/accounts/request-policy-move
-CONTRACT_NOT_SERVED POST /api/pty/v1/accounts/split
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/evaluate-erasure
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/lift-restriction
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/pty/v1/import/reverse
-CONTRACT_NOT_SERVED POST /api/pty/v1/life-events/complete
-CONTRACT_NOT_SERVED POST /api/pty/v1/life-events/reverse
-CONTRACT_NOT_SERVED POST /api/pty/v1/life-events/start
 CONTRACT_NOT_SERVED POST /api/rat/v1/bonus-malus/transition
 CONTRACT_NOT_SERVED POST /api/rat/v1/comparisons/compare-versions
 CONTRACT_NOT_SERVED POST /api/rat/v1/day-count/year-fraction

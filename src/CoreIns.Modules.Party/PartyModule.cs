@@ -139,6 +139,27 @@ public static class PartyModule
         services.AddCommand<RemoveAccountMember, AccountRemoveMemberResponse, RemoveAccountMemberHandler>(CommandDescriptor.For("pty.Account.removeMember"));
         services.AddCommand<WithdrawAccount, AccountWithdrawResponse, WithdrawAccountHandler>(CommandDescriptor.For("pty.Account.withdraw"));
 
+        // BO-PTY-13: life events, account merge/split/policy-move requests (tasks go to WRK).
+        services.AddScoped<PartyWorkTasks>();
+        services.AddScoped<IValidator<StartLifeEvent>, StartLifeEventValidator>();
+        services.AddScoped<IValidator<CompleteLifeEvent>, CompleteLifeEventValidator>();
+        services.AddScoped<IValidator<ReverseLifeEvent>, ReverseLifeEventValidator>();
+        services.AddCommandAuditor<StartLifeEvent, LifeEventStartResponse, LifeEventAuditor>();
+        services.AddCommandAuditor<CompleteLifeEvent, LifeEventCompleteResponse, LifeEventAuditor>();
+        services.AddCommandAuditor<ReverseLifeEvent, LifeEventReverseResponse, LifeEventAuditor>();
+        services.AddCommand<StartLifeEvent, LifeEventStartResponse, StartLifeEventHandler>(CommandDescriptor.For("pty.LifeEvent.start") with { SupportsDryRun = true });
+        services.AddCommand<CompleteLifeEvent, LifeEventCompleteResponse, CompleteLifeEventHandler>(CommandDescriptor.For("pty.LifeEvent.complete"));
+        services.AddCommand<ReverseLifeEvent, LifeEventReverseResponse, ReverseLifeEventHandler>(CommandDescriptor.For("pty.LifeEvent.reverse"));
+        services.AddScoped<IValidator<MergeAccounts>, MergeAccountsValidator>();
+        services.AddScoped<IValidator<SplitAccount>, SplitAccountValidator>();
+        services.AddScoped<IValidator<RequestPolicyMove>, RequestPolicyMoveValidator>();
+        services.AddCommandAuditor<MergeAccounts, AccountMergeResponse, AccountRestructureAuditor>();
+        services.AddCommandAuditor<SplitAccount, AccountSplitResponse, AccountRestructureAuditor>();
+        services.AddCommandAuditor<RequestPolicyMove, AccountRequestPolicyMoveResponse, AccountRestructureAuditor>();
+        services.AddCommand<MergeAccounts, AccountMergeResponse, MergeAccountsHandler>(CommandDescriptor.For("pty.Account.merge") with { SupportsDryRun = true });
+        services.AddCommand<SplitAccount, AccountSplitResponse, SplitAccountHandler>(CommandDescriptor.For("pty.Account.split") with { SupportsDryRun = true });
+        services.AddCommand<RequestPolicyMove, AccountRequestPolicyMoveResponse, RequestPolicyMoveHandler>(CommandDescriptor.For("pty.Account.requestPolicyMove") with { SupportsDryRun = true });
+
         services.AddOptions<CommissionOptions>().Bind(configuration.GetSection(CommissionOptions.Section));
         services.AddPartyAuthorityTypes();
         services.AddOwnerDecidedApprovalType(PartyAuthorityTypes.CommissionApprovalType);
@@ -299,6 +320,10 @@ public static class PartyModule
             .Describe("Δύο πρόσωπα με διαφορετικά έγκυρα ΑΦΜ δεν είναι το ίδιο πρόσωπο και δεν μπορούν να συγχωνευθούν.", "Two parties with different valid AFMs are not the same party and cannot be merged."),
         ErrorDefinition.For(ModuleCode.PTY, "WINDOW-CLOSED", 422, "Το περιθώριο αναίρεσης έχει λήξει", "The unmerge window has closed")
             .Describe("Η συγχώνευση δεν μπορεί πλέον να αναιρεθεί.", "The merge can no longer be unmerged."),
+        ErrorDefinition.For(ModuleCode.PTY, "OPEN-JOB", 422, "Υπάρχει ανοιχτή αίτηση για τον λογαριασμό", "The account has an open request")
+            .Describe("Ο λογαριασμός έχει ήδη ανοιχτή αίτηση συγχώνευσης, διαχωρισμού ή μεταφοράς ασφαλιστηρίων.", "The account already has an open merge, split or policy-move request."),
+        ErrorDefinition.For(ModuleCode.PTY, "EVIDENCE-REQUIRED", 422, "Απαιτείται αποδεικτικό", "Evidence is required")
+            .Describe("Το γεγονός ζωής χρειάζεται αναφορά σε αποδεικτικό έγγραφο.", "The life event needs a reference to its evidence."),
         ErrorDefinition.For(ModuleCode.PTY, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];

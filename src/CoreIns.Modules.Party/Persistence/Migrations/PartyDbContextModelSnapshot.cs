@@ -81,6 +81,78 @@ namespace CoreIns.Modules.Party.Persistence.Migrations
                     b.ToTable("account_member", "pty");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Party.Persistence.AccountRestructureRow", b =>
+                {
+                    b.Property<Guid>("RequestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.PrimitiveCollection<Guid[]>("MovedPartyIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("moved_party_ids");
+
+                    b.PrimitiveCollection<Guid[]>("PolicyIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("policy_ids");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("requested_by");
+
+                    b.Property<DateOnly>("RequestedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("requested_on");
+
+                    b.Property<Guid>("SourceAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_account_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TargetAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_account_id");
+
+                    b.Property<string>("WorkActivityRef")
+                        .HasColumnType("text")
+                        .HasColumnName("work_activity_ref");
+
+                    b.HasKey("RequestId")
+                        .HasName("pk_account_restructure");
+
+                    b.HasIndex("SourceAccountId")
+                        .HasDatabaseName("ix_account_restructure_source");
+
+                    b.HasIndex("TargetAccountId");
+
+                    b.ToTable("account_restructure", "pty", t =>
+                        {
+                            t.HasCheckConstraint("ck_account_restructure_kind", "kind IN ('MERGE','SPLIT','POLICY_MOVE')");
+
+                            t.HasCheckConstraint("ck_account_restructure_status", "status IN ('REQUESTED','COMPLETED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Party.Persistence.AccountRow", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -894,6 +966,120 @@ namespace CoreIns.Modules.Party.Persistence.Migrations
                             t.HasCheckConstraint("ck_intermediary_register_status", "register_status IN ('ACTIVE', 'SUSPENDED', 'DELETED')");
 
                             t.HasCheckConstraint("ck_intermediary_status", "status IN ('ONBOARDING', 'ACTIVE', 'SUSPENDED', 'TERMINATED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Party.Persistence.LifeEventEffectRow", b =>
+                {
+                    b.Property<Guid>("EffectId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("effect_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LifeEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("life_event_id");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.HasKey("EffectId")
+                        .HasName("pk_life_event_effect");
+
+                    b.HasIndex("LifeEventId")
+                        .HasDatabaseName("ix_life_event_effect_event");
+
+                    b.ToTable("life_event_effect", "pty", t =>
+                        {
+                            t.HasCheckConstraint("ck_life_event_effect_kind", "kind IN ('MEMBER_ADDED','MEMBER_REMOVED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Party.Persistence.LifeEventRow", b =>
+                {
+                    b.Property<Guid>("LifeEventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("life_event_id");
+
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("EffectiveDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_date");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("EvidenceRef")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("MemberRole")
+                        .HasColumnType("text")
+                        .HasColumnName("member_role");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<string>("ReverseReason")
+                        .HasColumnType("text")
+                        .HasColumnName("reverse_reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("LifeEventId")
+                        .HasName("pk_life_event");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_life_event_party");
+
+                    b.ToTable("life_event", "pty", t =>
+                        {
+                            t.HasCheckConstraint("ck_life_event_status", "status IN ('STARTED','COMPLETED','REVERSED')");
                         });
                 });
 
@@ -2109,6 +2295,23 @@ namespace CoreIns.Modules.Party.Persistence.Migrations
                         .HasConstraintName("fk_account_member_party");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Party.Persistence.AccountRestructureRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Party.Persistence.AccountRow", null)
+                        .WithMany()
+                        .HasForeignKey("SourceAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_restructure_source");
+
+                    b.HasOne("CoreIns.Modules.Party.Persistence.AccountRow", null)
+                        .WithMany()
+                        .HasForeignKey("TargetAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_restructure_target");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Party.Persistence.AccountRow", b =>
                 {
                     b.HasOne("CoreIns.Modules.Party.Persistence.PartyRow", null)
@@ -2227,6 +2430,26 @@ namespace CoreIns.Modules.Party.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_intermediary_party");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Party.Persistence.LifeEventEffectRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Party.Persistence.LifeEventRow", null)
+                        .WithMany()
+                        .HasForeignKey("LifeEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_life_event_effect_event");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Party.Persistence.LifeEventRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Party.Persistence.PartyRow", null)
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_life_event_party");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Party.Persistence.PartyAddressRow", b =>
