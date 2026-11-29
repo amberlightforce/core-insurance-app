@@ -48,9 +48,7 @@ CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/format
 CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/search-keys
 CONTRACT_NOT_SERVED GET /api/mkt/v1/spis/catalogue
 CONTRACT_NOT_SERVED GET /api/mkt/v1/terminology
-CONTRACT_NOT_SERVED GET /api/pfc/v1/legacy-xrefs/get
 CONTRACT_NOT_SERVED GET /api/pfc/v1/pogs/get
-CONTRACT_NOT_SERVED GET /api/pfc/v1/reference-tables/get
 CONTRACT_NOT_SERVED GET /api/pfc/v1/regulatory-mappings/{}
 CONTRACT_NOT_SERVED GET /api/plt/v1/authorities/who-can-approve
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/add-business-days

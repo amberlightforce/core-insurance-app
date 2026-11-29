@@ -8,11 +8,29 @@ namespace CoreIns.Modules.Product.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record LegacyXrefGetResponse
 {
+    /// <summary>Contract member 'legacyScheme'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legacyScheme")]
+    public required string LegacyScheme { get; init; }
+
+    /// <summary>Contract member 'legacyCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legacyCode")]
+    public required string LegacyCode { get; init; }
+
     /// <summary>PRD: "core codes"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("coreCodes")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? CoreCodes { get; init; }
+    public required CoreCodesDetail CoreCodes { get; init; }
+
+    /// <summary>PRD: "core codes"</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record CoreCodesDetail
+    {
+        /// <summary>Contract member 'productCode'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("productCode")]
+        public required string ProductCode { get; init; }
+
+        /// <summary>Absent when the legacy code maps to a whole product</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("coverageCode")]
+        [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? CoverageCode { get; init; }
+    }
 }

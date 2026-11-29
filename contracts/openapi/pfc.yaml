@@ -2230,7 +2230,9 @@ paths:
       x-exposure:
       - ui
       x-permission: pfc.LegacyXref.get
-      x-error-codes: []
+      x-error-codes:
+      - code: PFC-ERR-UNKNOWN-XREF
+        status: 422
       x-source:
       - PRD-02 §9.1 l.1479
       parameters:
@@ -2261,6 +2263,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pfc/v1/reference-tables/get:
@@ -2288,7 +2292,9 @@ paths:
       x-exposure:
       - ui
       x-permission: pfc.ReferenceTable.get
-      x-error-codes: []
+      x-error-codes:
+      - code: PFC-ERR-UNKNOWN-REFERENCE-TABLE
+        status: 422
       x-source:
       - PRD-02 §9.1 l.1480
       x-prd-param-names:
@@ -2322,6 +2328,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pfc/v1/product-versions/fallback:
@@ -4619,18 +4627,66 @@ components:
       type: object
       description: 'pfc.LegacyXref.get result. PRD outputs: "core codes"'
       properties:
+        legacyScheme:
+          type: string
+        legacyCode:
+          type: string
         coreCodes:
-          $ref: common.yaml#/components/schemas/Unspecified
+          type: object
+          properties:
+            productCode:
+              $ref: ../events/common.schema.json#/$defs/Code
+            coverageCode:
+              $ref: ../events/common.schema.json#/$defs/Code
+              description: Absent when the legacy code maps to a whole product
+          required:
+          - productCode
           description: 'PRD: "core codes"'
+      required:
+      - legacyScheme
+      - legacyCode
+      - coreCodes
+    ReferenceTableRow:
+      type: object
+      description: One row of a reference table. Keys and values are table-specific (for example make, model group).
+      properties:
+        key:
+          type: string
+          description: The row's lookup key (unique within the table version)
+        values:
+          type: object
+          additionalProperties:
+            type: string
+          description: Column code to value
+      required:
+      - key
+      - values
     ReferenceTableGetResponse:
       type: object
       description: 'pfc.ReferenceTable.get result. PRD outputs: "rows"'
       properties:
+        code:
+          $ref: ../events/common.schema.json#/$defs/Code
+        version:
+          $ref: ../events/common.schema.json#/$defs/VersionLabel
+        hash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        effectiveFrom:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        effectiveTo:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: Absent when open-ended (exclusive end)
         rows:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
+            $ref: '#/components/schemas/ReferenceTableRow'
           description: 'PRD: "rows"'
+      required:
+      - code
+      - version
+      - hash
+      - effectiveFrom
+      - rows
     FallbackSource:
       type: object
       description: The version whose content the fall-back copies
