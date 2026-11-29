@@ -10,6 +10,7 @@ import {
   History,
   ReceiptText,
   FileBadge,
+  FilePenLine,
   Boxes,
   Car,
   ChartColumn,
@@ -85,6 +86,7 @@ export const moduleIcons = {
   products: Boxes,
   admin: Settings,
   // Sub-destinations that share a module id get their own glyph, so no two rail entries look alike.
+  quotes: FilePenLine,
   packRollback: History,
   withdrawals: DoorOpen,
   fsStatements: ReceiptText,

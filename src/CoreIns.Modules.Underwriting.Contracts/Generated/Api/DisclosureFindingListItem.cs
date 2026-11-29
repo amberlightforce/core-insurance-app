@@ -4,23 +4,20 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.DisclosureFinding.list result. PRD outputs: "finding(s) incl. decision and reduction factor"</summary>
+/// <summary>uw.DisclosureFinding.list item.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DisclosureFindingListItem
 {
-    /// <summary>PRD: "finding(s) incl. decision and reduction factor"</summary>
+    /// <summary>The finding</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("findingSInclDecision")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FindingSInclDecision { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("finding")]
+    public required global::System.Text.Json.JsonElement Finding { get; init; }
 
-    /// <summary>PRD: "finding(s) incl. decision and reduction factor"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'reductionFactor'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("reductionFactor")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ReductionFactor { get; init; }
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::CoreIns.Platform.Contracts.DecimalStringJsonConverter))]
+    public decimal? ReductionFactor { get; init; }
 }

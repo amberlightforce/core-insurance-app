@@ -6,6 +6,7 @@
     "clocks": {
       "title": "Statutory clocks",
       "open": "open",
+      "openAll": "Open all statutory clocks",
       "empty": "No statutory clocks are running.",
       "columns": {
         "code": "Clock",

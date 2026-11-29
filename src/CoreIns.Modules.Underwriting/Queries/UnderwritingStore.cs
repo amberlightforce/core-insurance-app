@@ -28,6 +28,9 @@ internal sealed class UnderwritingOptions
 
     /// <summary>Turns the contingency due-date job off.</summary>
     public bool ContingencySweepEnabled { get; set; } = true;
+
+    /// <summary>Days before the end of a term by which a non-renewal must be notified (BO-UW-13). TODO(hardening): from the country pack.</summary>
+    public int NonRenewalNoticeDays { get; set; } = 60;
 }
 
 /// <summary>A stored rule set version as read.</summary>
@@ -89,6 +92,8 @@ internal sealed class IssueRecord
 
     public string? DecisionMessage { get; set; }
 
+    public string? CarryFingerprint { get; set; }
+
     public Guid? AuthorityCheckId { get; set; }
 
     /// <summary>The reconciliation's view (char(64) values come back padded only when shorter; trimmed for safety).</summary>
@@ -106,7 +111,7 @@ internal sealed class UnderwritingStore(DbSession session, IClock clock, Request
         var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         foreach (var productCode in options.Value.SeedProductCodes)
         {
-            foreach (var dto in new[] { BuiltInRuleSets.Quote(productCode), BuiltInRuleSets.Bind(productCode) })
+            foreach (var dto in new[] { BuiltInRuleSets.Quote(productCode), BuiltInRuleSets.Bind(productCode), BuiltInRuleSets.Renewal(productCode) })
             {
             var exists = await connection.ExecuteScalarAsync<bool>(new CommandDefinition(
                 "SELECT EXISTS (SELECT 1 FROM uw.rule_set_version WHERE rule_set_code = @code AND version_no = @version AND product_code = @product)",
@@ -311,7 +316,7 @@ internal sealed class UnderwritingStore(DbSession session, IClock clock, Request
     /// <summary>Inserts an issue: Open, or Rejected with the decision of <paramref name="rejectedBefore"/> when its facts were rejected already.</summary>
     public async Task InsertIssueAsync(
         Guid issueId, Guid legalEntity, Guid jobId, string issueType, string issueKey, string blockingPoint, string severity, string lane, string ruleId,
-        string messageEn, string messageEl, Guid evaluationId, string fingerprint, IssueRecord? rejectedBefore, CancellationToken cancellationToken)
+        string messageEn, string messageEl, Guid evaluationId, string fingerprint, IssueRecord? rejectedBefore, CancellationToken cancellationToken, string? carryFingerprint = null)
     {
         var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         var args = new DynamicParameters(new
@@ -320,26 +325,66 @@ internal sealed class UnderwritingStore(DbSession session, IClock clock, Request
             status = rejectedBefore is null ? IssueStatus.Open : IssueStatus.Rejected,
             decision = rejectedBefore?.Decision, decidedBy = rejectedBefore?.DecidedBy, reason = rejectedBefore?.DecisionReason,
             message = rejectedBefore?.DecisionMessage, checkId = rejectedBefore?.AuthorityCheckId,
-            decisionFingerprint = rejectedBefore is null ? null : fingerprint,
+            decisionFingerprint = rejectedBefore is null ? null : fingerprint, carryFingerprint,
         });
         args.Add("decidedAt", rejectedBefore?.DecidedAt, DbType.DateTime);
         await connection.ExecuteAsync(new CommandDefinition(
             """
             INSERT INTO uw.issue (issue_id, legal_entity_id, job_id, issue_type, issue_key, blocking_point, severity, lane, status, rule_id, message_en, message_el, raised_evaluation_id, record_version, created_at, fingerprint,
-                                  decision, decided_by, decided_at, decision_reason, decision_message, authority_check_id, decision_fingerprint)
+                                  decision, decided_by, decided_at, decision_reason, decision_message, authority_check_id, decision_fingerprint, carry_fingerprint)
             VALUES (@issueId, @legalEntity, @jobId, @issueType, @issueKey, @blockingPoint, @severity, @lane, @status, @ruleId, @messageEn, @messageEl, @evaluationId, 1, @now, @fingerprint,
-                    @decision, @decidedBy, @decidedAt, @reason, @message, @checkId, @decisionFingerprint)
+                    @decision, @decidedBy, @decidedAt, @reason, @message, @checkId, @decisionFingerprint, @carryFingerprint)
+            """,
+            args, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The latest approval on the prior job for the issue key whose risk facts (carry fingerprint) are the same, or null (BO-UW-13): the
+    /// renewal job takes it over instead of asking an underwriter again.
+    /// </summary>
+    public async Task<IssueRecord?> CarriedApprovalAsync(Guid legalEntity, Guid priorJobId, string issueKey, string carryFingerprint, CancellationToken cancellationToken)
+    {
+        var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        return await connection.QueryFirstOrDefaultAsync<IssueRecord>(new CommandDefinition(
+            $"""
+            SELECT {IssueColumns}
+              FROM uw.issue i JOIN uw.evaluation e ON e.evaluation_id = i.raised_evaluation_id
+             WHERE i.legal_entity_id = @legalEntity AND i.job_id = @priorJobId AND i.issue_key = @issueKey
+               AND i.status IN ('Approved', 'ApprovedWithConditions') AND i.decision = 'APPROVE' AND i.carry_fingerprint = @carryFingerprint
+             ORDER BY i.decided_at DESC LIMIT 1
+            """, new { legalEntity, priorJobId, issueKey, carryFingerprint }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+    }
+
+    /// <summary>Inserts an issue that arrives already approved: the decision of <paramref name="source"/>, re-based on this job's fingerprint.</summary>
+    public async Task InsertCarriedIssueAsync(
+        Guid issueId, Guid legalEntity, Guid jobId, string issueType, string issueKey, string blockingPoint, string severity, string lane, string ruleId,
+        string messageEn, string messageEl, Guid evaluationId, string fingerprint, string carryFingerprint, IssueRecord source, CancellationToken cancellationToken)
+    {
+        var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        var args = new DynamicParameters(new
+        {
+            issueId, legalEntity, jobId, issueType, issueKey, blockingPoint, severity, lane, ruleId, messageEn, messageEl, evaluationId, now = clock.Now.ToUtcDateTime(), fingerprint,
+            carryFingerprint, status = source.Status, decision = source.Decision, decidedBy = source.DecidedBy, reason = source.DecisionReason,
+            message = source.DecisionMessage, checkId = source.AuthorityCheckId, carriedFrom = source.IssueId,
+        });
+        args.Add("decidedAt", source.DecidedAt, DbType.DateTime);
+        await connection.ExecuteAsync(new CommandDefinition(
+            """
+            INSERT INTO uw.issue (issue_id, legal_entity_id, job_id, issue_type, issue_key, blocking_point, severity, lane, status, rule_id, message_en, message_el, raised_evaluation_id, record_version, created_at, fingerprint,
+                                  decision, decided_by, decided_at, decision_reason, decision_message, authority_check_id, decision_fingerprint, carry_fingerprint, carried_from_issue_id)
+            VALUES (@issueId, @legalEntity, @jobId, @issueType, @issueKey, @blockingPoint, @severity, @lane, @status, @ruleId, @messageEn, @messageEl, @evaluationId, 1, @now, @fingerprint,
+                    @decision, @decidedBy, @decidedAt, @reason, @message, @checkId, @fingerprint, @carryFingerprint, @carriedFrom)
             """,
             args, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
     /// <summary>Stores the current fingerprint of an Open issue; a change bumps the record version (a decision prepared on the old facts becomes stale).</summary>
-    public async Task RefreshFingerprintAsync(Guid issueId, string fingerprint, CancellationToken cancellationToken)
+    public async Task RefreshFingerprintAsync(Guid issueId, string fingerprint, CancellationToken cancellationToken, string? carryFingerprint = null)
     {
         var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
         await connection.ExecuteAsync(new CommandDefinition(
-            "UPDATE uw.issue SET fingerprint = @fingerprint, record_version = record_version + 1 WHERE issue_id = @issueId AND status = 'Open' AND fingerprint IS DISTINCT FROM @fingerprint",
-            new { issueId, fingerprint }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+            "UPDATE uw.issue SET fingerprint = @fingerprint, carry_fingerprint = COALESCE(@carryFingerprint, carry_fingerprint), record_version = record_version + 1 WHERE issue_id = @issueId AND status = 'Open' AND fingerprint IS DISTINCT FROM @fingerprint",
+            new { issueId, fingerprint, carryFingerprint }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
     }
 
     /// <summary>Closes an Open or Rejected issue.</summary>

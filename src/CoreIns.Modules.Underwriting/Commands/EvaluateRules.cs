@@ -64,7 +64,8 @@ internal sealed class EvaluateRulesHandler(
             var effective = request.EffectiveDate?.Value ?? clock.Now.ToBusinessDate(legalEntities.TimeZoneOf(caller)).Value;
             var legalEntity = legalEntities.Resolve(caller).Value;
             await store.EnsureSeededAsync(cancellationToken).ConfigureAwait(false);
-            var ruleSet = await store.ResolveAsync(request.ProductCode!, request.Checkpoint == RulesEvaluateRequest.CheckpointValue.PreQuote ? "PRE_QUOTE" : "PRE_BIND", effective, cancellationToken).ConfigureAwait(false)
+            var ruleSet = await store.ResolveAsync(request.ProductCode!, request.Checkpoint switch { RulesEvaluateRequest.CheckpointValue.PreQuote => "PRE_QUOTE", RulesEvaluateRequest.CheckpointValue.Renewal => "RENEWAL", _ => "PRE_BIND" }, effective, cancellationToken).ConfigureAwait(false)
+                ?? (request.Checkpoint == RulesEvaluateRequest.CheckpointValue.Renewal ? await store.ResolveAsync(request.ProductCode!, "PRE_BIND", effective, cancellationToken).ConfigureAwait(false) : null)
                 ?? throw new DomainException(DomainError.Of(ModuleCode.UW, "RULESET-UNRESOLVED", $"No rule set is active for {request.ProductCode} on {effective:yyyy-MM-dd}."));
 
             var result = ruleSet.Table.Evaluate(CompiledRuleSet.Facts(risk, effective), effective);
@@ -148,7 +149,7 @@ internal sealed class EvaluateRulesHandler(
                     switch (step.Action)
                     {
                         case IssueAction.KeepOpen:
-                            await store.RefreshFingerprintAsync(issueId, fingerprint, cancellationToken).ConfigureAwait(false);
+                            await store.RefreshFingerprintAsync(issueId, fingerprint, cancellationToken, risk.CarryFingerprint(hit.RuleId)).ConfigureAwait(false);
                             break;
                         case IssueAction.KeepApproved or IssueAction.KeepRejected:
                             break;
@@ -205,9 +206,24 @@ internal sealed class EvaluateRulesHandler(
             {
                 var id = Guid.CreateVersion7();
                 var rejected = await store.RejectionOfAsync(legalEntity, jobId, hit.IssueKey, fingerprint, cancellationToken).ConfigureAwait(false);
-                await store.InsertIssueAsync(
-                    id, legalEntity, jobId, hit.IssueType, hit.IssueKey, hit.BlockingPoint, hit.RuleType, lane, hit.RuleId, hit.MessageEn, hit.MessageEl,
-                    evaluationId, fingerprint, rejected, cancellationToken).ConfigureAwait(false);
+                var carryFingerprint = risk.CarryFingerprint(hit.RuleId);
+                // BO-UW-13: a renewal job takes over the approval of the expiring term's job while the facts the underwriter saw are unchanged.
+                var carried = rejected is null && !reopened && request.Checkpoint == RulesEvaluateRequest.CheckpointValue.Renewal && request.PriorJobRef is { } prior
+                    ? await store.CarriedApprovalAsync(legalEntity, prior, hit.IssueKey, carryFingerprint, cancellationToken).ConfigureAwait(false)
+                    : null;
+                if (carried is not null)
+                {
+                    await store.InsertCarriedIssueAsync(
+                        id, legalEntity, jobId, hit.IssueType, hit.IssueKey, hit.BlockingPoint, hit.RuleType, lane, hit.RuleId, hit.MessageEn, hit.MessageEl,
+                        evaluationId, fingerprint, carryFingerprint, carried, cancellationToken).ConfigureAwait(false);
+                }
+                else
+                {
+                    await store.InsertIssueAsync(
+                        id, legalEntity, jobId, hit.IssueType, hit.IssueKey, hit.BlockingPoint, hit.RuleType, lane, hit.RuleId, hit.MessageEn, hit.MessageEl,
+                        evaluationId, fingerprint, rejected, cancellationToken, carryFingerprint).ConfigureAwait(false);
+                }
+
                 events.Publish(new OutgoingEvent(
                     EventDescriptor.From(UWIssueRaisedV1.Descriptor), "Job", jobId.ToString("D"),
                     new UWIssueRaisedV1
@@ -222,7 +238,7 @@ internal sealed class EvaluateRulesHandler(
                         Reopened = reopened,
                     },
                     BusinessKeys.Empty.With("jobId", jobId.ToString("D")).With("issueId", id.ToString("D"))));
-                return (id, rejected is null ? IssueStatus.Open : IssueStatus.Rejected);
+                return (id, carried is not null ? carried.Status : rejected is null ? IssueStatus.Open : IssueStatus.Rejected);
             }
 
             async Task CloseAsync(Guid id, string reason)

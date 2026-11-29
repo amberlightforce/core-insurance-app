@@ -1919,6 +1919,8 @@ export interface components {
             jobParticipants?: string[];
             /** @description POL in-process only - producer code on the job (SOD-UW-02), stored with the evaluation */
             producerCode?: string | null;
+            /** @description RENEWAL checkpoint, POL in-process only (BO-UW-13) - the job of the expiring term; its approvals whose risk facts are unchanged carry forward to this job */
+            priorJobRef?: components["schemas"]["Uuid"];
         };
         /** @description Typed from REQ-UW-001, REQ-UW-055..058. PRD outputs: "issues, lane, evaluation id" */
         RulesEvaluateResponse: {
@@ -3075,104 +3077,124 @@ export interface components {
             /** @description PRD: "assessment" */
             assessment?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.RenewalDirection.get result. PRD outputs: "direction(s)" */
+        /** @description One condition of a renewal with conditions (BO-UW-13), e.g. INCREASE_EXCESS or REMOVE_COVER. */
+        RenewalChange: {
+            code: components["schemas"]["Code"];
+            /** @description Wording for the customer or the renewal job (optional) */
+            text?: string;
+        };
+        /** @description A policy term a direction applies to. The term end date lets the notice deadline be checked. */
+        RenewalTermTarget: {
+            /** @description Policy term id */
+            termRef: components["schemas"]["Uuid"];
+            /** @description Last day of the expiring term; with it a non-renewal is checked against the notice period (config Underwriting:NonRenewalNoticeDays) */
+            termEndDate?: components["schemas"]["LocalDate"];
+        };
+        /** @description uw.RenewalDirection.get result (BO-UW-13): the direction of the term for the POL renewal job. */
         RenewalDirectionGetResponse: {
-            /** @description PRD: "direction(s)" */
-            direction?: components["schemas"]["Unspecified"];
+            /** @description termRef, direction (RENEW, RENEW_WITH_CONDITIONS, NON_RENEW), reasonCode, reason, changes, setBy, setAt, recordVersion */
+            direction: components["schemas"]["Unspecified"];
         };
-        /** @description uw.RenewalDirection.set request. PRD inputs: "term ref(s), direction, changes, reason" */
+        /** @description uw.RenewalDirection.set request (BO-UW-13): renew, renew with conditions or non-renew a term. Setting again replaces the direction. Dry-run previews it. */
         RenewalDirectionSetRequest: {
-            /** @description PRD: "term ref(s)" */
-            termRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "direction" */
-            direction?: components["schemas"]["Unspecified"];
-            /** @description PRD: "changes" */
-            changes?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
+            /** @description Policy term id */
+            termRef: components["schemas"]["Uuid"];
+            /** @description Last day of the expiring term (notice deadline check) */
+            termEndDate?: components["schemas"]["LocalDate"];
+            /** @enum {string} */
+            direction: "RENEW" | "RENEW_WITH_CONDITIONS" | "NON_RENEW";
+            /** @description Required for RENEW_WITH_CONDITIONS, not allowed otherwise */
+            changes?: components["schemas"]["RenewalChange"][];
+            /** @description Required for NON_RENEW and RENEW_WITH_CONDITIONS */
+            reasonCode?: components["schemas"]["Code"];
+            /** @description Reason in words; required for NON_RENEW and RENEW_WITH_CONDITIONS */
+            reason?: string;
+            /** @description Set a non-renewal although the notice deadline has passed (the response carries a warning) */
+            acknowledgeLateNotice?: boolean;
         };
-        /** @description uw.RenewalDirection.set result. PRD outputs: "direction(s)" */
+        /** @description uw.RenewalDirection.set result. */
         RenewalDirectionSetResponse: {
-            /** @description PRD: "direction(s)" */
-            direction?: components["schemas"]["Unspecified"];
+            /** @description The direction as stored (or as it would be, on a dry-run) */
+            direction: components["schemas"]["Unspecified"];
+            /** @description UW-WARN-NOTICE-DEADLINE-PASSED when a late non-renewal was acknowledged */
+            warnings?: string[];
         };
-        /** @description uw.RenewalDirection.bulkSet request. PRD inputs: "term ref(s), direction, changes, reason" */
+        /** @description uw.RenewalDirection.bulkSet request (BO-UW-13): one direction for many terms (managers). Each term succeeds or fails on its own. */
         RenewalDirectionBulkSetRequest: {
-            /** @description PRD: "term ref(s)" */
-            termRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "direction" */
-            direction?: components["schemas"]["Unspecified"];
-            /** @description PRD: "changes" */
-            changes?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
+            terms: components["schemas"]["RenewalTermTarget"][];
+            /** @enum {string} */
+            direction: "RENEW" | "RENEW_WITH_CONDITIONS" | "NON_RENEW";
+            changes?: components["schemas"]["RenewalChange"][];
+            reasonCode?: components["schemas"]["Code"];
+            reason?: string;
+            acknowledgeLateNotice?: boolean;
         };
-        /** @description uw.RenewalDirection.bulkSet result. PRD outputs: "direction(s)" */
+        RenewalDirectionBulkItem: {
+            termRef: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            outcome: "SET" | "REJECTED";
+            /** @description The direction when it was set */
+            direction?: components["schemas"]["Unspecified"];
+            /** @description UW-ERR code when the term was rejected */
+            errorCode?: string;
+            message?: string;
+        };
+        /** @description uw.RenewalDirection.bulkSet result: one entry per term. */
         RenewalDirectionBulkSetResponse: {
-            /** @description PRD: "direction(s)" */
-            direction?: components["schemas"]["Unspecified"];
+            results: components["schemas"]["RenewalDirectionBulkItem"][];
+            setCount: number;
+            rejectedCount: number;
         };
-        /** @description uw.DisclosureFinding.record request. PRD inputs: "term, kind, evidence, decision / finding id / term or claim ref" */
+        /** @description uw.DisclosureFinding.record request (BO-UW-13): a non-disclosure or aggravation finding on a term or a claim. Give termRef or claimRef. */
         DisclosureFindingRecordRequest: {
-            /** @description PRD: "term" */
-            term?: components["schemas"]["Unspecified"];
-            /** @description PRD: "kind" */
-            kind?: components["schemas"]["Unspecified"];
-            /** @description PRD: "evidence" */
-            evidence?: components["schemas"]["Unspecified"];
-            /** @description PRD: "decision" */
-            decision?: components["schemas"]["Unspecified"];
-            /** @description PRD: "finding id" */
-            findingId?: components["schemas"]["Uuid"];
-            /** @description PRD: "term or claim ref" (optional) */
-            termRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "term or claim ref" (optional) */
-            claimRef?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            kind: "NON_DISCLOSURE" | "AGGRAVATION";
+            /** @description What was found and where (no personal data beyond what the file needs) */
+            evidence: string;
+            termRef?: components["schemas"]["Uuid"];
+            claimRef?: components["schemas"]["Uuid"];
         } & (unknown | unknown);
-        /** @description uw.DisclosureFinding.record result. PRD outputs: "finding(s) incl. decision and reduction factor" */
+        /** @description uw.DisclosureFinding.record result. */
         DisclosureFindingRecordResponse: {
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            findingSInclDecision?: components["schemas"]["Unspecified"];
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            reductionFactor?: components["schemas"]["Unspecified"];
+            /** @description The finding (id, kind, termRef, claimRef, evidence, status Recorded, recordVersion) */
+            finding: components["schemas"]["Unspecified"];
+            /** @description Always absent until a proportional reduction is decided */
+            reductionFactor?: components["schemas"]["Decimal"];
         };
-        /** @description uw.DisclosureFinding.decide request. PRD inputs: "term, kind, evidence, decision / finding id / term or claim ref" */
+        /** @description uw.DisclosureFinding.decide request (BO-UW-13): the decision on a Recorded finding and its consequence (managers, a person). Dry-run previews it. */
         DisclosureFindingDecideRequest: {
-            /** @description PRD: "term" */
-            term?: components["schemas"]["Unspecified"];
-            /** @description PRD: "kind" */
-            kind?: components["schemas"]["Unspecified"];
-            /** @description PRD: "evidence" */
-            evidence?: components["schemas"]["Unspecified"];
-            /** @description PRD: "decision" */
-            decision?: components["schemas"]["Unspecified"];
-            /** @description PRD: "finding id" */
-            findingId?: components["schemas"]["Uuid"];
-            /** @description PRD: "term or claim ref" (optional) */
-            termRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "term or claim ref" (optional) */
-            claimRef?: components["schemas"]["Unspecified"];
-        } & (unknown | unknown);
-        /** @description uw.DisclosureFinding.decide result. PRD outputs: "finding(s) incl. decision and reduction factor" */
+            findingId: components["schemas"]["Uuid"];
+            /**
+             * @description NO_ACTION closes the finding, PREMIUM_ADJUSTMENT asks POL for a corrected premium, PROPORTIONAL_REDUCTION reduces claims by the factor, RESCIND_COVER avoids the cover
+             * @enum {string}
+             */
+            decision: "NO_ACTION" | "PREMIUM_ADJUSTMENT" | "PROPORTIONAL_REDUCTION" | "RESCIND_COVER";
+            reason: string;
+            /** @description PROPORTIONAL_REDUCTION only - premium actually charged */
+            premiumCharged?: components["schemas"]["Decimal"];
+            /** @description PROPORTIONAL_REDUCTION only - premium that would have been charged with the true facts (at least the premium charged) */
+            premiumDue?: components["schemas"]["Decimal"];
+            /** @description Version the caller read; a different current version is a 409 */
+            recordVersion?: number;
+        };
+        /** @description uw.DisclosureFinding.decide result. */
         DisclosureFindingDecideResponse: {
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            findingSInclDecision?: components["schemas"]["Unspecified"];
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            reductionFactor?: components["schemas"]["Unspecified"];
+            /** @description The finding with its decision */
+            finding: components["schemas"]["Unspecified"];
+            /** @description premiumCharged / premiumDue to six decimals, for PROPORTIONAL_REDUCTION */
+            reductionFactor?: components["schemas"]["Decimal"];
         };
-        /** @description uw.DisclosureFinding.get result. PRD outputs: "finding(s) incl. decision and reduction factor" */
+        /** @description uw.DisclosureFinding.get result: the finding with its decision and the reduction factor CLM applies. */
         DisclosureFindingGetResponse: {
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            findingSInclDecision?: components["schemas"]["Unspecified"];
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            reductionFactor?: components["schemas"]["Unspecified"];
+            /** @description The finding */
+            finding: components["schemas"]["Unspecified"];
+            reductionFactor?: components["schemas"]["Decimal"];
         };
-        /** @description uw.DisclosureFinding.list result. PRD outputs: "finding(s) incl. decision and reduction factor" */
+        /** @description uw.DisclosureFinding.list item. */
         DisclosureFindingListItem: {
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            findingSInclDecision?: components["schemas"]["Unspecified"];
-            /** @description PRD: "finding(s) incl. decision and reduction factor" */
-            reductionFactor?: components["schemas"]["Unspecified"];
+            /** @description The finding */
+            finding: components["schemas"]["Unspecified"];
+            reductionFactor?: components["schemas"]["Decimal"];
         };
         /** @description Page of uw.DisclosureFinding.list results (cursor pagination, contract §3.5.5) */
         DisclosureFindingListPage: components["schemas"]["PageEnvelope"] & {
@@ -6553,6 +6575,14 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Findings on this term */
+                termRef?: string;
+                /** @description Findings on this claim */
+                claimRef?: string;
+                /** @description Recorded or Decided */
+                status?: string;
+                /** @description NON_DISCLOSURE or AGGRAVATION */
+                kind?: string;
             };
             header?: {
                 /**
