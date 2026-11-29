@@ -50,3 +50,15 @@ export function isActivePath(pathname: string, to: string): boolean {
 }
 
 export type Environment = { kind: 'uat' | 'dev'; name: string; shiftedDate?: string } | null;
+
+/**
+ * The rail entry a path belongs to (page title, placeholder heading). Admin screens sit under `/admin/…` while the
+ * settings entry points at `/admin` itself, so the settings entry is the fallback for the home and unknown children.
+ */
+export function currentNavItem(pathname: string): NavItem {
+  return (
+    [...defaultNavItems].reverse().find((item) => isActivePath(pathname, item.to)) ??
+    (isActivePath(pathname, adminNavItem.to) ? adminNavItem : undefined) ??
+    defaultNavItems[0] ?? { id: 'home', to: '/' }
+  );
+}
