@@ -4,23 +4,11 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Expression.check result. PRD outputs: "type check result; value"</summary>
+/// <summary>plt.Expression.check result: the type-check outcome (always 200; an invalid expression is reported in typeCheckResult).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ExpressionCheckResponse
 {
-    /// <summary>PRD: "type check result"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'typeCheckResult'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("typeCheckResult")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TypeCheckResult { get; init; }
-
-    /// <summary>PRD: "value"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("value")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Value { get; init; }
+    public required global::CoreIns.Platform.Contracts.Api.ExpressionTypeCheck TypeCheckResult { get; init; }
 }

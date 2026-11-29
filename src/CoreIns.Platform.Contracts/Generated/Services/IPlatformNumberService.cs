@@ -18,9 +18,10 @@ public interface IPlatformNumberService
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: internal; consumers: BIL, CHN, CLM, CMP, DOC, FIN, PTY.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PLT-ERR-RANGE-EXHAUSTED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PLT-ERR-NUMBERING-SCHEME-UNKNOWN (500), PLT-ERR-RANGE-EXHAUSTED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberNextResponse> NextAsync(global::CoreIns.Platform.Contracts.Api.NumberNextRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    /// <param name="validAt">Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberNextResponse> NextAsync(global::CoreIns.Platform.Contracts.Api.NumberNextRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>Named entry of plt.Number.*: reserve a range and register legacy numbers as used (MIG caller)</summary>
     /// <remarks>
@@ -29,9 +30,10 @@ public interface IPlatformNumberService
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: MIG.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: PLT-ERR-RANGE-EXHAUSTED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PLT-ERR-NUMBER-FORMAT (422), PLT-ERR-NUMBER-IN-USE (422), PLT-ERR-RANGE-EXHAUSTED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberReserveResponse> ReserveAsync(global::CoreIns.Platform.Contracts.Api.NumberReserveRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    /// <param name="validAt">Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberReserveResponse> ReserveAsync(global::CoreIns.Platform.Contracts.Api.NumberReserveRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>Numbering</summary>
     /// <remarks>
@@ -40,7 +42,7 @@ public interface IPlatformNumberService
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: internal; consumers: .</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PLT-ERR-RANGE-EXHAUSTED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PLT-ERR-NUMBER-FORMAT (422), PLT-ERR-NUMBER-NOT-ISSUED (422), PLT-ERR-NUMBER-VOID-NOT-ALLOWED (422), PLT-ERR-NUMBER-ALREADY-VOIDED (409), PLT-ERR-RANGE-EXHAUSTED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.NumberVoidResponse> VoidAsync(global::CoreIns.Platform.Contracts.Api.NumberVoidRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

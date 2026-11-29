@@ -59,9 +59,7 @@ CONTRACT_NOT_SERVED GET /api/plt/v1/currencies/{}
 CONTRACT_NOT_SERVED GET /api/plt/v1/decision-tables/explain
 CONTRACT_NOT_SERVED GET /api/plt/v1/fx/get-rate
 CONTRACT_NOT_SERVED GET /api/plt/v1/fx/list-rates
-CONTRACT_NOT_SERVED GET /api/plt/v1/jobs/history
 CONTRACT_NOT_SERVED GET /api/plt/v1/lineage/walk
-CONTRACT_NOT_SERVED GET /api/plt/v1/time/now
 CONTRACT_NOT_SERVED GET /api/plt/v1/workflows/query
 CONTRACT_NOT_SERVED GET /api/rat/v1/impact-analysises/{}
 CONTRACT_NOT_SERVED GET /api/rat/v1/pricing-modifications
@@ -221,8 +219,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/calendars/publish
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/activate
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/test
-CONTRACT_NOT_SERVED POST /api/plt/v1/expressions/check
-CONTRACT_NOT_SERVED POST /api/plt/v1/expressions/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/external-users/invite
 CONTRACT_NOT_SERVED POST /api/plt/v1/external-users/link
 CONTRACT_NOT_SERVED POST /api/plt/v1/external-users/recover
@@ -233,12 +229,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/import/authority-grants
 CONTRACT_NOT_SERVED POST /api/plt/v1/import/identity-invitations
 CONTRACT_NOT_SERVED POST /api/plt/v1/import/role-assignments
 CONTRACT_NOT_SERVED POST /api/plt/v1/import/users
-CONTRACT_NOT_SERVED POST /api/plt/v1/jobs/run
-CONTRACT_NOT_SERVED POST /api/plt/v1/jobs/schedule
-CONTRACT_NOT_SERVED POST /api/plt/v1/jobs/stop
-CONTRACT_NOT_SERVED POST /api/plt/v1/numbers/next
-CONTRACT_NOT_SERVED POST /api/plt/v1/numbers/reserve
-CONTRACT_NOT_SERVED POST /api/plt/v1/numbers/void
 CONTRACT_NOT_SERVED POST /api/plt/v1/pipeline/e2e-gate
 CONTRACT_NOT_SERVED POST /api/plt/v1/policies/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/approve

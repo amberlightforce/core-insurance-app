@@ -146,6 +146,12 @@ public static class PlatformErrorCodes
     /// </remarks>
     public const string ExpressionCost = "PLT-ERR-EXPRESSION-COST";
 
+    /// <summary>PLT-ERR-EXPRESSION-EVALUATION (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): plt.Expression.check, plt.Expression.evaluate.</para>
+    /// </remarks>
+    public const string ExpressionEvaluation = "PLT-ERR-EXPRESSION-EVALUATION";
+
     /// <summary>PLT-ERR-EXPRESSION-TYPE (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 2 operation(s): plt.Expression.check, plt.Expression.evaluate.</para>
@@ -253,6 +259,42 @@ public static class PlatformErrorCodes
     /// <para>Declared by 4 operation(s): plt.Job.history, plt.Job.run, plt.Job.schedule, plt.Job.stop.</para>
     /// </remarks>
     public const string NotRunnable = "PLT-ERR-NOT-RUNNABLE";
+
+    /// <summary>PLT-ERR-NUMBER-ALREADY-VOIDED (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Number.void.</para>
+    /// </remarks>
+    public const string NumberAlreadyVoided = "PLT-ERR-NUMBER-ALREADY-VOIDED";
+
+    /// <summary>PLT-ERR-NUMBER-FORMAT (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): plt.Number.reserve, plt.Number.void.</para>
+    /// </remarks>
+    public const string NumberFormat = "PLT-ERR-NUMBER-FORMAT";
+
+    /// <summary>PLT-ERR-NUMBER-IN-USE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Number.reserve.</para>
+    /// </remarks>
+    public const string NumberInUse = "PLT-ERR-NUMBER-IN-USE";
+
+    /// <summary>PLT-ERR-NUMBER-NOT-ISSUED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Number.void.</para>
+    /// </remarks>
+    public const string NumberNotIssued = "PLT-ERR-NUMBER-NOT-ISSUED";
+
+    /// <summary>PLT-ERR-NUMBER-VOID-NOT-ALLOWED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Number.void.</para>
+    /// </remarks>
+    public const string NumberVoidNotAllowed = "PLT-ERR-NUMBER-VOID-NOT-ALLOWED";
+
+    /// <summary>PLT-ERR-NUMBERING-SCHEME-UNKNOWN (HTTP 500).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Number.next.</para>
+    /// </remarks>
+    public const string NumberingSchemeUnknown = "PLT-ERR-NUMBERING-SCHEME-UNKNOWN";
 
     /// <summary>PLT-ERR-OUT-OF-ORG-SCOPE (HTTP 403).</summary>
     /// <remarks>
@@ -414,7 +456,7 @@ public static class PlatformErrorCodes
     public const string Prefix = "PLT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AgentClientNotRegistered, AiDataClass, AiDisabled, AiNotRegistered, AiOff, ApprovalHashMismatch, ApprovalStale, ApprovalSubjectMismatch, AssignmentExists, AuditInvalid, Authority, AuthorityDenied, AuthorityReferralRequired, CalendarNotPublished, CheckExpired, CheckerMustBeHuman, CircuitOpen, ControlNotFlaggable, DeadLetterResolved, DiscardApprovalRequired, EditorCannotApprove, EventTypeNotAllowed, ExpressionCost, ExpressionType, GateFailed, GrantAboveOwn, Held, IdempotencyInProgress, IdempotencyKeyInvalid, IdempotencyKeyRequired, IdempotencyMismatch, ImportCredential, Incompatible, Internal, InvalidStateTransition, InvalidTransition, NoRate, NotFound, NotOwner, NotRetryable, NotRunnable, OutOfOrgScope, OwnerDecided, RangeExhausted, RangeTooLarge, ReplayInProgress, ReviewerConflict, Schema, SchemaPii, SelfApproval, SharedSecret, Sod, TableNotActive, TemplateInvalid, TestTenantOnly, TypeExists, UnknownKey, UnknownRole, UnknownType, UnsupportedLanguage, UserDisabled, UserExists, UserSuspended, Validation, VerificationFailed, WorkflowExists, WorkflowNotFound];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AgentClientNotRegistered, AiDataClass, AiDisabled, AiNotRegistered, AiOff, ApprovalHashMismatch, ApprovalStale, ApprovalSubjectMismatch, AssignmentExists, AuditInvalid, Authority, AuthorityDenied, AuthorityReferralRequired, CalendarNotPublished, CheckExpired, CheckerMustBeHuman, CircuitOpen, ControlNotFlaggable, DeadLetterResolved, DiscardApprovalRequired, EditorCannotApprove, EventTypeNotAllowed, ExpressionCost, ExpressionEvaluation, ExpressionType, GateFailed, GrantAboveOwn, Held, IdempotencyInProgress, IdempotencyKeyInvalid, IdempotencyKeyRequired, IdempotencyMismatch, ImportCredential, Incompatible, Internal, InvalidStateTransition, InvalidTransition, NoRate, NotFound, NotOwner, NotRetryable, NotRunnable, NumberAlreadyVoided, NumberFormat, NumberInUse, NumberNotIssued, NumberVoidNotAllowed, NumberingSchemeUnknown, OutOfOrgScope, OwnerDecided, RangeExhausted, RangeTooLarge, ReplayInProgress, ReviewerConflict, Schema, SchemaPii, SelfApproval, SharedSecret, Sod, TableNotActive, TemplateInvalid, TestTenantOnly, TypeExists, UnknownKey, UnknownRole, UnknownType, UnsupportedLanguage, UserDisabled, UserExists, UserSuspended, Validation, VerificationFailed, WorkflowExists, WorkflowNotFound];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -442,6 +484,7 @@ public static class PlatformErrorCodes
         [EditorCannotApprove] = 403,
         [EventTypeNotAllowed] = 422,
         [ExpressionCost] = 422,
+        [ExpressionEvaluation] = 422,
         [ExpressionType] = 422,
         [GateFailed] = 422,
         [GrantAboveOwn] = 403,
@@ -455,6 +498,12 @@ public static class PlatformErrorCodes
         [NotOwner] = 403,
         [NotRetryable] = 422,
         [NotRunnable] = 422,
+        [NumberAlreadyVoided] = 409,
+        [NumberFormat] = 422,
+        [NumberInUse] = 422,
+        [NumberNotIssued] = 422,
+        [NumberVoidNotAllowed] = 422,
+        [NumberingSchemeUnknown] = 500,
         [OutOfOrgScope] = 403,
         [OwnerDecided] = 409,
         [RangeExhausted] = 422,

@@ -4,15 +4,11 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Job.run request. PRD inputs: "job code"</summary>
+/// <summary>plt.Job.run request (BO-PLT-09): queues one run of a registered job. The job runs on the worker; poll plt.Job.history for the outcome.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobRunRequest
 {
-    /// <summary>PRD: "job code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Code of a registered job (for example plt.audit.verify)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("jobCode")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? JobCode { get; init; }
+    public required string JobCode { get; init; }
 }

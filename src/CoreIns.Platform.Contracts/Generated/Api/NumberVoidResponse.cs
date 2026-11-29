@@ -4,15 +4,15 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Number.void result. PRD outputs: "number"</summary>
+/// <summary>plt.Number.void result</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record NumberVoidResponse
 {
-    /// <summary>PRD: "number"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'number'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("number")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Number { get; init; }
+    public required global::CoreIns.Platform.Contracts.Api.NumberIssued Number { get; init; }
+
+    /// <summary>Contract member 'voidedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("voidedAt")]
+    public required string VoidedAt { get; init; }
 }

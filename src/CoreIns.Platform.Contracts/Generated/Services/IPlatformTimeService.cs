@@ -18,6 +18,5 @@ public interface IPlatformTimeService
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: internal; consumers: BIL, CHN, FIN, MIG, MKT.</para>
     /// </remarks>
-    /// <param name="context">PRD: "context"</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TimeNowResponse> NowAsync(string? context = null, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TimeNowResponse> NowAsync(global::System.Threading.CancellationToken cancellationToken = default);
 }
