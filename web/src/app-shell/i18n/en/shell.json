@@ -28,6 +28,8 @@
     "quotes": "Quotes",
     "fsStatements": "FS statements",
     "claimCertificates": "Claims certificates",
+    "bankReconciliation": "Bank reconciliation",
+    "writeOffs": "Write-offs",
     "withdrawals": "Withdrawals",
     "packRollback": "Pack-rollback exceptions",
     "ruleSets": "Rule sets",

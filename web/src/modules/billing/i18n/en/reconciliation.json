@@ -1,0 +1,86 @@
+{
+  "reconciliation": {
+    "title": "Bank reconciliation",
+    "subtitle": "Import a bank statement, see how each line was matched, and check the sub-ledger invariants",
+    "open": "Bank reconciliation",
+    "import": {
+      "title": "Import a bank statement",
+      "intro": "Credits are matched by reference and amount against receipts and open invoices; what cannot be identified goes to suspense. Importing the same statement again returns the first result.",
+      "bankAccount": "Own bank account",
+      "bankAccountHelp": "The IBAN of the account the statement belongs to",
+      "bankAccountRequired": "Enter the bank account",
+      "format": "Format",
+      "formats": {
+        "CAMT053": "camt.053 (XML)",
+        "CSV": "CSV"
+      },
+      "file": "Statement file",
+      "accepted": "CSV or camt.053 XML, up to 4 MB",
+      "fileRequired": "Choose a statement file",
+      "submit": "Import and reconcile",
+      "done": "Statement imported",
+      "duplicate": "This statement was imported before",
+      "duplicateBody": "Nothing new was booked. The result below is the first import.",
+      "failed": "The statement could not be imported"
+    },
+    "result": {
+      "title": "Import result",
+      "summary": "Account {account}, statement {ref}, {from} to {to}. Opening balance {opening}, closing balance {closing}."
+    },
+    "lineStatus": {
+      "MATCHED": "Matched",
+      "PARTIAL": "Partly matched",
+      "SUSPENSE": "In suspense",
+      "UNMATCHED": "Unmatched"
+    },
+    "direction": {
+      "CREDIT": "Credit",
+      "DEBIT": "Debit"
+    },
+    "lines": {
+      "title": "Statement lines",
+      "lineNo": "Line",
+      "bookingDate": "Booked",
+      "direction": "Direction",
+      "amount": "Amount",
+      "reference": "Reference",
+      "status": "Match",
+      "note": "Note"
+    },
+    "breaks": {
+      "title": "Breaks that need a person",
+      "none": "No breaks: every line was matched",
+      "kind": "Break",
+      "difference": "Difference",
+      "kinds": {
+        "PARTIAL_MATCH": "Partial match",
+        "IN_SUSPENSE": "Parked in suspense",
+        "UNMATCHED_CREDIT": "Unmatched credit",
+        "UNMATCHED_DEBIT": "Unmatched debit",
+        "BALANCE_MISMATCH": "Balance mismatch"
+      }
+    },
+    "invariants": {
+      "title": "Sub-ledger invariants",
+      "formLabel": "Run the invariants",
+      "intro": "Runs INV-01 to INV-15 over all entries up to the date. Read-only.",
+      "date": "As of",
+      "account": "Billing account (optional)",
+      "accountHelp": "The id of one billing account, or empty for all",
+      "accountInvalid": "Enter a valid account id",
+      "run": "Run invariants",
+      "failed": "The invariants could not be run",
+      "allPass": "All invariants hold as of {date}",
+      "someFail": "{count, plural, one {# break} other {# breaks}} as of {date}",
+      "id": "Invariant",
+      "name": "Rule",
+      "status": "Result",
+      "breaks": "Breaks",
+      "samples": "Examples",
+      "statuses": {
+        "PASS": "Holds",
+        "FAIL": "Broken"
+      }
+    }
+  }
+}
