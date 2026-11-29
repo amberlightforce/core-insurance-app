@@ -1,6 +1,7 @@
 import { parseDate } from '@internationalized/date';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useRecordRecentItem } from '../../app-shell/paletteApi';
 import { useParams } from 'react-router';
 
 import {
@@ -83,6 +84,7 @@ function PolicyDetails({
   useEffect(() => {
     rememberRecent('policy', policy.policyId);
   }, [policy.policyId]);
+  useRecordRecentItem(`POL/Policy/${policy.policyId}`, policy.policyNumber);
 
   const allTerms = useMemo(() => groups.map((g) => g.term), [groups]);
   const renewal: TermViewModel | undefined = term

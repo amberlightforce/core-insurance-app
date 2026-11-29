@@ -4,15 +4,22 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.EnfiaConfirmation.import result. PRD outputs: "confirmations"</summary>
+/// <summary>cmp.EnfiaConfirmation.import result: the stored requests of the batch</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record EnfiaConfirmationImportResponse
 {
-    /// <summary>PRD: "confirmations"</summary>
+    /// <summary>Contract member 'batchId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
+    public required global::System.Guid BatchId { get; init; }
+
+    /// <summary>Contract member 'confirmations'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("confirmations")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Confirmations { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Compliance.Contracts.Api.EnfiaConfirmationView> Confirmations { get; init; }
+
+    /// <summary>Contract member 'duplicateCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("duplicateCount")]
+    public required int DuplicateCount { get; init; }
 }

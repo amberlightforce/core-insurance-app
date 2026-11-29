@@ -1021,9 +1021,6 @@
         ]
       }
     },
-    "cmp.EnfiaConfirmation.import": {
-      "confirmations": "unspecified"
-    },
     "cmp.Evidence.submit": {
       "records": "unspecified",
       "file": "unspecified"
@@ -1325,58 +1322,717 @@
       "recordVersion": 1
     },
     "AnnualReturnAmendRequest": {
-      "type": "unspecified",
-      "period": "unspecified"
+      "id": "01929aa5-194f-76e5-83b2-f5f26edcaabd",
+      "reason": "sample"
     },
     "AnnualReturnAmendResponse": {
-      "return": "unspecified",
-      "file": "unspecified",
-      "findings": "unspecified"
+      "annualReturn": {
+        "returnId": "01921dcd-91ff-7f15-8f1d-093d8578dd21",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "0192e38e-f837-76d3-873b-5b7781ea4ee8",
+        "submissionId": "0192ea56-5466-7337-802b-35f1a411af6e",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "0192c5af-b27c-7968-888d-978f8a39ac1d",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
     },
     "AnnualReturnApproveRequest": {
-      "type": "unspecified",
-      "period": "unspecified"
+      "id": "0192b345-6645-7749-85fe-e44cf8a88ee4",
+      "decision": "REQUEST",
+      "comment": "sample"
     },
     "AnnualReturnApproveResponse": {
-      "return": "unspecified",
-      "file": "unspecified",
-      "findings": "unspecified"
+      "annualReturn": {
+        "returnId": "0192f98c-2c1b-736f-8133-7b8e7c5970c8",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "0192c39b-28f6-7a91-8e26-b6c049a2ffce",
+        "submissionId": "01923ce7-73b5-713e-8412-be8738320a02",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "01921f50-c220-7b5e-8f0f-b2f00f72bbd4",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
+    },
+    "AnnualReturnControlTotal": {
+      "name": "sample",
+      "value": "sample"
+    },
+    "AnnualReturnFile": {
+      "name": "sample",
+      "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "recordCount": 1
+    },
+    "AnnualReturnFinding": {
+      "code": "sample",
+      "severity": "BLOCKING",
+      "lineNo": 1,
+      "field": "sample",
+      "message": "sample"
     },
     "AnnualReturnGenerateRequest": {
-      "type": "unspecified",
-      "period": "unspecified"
+      "returnType": "A1004",
+      "referencePeriod": "sample",
+      "submissionId": "01925fd7-2601-787d-8c59-507de3e931b1",
+      "note": "sample"
     },
     "AnnualReturnGenerateResponse": {
-      "return": "unspecified",
-      "file": "unspecified",
-      "findings": "unspecified"
+      "annualReturn": {
+        "returnId": "019259b4-bedf-7415-84c5-ba3c0a342826",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "0192f313-1f2c-7c84-8341-29e9f3c3cf0a",
+        "submissionId": "01926cb3-f7c6-73c5-83a9-132a4e0f2683",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "01927a08-318f-7524-8c44-b3105d9efe16",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
+    },
+    "AnnualReturnGetResponse": {
+      "annualReturn": {
+        "returnId": "0192d531-4758-76d6-882d-d4946cdb71da",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "01924a05-f484-733d-8721-dab500afe5e3",
+        "submissionId": "01923c5b-ece4-7397-8614-d97919bdfd05",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "01925bae-726e-7a6c-830c-f4fb43ca7c03",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
+    },
+    "AnnualReturnLine": {
+      "lineNo": 1,
+      "policyNumber": "sample",
+      "holderAfmMasked": "sample",
+      "holderName": "sample",
+      "coverStart": "2026-10-07",
+      "coverEnd": "2026-10-07",
+      "coveredRisks": [
+        "sample"
+      ],
+      "insuredCapital": "sample",
+      "currency": "sample",
+      "prefecture": "sample",
+      "municipality": "sample",
+      "street": "sample",
+      "streetNumber": "sample",
+      "postcode": "sample",
+      "floor": "sample",
+      "areaSqm": "sample",
+      "constructionYear": 1,
+      "registrationNumber": "sample",
+      "previousRegistrationNumber": "sample"
+    },
+    "AnnualReturnLinePage": {
+      "items": [
+        {
+          "lineNo": 1,
+          "policyNumber": "sample",
+          "holderAfmMasked": "sample",
+          "holderName": "sample",
+          "coverStart": "2026-10-07",
+          "coverEnd": "2026-10-07",
+          "coveredRisks": [
+            "sample"
+          ],
+          "insuredCapital": "sample",
+          "currency": "sample",
+          "prefecture": "sample",
+          "municipality": "sample",
+          "street": "sample",
+          "streetNumber": "sample",
+          "postcode": "sample",
+          "floor": "sample",
+          "areaSqm": "sample",
+          "constructionYear": 1,
+          "registrationNumber": "sample",
+          "previousRegistrationNumber": "sample"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
+    "AnnualReturnQueryPage": {
+      "items": [
+        {
+          "returnId": "01929b6c-0929-7d34-8615-640283db5f60",
+          "number": "sample",
+          "returnType": "sample",
+          "referencePeriod": "sample",
+          "periodFrom": "2026-10-07",
+          "periodTo": "2026-10-07",
+          "version": 1,
+          "amendedFromId": "019217b1-e4af-7bc2-899d-02a17eeac808",
+          "submissionId": "01922b01-ca0a-7374-8a7d-eda43dd6d394",
+          "status": "DRAFT",
+          "recordCount": 1,
+          "controlTotals": [
+            {
+              "name": "sample",
+              "value": "sample"
+            }
+          ],
+          "file": {
+            "name": "sample",
+            "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "recordCount": 1
+          },
+          "findings": [
+            {
+              "code": "sample",
+              "severity": "BLOCKING",
+              "lineNo": 1,
+              "field": "sample",
+              "message": "sample"
+            }
+          ],
+          "blockingCount": 1,
+          "warningCount": 1,
+          "validatedAt": "2026-10-07T09:00:00Z",
+          "rulesVersion": "sample",
+          "rulesLegalStatus": "Settled",
+          "dueDate": "2026-10-07",
+          "overdue": true,
+          "approvalStatus": "NONE",
+          "approvalRequestId": "0192db0c-c6c7-787d-8b91-60953948b499",
+          "preparedBy": "sample",
+          "requestedBy": "sample",
+          "approvedBy": "sample",
+          "filingChannel": "sample",
+          "filedAt": "2026-10-07T09:00:00Z",
+          "filer": "sample",
+          "filingReference": "sample",
+          "receiptOutcome": "sample",
+          "receiptReference": "sample",
+          "receiptNote": "sample",
+          "receiptAt": "2026-10-07T09:00:00Z",
+          "note": "sample",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1,
+          "history": [
+            {
+              "kind": "TRANSITION",
+              "fromStatus": "sample",
+              "toStatus": "sample",
+              "actor": "sample",
+              "at": "2026-10-07T09:00:00Z",
+              "text": "sample"
+            }
+          ]
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "AnnualReturnRecordReceiptRequest": {
-      "type": "unspecified",
-      "period": "unspecified"
+      "id": "0192693e-5cb7-759a-86d1-6648806eb3d3",
+      "outcome": "ACKNOWLEDGED",
+      "reference": "sample",
+      "note": "sample"
     },
     "AnnualReturnRecordReceiptResponse": {
-      "return": "unspecified",
-      "file": "unspecified",
-      "findings": "unspecified"
+      "annualReturn": {
+        "returnId": "0192b9d3-524c-7062-833b-7d4ece635da3",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "0192b8c7-f9e4-7245-8005-84698a3f3eed",
+        "submissionId": "01921f02-df4a-7682-8618-fd3f2a189a5a",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "019205cd-5bb2-7f69-830c-025049fd2023",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
     },
     "AnnualReturnSubmitRequest": {
-      "type": "unspecified",
-      "period": "unspecified"
+      "id": "019294a8-1a4d-7eff-88c6-98d897d3558e",
+      "channel": "sample",
+      "filingReference": "sample",
+      "filer": "sample",
+      "filedAt": "2026-10-07T09:00:00Z"
     },
     "AnnualReturnSubmitResponse": {
-      "return": "unspecified",
-      "file": "unspecified",
-      "findings": "unspecified"
+      "annualReturn": {
+        "returnId": "0192b063-b402-7410-8753-e4f181419f02",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "01924012-1ed0-75a7-834a-c872af3bffe9",
+        "submissionId": "01927baf-0766-729e-8aed-7adc347573f0",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "0192f62e-9783-77ae-8ac4-e62cdd935442",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
     },
     "AnnualReturnValidateRequest": {
-      "type": "unspecified",
-      "period": "unspecified"
+      "id": "019273d2-aefa-710b-8158-920f739476c6"
     },
     "AnnualReturnValidateResponse": {
-      "return": "unspecified",
-      "file": "unspecified",
-      "findings": "unspecified"
+      "annualReturn": {
+        "returnId": "0192c877-c08c-7d73-8a2b-ab4d3c6bd21e",
+        "number": "sample",
+        "returnType": "sample",
+        "referencePeriod": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "version": 1,
+        "amendedFromId": "019276b3-6e0c-7e92-8ed2-d0e825222585",
+        "submissionId": "0192ddbc-f32e-7481-80e3-59fd05e746b5",
+        "status": "DRAFT",
+        "recordCount": 1,
+        "controlTotals": [
+          {
+            "name": "sample",
+            "value": "sample"
+          }
+        ],
+        "file": {
+          "name": "sample",
+          "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "recordCount": 1
+        },
+        "findings": [
+          {
+            "code": "sample",
+            "severity": "BLOCKING",
+            "lineNo": 1,
+            "field": "sample",
+            "message": "sample"
+          }
+        ],
+        "blockingCount": 1,
+        "warningCount": 1,
+        "validatedAt": "2026-10-07T09:00:00Z",
+        "rulesVersion": "sample",
+        "rulesLegalStatus": "Settled",
+        "dueDate": "2026-10-07",
+        "overdue": true,
+        "approvalStatus": "NONE",
+        "approvalRequestId": "019266d7-1b74-783d-8ba3-c8b423532ba0",
+        "preparedBy": "sample",
+        "requestedBy": "sample",
+        "approvedBy": "sample",
+        "filingChannel": "sample",
+        "filedAt": "2026-10-07T09:00:00Z",
+        "filer": "sample",
+        "filingReference": "sample",
+        "receiptOutcome": "sample",
+        "receiptReference": "sample",
+        "receiptNote": "sample",
+        "receiptAt": "2026-10-07T09:00:00Z",
+        "note": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1,
+        "history": [
+          {
+            "kind": "TRANSITION",
+            "fromStatus": "sample",
+            "toStatus": "sample",
+            "actor": "sample",
+            "at": "2026-10-07T09:00:00Z",
+            "text": "sample"
+          }
+        ]
+      }
+    },
+    "AnnualReturnView": {
+      "returnId": "01921b21-ba38-722f-8672-9e0224402347",
+      "number": "sample",
+      "returnType": "sample",
+      "referencePeriod": "sample",
+      "periodFrom": "2026-10-07",
+      "periodTo": "2026-10-07",
+      "version": 1,
+      "amendedFromId": "0192dd31-dcbb-792f-8f65-409ab0ac1b4a",
+      "submissionId": "019237d3-9859-7c95-8b7f-579c1937a8aa",
+      "status": "DRAFT",
+      "recordCount": 1,
+      "controlTotals": [
+        {
+          "name": "sample",
+          "value": "sample"
+        }
+      ],
+      "file": {
+        "name": "sample",
+        "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "recordCount": 1
+      },
+      "findings": [
+        {
+          "code": "sample",
+          "severity": "BLOCKING",
+          "lineNo": 1,
+          "field": "sample",
+          "message": "sample"
+        }
+      ],
+      "blockingCount": 1,
+      "warningCount": 1,
+      "validatedAt": "2026-10-07T09:00:00Z",
+      "rulesVersion": "sample",
+      "rulesLegalStatus": "Settled",
+      "dueDate": "2026-10-07",
+      "overdue": true,
+      "approvalStatus": "NONE",
+      "approvalRequestId": "01928ef2-5248-76a5-8989-83b665e5fa6a",
+      "preparedBy": "sample",
+      "requestedBy": "sample",
+      "approvedBy": "sample",
+      "filingChannel": "sample",
+      "filedAt": "2026-10-07T09:00:00Z",
+      "filer": "sample",
+      "filingReference": "sample",
+      "receiptOutcome": "sample",
+      "receiptReference": "sample",
+      "receiptNote": "sample",
+      "receiptAt": "2026-10-07T09:00:00Z",
+      "note": "sample",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "recordVersion": 1,
+      "history": [
+        {
+          "kind": "TRANSITION",
+          "fromStatus": "sample",
+          "toStatus": "sample",
+          "actor": "sample",
+          "at": "2026-10-07T09:00:00Z",
+          "text": "sample"
+        }
+      ]
     },
     "BureauHandoverRequest": {
       "legacyRecords": "unspecified",
@@ -3514,44 +4170,228 @@
       }
     },
     "EnfiaConfirmationDecideRequest": {
-      "file": "unspecified",
-      "ids": [
-        "01920fa3-034b-73e6-88fd-88205e573baa"
-      ],
-      "decisions": "unspecified"
+      "decisions": [
+        {
+          "id": "0192abdb-77f4-76e1-83ff-d268e44b7568",
+          "decision": "CONFIRM",
+          "reason": "sample",
+          "policyNumber": "sample"
+        }
+      ]
     },
     "EnfiaConfirmationDecideResponse": {
-      "confirmations": "unspecified"
+      "confirmations": [
+        {
+          "confirmationId": "0192879d-d8d1-77f9-8eac-313d962e725a",
+          "batchId": "0192f5f5-1001-7d1e-8314-eec52e5877ee",
+          "referenceYear": 1,
+          "taxpayerAfmMasked": "sample",
+          "propertyId": "sample",
+          "declaredPolicyNumber": "sample",
+          "status": "IMPORTED",
+          "proposal": "NONE",
+          "proposalReason": "sample",
+          "matchedPolicyNumber": "sample",
+          "coverDays": 1,
+          "requiredCoverDays": 1,
+          "decision": "CONFIRM",
+          "decisionReason": "sample",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z",
+          "transmittedBy": "sample",
+          "transmittedAt": "2026-10-07T09:00:00Z",
+          "transmissionChannel": "sample",
+          "acknowledgementReference": "sample",
+          "rulesLegalStatus": "Settled",
+          "dueDate": "2026-10-07",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ]
+    },
+    "EnfiaConfirmationDecision": {
+      "id": "0192413c-cdc3-7ba5-8a66-832e24e39d27",
+      "decision": "CONFIRM",
+      "reason": "sample",
+      "policyNumber": "sample"
     },
     "EnfiaConfirmationImportRequest": {
-      "file": "unspecified",
-      "ids": [
-        "0192d4c7-a9b3-7ea5-81e2-e178e5feafe0"
-      ],
-      "decisions": "unspecified"
+      "referenceYear": 2000,
+      "items": [
+        {
+          "taxpayerAfm": "sample",
+          "propertyId": "sample",
+          "declaredPolicyNumber": "sample"
+        }
+      ]
     },
     "EnfiaConfirmationImportResponse": {
-      "confirmations": "unspecified"
+      "batchId": "0192e1a5-8765-7996-8888-aaab9c2bc382",
+      "confirmations": [
+        {
+          "confirmationId": "01927fde-2f47-736d-8ee1-ff7350589fb6",
+          "batchId": "019280fd-7d7b-76af-80db-8a76f30ce12b",
+          "referenceYear": 1,
+          "taxpayerAfmMasked": "sample",
+          "propertyId": "sample",
+          "declaredPolicyNumber": "sample",
+          "status": "IMPORTED",
+          "proposal": "NONE",
+          "proposalReason": "sample",
+          "matchedPolicyNumber": "sample",
+          "coverDays": 1,
+          "requiredCoverDays": 1,
+          "decision": "CONFIRM",
+          "decisionReason": "sample",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z",
+          "transmittedBy": "sample",
+          "transmittedAt": "2026-10-07T09:00:00Z",
+          "transmissionChannel": "sample",
+          "acknowledgementReference": "sample",
+          "rulesLegalStatus": "Settled",
+          "dueDate": "2026-10-07",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ],
+      "duplicateCount": 1
+    },
+    "EnfiaConfirmationItem": {
+      "taxpayerAfm": "sample",
+      "propertyId": "sample",
+      "declaredPolicyNumber": "sample"
     },
     "EnfiaConfirmationProposeRequest": {
-      "file": "unspecified",
+      "batchId": "0192b77e-6f7c-751b-8b7b-62699c6b3173",
       "ids": [
         "0192e713-703e-74d3-8a8d-f29cd204813c"
-      ],
-      "decisions": "unspecified"
+      ]
     },
     "EnfiaConfirmationProposeResponse": {
-      "confirmations": "unspecified"
+      "confirmations": [
+        {
+          "confirmationId": "019282ef-b1d7-73df-8922-652517612a24",
+          "batchId": "0192d6c4-3d60-7faa-8f71-12cdebe761f9",
+          "referenceYear": 1,
+          "taxpayerAfmMasked": "sample",
+          "propertyId": "sample",
+          "declaredPolicyNumber": "sample",
+          "status": "IMPORTED",
+          "proposal": "NONE",
+          "proposalReason": "sample",
+          "matchedPolicyNumber": "sample",
+          "coverDays": 1,
+          "requiredCoverDays": 1,
+          "decision": "CONFIRM",
+          "decisionReason": "sample",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z",
+          "transmittedBy": "sample",
+          "transmittedAt": "2026-10-07T09:00:00Z",
+          "transmissionChannel": "sample",
+          "acknowledgementReference": "sample",
+          "rulesLegalStatus": "Settled",
+          "dueDate": "2026-10-07",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ]
+    },
+    "EnfiaConfirmationQueryPage": {
+      "items": [
+        {
+          "confirmationId": "0192a390-3797-7b70-82a1-c468c10cfc8d",
+          "batchId": "01925a6e-9aff-7726-823b-c24d4a839031",
+          "referenceYear": 1,
+          "taxpayerAfmMasked": "sample",
+          "propertyId": "sample",
+          "declaredPolicyNumber": "sample",
+          "status": "IMPORTED",
+          "proposal": "NONE",
+          "proposalReason": "sample",
+          "matchedPolicyNumber": "sample",
+          "coverDays": 1,
+          "requiredCoverDays": 1,
+          "decision": "CONFIRM",
+          "decisionReason": "sample",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z",
+          "transmittedBy": "sample",
+          "transmittedAt": "2026-10-07T09:00:00Z",
+          "transmissionChannel": "sample",
+          "acknowledgementReference": "sample",
+          "rulesLegalStatus": "Settled",
+          "dueDate": "2026-10-07",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "EnfiaConfirmationTransmitRequest": {
-      "file": "unspecified",
       "ids": [
         "01920be2-91df-74b6-810d-2949e461fc87"
       ],
-      "decisions": "unspecified"
+      "channel": "sample",
+      "acknowledgementReference": "sample"
     },
     "EnfiaConfirmationTransmitResponse": {
-      "confirmations": "unspecified"
+      "confirmations": [
+        {
+          "confirmationId": "01927bab-734d-7ee9-8fac-60e9cb840e96",
+          "batchId": "0192c502-62de-7ab0-8c9c-417fb1c90807",
+          "referenceYear": 1,
+          "taxpayerAfmMasked": "sample",
+          "propertyId": "sample",
+          "declaredPolicyNumber": "sample",
+          "status": "IMPORTED",
+          "proposal": "NONE",
+          "proposalReason": "sample",
+          "matchedPolicyNumber": "sample",
+          "coverDays": 1,
+          "requiredCoverDays": 1,
+          "decision": "CONFIRM",
+          "decisionReason": "sample",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z",
+          "transmittedBy": "sample",
+          "transmittedAt": "2026-10-07T09:00:00Z",
+          "transmissionChannel": "sample",
+          "acknowledgementReference": "sample",
+          "rulesLegalStatus": "Settled",
+          "dueDate": "2026-10-07",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ]
+    },
+    "EnfiaConfirmationView": {
+      "confirmationId": "01924ad9-b60e-71b8-82ce-993c107031ff",
+      "batchId": "01922923-d2bf-77cd-8184-d723f7e8d134",
+      "referenceYear": 1,
+      "taxpayerAfmMasked": "sample",
+      "propertyId": "sample",
+      "declaredPolicyNumber": "sample",
+      "status": "IMPORTED",
+      "proposal": "NONE",
+      "proposalReason": "sample",
+      "matchedPolicyNumber": "sample",
+      "coverDays": 1,
+      "requiredCoverDays": 1,
+      "decision": "CONFIRM",
+      "decisionReason": "sample",
+      "decidedBy": "sample",
+      "decidedAt": "2026-10-07T09:00:00Z",
+      "transmittedBy": "sample",
+      "transmittedAt": "2026-10-07T09:00:00Z",
+      "transmissionChannel": "sample",
+      "acknowledgementReference": "sample",
+      "rulesLegalStatus": "Settled",
+      "dueDate": "2026-10-07",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "recordVersion": 1
     },
     "EvidenceSubmitResponse": {
       "records": "unspecified",

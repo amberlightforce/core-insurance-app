@@ -74,6 +74,21 @@
         "cmp.Submission.query": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Submission.get": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Submission.archiveCompleteness": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        // Annual returns and ENFIA (BO-CMP-10): AnnualReturn.approve is maker-checker (CMP.ANNUAL_RETURN); EnfiaConfirmation.transmit needs someone other than the decider.
+        "cmp.AnnualReturn.generate": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.validate": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.approve": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.submit": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.recordReceipt": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.amend": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.query": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.get": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.AnnualReturn.lines": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.EnfiaConfirmation.import": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.EnfiaConfirmation.propose": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.EnfiaConfirmation.decide": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.EnfiaConfirmation.transmit": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.EnfiaConfirmation.query": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         // Motor bureau adapter (BO-CMP-08): the manual file layout is Unverified, refused in Production in code.
         "cmp.Bureau.status": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Bureau.retransmit": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
@@ -87,6 +102,14 @@
       // ILLUSTRATIVE TEST DATA (D-USR-19: the regulatory calendar and who may approve which filing are not approved): a compliance officer
       // or admin may approve these submission types. Ignored in Production (fail closed: DENY). Maker is not checker is enforced in code.
       "Grants": [
+        {
+          "Id": "cmp-officer-annual-return-illustrative", "Role": "Staff.ComplianceOfficer", "Type": "CMP.ANNUAL_RETURN", "Illustrative": true,
+          "Limits": [ { "Dimension": "returnType", "Comparison": "InSet", "Codes": [ "A1004" ] } ]
+        },
+        {
+          "Id": "cmp-admin-annual-return-illustrative", "Role": "Platform.Admin", "Type": "CMP.ANNUAL_RETURN", "Illustrative": true,
+          "Limits": [ { "Dimension": "returnType", "Comparison": "InSet", "Codes": [ "A1004" ] } ]
+        },
         {
           "Id": "cmp-officer-submission-illustrative", "Role": "Staff.ComplianceOfficer", "Type": "CMP.SUBMISSION", "Illustrative": true,
           "Limits": [ { "Dimension": "submissionType", "Comparison": "InSet", "Codes": [ "ANNUAL_RETURN", "SOLVENCY_QRT", "IPT_RETURN", "DORA_REPORT" ] } ]

@@ -108,5 +108,26 @@
     "claimsManager": "Claims manager",
     "admin": "Platform administration",
     "customerPortal": "Customer"
+  },
+  "palette": {
+    "kinds": {
+      "PARTY": "Customers",
+      "POLICY": "Policies",
+      "QUOTE": "Quotes",
+      "CLAIM": "Claims",
+      "DOCUMENT": "Documents",
+      "NOTE": "Notes",
+      "ACTIVITY": "Tasks"
+    },
+    "types": {
+      "Party": "Customer",
+      "Policy": "Policy",
+      "Job": "Quote",
+      "Claim": "Claim",
+      "Document": "Document",
+      "Activity": "Task",
+      "Object": "Record"
+    },
+    "unavailable": "Search in “{source}” is unavailable right now"
   }
 }

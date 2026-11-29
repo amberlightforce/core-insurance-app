@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-aria-components';
 import { useNavigate, useParams } from 'react-router';
+import { useRecordRecentItem } from '../../app-shell/paletteApi';
 
 import { isApiError } from '../../api/client';
 import { useIdempotencyKey } from '../../api/idempotency';
@@ -273,6 +274,7 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
   useEffect(() => {
     rememberRecent('claim', summary.claimId);
   }, [summary.claimId]);
+  useRecordRecentItem(`CLM/Claim/${summary.claimId}`, summary.claimNumber);
 
   const exposureColumns = useMemo<DataColumn<ExposureView>[]>(
     () => [
