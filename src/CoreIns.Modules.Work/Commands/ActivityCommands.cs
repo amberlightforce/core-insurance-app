@@ -5,6 +5,7 @@ using CoreIns.Modules.Work.Persistence;
 using CoreIns.Modules.Work.Queries;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Context;
+using CoreIns.Platform.Time;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Json;
@@ -232,7 +233,7 @@ internal sealed class CancelActivityAuditor : ICommandAuditor<CancelActivity, Ac
 /// <summary><c>wrk.Queue.getNext</c>: take the most urgent open activity of my queues.</summary>
 internal sealed record GetNextActivity(QueueGetNextRequest Request) : ICommand<QueueGetNextResponse>;
 
-internal sealed class GetNextActivityHandler(ActivityEngine engine, WorkCatalogue catalogue) : ICommandHandler<GetNextActivity, QueueGetNextResponse>
+internal sealed class GetNextActivityHandler(ActivityEngine engine, WorkCatalogue catalogue, IClock clock) : ICommandHandler<GetNextActivity, QueueGetNextResponse>
 {
     public async Task<Result<QueueGetNextResponse>> HandleAsync(GetNextActivity command, CancellationToken cancellationToken)
     {
@@ -248,7 +249,7 @@ internal sealed class GetNextActivityHandler(ActivityEngine engine, WorkCatalogu
 
         var claimed = await engine.ClaimNextAsync(queue, cancellationToken).ConfigureAwait(false);
         var actor = await catalogue.ActorAsync(cancellationToken).ConfigureAwait(false);
-        return claimed.Map(row => new QueueGetNextResponse { AssignedActivity = ActivityView.From(row, actor).ToElement() });
+        return claimed.Map(row => new QueueGetNextResponse { AssignedActivity = ActivityView.From(row, actor, clock.Now).ToElement() });
     }
 }
 

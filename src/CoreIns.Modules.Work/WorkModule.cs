@@ -155,6 +155,7 @@ public static class WorkModule
         // SLABreached: the sweep marks and publishes once per activity (worker role only).
         services.AddOptions<WorkOptions>().Bind(configuration.GetSection(WorkOptions.Section));
         services.AddSingleton<SlaSweepRunner>();
+        services.AddSingleton<SlaCalendars>();
         if (string.Equals(configuration["APP_ROLE"], "worker", StringComparison.OrdinalIgnoreCase))
         {
             services.AddHostedService<SlaSweeper>();
