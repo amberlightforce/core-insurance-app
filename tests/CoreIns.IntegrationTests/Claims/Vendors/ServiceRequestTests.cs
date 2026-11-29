@@ -149,7 +149,7 @@ public sealed class ServiceRequestTests(PostgresFixture database) : IClassFixtur
         var (refused, refusedBody) = await RequestAsync(claim, vendor.Id, "REPAIRER", 10_000.01m);
         refused.StatusCode.ShouldNotBe(HttpStatusCode.OK, refusedBody?.ToJsonString());
         refusedBody.Text("code").ShouldBe("CLM-ERR-AUTHORITY");
-        (await RequestAsync(claim, vendor.Id, "REPAIRER", -5m)).Response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
+        (await RequestAsync(claim, vendor.Id, "REPAIRER", -5m)).Response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         var (ok, okBody) = await RequestAsync(claim, vendor.Id, "REPAIRER", 10_000.01m, Manager);
         ok.StatusCode.ShouldBe(HttpStatusCode.OK, okBody?.ToJsonString());
         var id = okBody.Text("service.serviceId");
