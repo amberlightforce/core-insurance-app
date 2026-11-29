@@ -111,6 +111,9 @@ export function ProductCataloguePage() {
         description={t('subtitle')}
         actions={
           <>
+            <LinkButton variant="secondary" to="/products/releases">
+              {t('links.releases')}
+            </LinkButton>
             <LinkButton variant="secondary" to="/admin/packs">
               {t('links.packs')}
             </LinkButton>
