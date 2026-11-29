@@ -4,15 +4,15 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.IntermediaryCollection.reportFile result. PRD outputs: "per-line outcome"</summary>
+/// <summary>bil.IntermediaryCollection.reportFile result: the stored report with the outcome of every line, parse errors included.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record IntermediaryCollectionReportFileResponse
 {
-    /// <summary>PRD: "per-line outcome"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'collection'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("collection")]
+    public required global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionView Collection { get; init; }
+
+    /// <summary>Contract member 'perLineOutcome'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("perLineOutcome")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PerLineOutcome { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionLineOutcome> PerLineOutcome { get; init; }
 }

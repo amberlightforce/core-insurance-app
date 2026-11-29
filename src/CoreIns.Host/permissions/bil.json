@@ -91,6 +91,9 @@
         "bil.Suspense.suggest": [ "Staff.Billing", "Staff.BillingManager", "Platform.Admin" ],
         "bil.Suspense.transfer": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Suspense.refundToSender": [ "Staff.Billing", "Staff.BillingManager" ],
+        // BO-BIL-15a: intermediary collection reports record money (billing staff; the partner channel arrives with CHN).
+        "bil.IntermediaryCollection.report": [ "Staff.Billing", "Staff.BillingManager" ],
+        "bil.IntermediaryCollection.reportFile": [ "Staff.Billing", "Staff.BillingManager" ],
         // BO-BIL-11: the statement import records money (billing staff); the invariant report is read-only (billing, finance).
         "bil.Reconciliation.bank": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Reconciliation.invariants": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],

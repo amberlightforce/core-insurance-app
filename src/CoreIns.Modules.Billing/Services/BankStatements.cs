@@ -35,7 +35,7 @@ internal static class BankStatementParser
         return string.IsNullOrEmpty(value) ? null : value.Length <= max ? value : value[..max];
     }
 
-    private static bool TryDate(string? text, out BusinessDate date)
+    internal static bool TryDate(string? text, out BusinessDate date)
     {
         date = default;
         if (text is null || text.Length < 10 || !DateOnly.TryParseExact(text[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
@@ -47,7 +47,7 @@ internal static class BankStatementParser
         return true;
     }
 
-    private static bool TryAmount(string? text, out decimal amount) =>
+    internal static bool TryAmount(string? text, out decimal amount) =>
         decimal.TryParse(text?.Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out amount);
 
     // ---- camt.053 ----
@@ -338,7 +338,7 @@ internal static class BankStatementParser
     }
 
     /// <summary>Splits one CSV line on commas; a value may be quoted with doubled quotes inside. False when a quote is left open.</summary>
-    private static bool TrySplit(string line, out List<string> cells)
+    internal static bool TrySplit(string line, out List<string> cells)
     {
         cells = [];
         var current = new StringBuilder();

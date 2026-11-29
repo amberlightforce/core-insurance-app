@@ -4,31 +4,29 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.IntermediaryCollection.report request. PRD inputs: "producer code, items, receipt data"</summary>
+/// <summary>bil.IntermediaryCollection.report request (BO-BIL-15a, agency bill): an intermediary reports the premiums it collected from policyholders, one item per invoice. The producer code must carry the collect-premium authority. The report reference is the own number of the report; one report per producer code and reference.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record IntermediaryCollectionReportRequest
 {
-    /// <summary>PRD: "producer code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'producerCode'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("producerCode")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ProducerCode { get; init; }
+    public required string ProducerCode { get; init; }
 
-    /// <summary>PRD: "items"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The intermediary's own reference of this report; a second report with the same reference is refused (BIL-ERR-DUPLICATE).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reportRef")]
+    public required string ReportRef { get; init; }
+
+    /// <summary>Contract member 'reportDate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reportDate")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.BusinessDate? ReportDate { get; init; }
+
+    /// <summary>Contract member 'items'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("items")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Items { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionItem> Items { get; init; }
 
-    /// <summary>PRD: "receipt data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'receiptData'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("receiptData")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ReceiptData { get; init; }
+    public global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionReceiptData? ReceiptData { get; init; }
 }

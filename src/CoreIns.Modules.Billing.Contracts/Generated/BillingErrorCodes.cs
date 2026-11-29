@@ -22,7 +22,7 @@ public static class BillingErrorCodes
 
     /// <summary>BIL-ERR-AMOUNT-MISMATCH (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 10 operation(s): bil.Allocation.allocate, bil.Allocation.reallocate, bil.Disbursement.get, bil.Disbursement.list, bil.Disbursement.request, bil.Disbursement.stop, bil.Disbursement.void, bil.Payment.take, bil.WriteOff.post, bil.WriteOff.propose.</para>
+    /// <para>Declared by 12 operation(s): bil.Allocation.allocate, bil.Allocation.reallocate, bil.Disbursement.get, bil.Disbursement.list, bil.Disbursement.request, bil.Disbursement.stop, bil.Disbursement.void, bil.IntermediaryCollection.report, bil.IntermediaryCollection.reportFile, bil.Payment.take, bil.WriteOff.post, bil.WriteOff.propose.</para>
     /// </remarks>
     public const string AmountMismatch = "BIL-ERR-AMOUNT-MISMATCH";
 
@@ -70,7 +70,7 @@ public static class BillingErrorCodes
 
     /// <summary>BIL-ERR-DUPLICATE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 7 operation(s): bil.Disbursement.get, bil.Disbursement.list, bil.Disbursement.request, bil.Disbursement.stop, bil.Disbursement.void, bil.Receivable.register, bil.TaxLevy.requestLevyPayment.</para>
+    /// <para>Declared by 9 operation(s): bil.Disbursement.get, bil.Disbursement.list, bil.Disbursement.request, bil.Disbursement.stop, bil.Disbursement.void, bil.IntermediaryCollection.report, bil.IntermediaryCollection.reportFile, bil.Receivable.register, bil.TaxLevy.requestLevyPayment.</para>
     /// </remarks>
     public const string Duplicate = "BIL-ERR-DUPLICATE";
 
@@ -284,6 +284,12 @@ public static class BillingErrorCodes
     /// </remarks>
     public const string RefundState = "BIL-ERR-REFUND-STATE";
 
+    /// <summary>BIL-ERR-REPORT-INVALID (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): bil.IntermediaryCollection.report, bil.IntermediaryCollection.reportFile.</para>
+    /// </remarks>
+    public const string ReportInvalid = "BIL-ERR-REPORT-INVALID";
+
     /// <summary>BIL-ERR-SCREENING-UNAVAILABLE (HTTP 503).</summary>
     /// <remarks>
     /// <para>Declared by 2 operation(s): bil.Disbursement.request, bil.DisbursementBatch.approveRelease.</para>
@@ -354,7 +360,7 @@ public static class BillingErrorCodes
     public const string Prefix = "BIL-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AllocationRefunded, AlreadyReversed, AmountMismatch, ApprovalMismatch, ApprovalRequired, BalanceNotZero, Charset, CoolingOff, Currency, DayNotClosed, Duplicate, Entity, FiscalTreatmentOpen, HeldItems, IbanInvalid, IdempotencyMismatch, InvoiceState, LegalHold, LevyUnsettled, LinesMismatch, LiveActivity, MandateState, MethodNotAllowed, MethodUnavailable, NoCollectAuthority, NoCredit, NotAllocated, NotEligible, NotFound, NotPermitted, NotStoppable, NothingPayable, NoticeClockRunning, OpenObligation, OverAllocation, PayeeAccount, PayeeBlocked, PayeeUnverified, PayerMismatch, PayerRole, PeriodLocked, Plan, RedressRoute, RefundBelowMinimum, RefundOpen, RefundState, ScreeningUnavailable, Sod, Source, Stale, StatementConflict, StatementInvalid, SuspenseState, Validation, VopHold, VopUnavailable, WriteOffState];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AllocationRefunded, AlreadyReversed, AmountMismatch, ApprovalMismatch, ApprovalRequired, BalanceNotZero, Charset, CoolingOff, Currency, DayNotClosed, Duplicate, Entity, FiscalTreatmentOpen, HeldItems, IbanInvalid, IdempotencyMismatch, InvoiceState, LegalHold, LevyUnsettled, LinesMismatch, LiveActivity, MandateState, MethodNotAllowed, MethodUnavailable, NoCollectAuthority, NoCredit, NotAllocated, NotEligible, NotFound, NotPermitted, NotStoppable, NothingPayable, NoticeClockRunning, OpenObligation, OverAllocation, PayeeAccount, PayeeBlocked, PayeeUnverified, PayerMismatch, PayerRole, PeriodLocked, Plan, RedressRoute, RefundBelowMinimum, RefundOpen, RefundState, ReportInvalid, ScreeningUnavailable, Sod, Source, Stale, StatementConflict, StatementInvalid, SuspenseState, Validation, VopHold, VopUnavailable, WriteOffState];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -405,6 +411,7 @@ public static class BillingErrorCodes
         [RefundBelowMinimum] = 422,
         [RefundOpen] = 409,
         [RefundState] = 409,
+        [ReportInvalid] = 422,
         [ScreeningUnavailable] = 503,
         [Sod] = 403,
         [Source] = 422,

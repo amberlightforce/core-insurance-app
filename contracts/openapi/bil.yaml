@@ -3090,8 +3090,8 @@ paths:
       x-io-shared: 2
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Yes; classified command by the contract builder (PRD purpose records data)'
+      x-dry-run: false
+      x-dry-run-note: 'Records money (BO-BIL-15a): a report is applied or refused, never previewed'
       x-exposure:
       - ui
       - partner
@@ -3103,6 +3103,15 @@ paths:
       x-error-codes:
       - code: BIL-ERR-NO-COLLECT-AUTHORITY
         status: 403
+      - code: BIL-ERR-DUPLICATE
+        note: a report with this producer code and reference was reported before
+        status: 409
+      - code: BIL-ERR-AMOUNT-MISMATCH
+        note: the receipt-data total is not the sum of the lines
+        status: 422
+      - code: BIL-ERR-REPORT-INVALID
+        note: the file is not a CSV report with the expected header
+        status: 422
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3166,14 +3175,23 @@ paths:
       x-io-shared: 2
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Yes'
+      x-dry-run: false
+      x-dry-run-note: 'Records money (BO-BIL-15a): a report is applied or refused, never previewed'
       x-exposure:
       - ui
       x-permission: bil.IntermediaryCollection.reportFile
       x-error-codes:
       - code: BIL-ERR-NO-COLLECT-AUTHORITY
         status: 403
+      - code: BIL-ERR-DUPLICATE
+        note: a report with this producer code and reference was reported before
+        status: 409
+      - code: BIL-ERR-AMOUNT-MISMATCH
+        note: the receipt-data total is not the sum of the lines
+        status: 422
+      - code: BIL-ERR-REPORT-INVALID
+        note: the file is not a CSV report with the expected header
+        status: 422
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -8775,48 +8793,185 @@ components:
       - refund
     IntermediaryCollectionReportRequest:
       type: object
-      description: 'bil.IntermediaryCollection.report request. PRD inputs: "producer code, items, receipt data"'
+      description: 'bil.IntermediaryCollection.report request (BO-BIL-15a, agency bill): an intermediary reports the premiums it collected from policyholders, one item per invoice. The producer code must carry the collect-premium authority. The report reference is the own number of the report; one report per producer code and reference.'
       properties:
         producerCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "producer code"'
+          type: string
+          maxLength: 128
+        reportRef:
+          type: string
+          maxLength: 80
+          description: The intermediary's own reference of this report; a second report with the same reference is refused (BIL-ERR-DUPLICATE).
+        reportDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
         items:
           type: array
+          maxItems: 2000
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "items"'
+            $ref: '#/components/schemas/IntermediaryCollectionItem'
         receiptData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "receipt data"'
+          $ref: '#/components/schemas/IntermediaryCollectionReceiptData'
+      required:
+      - producerCode
+      - reportRef
+      - items
+    IntermediaryCollectionItem:
+      type: object
+      description: One premium the intermediary collected, matched to an invoice by its number.
+      properties:
+        invoiceNumber:
+          type: string
+          maxLength: 60
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        collectedOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        insuredReference:
+          type: string
+          maxLength: 140
+      required:
+      - invoiceNumber
+      - amount
+    IntermediaryCollectionReceiptData:
+      type: object
+      description: The remittance that goes with the report. When a total is given it must equal the sum of the lines (BIL-ERR-AMOUNT-MISMATCH).
+      properties:
+        totalAmount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        bankReference:
+          type: string
+          maxLength: 100
+        valueDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
     IntermediaryCollectionReportResponse:
       type: object
-      description: 'bil.IntermediaryCollection.report result. PRD outputs: "per-line outcome"'
+      description: 'bil.IntermediaryCollection.report result: the stored report with the outcome of every line.'
       properties:
+        collection:
+          $ref: '#/components/schemas/IntermediaryCollectionView'
         perLineOutcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "per-line outcome"'
-    IntermediaryCollectionReportFileRequest:
-      type: object
-      description: 'bil.IntermediaryCollection.reportFile request. PRD inputs: "producer code, items, receipt data"'
-      properties:
-        producerCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "producer code"'
-        items:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "items"'
+            $ref: '#/components/schemas/IntermediaryCollectionLineOutcome'
+      required:
+      - collection
+      - perLineOutcome
+    IntermediaryCollectionReportFileRequest:
+      type: object
+      description: 'bil.IntermediaryCollection.reportFile request (BO-BIL-15a): the report as a CSV file with the header "invoiceNumber,amount,currency,collectedOn,insuredReference" (collectedOn and insuredReference may be empty). A bad line is rejected on its own; the good lines are applied. At most 2000 lines.'
+      properties:
+        producerCode:
+          type: string
+          maxLength: 128
+        reportRef:
+          type: string
+          maxLength: 80
+        reportDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        content:
+          type: string
+          maxLength: 1000000
+          description: The CSV text.
         receiptData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "receipt data"'
+          $ref: '#/components/schemas/IntermediaryCollectionReceiptData'
+      required:
+      - producerCode
+      - reportRef
+      - content
     IntermediaryCollectionReportFileResponse:
       type: object
-      description: 'bil.IntermediaryCollection.reportFile result. PRD outputs: "per-line outcome"'
+      description: 'bil.IntermediaryCollection.reportFile result: the stored report with the outcome of every line, parse errors included.'
       properties:
+        collection:
+          $ref: '#/components/schemas/IntermediaryCollectionView'
         perLineOutcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "per-line outcome"'
+          type: array
+          items:
+            $ref: '#/components/schemas/IntermediaryCollectionLineOutcome'
+      required:
+      - collection
+      - perLineOutcome
+    IntermediaryCollectionView:
+      type: object
+      description: A stored intermediary collection report (BO-BIL-15a).
+      properties:
+        collectionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        producerCode:
+          type: string
+        reportRef:
+          type: string
+        source:
+          type: string
+          enum:
+          - REPORT
+          - FILE
+        status:
+          type: string
+          enum:
+          - APPLIED
+          - PARTIAL
+          description: APPLIED when every line was allocated to its invoice; PARTIAL when a line waits in suspense or was rejected.
+        reportDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        currency:
+          type: string
+        lineCount:
+          type: integer
+        appliedCount:
+          type: integer
+        suspenseCount:
+          type: integer
+        rejectedCount:
+          type: integer
+        appliedAmount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        suspenseAmount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        bankReference:
+          type: string
+        reportedBy:
+          type: string
+        reportedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - collectionId
+      - producerCode
+      - reportRef
+      - source
+      - status
+      - currency
+      - lineCount
+      - appliedCount
+      - suspenseCount
+      - rejectedCount
+    IntermediaryCollectionLineOutcome:
+      type: object
+      properties:
+        lineNo:
+          type: integer
+        invoiceNumber:
+          type: string
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        status:
+          type: string
+          enum:
+          - APPLIED
+          - SUSPENSE
+          - REJECTED
+          description: APPLIED to the invoice; SUSPENSE when the invoice is unknown or the amount is not the open amount; REJECTED when the line is invalid or the payment could not be recorded.
+        receiptId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        suspenseItemId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        errorCode:
+          type: string
+        message:
+          type: string
+      required:
+      - lineNo
+      - status
     AccountCurrentGetResponse:
       type: object
       description: 'bil.AccountCurrent.get result. PRD outputs: "statement, items"'

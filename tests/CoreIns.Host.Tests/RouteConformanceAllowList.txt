@@ -105,8 +105,6 @@ CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/reverse
-CONTRACT_NOT_SERVED POST /api/bil/v1/intermediary-collections/report
-CONTRACT_NOT_SERVED POST /api/bil/v1/intermediary-collections/report-file
 CONTRACT_NOT_SERVED POST /api/bil/v1/invoices/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/invoices/send-copy
 CONTRACT_NOT_SERVED POST /api/chn/v1/agent-logs/export

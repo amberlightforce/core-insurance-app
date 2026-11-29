@@ -435,8 +435,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `bil.Dsar.restrict` | POST `/api/bil/v1/dsar/restrict` | C | yes | internal | CMP | W5 | full | REQ-BIL-335, REQ-BIL-336 |
 | `bil.Import.convertCurrency` | POST `/api/bil/v1/import/convert-currency` | C | yes | internal | MIG | unscheduled | full | REQ-BIL-352 |
 | `bil.Import.reverse` | POST `/api/bil/v1/import/reverse` | C | yes | internal | MIG | unscheduled | full | REQ-BIL-365 |
-| `bil.IntermediaryCollection.report` | POST `/api/bil/v1/intermediary-collections/report` | C | yes | ui, partner | CHN | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
-| `bil.IntermediaryCollection.reportFile` | POST `/api/bil/v1/intermediary-collections/report-file` | C | yes | ui |  | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
+| `bil.IntermediaryCollection.report` | POST `/api/bil/v1/intermediary-collections/report` | C |  | ui, partner | CHN | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
+| `bil.IntermediaryCollection.reportFile` | POST `/api/bil/v1/intermediary-collections/report-file` | C |  | ui |  | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
 | `bil.Invoice.dispute` | POST `/api/bil/v1/invoices/dispute` | C |  | ui |  | W5 | full | REQ-BIL-085..REQ-BIL-102 |
 | `bil.Invoice.get` | GET `/api/bil/v1/invoices/{id}` | Q |  | ui | DOC | W5 | full | REQ-BIL-085..REQ-BIL-102 |
 | `bil.Invoice.list` | GET `/api/bil/v1/invoices` | Q |  | ui | DOC | W5 | full | REQ-BIL-085..REQ-BIL-102 |
