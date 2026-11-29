@@ -263,7 +263,7 @@ export function FnolPage() {
 
   /** The loss instant may not be in the future (checked on action, not while rendering). */
   const lossInFuture = (): boolean => {
-    if (!lossInstant || new Date(lossInstant).getTime() <= Date.now()) return false;
+    if (!lossInstant || new Date(lossInstant).getTime() <= new Date().getTime()) return false;
     setServerErrors({ 'fnol-lossTime': t('fnol.errors.lossFuture') });
     return true;
   };
@@ -320,7 +320,9 @@ export function FnolPage() {
   const draftRequest = created ? null : buildRequest(false);
   const draftKey = draftRequest ? JSON.stringify(draftRequest) : null;
   const draftLatest = useRef(draftRequest);
-  draftLatest.current = draftRequest;
+  useEffect(() => {
+    draftLatest.current = draftRequest;
+  });
   useEffect(() => {
     if (!draftKey) return;
     const timer = setTimeout(() => {
