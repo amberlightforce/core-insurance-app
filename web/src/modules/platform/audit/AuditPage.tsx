@@ -79,7 +79,7 @@ function Results({
         {(page) =>
           page.items.length === 0 ? (
             <EmptyState
-              kind="filtered"
+              kind="done"
               headingLevel={3}
               headline={t('audit.empty.title')}
               description={t('audit.empty.body')}
