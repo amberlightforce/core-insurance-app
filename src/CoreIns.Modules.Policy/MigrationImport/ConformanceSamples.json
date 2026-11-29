@@ -57,6 +57,45 @@
         "termStart": "{{now-330d}}",
         "charges": []
       }
+    },
+    {
+      "name": "invalid-legacy-term-outside-renewal-mode",
+      "objectType": "Policy",
+      "legacyId": "CONF-POL-3",
+      "valid": false,
+      "payload": {
+        "legacyNumber": "CONF-POL-3",
+        "mode": "OPENING",
+        "policyholderPartyId": "11111111-2222-4333-8444-555555555555",
+        "product": "MOTOR-GR",
+        "termStart": "{{now+30d}}",
+        "legacyTerm": {
+          "termStart": "{{now-335d}}",
+          "termEnd": "{{now+30d}}"
+        },
+        "risk": {
+          "vehicle": {
+            "plate": "ikx-1234",
+            "make": "Toyota",
+            "model": "Yaris",
+            "firstRegistrationYear": 2021,
+            "engineCapacityCc": 1400,
+            "use": "PRIVATE",
+            "value": {
+              "amount": "15000.00",
+              "currency": "EUR"
+            }
+          }
+        },
+        "charges": [
+          {
+            "coverageCode": "MTPL",
+            "chargeType": "PREM-MTPL",
+            "chargeCategory": "PREMIUM",
+            "amount": 312.35
+          }
+        ]
+      }
     }
   ]
 }
