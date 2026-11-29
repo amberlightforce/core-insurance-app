@@ -1735,6 +1735,72 @@
     }
   },
   {
+    "eventId": "0192e6b5-2830-7a9f-880e-ffe05f9f4a4c",
+    "eventType": "ServiceRequested",
+    "schemaVersion": "1.0",
+    "producer": "CLM",
+    "aggregateType": "Claim",
+    "aggregateId": "01924557-c893-7be2-8eca-678fb501df89",
+    "aggregateSequence": 1,
+    "occurredAt": "2026-10-07T09:00:00Z",
+    "recordedAt": "2026-10-07T09:00:01Z",
+    "legalEntity": "GR-TEST",
+    "jurisdiction": "GR",
+    "configurationHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "businessKeys": {
+      "claimId": "0192d10b-ece1-7703-8a39-cfb57828cd34",
+      "serviceId": "0192f5c0-f43a-7920-82d8-24a80bc885d6"
+    },
+    "correlationId": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "causationId": null,
+    "actor": {
+      "kind": "SERVICE",
+      "id": "contract-samples"
+    },
+    "aiInteractionId": null,
+    "origin": "LIVE",
+    "dataClassification": "P1",
+    "payload": {
+      "serviceId": "0192481c-89b3-7a71-8e3d-120f771e17ea",
+      "claimId": "0192750b-226a-7fd5-8a51-bdc44a6302ca",
+      "vendorPartyId": "0192f73e-565e-73d9-81d2-855623b20fd4",
+      "serviceType": "SAMPLE_CODE"
+    }
+  },
+  {
+    "eventId": "0192da61-931e-764b-8c4b-4718548e9585",
+    "eventType": "ServiceRequested",
+    "schemaVersion": "1.0",
+    "producer": "CLM",
+    "aggregateType": "Claim",
+    "aggregateId": "0192ff6d-ba51-7c0f-89cf-636646e66bd1",
+    "aggregateSequence": 1,
+    "occurredAt": "2026-10-07T09:00:00Z",
+    "recordedAt": "2026-10-07T09:00:01Z",
+    "legalEntity": "GR-TEST",
+    "jurisdiction": "GR",
+    "configurationHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "businessKeys": {
+      "claimId": "01925222-acc1-7124-86e1-3321127e7c44",
+      "serviceId": "01929cc3-5eab-7078-85ae-f321ef7ba96a"
+    },
+    "correlationId": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "causationId": null,
+    "actor": {
+      "kind": "SERVICE",
+      "id": "contract-samples"
+    },
+    "aiInteractionId": null,
+    "origin": "LIVE",
+    "dataClassification": "P1",
+    "payload": {
+      "serviceId": "0192ccd7-5dea-7ee1-8525-696e7a292708",
+      "claimId": "01922931-0ccf-7465-8c3c-f6c953e71b7e",
+      "vendorPartyId": "01924881-ec73-731b-837c-173aa76a29c0",
+      "serviceType": "SAMPLE_CODE"
+    }
+  },
+  {
     "eventId": "01921f37-836c-79fb-82a4-3798d7e3bccf",
     "eventType": "SiuCaseConcluded",
     "schemaVersion": "1.0",

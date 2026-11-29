@@ -4,23 +4,44 @@
 
 namespace CoreIns.Modules.Claims.Contracts.Api;
 
-/// <summary>clm.Service.update request. PRD inputs: "service data; invoice"</summary>
+/// <summary>clm.Service.update request: moves the request to ACCEPTED or COMPLETED and/or changes the estimate, schedule or vendor payee account (a BIL payee account of the vendor)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ServiceUpdateRequest
 {
-    /// <summary>PRD: "service data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("serviceData")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ServiceData { get; init; }
+    /// <summary>Contract member 'expectedRecordVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("expectedRecordVersion")]
+    public required int ExpectedRecordVersion { get; init; }
 
-    /// <summary>PRD: "invoice"</summary>
+    /// <summary>Contract member 'status'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public StatusValue? Status { get; init; }
+
+    /// <summary>Contract member 'estimate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("estimate")]
+    public global::CoreIns.SharedKernel.Money? Estimate { get; init; }
+
+    /// <summary>Contract member 'scheduledFor'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scheduledFor")]
+    public global::CoreIns.SharedKernel.BusinessDate? ScheduledFor { get; init; }
+
+    /// <summary>Contract member 'payeeAccountId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'payeeAccountId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("invoice")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Invoice { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("payeeAccountId")]
+    public global::System.Guid? PayeeAccountId { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>ACCEPTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ACCEPTED")]
+        Accepted,
+
+        /// <summary><c>COMPLETED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("COMPLETED")]
+        Completed,
+    }
 }

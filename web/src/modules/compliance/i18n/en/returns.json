@@ -1,0 +1,241 @@
+{
+  "returns": {
+    "overline": "Compliance · Annual returns",
+    "title": "Annual returns",
+    "lead": "Generate the annual return from policy data, resolve findings, approve with a second person, file and record the authority receipt.",
+    "enfiaLink": "ENFIA confirmations",
+    "back": "All annual returns",
+    "notFound": "This return does not exist in your legal entity.",
+    "detailTitle": "Return {type} · {period}",
+    "overdue": "Overdue",
+    "overdueTitle": "Overdue",
+    "overdueBody": "The due date has passed and the return has not been filed.",
+    "unverifiedTitle": "Rules not legally settled",
+    "unverifiedBody": "The file layout, validation rules and deadline are Unverified. In production, approval, filing and transmission are refused until they are settled.",
+    "blockingTitle": "Blocking findings",
+    "blockingBody": "{count, plural, one {# blocking finding} other {# blocking findings}} must be resolved before approval is requested.",
+    "generated": "Return generated",
+    "required": "This field is required.",
+    "yearInvalid": "Enter a four-digit reference year.",
+    "note": "Note",
+    "comment": "Comment",
+    "version": "Version",
+    "lifecycle": "Lifecycle",
+    "preparedBy": "Prepared by",
+    "requestedBy": "Approval requested by",
+    "approvedBy": "Approved by",
+    "rulesVersion": "Rules version",
+    "amends": "Amends",
+    "submission": "Linked submission",
+    "fourEyes": "You prepared or requested this return, so another person must approve it.",
+    "status": {
+      "DRAFT": "Draft",
+      "READY": "Ready",
+      "SUBMITTED": "Submitted",
+      "ACKNOWLEDGED": "Acknowledged",
+      "REJECTED": "Rejected",
+      "SUPERSEDED": "Superseded",
+      "IMPORTED": "Imported",
+      "PROPOSED": "Proposed",
+      "DECIDED": "Decided",
+      "TRANSMITTED": "Transmitted"
+    },
+    "approval": {
+      "NONE": "No approval",
+      "PENDING": "Approval pending",
+      "APPROVED": "Approved"
+    },
+    "legal": {
+      "Settled": "Settled",
+      "Unverified": "Unverified",
+      "PendingOpinion": "Pending opinion"
+    },
+    "columns": {
+      "number": "Number",
+      "type": "Type",
+      "period": "Period",
+      "status": "Status",
+      "records": "Records",
+      "blocking": "Blocking",
+      "legal": "Rules",
+      "due": "Due",
+      "overdue": "Overdue"
+    },
+    "filter": {
+      "status": "Status",
+      "all": "All statuses",
+      "period": "Reference year"
+    },
+    "list": {
+      "title": "Returns",
+      "empty": "No annual returns yet."
+    },
+    "generate": {
+      "title": "Generate a return",
+      "lead": "Builds the A1004 residential property insurance return for a reference year from the policy source. One active return per year; later changes are amendments.",
+      "period": "Reference year",
+      "periodHelp": "For example 2025",
+      "submit": "Generate return"
+    },
+    "file": {
+      "title": "Return file",
+      "name": "File name",
+      "hash": "SHA-256",
+      "records": "Records",
+      "empty": "No file has been built yet.",
+      "noDownload": "File download is not available yet; only the file metadata is shown."
+    },
+    "findings": {
+      "title": "Findings",
+      "empty": "No findings.",
+      "line": "Record {line}",
+      "severity": {
+        "BLOCKING": "Blocking",
+        "WARNING": "Warning"
+      }
+    },
+    "lines": {
+      "title": "Records",
+      "lead": "The first records of the return file. Tax numbers are masked.",
+      "show": "Show records",
+      "empty": "No records."
+    },
+    "filing": {
+      "title": "Filing and receipt",
+      "channel": "Channel",
+      "reference": "Filing reference",
+      "filedAt": "Filed at",
+      "filer": "Filer",
+      "empty": "Not filed yet."
+    },
+    "receipt": {
+      "outcome": "Authority answer",
+      "reference": "Receipt reference",
+      "at": "Received at",
+      "note": "Receipt note"
+    },
+    "history": {
+      "title": "History",
+      "transition": "{from} to {to}",
+      "comment": "Comment"
+    },
+    "actions": {
+      "cancelButton": "Cancel",
+      "validate": {
+        "button": "Validate again",
+        "title": "Validate return",
+        "lead": "Re-runs the validation rules over the stored records.",
+        "submit": "Validate",
+        "done": "Return validated"
+      },
+      "request": {
+        "button": "Request approval",
+        "title": "Request approval",
+        "lead": "Moves the return to Ready and asks a second person to approve it.",
+        "submit": "Request approval",
+        "done": "Approval requested"
+      },
+      "approve": {
+        "button": "Approve",
+        "title": "Approve return",
+        "lead": "Approves the return for filing. You must not be the person who prepared or requested it.",
+        "submit": "Approve",
+        "done": "Return approved"
+      },
+      "reject": {
+        "button": "Reject",
+        "title": "Reject return",
+        "lead": "Returns the return to Draft. A comment is required.",
+        "submit": "Reject",
+        "done": "Return rejected"
+      },
+      "submit": {
+        "button": "Record filing",
+        "title": "Record filing",
+        "lead": "Records that the approved return file was filed with the authority.",
+        "submit": "Record filing",
+        "done": "Filing recorded"
+      },
+      "receipt": {
+        "button": "Record receipt",
+        "title": "Record authority receipt",
+        "lead": "Records the authority answer to the filed return.",
+        "submit": "Record receipt",
+        "done": "Receipt recorded"
+      },
+      "amend": {
+        "button": "Amend",
+        "title": "Amend return",
+        "lead": "Supersedes this return with a new draft built again from the policy source.",
+        "submit": "Create amendment",
+        "done": "Amendment created",
+        "reason": "Reason for the amendment"
+      }
+    },
+    "enfia": {
+      "title": "ENFIA confirmations",
+      "lead": "Match the authority requests to policies, decide each one, and transmit the decided ones. The person who transmits must not be the one who decided.",
+      "list": {
+        "title": "Confirmations",
+        "empty": "No ENFIA confirmations match."
+      },
+      "openHint": "Select an imported or proposed row to decide it.",
+      "year": "Reference year",
+      "batch": "Batch id",
+      "decision": "Decision",
+      "policy": "Policy number",
+      "policyHelp": "For an unmatched request: the policy you found. The cover rule is checked on it.",
+      "reason": "Reason (required to decline)",
+      "ack": "Acknowledgement reference",
+      "importLines": "Requests",
+      "importHelp": "One per line: tax number; property id; optional policy number.",
+      "importInvalid": "Enter at least one line with a tax number and a property id.",
+      "count": "{count, plural, =0 {The whole batch is proposed.} one {# confirmation selected.} other {# confirmations selected.}}",
+      "proposal": {
+        "NONE": "No proposal",
+        "CONFIRM": "Confirm",
+        "DECLINE": "Decline"
+      },
+      "columns": {
+        "afm": "Tax number",
+        "property": "Property",
+        "year": "Year",
+        "status": "Status",
+        "proposal": "Proposal",
+        "policy": "Policy",
+        "cover": "Cover days",
+        "decision": "Decision"
+      },
+      "actions": {
+        "import": {
+          "button": "Import requests",
+          "title": "Import authority requests",
+          "lead": "Stores the match requests of a reference year. Repeated requests are kept once.",
+          "submit": "Import",
+          "done": "Requests imported"
+        },
+        "propose": {
+          "button": "Propose matches",
+          "title": "Propose matches",
+          "lead": "Matches the requests to policies and proposes confirm or decline.",
+          "submit": "Propose",
+          "done": "Matches proposed"
+        },
+        "decide": {
+          "button": "Decide",
+          "title": "Decide confirmation",
+          "lead": "Confirm or decline this request.",
+          "submit": "Save decision",
+          "done": "Decision saved"
+        },
+        "transmit": {
+          "button": "Transmit decided",
+          "title": "Transmit decisions",
+          "lead": "Records the transmission of the decided confirmations. You must not be the person who decided them.",
+          "submit": "Record transmission",
+          "done": "Transmission recorded"
+        }
+      }
+    }
+  }
+}
