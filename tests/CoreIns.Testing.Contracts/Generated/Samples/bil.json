@@ -333,7 +333,45 @@
       "reversalReportPerObject": "unspecified"
     },
     "bil.IntermediaryCollection.report": {
-      "perLineOutcome": "unspecified"
+      "collection": {
+        "collectionId": "01920962-f958-7a0a-8487-f7ee668ebfb6",
+        "producerCode": "sample",
+        "reportRef": "sample",
+        "source": "REPORT",
+        "status": "APPLIED",
+        "reportDate": "2026-10-07",
+        "currency": "sample",
+        "lineCount": 1,
+        "appliedCount": 1,
+        "suspenseCount": 1,
+        "rejectedCount": 1,
+        "appliedAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "suspenseAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "bankReference": "sample",
+        "reportedBy": "sample",
+        "reportedAt": "2026-10-07T09:00:00Z"
+      },
+      "perLineOutcome": [
+        {
+          "lineNo": 1,
+          "invoiceNumber": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "APPLIED",
+          "receiptId": "019286d1-5664-78d4-8efb-c8e1129c50fa",
+          "suspenseItemId": "01923651-2ba1-7090-8e1c-d9b0d3bce083",
+          "errorCode": "sample",
+          "message": "sample"
+        }
+      ]
     },
     "bil.Invoice.get": {
       "invoice": {
@@ -2446,25 +2484,179 @@
     "ImportReverseResponse": {
       "reversalReportPerObject": "unspecified"
     },
+    "IntermediaryCollectionItem": {
+      "invoiceNumber": "sample",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "collectedOn": "2026-10-07",
+      "insuredReference": "sample"
+    },
+    "IntermediaryCollectionLineOutcome": {
+      "lineNo": 1,
+      "invoiceNumber": "sample",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "status": "APPLIED",
+      "receiptId": "0192f341-7fcb-7941-89b3-c559c60f3aad",
+      "suspenseItemId": "0192d931-cc03-7eec-8fee-934048e1cabf",
+      "errorCode": "sample",
+      "message": "sample"
+    },
+    "IntermediaryCollectionReceiptData": {
+      "totalAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "bankReference": "sample",
+      "valueDate": "2026-10-07"
+    },
     "IntermediaryCollectionReportFileRequest": {
-      "producerCode": "unspecified",
-      "items": [
-        "unspecified"
-      ],
-      "receiptData": "unspecified"
+      "producerCode": "sample",
+      "reportRef": "sample",
+      "reportDate": "2026-10-07",
+      "content": "sample",
+      "receiptData": {
+        "totalAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "bankReference": "sample",
+        "valueDate": "2026-10-07"
+      }
     },
     "IntermediaryCollectionReportFileResponse": {
-      "perLineOutcome": "unspecified"
+      "collection": {
+        "collectionId": "0192e4ce-78d6-7c8e-8802-832b6c09fe67",
+        "producerCode": "sample",
+        "reportRef": "sample",
+        "source": "REPORT",
+        "status": "APPLIED",
+        "reportDate": "2026-10-07",
+        "currency": "sample",
+        "lineCount": 1,
+        "appliedCount": 1,
+        "suspenseCount": 1,
+        "rejectedCount": 1,
+        "appliedAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "suspenseAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "bankReference": "sample",
+        "reportedBy": "sample",
+        "reportedAt": "2026-10-07T09:00:00Z"
+      },
+      "perLineOutcome": [
+        {
+          "lineNo": 1,
+          "invoiceNumber": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "APPLIED",
+          "receiptId": "01929c3c-173e-729f-8830-8230bd216545",
+          "suspenseItemId": "0192c4a4-317d-73c0-8f69-e93ed8fc84f0",
+          "errorCode": "sample",
+          "message": "sample"
+        }
+      ]
     },
     "IntermediaryCollectionReportRequest": {
-      "producerCode": "unspecified",
+      "producerCode": "sample",
+      "reportRef": "sample",
+      "reportDate": "2026-10-07",
       "items": [
-        "unspecified"
+        {
+          "invoiceNumber": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "collectedOn": "2026-10-07",
+          "insuredReference": "sample"
+        }
       ],
-      "receiptData": "unspecified"
+      "receiptData": {
+        "totalAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "bankReference": "sample",
+        "valueDate": "2026-10-07"
+      }
     },
     "IntermediaryCollectionReportResponse": {
-      "perLineOutcome": "unspecified"
+      "collection": {
+        "collectionId": "0192781f-ff72-7287-8363-d3381a6f1f01",
+        "producerCode": "sample",
+        "reportRef": "sample",
+        "source": "REPORT",
+        "status": "APPLIED",
+        "reportDate": "2026-10-07",
+        "currency": "sample",
+        "lineCount": 1,
+        "appliedCount": 1,
+        "suspenseCount": 1,
+        "rejectedCount": 1,
+        "appliedAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "suspenseAmount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "bankReference": "sample",
+        "reportedBy": "sample",
+        "reportedAt": "2026-10-07T09:00:00Z"
+      },
+      "perLineOutcome": [
+        {
+          "lineNo": 1,
+          "invoiceNumber": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "APPLIED",
+          "receiptId": "0192bb4d-0fa7-7376-84bc-57fc2ddf2f8a",
+          "suspenseItemId": "01922dfa-c48b-71ea-8ebe-789d3a6a1596",
+          "errorCode": "sample",
+          "message": "sample"
+        }
+      ]
+    },
+    "IntermediaryCollectionView": {
+      "collectionId": "01924a71-1d1c-79af-8c12-abfd27329b68",
+      "producerCode": "sample",
+      "reportRef": "sample",
+      "source": "REPORT",
+      "status": "APPLIED",
+      "reportDate": "2026-10-07",
+      "currency": "sample",
+      "lineCount": 1,
+      "appliedCount": 1,
+      "suspenseCount": 1,
+      "rejectedCount": 1,
+      "appliedAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "suspenseAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "bankReference": "sample",
+      "reportedBy": "sample",
+      "reportedAt": "2026-10-07T09:00:00Z"
     },
     "InvariantResult": {
       "invariantId": "sample",

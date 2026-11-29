@@ -27,6 +27,7 @@ tags:
 - name: Change
 - name: Withdrawal
 - name: Notification
+- name: PortalClaim
 - name: NotificationSubscription
 - name: Message
 - name: ApiProduct
@@ -1856,6 +1857,247 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PortalCancellationSubmitResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/chn/v1/portal/claims:
+    get:
+      operationId: chn.PortalClaim.list
+      summary: Own claims
+      description: |-
+        The claims of the customer's own policies with the customer-visible tracking fields only (no reserves, payments, handler or large-loss flag). state=open (default), closed or all.
+      tags:
+      - PortalClaim
+      x-requirement:
+      - REQ-CHN-305
+      - REQ-CLM-001
+      x-wave: W7
+      x-work-packages:
+      - W7-CHN-01
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: chn.PortalClaim.list
+      x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - BO-CHN-07
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalClaimListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/chn/v1/portal/claims/report:
+    post:
+      operationId: chn.PortalClaim.report
+      summary: Report a claim
+      description: |-
+        First notice of loss on one of the customer's own policies (matrix claim.notify), registered in CLM through clm.Fnol.submit on the WEB_DIRECT channel. DENY refuses; a policy the customer does not own never reaches CLM.
+      tags:
+      - PortalClaim
+      x-requirement:
+      - REQ-CHN-305
+      - REQ-CLM-001
+      x-wave: W7
+      x-work-packages:
+      - W7-CHN-01
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: chn.PortalClaim.report
+      x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
+      - code: CHN-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      x-source:
+      - BO-CHN-07
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalClaimReportRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalClaimReportResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/chn/v1/portal/claims/{no}:
+    get:
+      operationId: chn.PortalClaim.getTracking
+      summary: Claim tracking
+      description: |-
+        The customer-visible status of one claim of the customer's own policies: status, a coarse milestone (RECEIVED, IN_PROGRESS, SETTLED, CLOSED) and dates. Another customer's claim is a 404.
+      tags:
+      - PortalClaim
+      x-requirement:
+      - REQ-CHN-305
+      - REQ-CLM-001
+      x-wave: W7
+      x-work-packages:
+      - W7-CHN-01
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: chn.PortalClaim.getTracking
+      x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - BO-CHN-07
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: 'no'
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Claim number
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalClaim'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/chn/v1/portal/claims/{no}/payee-proposal:
+    post:
+      operationId: chn.PortalClaim.proposePayee
+      summary: Propose a claim payee
+      description: |-
+        The claimant says who should be paid (themselves, a repairer or someone else). Carries no bank data: staff collect the account through CLM (clm.PayeeAccount.capture) and a ticket is raised here.
+      tags:
+      - PortalClaim
+      x-requirement:
+      - REQ-CHN-305
+      - REQ-CLM-001
+      x-wave: W7
+      x-work-packages:
+      - W7-CHN-01
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: chn.PortalClaim.proposePayee
+      x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
+      - code: CHN-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      x-source:
+      - BO-CHN-07
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: 'no'
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Claim number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalClaimPayeeProposalRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortalClaimPayeeProposalResponse'
         '400':
           $ref: common.yaml#/components/responses/BadRequest
         '401':
@@ -6584,7 +6826,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PartnerClaimReportRequest'
       responses:
-        '201':
+        '200':
           description: Success
           content:
             application/json:
@@ -8237,6 +8479,117 @@ components:
       - policyId
       - outcome
       - ticketId
+    PortalClaim:
+      type: object
+      description: Customer-visible tracking of one claim; deliberately without reserves, payments, handler, large-loss flag or CAT code.
+      properties:
+        claimNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        policyNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        status:
+          type: string
+          description: OPEN or CLOSED
+        milestone:
+          type: string
+        lossDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        noticeOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        reportedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - claimNumber
+      - status
+    PortalClaimListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/PortalClaim'
+      description: Page of chn.PortalClaim.list results (cursor is an offset)
+    PortalClaimReportRequest:
+      type: object
+      properties:
+        policyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        lossAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        lossCause:
+          $ref: ../events/common.schema.json#/$defs/Code
+        lossLocation:
+          type: string
+          maxLength: 500
+        description:
+          type: string
+          maxLength: 4000
+        attachmentRefs:
+          type: array
+          maxItems: 20
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        consentAcknowledged:
+          type: boolean
+          description: The customer confirmed the details are accurate and agrees to be contacted about the claim; must be true
+      required:
+      - policyId
+      - lossAt
+      - lossCause
+      - lossLocation
+      - description
+      - consentAcknowledged
+    PortalClaimReportResponse:
+      type: object
+      properties:
+        claimNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        policyNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        status:
+          type: string
+        requiredDocuments:
+          type: array
+          items:
+            type: string
+      required:
+      - claimNumber
+      - status
+    PortalClaimPayeeProposalRequest:
+      type: object
+      description: Who should be paid. No IBAN or account data is accepted here.
+      properties:
+        relationship:
+          type: string
+          enum:
+          - CLAIMANT
+          - REPAIRER
+          - OTHER
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - relationship
+    PortalClaimPayeeProposalResponse:
+      type: object
+      properties:
+        proposalId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        claimNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        status:
+          type: string
+          enum:
+          - PROPOSED
+        ticketId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - proposalId
+      - claimNumber
+      - status
+      - ticketId
     PortalContactAddress:
       type: object
       properties:
@@ -9741,14 +10094,73 @@ components:
       type: object
       x-status: minimal
       description: 'Partner payload (ACORD NGDS object: Claim, Incident), mapped by CHN to clm.Fnol.submit'
+      properties:
+        policyNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        lossAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        lossCause:
+          $ref: ../events/common.schema.json#/$defs/Code
+        lossLocation:
+          type: string
+          maxLength: 500
+        description:
+          type: string
+          maxLength: 4000
+        attachmentRefs:
+          type: array
+          maxItems: 20
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        partnerReference:
+          type: string
+          maxLength: 64
+      required:
+      - policyNumber
+      - lossAt
+      - lossCause
+      - lossLocation
+      - description
     PartnerClaimReportResponse:
       type: object
       x-status: minimal
       description: Result of clm.Fnol.submit in partner (ACORD-aligned) shape
+      properties:
+        claimNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        policyNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        status:
+          type: string
+        requiredDocuments:
+          type: array
+          items:
+            type: string
+      required:
+      - claimNumber
+      - status
     PartnerClaimGetTrackingResponse:
       type: object
       x-status: minimal
-      description: Result of clm.ClaimTracking.get in partner (ACORD-aligned) shape
+      description: Result of clm.ClaimTracking.get in partner (ACORD-aligned) shape, with the same minimised fields as the customer portal
+      properties:
+        claimNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        policyNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        status:
+          type: string
+        milestone:
+          type: string
+        lossDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        noticeOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        reportedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - claimNumber
+      - status
     PartnerDocumentUploadRequest:
       type: object
       x-status: minimal

@@ -19,13 +19,13 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
 | [CMP](#cmp) | 98 | 66 | 32 | 71 | 27 | 20 | 0 | 3 |
-| [CHN](#chn) | 106 | 62 | 44 | 66 | 40 | 3 | 25 | 2 |
+| [CHN](#chn) | 110 | 62 | 48 | 68 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1249 | 1032 | 217 | 792 | 457 | 126 | 69 | 63 |
+| **Total** | 1253 | 1032 | 221 | 794 | 459 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -435,8 +435,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `bil.Dsar.restrict` | POST `/api/bil/v1/dsar/restrict` | C | yes | internal | CMP | W5 | full | REQ-BIL-335, REQ-BIL-336 |
 | `bil.Import.convertCurrency` | POST `/api/bil/v1/import/convert-currency` | C | yes | internal | MIG | unscheduled | full | REQ-BIL-352 |
 | `bil.Import.reverse` | POST `/api/bil/v1/import/reverse` | C | yes | internal | MIG | unscheduled | full | REQ-BIL-365 |
-| `bil.IntermediaryCollection.report` | POST `/api/bil/v1/intermediary-collections/report` | C | yes | ui, partner | CHN | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
-| `bil.IntermediaryCollection.reportFile` | POST `/api/bil/v1/intermediary-collections/report-file` | C | yes | ui |  | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
+| `bil.IntermediaryCollection.report` | POST `/api/bil/v1/intermediary-collections/report` | C |  | ui, partner | CHN | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
+| `bil.IntermediaryCollection.reportFile` | POST `/api/bil/v1/intermediary-collections/report-file` | C |  | ui |  | W6 | full | REQ-BIL-010, REQ-BIL-234..REQ-BIL-237 |
 | `bil.Invoice.dispute` | POST `/api/bil/v1/invoices/dispute` | C |  | ui |  | W5 | full | REQ-BIL-085..REQ-BIL-102 |
 | `bil.Invoice.get` | GET `/api/bil/v1/invoices/{id}` | Q |  | ui | DOC | W5 | full | REQ-BIL-085..REQ-BIL-102 |
 | `bil.Invoice.list` | GET `/api/bil/v1/invoices` | Q |  | ui | DOC | W5 | full | REQ-BIL-085..REQ-BIL-102 |
@@ -1074,6 +1074,10 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `chn.PortalBilling.refunds` | GET `/api/chn/v1/portal/billing/refunds` | Q |  | ui |  | W6 | minimal | REQ-CHN-305 |
 | `chn.PortalBilling.summary` | GET `/api/chn/v1/portal/billing/summary` | Q |  | ui |  | W6 | minimal | REQ-CHN-305 |
 | `chn.PortalCancellation.submit` | POST `/api/chn/v1/portal/cancellations/request` | C |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
+| `chn.PortalClaim.getTracking` | GET `/api/chn/v1/portal/claims/{no}` | Q |  | ui |  | W7 | minimal | REQ-CHN-305, REQ-CLM-001 |
+| `chn.PortalClaim.list` | GET `/api/chn/v1/portal/claims` | Q |  | ui |  | W7 | minimal | REQ-CHN-305, REQ-CLM-001 |
+| `chn.PortalClaim.proposePayee` | POST `/api/chn/v1/portal/claims/{no}/payee-proposal` | C |  | ui |  | W7 | minimal | REQ-CHN-305, REQ-CLM-001 |
+| `chn.PortalClaim.report` | POST `/api/chn/v1/portal/claims/report` | C |  | ui |  | W7 | minimal | REQ-CHN-305, REQ-CLM-001 |
 | `chn.PortalContact.get` | GET `/api/chn/v1/portal/contact` | Q |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
 | `chn.PortalContact.update` | POST `/api/chn/v1/portal/contact/update` | C |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
 | `chn.PortalDocument.download` | GET `/api/chn/v1/portal/documents/{id}/download` | Q |  | ui |  | W6 | minimal | REQ-CHN-305 |
@@ -1588,7 +1592,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-BIL-010 | `bil.AccountCurrent.dispute`, `bil.AccountCurrent.get`, `bil.AccountCurrent.list`, `bil.IntermediaryCollection.report` (+1) | mapped by builder |
 | REQ-BIL-011 | `bil.Ledger.balance`, `bil.Ledger.query`, `bil.Reconciliation.fin` | mapped by builder |
 | REQ-BIL-012 | `bil.Import.*` |  |
-| REQ-CLM-001 | `chn.PartnerClaim.report`, `clm.Fnol.get`, `clm.Fnol.getDraft`, `clm.Fnol.saveDraft` (+2) |  |
+| REQ-CLM-001 | `chn.PartnerClaim.report`, `chn.PortalClaim.getTracking`, `chn.PortalClaim.list`, `chn.PortalClaim.proposePayee` (+6) |  |
 | REQ-CLM-002 | `clm.Coverage.decide`, `clm.Coverage.reverify` | mapped by builder |
 | REQ-CLM-003 | `clm.TransactionSet.approve`, `clm.TransactionSet.build`, `clm.TransactionSet.get`, `clm.TransactionSet.list` (+3) |  |
 | REQ-CLM-004 | `clm.Payment.list`, `clm.Payment.reissue`, `clm.Payment.stop`, `clm.Payment.void` (+5) | mapped by builder |

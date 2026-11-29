@@ -586,61 +586,221 @@
       "journals": "unspecified"
     },
     "GLExtractAcknowledgeRequest": {
-      "target": "unspecified",
-      "range": "unspecified",
-      "ackData": "unspecified"
+      "extractId": "01922f1b-a3cc-7255-8805-edde152e4f60",
+      "outcome": "ACCEPTED",
+      "reference": "sample",
+      "message": "sample"
     },
     "GLExtractAcknowledgeResponse": {
-      "extract": "unspecified",
-      "status": "unspecified"
+      "extract": {
+        "extractId": "01926404-d7c2-767d-8e15-00d317a7da7b",
+        "period": "sample",
+        "target": "SUMMARY_CSV",
+        "book": "sample",
+        "sequence": 1,
+        "kind": "INITIAL",
+        "status": "GENERATED",
+        "currency": "sample",
+        "lineCount": 1,
+        "totalDebit": "sample",
+        "totalCredit": "sample",
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "legalStatus": "NotExternal",
+        "reason": "sample",
+        "generatedAt": "2026-10-07T09:00:00Z",
+        "generatedBy": "sample",
+        "ackReference": "sample",
+        "ackMessage": "sample",
+        "ackedAt": "2026-10-07T09:00:00Z",
+        "ackedBy": "sample",
+        "content": "sample"
+      },
+      "status": "GENERATED"
     },
     "GLExtractCorrectiveRequest": {
-      "target": "unspecified",
-      "range": "unspecified",
-      "ackData": "unspecified"
+      "period": "sample",
+      "target": "SUMMARY_CSV",
+      "book": "sample",
+      "reason": "sample"
     },
     "GLExtractCorrectiveResponse": {
-      "extract": "unspecified",
-      "status": "unspecified"
+      "extract": {
+        "extractId": "01923919-c128-75dc-8477-e9bc73d76511",
+        "period": "sample",
+        "target": "SUMMARY_CSV",
+        "book": "sample",
+        "sequence": 1,
+        "kind": "INITIAL",
+        "status": "GENERATED",
+        "currency": "sample",
+        "lineCount": 1,
+        "totalDebit": "sample",
+        "totalCredit": "sample",
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "legalStatus": "NotExternal",
+        "reason": "sample",
+        "generatedAt": "2026-10-07T09:00:00Z",
+        "generatedBy": "sample",
+        "ackReference": "sample",
+        "ackMessage": "sample",
+        "ackedAt": "2026-10-07T09:00:00Z",
+        "ackedBy": "sample",
+        "content": "sample"
+      },
+      "status": "GENERATED"
     },
     "GLExtractGenerateRequest": {
-      "target": "unspecified",
-      "range": "unspecified",
-      "ackData": "unspecified"
+      "period": "sample",
+      "target": "SUMMARY_CSV",
+      "book": "sample"
     },
     "GLExtractGenerateResponse": {
-      "extract": "unspecified",
-      "status": "unspecified"
-    },
-    "GLExtractListItem": {
-      "extract": "unspecified",
-      "status": "unspecified"
+      "extract": {
+        "extractId": "0192f144-5d3a-7ac2-847b-2544730d99c2",
+        "period": "sample",
+        "target": "SUMMARY_CSV",
+        "book": "sample",
+        "sequence": 1,
+        "kind": "INITIAL",
+        "status": "GENERATED",
+        "currency": "sample",
+        "lineCount": 1,
+        "totalDebit": "sample",
+        "totalCredit": "sample",
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "legalStatus": "NotExternal",
+        "reason": "sample",
+        "generatedAt": "2026-10-07T09:00:00Z",
+        "generatedBy": "sample",
+        "ackReference": "sample",
+        "ackMessage": "sample",
+        "ackedAt": "2026-10-07T09:00:00Z",
+        "ackedBy": "sample",
+        "content": "sample"
+      },
+      "status": "GENERATED"
     },
     "GLExtractListPage": {
       "items": [
         {
-          "extract": "unspecified",
-          "status": "unspecified"
+          "extractId": "01926659-c199-7db6-8dc5-1a816e56356b",
+          "period": "sample",
+          "target": "SUMMARY_CSV",
+          "book": "sample",
+          "sequence": 1,
+          "kind": "INITIAL",
+          "status": "GENERATED",
+          "currency": "sample",
+          "lineCount": 1,
+          "totalDebit": "sample",
+          "totalCredit": "sample",
+          "fileName": "sample",
+          "contentType": "sample",
+          "sha256": "sample",
+          "legalStatus": "NotExternal",
+          "reason": "sample",
+          "generatedAt": "2026-10-07T09:00:00Z",
+          "generatedBy": "sample",
+          "ackReference": "sample",
+          "ackMessage": "sample",
+          "ackedAt": "2026-10-07T09:00:00Z",
+          "ackedBy": "sample",
+          "content": "sample"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "GLExtractReplayRequest": {
-      "target": "unspecified",
-      "range": "unspecified",
-      "ackData": "unspecified"
+      "extractId": "01924b44-2933-7d94-8441-8260f98c44b7"
     },
     "GLExtractReplayResponse": {
-      "extract": "unspecified",
-      "status": "unspecified"
+      "extract": {
+        "extractId": "0192f021-f537-76ed-8682-f6a2e056c100",
+        "period": "sample",
+        "target": "SUMMARY_CSV",
+        "book": "sample",
+        "sequence": 1,
+        "kind": "INITIAL",
+        "status": "GENERATED",
+        "currency": "sample",
+        "lineCount": 1,
+        "totalDebit": "sample",
+        "totalCredit": "sample",
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "legalStatus": "NotExternal",
+        "reason": "sample",
+        "generatedAt": "2026-10-07T09:00:00Z",
+        "generatedBy": "sample",
+        "ackReference": "sample",
+        "ackMessage": "sample",
+        "ackedAt": "2026-10-07T09:00:00Z",
+        "ackedBy": "sample",
+        "content": "sample"
+      },
+      "status": "GENERATED"
+    },
+    "GLExtractView": {
+      "extractId": "01925544-26dd-7452-8a83-b2607a2f653d",
+      "period": "sample",
+      "target": "SUMMARY_CSV",
+      "book": "sample",
+      "sequence": 1,
+      "kind": "INITIAL",
+      "status": "GENERATED",
+      "currency": "sample",
+      "lineCount": 1,
+      "totalDebit": "sample",
+      "totalCredit": "sample",
+      "fileName": "sample",
+      "contentType": "sample",
+      "sha256": "sample",
+      "legalStatus": "NotExternal",
+      "reason": "sample",
+      "generatedAt": "2026-10-07T09:00:00Z",
+      "generatedBy": "sample",
+      "ackReference": "sample",
+      "ackMessage": "sample",
+      "ackedAt": "2026-10-07T09:00:00Z",
+      "ackedBy": "sample",
+      "content": "sample"
     },
     "GroupPackExportRequest": {
-      "entity": "unspecified",
-      "period": "unspecified"
+      "entity": "sample",
+      "period": "sample",
+      "currency": "sample",
+      "rate": "sample",
+      "book": "sample"
     },
     "GroupPackExportResponse": {
-      "files": "unspecified"
+      "period": "sample",
+      "functionalCurrency": "sample",
+      "presentationCurrency": "sample",
+      "rate": "sample",
+      "translationDifference": "sample",
+      "legalStatus": "Unverified",
+      "files": [
+        {
+          "name": "sample",
+          "contentType": "sample",
+          "sha256": "sample",
+          "content": "sample"
+        }
+      ]
+    },
+    "GroupPackFileView": {
+      "name": "sample",
+      "contentType": "sample",
+      "sha256": "sample",
+      "content": "sample"
     },
     "Ifrs17AssignmentView": {
       "assignmentId": "0192fdae-790e-708b-84a7-8ac2e5e2b2df",

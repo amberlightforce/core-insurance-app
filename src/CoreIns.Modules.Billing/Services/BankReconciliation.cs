@@ -248,7 +248,7 @@ internal sealed partial class BankReconciler(
     }
 
     /// <summary>The legal entity's holding account for unidentified bank credits in a currency; created on first use.</summary>
-    private async Task<BillingAccountRow> SuspenseAccountAsync(LegalEntityId legalEntity, string currency, CancellationToken cancellationToken)
+    internal async Task<BillingAccountRow> SuspenseAccountAsync(LegalEntityId legalEntity, string currency, CancellationToken cancellationToken)
     {
         var existing = await db.Accounts.SingleOrDefaultAsync(
             a => a.LegalEntityId == legalEntity && a.AccountType == SuspenseAccountType && a.Currency == currency && a.Status == "ACTIVE", cancellationToken).ConfigureAwait(false);

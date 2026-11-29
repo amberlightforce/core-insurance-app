@@ -52,7 +52,7 @@ internal sealed class FnolRequestValidator : AbstractValidator<FnolSubmitRequest
         RuleFor(r => r.Channel).Must(c => ReferenceCodes.Channels.Contains(c!)).When(r => !string.IsNullOrWhiteSpace(r.Channel))
             .WithErrorCode("CHANNEL").WithMessage("The channel is not in the shared channel code list (R-84).");
         RuleFor(r => r.Channel).Must(c => ReferenceCodes.SliceChannels.Contains(c!)).When(r => r.Channel is not null && ReferenceCodes.Channels.Contains(r.Channel))
-            .WithErrorCode("CHANNEL_NOT_SUPPORTED").WithMessage("Only the staff channels (STAFF, CONTACT_CENTRE) submit FNOL in this release.");
+            .WithErrorCode("CHANNEL_NOT_SUPPORTED").WithMessage("The channel does not submit FNOL in this release (STAFF, CONTACT_CENTRE, WEB_DIRECT, BROKER_PORTAL, AGENT_PORTAL, PARTNER_API do).");
         RuleFor(r => r.ReceiptMedium).Must(m => ReferenceCodes.ReceiptMedia.Contains(m!)).When(r => r.ReceiptMedium is not null)
             .WithErrorCode("RECEIPT_MEDIUM");
         RuleFor(r => r.LossCause).Matches(CodePattern).When(r => !string.IsNullOrWhiteSpace(r.LossCause)).WithErrorCode("CODE");

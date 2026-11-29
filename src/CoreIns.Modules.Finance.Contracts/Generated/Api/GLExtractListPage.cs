@@ -4,13 +4,13 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>Page of fin.GLExtract.list results (cursor pagination, contract §3.5.5)</summary>
+/// <summary>Page of fin.GLExtract.list results (cursor pagination, contract section 3.5.5); the content is left out.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record GLExtractListPage
 {
     /// <summary>Contract member 'items'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("items")]
-    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.GLExtractListItem> Items { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.GLExtractView> Items { get; init; }
 
     /// <summary>Cursor of the next page, or null on the last page.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("nextCursor")]

@@ -312,6 +312,7 @@ public static class ClaimsModule
         // In-process contracts other modules call (D-ARC-16).
         services.AddScoped<IClaimsFnolService, ClaimsFnolService>();
         services.AddScoped<IClaimsClaimService, ClaimsClaimService>();
+        services.AddScoped<IClaimsClaimTrackingService, ClaimsClaimTrackingService>();
         services.AddScoped<IClaimsFinancialsService, ClaimsFinancialsService>();
         services.AddScoped<IClaimsTransactionSetService, ClaimsTransactionSetService>();
 
