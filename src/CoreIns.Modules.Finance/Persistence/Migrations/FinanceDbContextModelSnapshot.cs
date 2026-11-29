@@ -789,6 +789,189 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.Ifrs17AssignmentRow", b =>
+                {
+                    b.Property<Guid>("AssignmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("assignment_id");
+
+                    b.Property<string>("CorrectionEvidence")
+                        .HasColumnType("text")
+                        .HasColumnName("correction_evidence");
+
+                    b.Property<string>("CorrectionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("correction_reason");
+
+                    b.Property<string>("DecisionTableVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("decision_table_version");
+
+                    b.Property<string>("EntryKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("entry_kind");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<Guid?>("ImportBatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("import_batch_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateOnly>("RecognitionDate")
+                        .HasColumnType("date")
+                        .HasColumnName("recognition_date");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<string>("RecordedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("RuleId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rule_id");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<string>("SubjectKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_kind");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("AssignmentId")
+                        .HasName("pk_ifrs17_assignment");
+
+                    b.HasIndex("GroupId")
+                        .HasDatabaseName("ix_ifrs17_assignment_group");
+
+                    b.HasIndex("ImportBatchId")
+                        .HasDatabaseName("ix_ifrs17_assignment_batch");
+
+                    b.HasIndex("LegalEntityId", "SubjectKind", "SubjectId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ifrs17_assignment_version");
+
+                    b.ToTable("ifrs17_assignment", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_ifrs17_assignment_entry", "entry_kind IN ('ASSIGNMENT','REVERSAL')");
+
+                            t.HasCheckConstraint("ck_ifrs17_assignment_subject", "subject_kind IN ('TERM','RI_CONTRACT')");
+
+                            t.HasCheckConstraint("ck_ifrs17_assignment_version", "version >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.Ifrs17GroupRow", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<string>("Cohort")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cohort");
+
+                    b.Property<DateOnly?>("CoverageEnd")
+                        .HasColumnType("date")
+                        .HasColumnName("coverage_end");
+
+                    b.Property<DateOnly?>("CoverageStart")
+                        .HasColumnType("date")
+                        .HasColumnName("coverage_start");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("GroupCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("group_code");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model");
+
+                    b.Property<bool>("PaaEligible")
+                        .HasColumnType("boolean")
+                        .HasColumnName("paa_eligible");
+
+                    b.Property<string>("Portfolio")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("portfolio");
+
+                    b.Property<string>("ProfitabilityGroup")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("profitability_group");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("GroupId")
+                        .HasName("pk_ifrs17_group");
+
+                    b.HasIndex("LegalEntityId", "GroupCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ifrs17_group_code");
+
+                    b.ToTable("ifrs17_group", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_ifrs17_group_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_ifrs17_group_kind", "kind IN ('ISSUED','REINSURANCE_HELD')");
+
+                            t.HasCheckConstraint("ck_ifrs17_group_model", "model IN ('PAA','GMM_REQUIRED')");
+
+                            t.HasCheckConstraint("ck_ifrs17_group_profitability", "profitability_group IN ('ONEROUS','NO_SIGNIFICANT_POSSIBILITY','REMAINING')");
+
+                            t.HasCheckConstraint("ck_ifrs17_group_state", "state IN ('OPEN','CLOSED_TO_NEW_CONTRACTS','RUN_OFF','DERECOGNISED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.JournalEntryRow", b =>
                 {
                     b.Property<Guid>("JournalId")
@@ -2384,6 +2567,16 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_earned_premium_run");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.Ifrs17AssignmentRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Finance.Persistence.Ifrs17GroupRow", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_ifrs17_assignment_group");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.JournalEntryRow", b =>

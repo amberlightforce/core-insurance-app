@@ -4,15 +4,41 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Ifrs17.movements result. PRD outputs: "tables"</summary>
+/// <summary>fin.Ifrs17.movements result: LRC movement tables per group, derived from the IFRS17 book journals (GL-2110, earning run split off).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record Ifrs17MovementsResponse
 {
-    /// <summary>PRD: "tables"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'period'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("period")]
+    public required string Period { get; init; }
+
+    /// <summary>Contract member 'book'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("book")]
+    public required string Book { get; init; }
+
+    /// <summary>Configured LRC premium basis (D-CON-12 default PREMIUMS_RECEIVED). The ledger posts LRC at written premium; the presentation mapping is not built.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("lrcPremiumBasis")]
+    public required string LrcPremiumBasis { get; init; }
+
+    /// <summary>Contract member 'legalStatus'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
+    public required LegalStatusValue LegalStatus { get; init; }
+
+    /// <summary>Contract member 'tables'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("tables")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Tables { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.Ifrs17MovementTable> Tables { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<LegalStatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum LegalStatusValue
+    {
+        /// <summary><c>Unverified</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Unverified")]
+        Unverified,
+
+        /// <summary><c>Settled</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Settled")]
+        Settled,
+    }
 }

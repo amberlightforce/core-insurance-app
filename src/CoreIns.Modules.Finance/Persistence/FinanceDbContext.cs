@@ -54,6 +54,10 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
 
     public DbSet<EarnedPremiumRow> EarnedPremiums => Set<EarnedPremiumRow>();
 
+    public DbSet<Ifrs17GroupRow> Ifrs17Groups => Set<Ifrs17GroupRow>();
+
+    public DbSet<Ifrs17AssignmentRow> Ifrs17Assignments => Set<Ifrs17AssignmentRow>();
+
     public DbSet<TaxReturnRow> TaxReturns => Set<TaxReturnRow>();
 
     public DbSet<TaxReturnAdjustmentRow> TaxReturnAdjustments => Set<TaxReturnAdjustmentRow>();
@@ -332,6 +336,7 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
         ManualJournalModel.Configure(modelBuilder);
         PostingRuleDraftModel.Configure(modelBuilder);
         EarningModel.Configure(modelBuilder);
+        Ifrs17Model.Configure(modelBuilder);
         ReconModel.Configure(modelBuilder);
         TaxReturnModel.Configure(modelBuilder);
         LevyReturnModel.Configure(modelBuilder);

@@ -4,11 +4,20 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Ifrs17Group.assignment result. PRD outputs: "group id and code, portfolio, cohort, profitability group, model, recognition date, version; or PENDING"</summary>
+/// <summary>fin.Ifrs17Group.assignment result: the current assignment of the term (as at validAt), or pending = true while FIN has not assigned it.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record Ifrs17GroupAssignmentResponse
 {
-    /// <summary>PRD: "group id and code"</summary>
+    /// <summary>Contract member 'pending'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("pending")]
+    public required bool Pending { get; init; }
+
+    /// <summary>Contract member 'termId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("termId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Identifiers.PolicyTermId? TermId { get; init; }
+
+    /// <summary>Contract member 'groupId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'groupId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
@@ -16,64 +25,43 @@ public sealed record Ifrs17GroupAssignmentResponse
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? GroupId { get; init; }
 
-    /// <summary>PRD: "group id and code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'groupCode'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("groupCode")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? GroupCode { get; init; }
+    public string? GroupCode { get; init; }
 
-    /// <summary>PRD: "portfolio"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'portfolio'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("portfolio")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Portfolio { get; init; }
+    public string? Portfolio { get; init; }
 
-    /// <summary>PRD: "cohort"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'cohort'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("cohort")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Cohort { get; init; }
+    public string? Cohort { get; init; }
 
-    /// <summary>PRD: "profitability group"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'profitabilityGroup'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("profitabilityGroup")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ProfitabilityGroup { get; init; }
+    public string? ProfitabilityGroup { get; init; }
 
-    /// <summary>PRD: "model"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'model'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("model")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Model { get; init; }
+    public string? Model { get; init; }
 
-    /// <summary>PRD: "recognition date"</summary>
+    /// <summary>Contract member 'recognitionDate'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("recognitionDate")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::CoreIns.SharedKernel.BusinessDate? RecognitionDate { get; init; }
 
-    /// <summary>PRD: "version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'version'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("version")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Version { get; init; }
+    public int? Version { get; init; }
 
-    /// <summary>PRD: "or PENDING"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("orPending")]
+    /// <summary>Contract member 'assignment'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("assignment")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? OrPending { get; init; }
+    public global::CoreIns.Modules.Finance.Contracts.Api.Ifrs17AssignmentView? Assignment { get; init; }
 }

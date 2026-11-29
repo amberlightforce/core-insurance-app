@@ -4,31 +4,25 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Ifrs17Group.riHeldAssignment result. PRD outputs: "group, links to issued groups; or PENDING"</summary>
+/// <summary>fin.Ifrs17Group.riHeldAssignment result (R-52): the reinsurance-held group of an RI contract, the issued groups it covers, or pending = true.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record Ifrs17GroupRiHeldAssignmentResponse
 {
-    /// <summary>PRD: "group"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'pending'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("pending")]
+    public required bool Pending { get; init; }
+
+    /// <summary>Contract member 'group'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("group")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Group { get; init; }
+    public global::CoreIns.Modules.Finance.Contracts.Api.Ifrs17GroupView? Group { get; init; }
 
-    /// <summary>PRD: "links to issued groups"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'assignment'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("assignment")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.Modules.Finance.Contracts.Api.Ifrs17AssignmentView? Assignment { get; init; }
+
+    /// <summary>Contract member 'linksIssuedGroups'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("linksIssuedGroups")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? LinksIssuedGroups { get; init; }
-
-    /// <summary>PRD: "or PENDING"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("orPending")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? OrPending { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.Ifrs17GroupLink> LinksIssuedGroups { get; init; }
 }
