@@ -106,12 +106,20 @@ export function ReinsuranceHomePage() {
         title={t('registry.title')}
         description={t('registry.lead')}
         actions={
-          hasRole(currentUser().roles, accountantRole) ||
-          hasRole(currentUser().roles, 'Platform.Admin') ? (
-            <LinkButton variant="primary" to="/reinsurance/contracts/new">
-              {t('registry.new')}
+          <>
+            <LinkButton variant="secondary" to="/reinsurance/cessions">
+              {t('cessions.title')}
             </LinkButton>
-          ) : undefined
+            <LinkButton variant="secondary" to="/reinsurance/cession-exceptions">
+              {t('cessions.exceptions.title')}
+            </LinkButton>
+            {hasRole(currentUser().roles, accountantRole) ||
+            hasRole(currentUser().roles, 'Platform.Admin') ? (
+              <LinkButton variant="primary" to="/reinsurance/contracts/new">
+                {t('registry.new')}
+              </LinkButton>
+            ) : null}
+          </>
         }
       />
       <Section title={t('registry.section')} count={items.length} meta={t('registry.meta')}>

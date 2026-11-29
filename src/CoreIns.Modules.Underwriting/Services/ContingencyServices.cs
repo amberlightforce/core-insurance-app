@@ -6,6 +6,7 @@ using CoreIns.Platform.Commands;
 using CoreIns.Platform.Configuration;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Errors;
+using CoreIns.Platform.Persistence;
 using CoreIns.Platform.Events;
 using CoreIns.Platform.Telemetry;
 using CoreIns.SharedKernel.Identifiers;
@@ -233,4 +234,65 @@ internal sealed partial class ContingencySweeper(ContingencySweepRunner runner, 
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The contingency sweep failed; it runs again at the next tick.")]
     private static partial void LogRunFailed(ILogger logger, Exception exception);
+}
+
+/// <summary>
+/// Publishes the built-in rule sets (UW-MOTOR-GR-Q, -B and the RENEWAL set -R) once at startup, so a running stack has them without waiting for
+/// the first evaluation (which still seeds lazily, and RENEWAL evaluation falls back to PRE_BIND when no RENEWAL set is active). Idempotent
+/// (<see cref="UnderwritingStore.EnsureSeededAsync"/> skips versions already stored), so existing databases only gain the missing rows.
+/// </summary>
+internal sealed partial class BuiltInRuleSetSeeder(IServiceScopeFactory scopes, IOptions<StampOptions> stamp, ILogger<BuiltInRuleSetSeeder> logger) : BackgroundService
+{
+    public const string ActorId = "uw-rule-set-seeder";
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        // The schema is migrated by the Host before or beside this service: retry a few times, then leave the lazy seeding in place.
+        for (var attempt = 1; attempt <= 5 && !stoppingToken.IsCancellationRequested; attempt++)
+        {
+            try
+            {
+                await SeedAsync(stoppingToken).ConfigureAwait(false);
+                return;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                LogFailed(logger, attempt, ex);
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5 * attempt), stoppingToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+            }
+        }
+    }
+
+    private async Task SeedAsync(CancellationToken cancellationToken)
+    {
+        var legalEntity = stamp.Value.LegalEntity is { Length: > 0 } code
+            ? LegalEntityCode.Parse(code)
+            : throw new InvalidOperationException("Stamp:LegalEntity is not configured.");
+        var scope = scopes.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            var context = scope.ServiceProvider.GetRequiredService<RequestContext>();
+            context.Actor = ActorRef.Service(ActorId);
+            context.LegalEntity = legalEntity;
+            context.Jurisdiction = Jurisdiction.Parse(stamp.Value.Country ?? throw new InvalidOperationException("Stamp:Country is not configured."));
+            context.Origin = EventOrigin.Live;
+            var session = scope.ServiceProvider.GetRequiredService<DbSession>();
+            var transaction = await session.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await using (transaction.ConfigureAwait(false))
+            {
+                await scope.ServiceProvider.GetRequiredService<UnderwritingStore>().EnsureSeededAsync(cancellationToken).ConfigureAwait(false);
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Seeding the built-in underwriting rule sets failed (attempt {Attempt}); the first evaluation seeds them instead.")]
+    private static partial void LogFailed(ILogger logger, int attempt, Exception exception);
 }
