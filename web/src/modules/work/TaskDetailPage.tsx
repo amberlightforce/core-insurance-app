@@ -15,6 +15,7 @@ import {
 } from '../../design-system';
 import { LinkButton } from '../staff/LinkButton';
 import { PageHeader, Section } from '../staff/PageHeader';
+import { NotesPanel } from './notes/NotesPanel';
 import { QueryView } from '../staff/QueryView';
 import { problemOf } from '../staff/problem';
 import styles from '../staff/staff.module.css';
@@ -285,6 +286,7 @@ function TaskDetail({ task }: { task: Task }) {
           </Section>
         ) : null}
       </div>
+      <NotesPanel subjectModule="WRK" subjectType="Activity" subjectId={task.id} />
       {task.patternCode === 'WRK-MKT-PACK-ROLLBACK-REVIEW' ? (
         <Banner variant="info" live="none" title={t('detail.packRollbackHint')} />
       ) : null}

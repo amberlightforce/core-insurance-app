@@ -111,7 +111,8 @@
       "policies": "Policies",
       "consent": "Consent",
       "vulnerability": "Vulnerability",
-      "documents": "Documents"
+      "documents": "Documents",
+      "notes": "Notes"
     },
     "edit": "Edit"
   },

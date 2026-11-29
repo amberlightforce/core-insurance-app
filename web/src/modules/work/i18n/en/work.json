@@ -153,5 +153,68 @@
   "home": {
     "card": "My tasks"
   },
-  "showMore": "Show more"
+  "showMore": "Show more",
+  "notes": {
+    "title": "Notes",
+    "export": "Export CSV",
+    "exportFailed": "The notes could not be exported",
+    "loadMore": "Load more",
+    "empty": {
+      "title": "No notes yet",
+      "body": "Add the first note to record context for colleagues."
+    },
+    "edited": "Edited · v{version}",
+    "fields": {
+      "newNote": "New note",
+      "body": "Note",
+      "bodyRequired": "Write the note text.",
+      "visibility": "Visible to",
+      "reason": "Reason",
+      "reasonRequired": "Give a reason for deleting a colleague's note."
+    },
+    "visibility": {
+      "STAFF": "All staff",
+      "MANAGERS": "Managers",
+      "PRIVATE": "Only me"
+    },
+    "visibilityHelp": {
+      "STAFF": "Every colleague with access to this record",
+      "MANAGERS": "You and managers",
+      "PRIVATE": "Only you"
+    },
+    "add": {
+      "placeholder": "Write a note about this record…",
+      "submit": "Add note",
+      "done": "Note added",
+      "failed": "The note was not added"
+    },
+    "search": {
+      "label": "Search notes",
+      "placeholder": "Search notes (accents and case ignored)",
+      "none": "No matching notes",
+      "noneBody": "Try other words.",
+      "showing": "{count, plural, one {# matching note} other {# matching notes}}"
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit note",
+      "lead": "You can edit your own note for 24 hours. Earlier texts stay in the history.",
+      "submit": "Save",
+      "done": "Note saved",
+      "failed": "The note was not saved"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete note",
+      "leadOwn": "The note is hidden from the list. Its history is kept.",
+      "leadOther": "This is a colleague's note. Give a reason; the note is hidden from the list and its history is kept.",
+      "submit": "Delete note",
+      "done": "Note deleted",
+      "failed": "The note was not deleted"
+    },
+    "history": {
+      "title": "Note history",
+      "version": "Version {version}"
+    }
+  }
 }
