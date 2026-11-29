@@ -251,7 +251,6 @@ CONTRACT_NOT_SERVED POST /api/mkt/v1/translations/gate
 CONTRACT_NOT_SERVED POST /api/pfc/v1/impact-analysises/run
 CONTRACT_NOT_SERVED POST /api/pfc/v1/pogs/record-review
 CONTRACT_NOT_SERVED POST /api/pfc/v1/pogs/record-test
-CONTRACT_NOT_SERVED POST /api/pfc/v1/renewal-conversions/convert
 CONTRACT_NOT_SERVED POST /api/plt/v1/adapters/invoke
 CONTRACT_NOT_SERVED POST /api/plt/v1/approval/request
 # plt.Audit.append is in-process only (IAuditWriter, D-ARC-16): deliberately no REST route (BO-PLT-01).
@@ -330,8 +329,6 @@ CONTRACT_NOT_SERVED POST /api/rat/v1/bonus-malus/transition
 CONTRACT_NOT_SERVED POST /api/rat/v1/comparisons/compare-versions
 CONTRACT_NOT_SERVED POST /api/rat/v1/day-count/year-fraction
 CONTRACT_NOT_SERVED POST /api/rat/v1/dsar/export
-CONTRACT_NOT_SERVED POST /api/rat/v1/golden-suites/request-rebaseline
-CONTRACT_NOT_SERVED POST /api/rat/v1/golden-suites/run
 CONTRACT_NOT_SERVED POST /api/rat/v1/impact-analysises/resume
 CONTRACT_NOT_SERVED POST /api/rat/v1/impact-analysises/run
 CONTRACT_NOT_SERVED POST /api/rat/v1/legacy-ratings/import

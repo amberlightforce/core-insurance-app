@@ -47,6 +47,14 @@ internal sealed class RuntimeController : ControllerBase
         [FromBody] PolicyDraftValidateRequest request, [FromServices] RuntimeQueries queries, CancellationToken cancellationToken) =>
         this.Respond(await queries.ValidateDraftAsync(request, cancellationToken).ConfigureAwait(false));
 
+    /// <summary>pfc.RenewalConversion.convert (BO-PFC-07): a term's selections converted to the target version (a pure query).</summary>
+    [HttpPost("renewal-conversions/convert")]
+    [SkipIdempotency]
+    [Authorize(Policy = ProductPermissions.RenewalConversionConvert)]
+    public async Task<IResult> ConvertAsync(
+        [FromBody] RenewalConversionConvertRequest request, [FromServices] RuntimeQueries queries, CancellationToken cancellationToken) =>
+        this.Respond(await queries.ConvertRenewalAsync(request, cancellationToken).ConfigureAwait(false));
+
     private static bool Date(IClock clock, string? validAt, out BusinessDate date) =>
         ProductVersionsController.TryTime(clock, validAt, null, out date, out _);
 

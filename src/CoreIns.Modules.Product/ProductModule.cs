@@ -119,6 +119,7 @@ public static class ProductModule
         services.AddScoped<IProductArtifactService, ProductArtifactService>();
         services.AddScoped<IProductAvailabilityService, ProductAvailabilityService>();
         services.AddScoped<IProductProductService, ProductProductService>();
+        services.AddScoped<IProductRenewalConversionService, ProductRenewalConversionService>();
         // IProductPolicyDraftService (ProductPolicyDraftService) is deliberately not registered yet: POL still sends its own RiskTree, which must be
         // mapped to the PolicyDraft shape first (TODO(hardening), BO-POL); until then POL keeps its documented fail-closed/missing-service path.
 
@@ -131,6 +132,7 @@ public static class ProductModule
     [
         ErrorDefinition.For(ModuleCode.PFC, "UNKNOWN-PRODUCT", 422, "Άγνωστο προϊόν", "Unknown product")
             .Describe("Το προϊόν δεν υπάρχει για τη νομική οντότητα και τη δικαιοδοσία.", "The product does not exist for the legal entity and jurisdiction."),
+        ErrorDefinition.For(ModuleCode.PFC, "NO-CONVERSION-RULES", 422, "Δεν υπάρχουν κανόνες μετατροπής ανανέωσης", "No renewal-conversion rules"),
         ErrorDefinition.For(ModuleCode.PFC, "NO-VERSION", 422, "Δεν υπάρχει ισχύουσα έκδοση", "No version in force")
             .Describe("Καμία κλειδωμένη έκδοση δεν ισχύει για το κανάλι και την ημερομηνία.", "No Locked version is in force for the channel and date."),
         ErrorDefinition.For(ModuleCode.PFC, "ABSTRACT", 422, "Αφηρημένη έκδοση", "Abstract version")

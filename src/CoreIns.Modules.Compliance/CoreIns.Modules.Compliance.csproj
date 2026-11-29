@@ -35,4 +35,7 @@
     <InternalsVisibleTo Include="CoreIns.CountryPacks.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="MigrationImport\ConformanceSamples.json" LogicalName="CoreIns.Modules.Compliance.MigrationImport.ConformanceSamples.json" />
+  </ItemGroup>
 </Project>

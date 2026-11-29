@@ -2392,9 +2392,9 @@ paths:
   /api/rat/v1/golden-suites/run:
     post:
       operationId: rat.GoldenSuite.run
-      summary: Testing
+      summary: Run golden suites
       description: |-
-        Testing
+        Runs the golden cases (expected premium per case) of the artefact's product against a candidate artefact and returns the result per suite (suite, total, passed, failedCases) and per case. A failing suite blocks rat.RatingArtifact.submit (D-REG-03).
 
         PRD inputs: slot, artefact, suites
         PRD outputs: run id, results
@@ -2418,6 +2418,8 @@ paths:
       - PFC
       x-permission: rat.GoldenSuite.run
       x-error-codes:
+      - code: RAT-ERR-UNKNOWN-ARTEFACT
+        status: 422
       - code: RAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -2455,9 +2457,9 @@ paths:
   /api/rat/v1/golden-suites/request-rebaseline:
     post:
       operationId: rat.GoldenSuite.requestRebaseline
-      summary: Testing
+      summary: Request a golden rebaseline
       description: |-
-        Testing
+        Proposes the actual premiums of a candidate artefact as the new expected values of its failing cases and opens a PLT approval (RAT.GoldenRebaseline). Expected values change only when the approval is approved; they are never edited directly.
 
         PRD inputs: slot, artefact, suites
         PRD outputs: run id, results
@@ -2479,6 +2481,11 @@ paths:
       - ui
       x-permission: rat.GoldenSuite.requestRebaseline
       x-error-codes:
+      - code: RAT-ERR-UNKNOWN-ARTEFACT
+        status: 422
+      - code: RAT-ERR-GOLDEN-NOTHING-TO-REBASELINE
+        note: every case passes, so there is nothing to rebaseline
+        status: 422
       - code: RAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4578,50 +4585,119 @@ components:
       required: [withdrawnHash, reactivatedHash, artefactStatus, governanceBundleId]
     GoldenSuiteRunRequest:
       type: object
-      description: 'rat.GoldenSuite.run request. PRD inputs: "slot, artefact, suites"'
+      description: 'rat.GoldenSuite.run request (BO-RAT-07): run the golden cases of the artefact''s product against a candidate artefact. Read-only: nothing is stored but the run record.'
       properties:
-        slot:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "slot"'
-        artefact:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "artefact"'
+        artefactHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+          description: The candidate artefact (any built artefact, active or not).
         suites:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "suites"'
+          type: array
+          items:
+            type: string
+          maxItems: 20
+          description: Suite names to run; every suite of the artefact's product when absent.
+      required: [artefactHash]
+    GoldenSuiteResult:
+      type: object
+      description: 'Contract addition (BO-RAT-07): the result of one suite. Same shape as mkt PackGoldenSuiteResult (suite, total, passed, failedCases) so a caller can attach it to a pack certification.'
+      properties:
+        suite:
+          type: string
+          minLength: 1
+          maxLength: 128
+        total:
+          type: integer
+          minimum: 0
+        passed:
+          type: integer
+          minimum: 0
+        failedCases:
+          type: array
+          items:
+            type: string
+          description: Case codes of the failed cases.
+      required: [suite, total, passed, failedCases]
+    GoldenCaseResult:
+      type: object
+      description: 'Contract addition (BO-RAT-07): one golden case run, the expected and the actual premium of one coverage.'
+      properties:
+        suite:
+          type: string
+        caseCode:
+          type: string
+        description:
+          type: string
+        coverage:
+          type: string
+        expectedPremium:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+        actualPremium:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+          description: Absent when the artefact cannot rate the case (see error).
+        passed:
+          type: boolean
+        error:
+          type: string
+          description: Why the case could not be rated.
+      required: [suite, caseCode, coverage, expectedPremium, passed]
     GoldenSuiteRunResponse:
       type: object
-      description: 'rat.GoldenSuite.run result. PRD outputs: "run id, results"'
+      description: 'rat.GoldenSuite.run result (BO-RAT-07).'
       properties:
         runId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "run id"'
+        artefactHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        outcome:
+          type: string
+          enum: [PASSED, FAILED]
+          description: PASSED when every case of every suite passed (and at least one case ran). A FAILED run blocks submit of the artefact.
         results:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "results"'
+          type: array
+          items:
+            $ref: '#/components/schemas/GoldenSuiteResult'
+        cases:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoldenCaseResult'
+      required: [runId, artefactHash, outcome, results, cases]
     GoldenSuiteRequestRebaselineRequest:
       type: object
-      description: 'rat.GoldenSuite.requestRebaseline request. PRD inputs: "slot, artefact, suites"'
+      description: 'rat.GoldenSuite.requestRebaseline request (BO-RAT-07): propose the actual premiums of a candidate artefact as the new expected values of the failing cases. Opens a PLT approval (type RAT.GoldenRebaseline); the expected values change only once it is approved.'
       properties:
-        slot:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "slot"'
-        artefact:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "artefact"'
+        artefactHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
         suites:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "suites"'
+          type: array
+          items:
+            type: string
+          maxItems: 20
+          description: Suite names; every suite of the artefact's product when absent.
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required: [artefactHash, reason]
     GoldenSuiteRequestRebaselineResponse:
       type: object
-      description: 'rat.GoldenSuite.requestRebaseline result. PRD outputs: "run id, results"'
+      description: 'rat.GoldenSuite.requestRebaseline result (BO-RAT-07).'
       properties:
         runId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "run id"'
+          description: The run the proposal is based on.
+        rebaselineId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        approvalRequestId:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, APPLIED, REJECTED]
         results:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "results"'
+          type: array
+          items:
+            $ref: '#/components/schemas/GoldenCaseResult'
+          description: "The proposed changes (expected is the current value, actual the proposed one)."
+      required: [runId, rebaselineId, approvalRequestId, status, results]
     ComparisonCompareVersionsRequest:
       type: object
       description: 'rat.Comparison.compareVersions request. PRD inputs: "artefact hashes, input set"'

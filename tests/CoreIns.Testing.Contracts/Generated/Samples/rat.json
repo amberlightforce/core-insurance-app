@@ -17,7 +17,30 @@
     },
     "rat.GoldenSuite.run": {
       "runId": "01920244-53e0-7a40-87f9-c70558cf18dc",
-      "results": "unspecified"
+      "artefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "outcome": "PASSED",
+      "results": [
+        {
+          "suite": "sample",
+          "total": 1,
+          "passed": 1,
+          "failedCases": [
+            "sample"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "suite": "sample",
+          "caseCode": "sample",
+          "description": "sample",
+          "coverage": "sample",
+          "expectedPremium": "12.50",
+          "actualPremium": "12.50",
+          "passed": true,
+          "error": "sample"
+        }
+      ]
     },
     "rat.ImpactAnalysis.run": {
       "runId": "01925b05-e29f-7309-8dd4-42e0b5fbe9fc",
@@ -196,23 +219,81 @@
     "DsarExportResponse": {
       "worksheetPackage": "unspecified"
     },
+    "GoldenCaseResult": {
+      "suite": "sample",
+      "caseCode": "sample",
+      "description": "sample",
+      "coverage": "sample",
+      "expectedPremium": "12.50",
+      "actualPremium": "12.50",
+      "passed": true,
+      "error": "sample"
+    },
     "GoldenSuiteRequestRebaselineRequest": {
-      "slot": "unspecified",
-      "artefact": "unspecified",
-      "suites": "unspecified"
+      "artefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "suites": [
+        "sample"
+      ],
+      "reason": "sample"
     },
     "GoldenSuiteRequestRebaselineResponse": {
       "runId": "0192bd22-4ed7-7ca8-8221-565081cd9e1f",
-      "results": "unspecified"
+      "rebaselineId": "01920ae7-6914-7dfb-83a3-c042731af264",
+      "approvalRequestId": "sample",
+      "status": "PENDING",
+      "results": [
+        {
+          "suite": "sample",
+          "caseCode": "sample",
+          "description": "sample",
+          "coverage": "sample",
+          "expectedPremium": "12.50",
+          "actualPremium": "12.50",
+          "passed": true,
+          "error": "sample"
+        }
+      ]
+    },
+    "GoldenSuiteResult": {
+      "suite": "sample",
+      "total": 1,
+      "passed": 1,
+      "failedCases": [
+        "sample"
+      ]
     },
     "GoldenSuiteRunRequest": {
-      "slot": "unspecified",
-      "artefact": "unspecified",
-      "suites": "unspecified"
+      "artefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "suites": [
+        "sample"
+      ]
     },
     "GoldenSuiteRunResponse": {
       "runId": "0192cf6a-8958-7a41-8b53-5aacec7ef6c9",
-      "results": "unspecified"
+      "artefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "outcome": "PASSED",
+      "results": [
+        {
+          "suite": "sample",
+          "total": 1,
+          "passed": 1,
+          "failedCases": [
+            "sample"
+          ]
+        }
+      ],
+      "cases": [
+        {
+          "suite": "sample",
+          "caseCode": "sample",
+          "description": "sample",
+          "coverage": "sample",
+          "expectedPremium": "12.50",
+          "actualPremium": "12.50",
+          "passed": true,
+          "error": "sample"
+        }
+      ]
     },
     "ImpactAnalysisGetResponse": {
       "runId": "01925a37-3692-7e4c-8304-06f1d5d1555b",

@@ -1,0 +1,72 @@
+{
+  "module": "BIL",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "Receivable",
+      "legacyId": "CONF-INV-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-DUPLICATE"
+      ],
+      "payload": {
+        "legacyInvoiceNumber": "CONF-INV-1",
+        "payerPartyId": "11111111-2222-4333-8444-555555555555",
+        "dueDate": "2026-09-01",
+        "outstanding": 100.5,
+        "openItems": [
+          {
+            "amount": 60.25,
+            "description": "instalment"
+          },
+          {
+            "amount": 40.25,
+            "description": "instalment"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid-sum-mismatch",
+      "objectType": "Receivable",
+      "legacyId": "CONF-INV-2",
+      "valid": false,
+      "expectedErrorCode": "MIG-ERR-SUM-MISMATCH",
+      "payload": {
+        "legacyInvoiceNumber": "CONF-INV-2",
+        "payerPartyId": "11111111-2222-4333-8444-555555555555",
+        "dueDate": "2026-09-01",
+        "outstanding": 100.0,
+        "openItems": [
+          {
+            "amount": 90.0
+          }
+        ]
+      }
+    },
+    {
+      "name": "valid",
+      "objectType": "Mandate",
+      "legacyId": "CONF-MND-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-DUPLICATE"
+      ],
+      "payload": {
+        "mandateReference": "CONF-MND-1",
+        "payerPartyId": "11111111-2222-4333-8444-555555555555",
+        "signatureDate": "2024-03-15"
+      }
+    },
+    {
+      "name": "invalid-no-reference",
+      "objectType": "Mandate",
+      "legacyId": "CONF-MND-2",
+      "valid": false,
+      "payload": {
+        "payerPartyId": "11111111-2222-4333-8444-555555555555",
+        "signatureDate": "2024-03-15"
+      }
+    }
+  ]
+}

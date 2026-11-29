@@ -1,0 +1,40 @@
+{
+  "module": "CLM",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "Claim",
+      "legacyId": "CONF-CLM-1",
+      "valid": true,
+      "environmentCodes": [
+        "MIG-ERR-DEPENDENCY",
+        "MIG-ERR-DUPLICATE"
+      ],
+      "payload": {
+        "legacyNumber": "CONF-CLM-1",
+        "policyId": "11111111-2222-4333-8444-555555555555",
+        "lossAt": "{{now-12d}}",
+        "notifiedOn": "{{date-3d}}",
+        "lossCause": "COLLISION",
+        "coverageCode": "MTPL",
+        "reserve": {
+          "amount": 1000.0,
+          "currency": "EUR"
+        }
+      }
+    },
+    {
+      "name": "invalid-no-reserve",
+      "objectType": "Claim",
+      "legacyId": "CONF-CLM-2",
+      "valid": false,
+      "payload": {
+        "legacyNumber": "CONF-CLM-2",
+        "policyId": "11111111-2222-4333-8444-555555555555",
+        "lossAt": "{{now-12d}}",
+        "notifiedOn": "{{date-3d}}",
+        "lossCause": "COLLISION"
+      }
+    }
+  ]
+}

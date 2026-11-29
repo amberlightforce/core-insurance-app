@@ -1,0 +1,27 @@
+{
+  "module": "RI",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "TreatyYear",
+      "legacyId": "CONF-TRT/2026",
+      "valid": true,
+      "payload": {
+        "treatyId": "CONF-TRT",
+        "contractYear": 2026,
+        "openingAggregate": 1000.5
+      }
+    },
+    {
+      "name": "invalid-year",
+      "objectType": "TreatyYear",
+      "legacyId": "CONF-TRT/1800",
+      "valid": false,
+      "payload": {
+        "treatyId": "CONF-TRT",
+        "contractYear": 1800,
+        "openingAggregate": 0
+      }
+    }
+  ]
+}

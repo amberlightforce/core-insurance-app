@@ -102,6 +102,16 @@ internal sealed class ProductPolicyDraftService(RuntimeQueries queries) : IProdu
     }
 }
 
+/// <summary><see cref="IProductRenewalConversionService"/>: <c>pfc.RenewalConversion.convert</c> (BO-PFC-07).</summary>
+internal sealed class ProductRenewalConversionService(RuntimeQueries queries) : IProductRenewalConversionService
+{
+    public async Task<RenewalConversionConvertResponse> ConvertAsync(RenewalConversionConvertRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return Dates.Unwrap(await queries.ConvertRenewalAsync(request, cancellationToken).ConfigureAwait(false));
+    }
+}
+
 internal static class Dates
 {
     public static BusinessDate ValidDate(ValidAt? validAt, Instant now) =>
