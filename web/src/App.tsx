@@ -10,12 +10,11 @@ import {
   type NavItem,
 } from './app-shell/navigation';
 import { Button } from './design-system/components/Button';
-import { CommandPalette, type PaletteItem } from './design-system/components/CommandPalette';
+import { AppPalette } from './app-shell/AppPalette';
 import { NotificationBell, NotificationCenter } from './design-system/components/Notifications';
 import { ShortcutOverlay, type ShortcutGroup } from './design-system/components/ShortcutOverlay';
 import { EmptyState } from './design-system/components/States';
 import { Toaster } from './design-system/components/Toast';
-import { moduleIcons } from './design-system/icons';
 import { sampleEntityName } from './app-shell/user';
 import { useDevSession } from './dev-auth/devAuth';
 import { useWorkNotifications } from './modules/work/notifications';
@@ -33,7 +32,6 @@ function useCurrentNavItem(): NavItem {
 
 export function AppLayout() {
   const { t } = useTranslation(['shell', 'ds']);
-  const navigate = useNavigate();
   const current = useCurrentNavItem();
   const session = useDevSession();
   // Role-gated entries (claims) follow the signed-in user.
@@ -52,20 +50,6 @@ export function AppLayout() {
   const openHelp = useCallback(() => {
     setHelpOpen(true);
   }, []);
-
-  const paletteItems = useMemo<PaletteItem[]>(
-    () =>
-      navItems.map((item) => ({
-        id: `nav-${item.id}`,
-        group: 'navigation',
-        title: t(`shell:nav.${item.id}`),
-        icon: moduleIcons[item.icon ?? item.id],
-        onAction: () => {
-          void navigate(item.to);
-        },
-      })),
-    [navItems, navigate, t],
-  );
 
   const shortcutGroups = useMemo<ShortcutGroup[]>(
     () => [
@@ -105,7 +89,7 @@ export function AppLayout() {
       >
         <Outlet />
       </AppShell>
-      <CommandPalette isOpen={paletteOpen} onOpenChange={setPaletteOpen} items={paletteItems} />
+      <AppPalette isOpen={paletteOpen} onOpenChange={setPaletteOpen} navItems={navItems} />
       <ShortcutOverlay groups={shortcutGroups} isOpen={helpOpen} onOpenChange={setHelpOpen} />
       <NotificationCenter
         isOpen={notificationsOpen}
