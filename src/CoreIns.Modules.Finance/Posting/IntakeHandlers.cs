@@ -109,7 +109,8 @@ internal sealed record PolicyBoundContext
 /// types (GL keys, immutable per hash) from PFC once, then releases the BIL entries waiting for this policy (REQ-FIN-040).
 /// </summary>
 internal sealed class PolicyBoundHandler(
-    Intake intake, FinanceDbContext db, ReferenceData reference, IProductChargeTypeService chargeTypes, IClock clock, Microsoft.Extensions.Options.IOptions<FinanceOptions> options) : IEventHandler<PolicyBoundContext>
+    Intake intake, FinanceDbContext db, ReferenceData reference, IProductChargeTypeService chargeTypes, IClock clock, Microsoft.Extensions.Options.IOptions<FinanceOptions> options,
+    CoreIns.Modules.Finance.Services.Ifrs17Assigner ifrs17) : IEventHandler<PolicyBoundContext>
 {
     public async Task HandleAsync(EventEnvelope envelope, PolicyBoundContext payload, CancellationToken cancellationToken)
     {
@@ -175,6 +176,13 @@ internal sealed class PolicyBoundHandler(
         }
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        // BO-FIN-14a: the IFRS 17 group is assigned once, as soon as the term has dates (R-52: FIN is the system of record; bind never waits for it).
+        var context = existing ?? await db.PolicyContexts.AsNoTracking().SingleAsync(p => p.PolicyTermId == payload.TermId, cancellationToken).ConfigureAwait(false);
+        if (context.TermStart is { } contextStart && context.TermEnd is { } contextEnd)
+        {
+            await ifrs17.AssignTermAsync(legalEntity, row.LegalEntityCode, payload.TermId, context.ProductCode, contextStart.Value, contextEnd.Value, cancellationToken).ConfigureAwait(false);
+        }
+
         await intake.ReleaseAsync([term, policy], cancellationToken).ConfigureAwait(false);
     }
 

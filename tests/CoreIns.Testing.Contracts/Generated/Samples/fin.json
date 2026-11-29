@@ -24,25 +24,100 @@
       "referencesRestricted": "unspecified"
     },
     "fin.Ifrs17Group.assignment": {
+      "pending": true,
+      "termId": "0192a4b9-f8ec-73ea-8115-99464de31aad",
       "groupId": "0192ea65-a349-7a17-8597-510bae004ee1",
-      "groupCode": "unspecified",
-      "portfolio": "unspecified",
-      "cohort": "unspecified",
-      "profitabilityGroup": "unspecified",
-      "model": "unspecified",
+      "groupCode": "SAMPLE_CODE",
+      "portfolio": "SAMPLE_CODE",
+      "cohort": "SAMPLE_CODE",
+      "profitabilityGroup": "sample",
+      "model": "sample",
       "recognitionDate": "2026-10-07",
-      "version": "unspecified",
-      "orPending": "unspecified"
+      "version": 1,
+      "assignment": {
+        "assignmentId": "01925e2d-ee8e-70f8-8e25-3d1df2b83f98",
+        "subjectKind": "TERM",
+        "termId": "0192b2e2-ca6f-7d8f-87fc-1265c6a68f39",
+        "riContractId": "01925ca4-192e-7e65-8583-5121a7c8d092",
+        "groupId": "01929bc5-e64a-74f8-8772-149a22cce6d8",
+        "groupCode": "SAMPLE_CODE",
+        "version": 1,
+        "entryKind": "ASSIGNMENT",
+        "recognitionDate": "2026-10-07",
+        "ruleId": "sample",
+        "decisionTableVersion": "sample",
+        "correctionReason": "sample",
+        "correctionEvidence": "sample",
+        "recordedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "fin.Ifrs17Group.get": {
-      "group": "unspecified",
-      "status": "unspecified",
-      "links": "unspecified"
+      "group": {
+        "groupId": "0192f30d-36e2-7f8e-860b-6c39598952d7",
+        "groupCode": "SAMPLE_CODE",
+        "kind": "ISSUED",
+        "portfolio": "SAMPLE_CODE",
+        "cohort": "SAMPLE_CODE",
+        "profitabilityGroup": "ONEROUS",
+        "model": "PAA",
+        "state": "OPEN",
+        "currency": "EUR",
+        "paaEligible": true,
+        "legalStatus": "Unverified",
+        "termCount": 1,
+        "coverageStart": "2026-10-07",
+        "coverageEnd": "2026-10-07"
+      },
+      "status": "sample",
+      "links": [
+        {
+          "kind": "ISSUED",
+          "groupId": "01920e84-525c-724a-8181-4aac93a34577",
+          "groupCode": "SAMPLE_CODE"
+        }
+      ]
     },
     "fin.Ifrs17Group.riHeldAssignment": {
-      "group": "unspecified",
-      "linksIssuedGroups": "unspecified",
-      "orPending": "unspecified"
+      "pending": true,
+      "group": {
+        "groupId": "01922f5a-5b40-742d-841f-926683f6918d",
+        "groupCode": "SAMPLE_CODE",
+        "kind": "ISSUED",
+        "portfolio": "SAMPLE_CODE",
+        "cohort": "SAMPLE_CODE",
+        "profitabilityGroup": "ONEROUS",
+        "model": "PAA",
+        "state": "OPEN",
+        "currency": "EUR",
+        "paaEligible": true,
+        "legalStatus": "Unverified",
+        "termCount": 1,
+        "coverageStart": "2026-10-07",
+        "coverageEnd": "2026-10-07"
+      },
+      "assignment": {
+        "assignmentId": "01924920-ace0-7e39-8218-f446d3da707c",
+        "subjectKind": "TERM",
+        "termId": "01922bfb-c167-7305-89ff-e5c529ee87cd",
+        "riContractId": "0192f2cb-b34c-7e13-84e4-459bd7dcd563",
+        "groupId": "0192911b-28bb-797d-8455-3074a6e42d03",
+        "groupCode": "SAMPLE_CODE",
+        "version": 1,
+        "entryKind": "ASSIGNMENT",
+        "recognitionDate": "2026-10-07",
+        "ruleId": "sample",
+        "decisionTableVersion": "sample",
+        "correctionReason": "sample",
+        "correctionEvidence": "sample",
+        "recordedAt": "2026-10-07T09:00:00Z"
+      },
+      "linksIssuedGroups": [
+        {
+          "kind": "ISSUED",
+          "groupId": "0192de1f-d185-7ff6-8c45-9fe0014761d0",
+          "groupCode": "SAMPLE_CODE"
+        }
+      ]
     },
     "fin.Import.convertCurrency": {
       "conversionJournals": "unspecified",
@@ -567,55 +642,323 @@
     "GroupPackExportResponse": {
       "files": "unspecified"
     },
-    "Ifrs17GroupAssignmentResponse": {
-      "groupId": "01926fab-5630-7e4c-8046-142431a67ea0",
-      "groupCode": "unspecified",
-      "portfolio": "unspecified",
-      "cohort": "unspecified",
-      "profitabilityGroup": "unspecified",
-      "model": "unspecified",
+    "Ifrs17AssignmentView": {
+      "assignmentId": "0192fdae-790e-708b-84a7-8ac2e5e2b2df",
+      "subjectKind": "TERM",
+      "termId": "0192a840-56fe-7ff1-86c9-5495b396d2d6",
+      "riContractId": "01922f61-d249-71d8-85bb-124e854e5465",
+      "groupId": "01929731-ed6f-7272-81cb-876aa7ea5c6a",
+      "groupCode": "SAMPLE_CODE",
+      "version": 1,
+      "entryKind": "ASSIGNMENT",
       "recognitionDate": "2026-10-07",
-      "version": "unspecified",
-      "orPending": "unspecified"
+      "ruleId": "sample",
+      "decisionTableVersion": "sample",
+      "correctionReason": "sample",
+      "correctionEvidence": "sample",
+      "recordedAt": "2026-10-07T09:00:00Z"
+    },
+    "Ifrs17GroupAssignmentResponse": {
+      "pending": true,
+      "termId": "01925755-9df7-7547-8c90-5d4633c94fff",
+      "groupId": "01926fab-5630-7e4c-8046-142431a67ea0",
+      "groupCode": "SAMPLE_CODE",
+      "portfolio": "SAMPLE_CODE",
+      "cohort": "SAMPLE_CODE",
+      "profitabilityGroup": "sample",
+      "model": "sample",
+      "recognitionDate": "2026-10-07",
+      "version": 1,
+      "assignment": {
+        "assignmentId": "0192102a-b653-7575-87ee-4d25fcba0661",
+        "subjectKind": "TERM",
+        "termId": "0192c183-6c2f-7c86-8f05-7682051b7594",
+        "riContractId": "0192fbee-95db-7471-8db4-e1766463eef7",
+        "groupId": "01920328-6f56-7d7b-8b1a-cb2449dfb952",
+        "groupCode": "SAMPLE_CODE",
+        "version": 1,
+        "entryKind": "ASSIGNMENT",
+        "recognitionDate": "2026-10-07",
+        "ruleId": "sample",
+        "decisionTableVersion": "sample",
+        "correctionReason": "sample",
+        "correctionEvidence": "sample",
+        "recordedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "Ifrs17GroupCorrectAssignmentRequest": {
       "termId": "0192bba3-4257-771b-8e56-7cbd7e7816b2",
-      "targetGroup": "unspecified",
-      "reason": "unspecified",
-      "evidence": "unspecified"
+      "targetGroup": {
+        "portfolio": "SAMPLE_CODE",
+        "cohort": "SAMPLE_CODE",
+        "profitabilityGroup": "ONEROUS"
+      },
+      "reason": "sample",
+      "evidence": "sample"
     },
     "Ifrs17GroupCorrectAssignmentResponse": {
-      "newAssignmentVersion": "unspecified",
-      "approvalRef": "unspecified"
+      "newAssignmentVersion": 1,
+      "reversedVersion": 1,
+      "dryRun": true,
+      "assignment": {
+        "assignmentId": "01927fa5-8422-7486-82b6-6f65f3591a18",
+        "subjectKind": "TERM",
+        "termId": "01921c49-55bd-7264-80a1-95ceb44635d1",
+        "riContractId": "019293d6-5d39-71b9-85b6-7ecf7444ea76",
+        "groupId": "0192ce84-30e7-7d88-8bff-a937d9cf14bb",
+        "groupCode": "SAMPLE_CODE",
+        "version": 1,
+        "entryKind": "ASSIGNMENT",
+        "recognitionDate": "2026-10-07",
+        "ruleId": "sample",
+        "decisionTableVersion": "sample",
+        "correctionReason": "sample",
+        "correctionEvidence": "sample",
+        "recordedAt": "2026-10-07T09:00:00Z"
+      },
+      "approvalRef": "0192143f-7183-7ac2-8ae0-c58306fb7a96"
     },
     "Ifrs17GroupGetResponse": {
-      "group": "unspecified",
-      "status": "unspecified",
-      "links": "unspecified"
+      "group": {
+        "groupId": "019203a2-3473-713a-8824-fd1f9cdc10f8",
+        "groupCode": "SAMPLE_CODE",
+        "kind": "ISSUED",
+        "portfolio": "SAMPLE_CODE",
+        "cohort": "SAMPLE_CODE",
+        "profitabilityGroup": "ONEROUS",
+        "model": "PAA",
+        "state": "OPEN",
+        "currency": "EUR",
+        "paaEligible": true,
+        "legalStatus": "Unverified",
+        "termCount": 1,
+        "coverageStart": "2026-10-07",
+        "coverageEnd": "2026-10-07"
+      },
+      "status": "sample",
+      "links": [
+        {
+          "kind": "ISSUED",
+          "groupId": "019247cf-af37-772d-8e21-ba12bcbee1d5",
+          "groupCode": "SAMPLE_CODE"
+        }
+      ]
+    },
+    "Ifrs17GroupKey": {
+      "portfolio": "SAMPLE_CODE",
+      "cohort": "SAMPLE_CODE",
+      "profitabilityGroup": "ONEROUS"
+    },
+    "Ifrs17GroupLink": {
+      "kind": "ISSUED",
+      "groupId": "01927dac-9f00-7375-8007-32101a8f2fba",
+      "groupCode": "SAMPLE_CODE"
     },
     "Ifrs17GroupListItem": {
-      "group": "unspecified",
-      "status": "unspecified",
-      "links": "unspecified"
+      "group": {
+        "groupId": "0192d5cb-c30d-7fe8-8b6d-23e08b5dd4d2",
+        "groupCode": "SAMPLE_CODE",
+        "kind": "ISSUED",
+        "portfolio": "SAMPLE_CODE",
+        "cohort": "SAMPLE_CODE",
+        "profitabilityGroup": "ONEROUS",
+        "model": "PAA",
+        "state": "OPEN",
+        "currency": "EUR",
+        "paaEligible": true,
+        "legalStatus": "Unverified",
+        "termCount": 1,
+        "coverageStart": "2026-10-07",
+        "coverageEnd": "2026-10-07"
+      },
+      "status": "sample",
+      "links": [
+        {
+          "kind": "ISSUED",
+          "groupId": "0192e5d7-f405-7b59-8da6-28f5ec421868",
+          "groupCode": "SAMPLE_CODE"
+        }
+      ]
     },
     "Ifrs17GroupListPage": {
       "items": [
         {
-          "group": "unspecified",
-          "status": "unspecified",
-          "links": "unspecified"
+          "group": {
+            "groupId": "01924278-69e2-74c2-89b0-8c3545fe979b",
+            "groupCode": "SAMPLE_CODE",
+            "kind": "ISSUED",
+            "portfolio": "SAMPLE_CODE",
+            "cohort": "SAMPLE_CODE",
+            "profitabilityGroup": "ONEROUS",
+            "model": "PAA",
+            "state": "OPEN",
+            "currency": "EUR",
+            "paaEligible": true,
+            "legalStatus": "Unverified",
+            "termCount": 1,
+            "coverageStart": "2026-10-07",
+            "coverageEnd": "2026-10-07"
+          },
+          "status": "sample",
+          "links": [
+            {
+              "kind": "ISSUED",
+              "groupId": "0192c117-bdf4-7907-8daa-ea152b7c32ba",
+              "groupCode": "SAMPLE_CODE"
+            }
+          ]
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "Ifrs17GroupRiHeldAssignmentResponse": {
-      "group": "unspecified",
-      "linksIssuedGroups": "unspecified",
-      "orPending": "unspecified"
+      "pending": true,
+      "group": {
+        "groupId": "0192aeeb-fced-7d3e-8fcb-c56994437582",
+        "groupCode": "SAMPLE_CODE",
+        "kind": "ISSUED",
+        "portfolio": "SAMPLE_CODE",
+        "cohort": "SAMPLE_CODE",
+        "profitabilityGroup": "ONEROUS",
+        "model": "PAA",
+        "state": "OPEN",
+        "currency": "EUR",
+        "paaEligible": true,
+        "legalStatus": "Unverified",
+        "termCount": 1,
+        "coverageStart": "2026-10-07",
+        "coverageEnd": "2026-10-07"
+      },
+      "assignment": {
+        "assignmentId": "0192f255-8d44-75df-8253-574325d0c597",
+        "subjectKind": "TERM",
+        "termId": "0192d9a0-fb94-78d4-8b36-8572e553659a",
+        "riContractId": "0192287a-aa7f-7f22-8ea4-02676bb4852b",
+        "groupId": "0192e7f1-bba9-718c-898f-86d0d3263868",
+        "groupCode": "SAMPLE_CODE",
+        "version": 1,
+        "entryKind": "ASSIGNMENT",
+        "recognitionDate": "2026-10-07",
+        "ruleId": "sample",
+        "decisionTableVersion": "sample",
+        "correctionReason": "sample",
+        "correctionEvidence": "sample",
+        "recordedAt": "2026-10-07T09:00:00Z"
+      },
+      "linksIssuedGroups": [
+        {
+          "kind": "ISSUED",
+          "groupId": "01925ced-4799-719e-847d-8b104ff5e275",
+          "groupCode": "SAMPLE_CODE"
+        }
+      ]
+    },
+    "Ifrs17GroupView": {
+      "groupId": "0192bac2-67c6-7acc-84fe-77c1a34645fb",
+      "groupCode": "SAMPLE_CODE",
+      "kind": "ISSUED",
+      "portfolio": "SAMPLE_CODE",
+      "cohort": "SAMPLE_CODE",
+      "profitabilityGroup": "ONEROUS",
+      "model": "PAA",
+      "state": "OPEN",
+      "currency": "EUR",
+      "paaEligible": true,
+      "legalStatus": "Unverified",
+      "termCount": 1,
+      "coverageStart": "2026-10-07",
+      "coverageEnd": "2026-10-07"
+    },
+    "Ifrs17MovementLine": {
+      "code": "OPENING",
+      "label": "sample",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "Ifrs17MovementTable": {
+      "groupId": "01924a50-2c25-7c89-8b42-9a1ac02b0753",
+      "groupCode": "SAMPLE_CODE",
+      "portfolio": "SAMPLE_CODE",
+      "cohort": "SAMPLE_CODE",
+      "period": "sample",
+      "lrcExcludingLossComponent": [
+        {
+          "code": "OPENING",
+          "label": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "lossComponent": [
+        {
+          "code": "OPENING",
+          "label": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "lic": [
+        {
+          "code": "OPENING",
+          "label": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
     },
     "Ifrs17MovementsResponse": {
-      "tables": "unspecified"
+      "period": "sample",
+      "book": "sample",
+      "lrcPremiumBasis": "sample",
+      "legalStatus": "Unverified",
+      "tables": [
+        {
+          "groupId": "0192bd81-e1cd-7ae8-8f6b-c07a6b5a35b1",
+          "groupCode": "SAMPLE_CODE",
+          "portfolio": "SAMPLE_CODE",
+          "cohort": "SAMPLE_CODE",
+          "period": "sample",
+          "lrcExcludingLossComponent": [
+            {
+              "code": "OPENING",
+              "label": "sample",
+              "amount": {
+                "amount": "120.50",
+                "currency": "EUR"
+              }
+            }
+          ],
+          "lossComponent": [
+            {
+              "code": "OPENING",
+              "label": "sample",
+              "amount": {
+                "amount": "120.50",
+                "currency": "EUR"
+              }
+            }
+          ],
+          "lic": [
+            {
+              "code": "OPENING",
+              "label": "sample",
+              "amount": {
+                "amount": "120.50",
+                "currency": "EUR"
+              }
+            }
+          ]
+        }
+      ]
     },
     "ImportConvertCurrencyRequest": {
       "planId": "01928842-77f8-7262-8b16-29cadfea31c0"

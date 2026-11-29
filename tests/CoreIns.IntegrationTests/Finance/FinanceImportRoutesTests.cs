@@ -8,7 +8,7 @@ namespace CoreIns.IntegrationTests.Finance;
 /// <summary>
 /// BO-FIN-15: the <c>fin.Import.*</c> routes through the real Host on PostgreSQL. An opening balance that does not tie is refused whole; imports never
 /// post into a closed period; a foreign-currency trial balance is converted at the migration rate; reverse-batch is idempotent; the earning baseline
-/// seeds the earned position; IFRS 17 groups and LIC fail closed until BO-FIN-14a. Amounts are illustrative.
+/// seeds the earned position; IFRS 17 groups import and reverse with the batch (BO-FIN-14a); LIC fails closed. Amounts are illustrative.
 /// </summary>
 public sealed class FinanceImportRoutesTests(PostgresFixture database) : IClassFixture<PostgresFixture>, IAsyncLifetime
 {
@@ -91,7 +91,7 @@ public sealed class FinanceImportRoutesTests(PostgresFixture database) : IClassF
     }
 
     [Fact]
-    public async Task Only_the_migration_roles_may_import_and_the_ifrs17_routes_fail_closed()
+    public async Task Only_the_migration_roles_may_import_and_LIC_fails_closed()
     {
         var body = new { batchId = Guid.NewGuid(), balances = new[] { Opening($"OB-{Guid.NewGuid():N}", "2027-02-28") } };
         foreach (var path in new[] { "opening-balances", "ifrs17-groups", "earning-baseline", "lic", "reverse-batch", "convert-currency" })
@@ -100,9 +100,40 @@ public sealed class FinanceImportRoutesTests(PostgresFixture database) : IClassF
             (await SendAsync($"/api/fin/v1/import/{path}", body, roles: "Platform.Admin")).Response.StatusCode.ShouldNotBe(HttpStatusCode.Forbidden, path);
         }
 
-        var (response, problem) = await SendAsync("/api/fin/v1/import/ifrs17-groups", new { batchId = Guid.NewGuid() });
-        response.StatusCode.ShouldBe(HttpStatusCode.NotImplemented, problem?.ToJsonString());
+        // TODO(hardening): LIC needs the grouped claim reserves; the route fails closed until they exist.
         (await SendAsync("/api/fin/v1/import/lic", new { batchId = Guid.NewGuid() })).Response.StatusCode.ShouldBe(HttpStatusCode.NotImplemented);
+        (await SendAsync("/api/fin/v1/import/ifrs17-groups", new { batchId = Guid.NewGuid() })).Response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
+    }
+
+    [Fact]
+    public async Task Legacy_ifrs17_group_assignments_import_once_and_reverse_with_the_batch()
+    {
+        var batch = Guid.NewGuid();
+        var termId = Guid.CreateVersion7();
+        var body = new { batchId = batch, assignments = new[] { new { termId, portfolio = "LEGACY-MOTOR", cohort = "2025", profitabilityGroup = "NO_SIGNIFICANT_POSSIBILITY", model = "PAA", recognitionDate = "2025-03-15" } } };
+
+        var (dry, dryBody) = await SendAsync("/api/fin/v1/import/ifrs17-groups", body, dryRun: true);
+        dry.StatusCode.ShouldBe(HttpStatusCode.OK, dryBody?.ToJsonString());
+        (await CountAsync($"SELECT count(*) FROM fin.ifrs17_assignment WHERE subject_id = '{termId}'")).ShouldBe(0);
+
+        var (first, firstBody) = await SendAsync("/api/fin/v1/import/ifrs17-groups", body);
+        first.StatusCode.ShouldBe(HttpStatusCode.OK, firstBody?.ToJsonString());
+        (await CountAsync($"SELECT count(*) FROM fin.ifrs17_assignment WHERE subject_id = '{termId}' AND entry_kind = 'ASSIGNMENT' AND import_batch_id = '{batch}'")).ShouldBe(1);
+        (await CountAsync("SELECT count(*) FROM fin.ifrs17_group WHERE group_code = 'LEGACY-MOTOR-2025-NO_SIGNIFICANT_POSSIBILITY-PAA' AND legal_status = 'Unverified'")).ShouldBe(1);
+
+        // The batch is idempotent.
+        var (again, againBody) = await SendAsync("/api/fin/v1/import/ifrs17-groups", body);
+        again.StatusCode.ShouldBe(HttpStatusCode.OK, againBody?.ToJsonString());
+        againBody!["reconciliation"]!["status"]!.GetValue<string>().ShouldBe("ALREADY_IMPORTED");
+        (await CountAsync($"SELECT count(*) FROM fin.ifrs17_assignment WHERE subject_id = '{termId}'")).ShouldBe(1);
+
+        // Reversing the batch supersedes the assignment with a REVERSAL version, and a repeat adds nothing.
+        var (reverse, reverseBody) = await SendAsync("/api/fin/v1/import/reverse-batch", new { batchId = batch });
+        reverse.StatusCode.ShouldBe(HttpStatusCode.OK, reverseBody?.ToJsonString());
+        reverseBody!["supersededAssignments"]!.AsArray().Count.ShouldBe(1);
+        (await CountAsync($"SELECT count(*) FROM fin.ifrs17_assignment WHERE subject_id = '{termId}' AND entry_kind = 'REVERSAL'")).ShouldBe(1);
+        (await SendAsync("/api/fin/v1/import/reverse-batch", new { batchId = batch })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await CountAsync($"SELECT count(*) FROM fin.ifrs17_assignment WHERE subject_id = '{termId}'")).ShouldBe(2);
     }
 
     [Fact]
