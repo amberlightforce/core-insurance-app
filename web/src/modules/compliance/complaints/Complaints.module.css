@@ -21,3 +21,95 @@
   color: var(--color-status-danger-fg);
   font-weight: 600;
 }
+
+/* Case page (BO-CMP-02): decision bar, clocks, reply, linked objects. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-0);
+}
+
+.facts dt {
+  color: var(--color-text-secondary);
+  font: var(--type-label);
+}
+
+.facts dd {
+  margin: var(--space-0);
+  overflow-wrap: anywhere;
+}
+
+.replyText {
+  margin: var(--space-0);
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-border-default);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  margin: var(--space-0);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.procedure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.procedureText {
+  max-block-size: 12rem;
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.clockList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.clockList li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: baseline;
+}
+
+.objects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+@media (width <= 480px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
