@@ -4,7 +4,7 @@
       "Grants": {
         "plt.Approval.decide": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "plt.Approval.get": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
-        "plt.Approval.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
+        "plt.Approval.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin", "Platform.DesignAuthority" ],
         "plt.Approval.withdraw": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "plt.Approval.verifyForExecution": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "plt.ApprovalType.register": [ "Platform.Admin" ],
