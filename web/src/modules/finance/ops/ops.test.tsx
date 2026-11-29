@@ -250,6 +250,25 @@ describe('ManualJournalPage four-eyes', () => {
     });
   });
 
+  it('recognises the maker by the server actor key (dev:finance for USER:dev:finance)', async () => {
+    sessionStorage.setItem(
+      'coreins.devSession',
+      JSON.stringify({
+        accessToken: 'test-token',
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        user: {
+          id: 'finance',
+          actorKey: 'USER:dev:finance',
+          name: 'finance',
+          roles: ['Staff.Finance'],
+        },
+      }),
+    );
+    mockApi([getRoute(journal({ status: 'DRAFT', createdBy: 'dev:finance', submittedBy: null }))]);
+    page();
+    expect(await screen.findByRole('button', { name: 'Υποβολή για έγκριση' })).toBeInTheDocument();
+  });
+
   it('requires a reason to reject and sends the decision', async () => {
     signIn('fin-checker', ['Staff.Finance']);
     const api = mockApi([
@@ -508,6 +527,52 @@ describe('EarningRunPage with a run', () => {
     await waitFor(() => {
       expect((posted as { asOf: string }).asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     });
+  });
+});
+
+describe('EarningRunPage simulation', () => {
+  it('simulates without posting and shows the preview', async () => {
+    let simulated: unknown;
+    mockApi([
+      {
+        method: 'GET',
+        path: '/api/fin/v1/earning/status',
+        respond: () => ({ body: { run: null } }),
+      },
+      {
+        method: 'POST',
+        path: '/api/fin/v1/earning/simulate',
+        respond: ({ body }) => {
+          simulated = body;
+          return {
+            body: {
+              run: {
+                period: '2026-11',
+                asOf: '2026-11-30',
+                state: 'SIMULATED',
+                simulated: true,
+                policiesProcessed: 7,
+                termsSkipped: 0,
+                postedDelta: [{ amount: '88.00', currency: 'EUR' }],
+                journalIds: [],
+              },
+              results: [{}, {}],
+              resultsTruncated: false,
+            },
+          };
+        },
+      },
+    ]);
+    const { user } = renderScreen(<EarningRunPage />, {
+      path: '/finance/earning',
+      url: '/finance/earning',
+    });
+    await user.click(await screen.findByRole('button', { name: /^Προσομοίωση/ }));
+    expect(
+      await screen.findByText('Μόνο προσομοίωση. Δεν καταχωρίστηκε τίποτα στα βιβλία.'),
+    ).toBeInTheDocument();
+    expect((simulated as { asOf: string }).asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
 

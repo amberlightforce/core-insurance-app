@@ -10,13 +10,12 @@ import { ProblemBanner } from '../../staff/ProblemBanner';
 import { QueryView } from '../../staff/QueryView';
 import styles from '../../staff/staff.module.css';
 import { useFormat } from '../../staff/useFormat';
-import { useEarningStatus, useRunEarning } from './api';
-import type { EarningStatus } from './types';
+import { useEarningStatus, useRunEarning, useSimulateEarning } from './api';
+import type { EarningRun } from './types';
 
-function Status({ status }: { status: EarningStatus }) {
+function Status({ run }: { run: EarningRun | null | undefined }) {
   const { t } = useTranslation('finance');
   const fmt = useFormat();
-  const run = status.run;
   if (!run) return <p className={styles.muted}>{t('ops.earning.noRun')}</p>;
   return (
     <KeyValueList
@@ -63,10 +62,12 @@ function Status({ status }: { status: EarningStatus }) {
 /** Earning run (fin.Earning.status, fin.Earning.run): posts earned premium as of a date. Posting is not undone by running again, so it asks first. */
 export function EarningRunPage() {
   const { t } = useTranslation('finance');
+  const fmt = useFormat();
   const { keyFor, release } = useIdempotencyKey();
   const status = useEarningStatus();
   const [asOf, setAsOf] = useState(today('Europe/Athens').toString());
   const [confirm, setConfirm] = useState(false);
+  const simulate = useSimulateEarning();
   const run = useRunEarning(() => {
     release();
     announce(t('ops.earning.started', { date: asOf }));
@@ -85,7 +86,7 @@ export function EarningRunPage() {
         }
       />
       <Section family="info" title={t('ops.earning.latest')}>
-        <QueryView query={status}>{(data) => <Status status={data} />}</QueryView>
+        <QueryView query={status}>{(data) => <Status run={data.run} />}</QueryView>
       </Section>
       <Section title={t('ops.earning.runTitle')} family="plum">
         <div className={styles.stack}>
@@ -108,7 +109,19 @@ export function EarningRunPage() {
               title={t('ops.earning.started', { date: asOf })}
             />
           ) : null}
+          {simulate.isError ? (
+            <ProblemBanner error={simulate.error} title={t('ops.earning.simulateFailed')} />
+          ) : null}
           <div className={styles.actions}>
+            <Button
+              variant="secondary"
+              isLoading={simulate.isPending}
+              onPress={() => {
+                simulate.mutate({ asOf, key: keyFor({ simulate: asOf }) });
+              }}
+            >
+              {t('ops.earning.simulate')}
+            </Button>
             <Button
               variant="primary"
               isLoading={run.isPending}
@@ -121,6 +134,23 @@ export function EarningRunPage() {
           </div>
         </div>
       </Section>
+      {simulate.data ? (
+        <Section
+          family="teal"
+          title={t('ops.earning.simulation', { date: fmt.date(simulate.data.run.asOf) })}
+        >
+          <div className={styles.stack}>
+            <Banner variant="info" live="status" title={t('ops.earning.simulatedNote')} />
+            <Status run={simulate.data.run} />
+            <p className={styles.muted}>
+              {t('ops.earning.simulatedTerms', {
+                count: simulate.data.results.length,
+                more: simulate.data.resultsTruncated ? 1 : 0,
+              })}
+            </p>
+          </div>
+        </Section>
+      ) : null}
       <Dialog
         title={t('ops.earning.confirmTitle', { date: asOf })}
         tone="warning"
