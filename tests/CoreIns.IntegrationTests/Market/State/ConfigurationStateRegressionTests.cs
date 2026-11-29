@@ -74,6 +74,7 @@ public sealed class ConfigurationStateRegressionTests(PostgresFixture database) 
     }
 
     [Theory]
+    [InlineData("0.4.0")]
     [InlineData("0.3.0")]
     [InlineData("0.2.0")]
     [InlineData("0.1.0")]

@@ -24,8 +24,11 @@ public sealed class GrPackConfiguration : IVersionedPackConfigurationSource
     /// <summary>0.1.0 plus the treatment rows (MINOR). Shipped: its content never changes (REQ-MKT-129, D-SL5-07).</summary>
     public const string SecondVersion = "0.2.0";
 
-    /// <summary>Newest version of this pack data (semantic, REQ-MKT-129): 0.2.0 plus the two levy treatment rows of a distance-withdrawal void (NX-HD-06, MINOR).</summary>
-    public const string Version = "0.3.0";
+    /// <summary>0.2.0 plus the two levy treatment rows of a distance-withdrawal void (NX-HD-06, MINOR).</summary>
+    public const string ThirdVersion = "0.3.0";
+
+    /// <summary>Newest version of this pack data (semantic, REQ-MKT-129): 0.3.0 plus the capability switch rows (BO-MKT-05, MINOR).</summary>
+    public const string Version = "0.4.0";
 
     /// <inheritdoc />
     public string PackId => GrPack.PackId;
@@ -37,14 +40,22 @@ public sealed class GrPackConfiguration : IVersionedPackConfigurationSource
     public string Country => GrPack.Country;
 
     /// <inheritdoc />
-    public IReadOnlyList<PackConfigValue> Values { get; } = [.. Core, .. GrTreatmentRules.Values, .. GrLevyTreatmentRules.Values];
+    public IReadOnlyList<PackConfigValue> Values { get; } = [.. Core, .. GrTreatmentRules.Values, .. GrLevyTreatmentRules.Values, .. Capabilities];
 
     /// <inheritdoc />
     public IReadOnlyList<PackVersionData> Versions { get; } =
     [
         new(FirstVersion, Core),
         new(SecondVersion, [.. Core, .. GrTreatmentRules.Values]),
-        new(Version, [.. Core, .. GrTreatmentRules.Values, .. GrLevyTreatmentRules.Values]),
+        new(ThirdVersion, [.. Core, .. GrTreatmentRules.Values, .. GrLevyTreatmentRules.Values]),
+        new(Version, [.. Core, .. GrTreatmentRules.Values, .. GrLevyTreatmentRules.Values, .. Capabilities]),
+    ];
+
+    /// <summary>Capability switches the Greece pack turns on (REQ-MKT-004, BO-MKT-05); every other switch is off by default.</summary>
+    private static IReadOnlyList<PackConfigValue> Capabilities { get; } =
+    [
+        new(IFriendlySettlementClearing.CapabilityKey, ConfigValueType.Flag, "true", LegalStatus.NotRegulatory,
+            "REQ-MKT-004 / REQ-CLM-156 / D-SL4-03: Friendly Settlement is on for GR (REVERSIBLE; the SPI binding still gates Production)", MotorPath: false),
     ];
 
     private static IReadOnlyList<PackConfigValue> Core { get; } =

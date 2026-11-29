@@ -122,11 +122,12 @@ public sealed class ConfigStateManifestTests
     {
         var gr = new GrPackConfiguration();
 
-        gr.Versions.Select(v => v.Version).ShouldBe(["0.1.0", "0.2.0", "0.3.0"]);
-        gr.PackVersion.ShouldBe("0.3.0");
+        gr.Versions.Select(v => v.Version).ShouldBe(["0.1.0", "0.2.0", "0.3.0", "0.4.0"]);
+        gr.PackVersion.ShouldBe("0.4.0");
         var v1 = gr.Versions[0].Values;
         var v2 = gr.Versions[1].Values;
         var v3 = gr.Versions[2].Values;
+        var v4 = gr.Versions[3].Values;
 
         // 0.1.0 is the value list as shipped by SL-MKT (commit 98ff52b, no treatment rows); the digest freezes it.
         v1.Count.ShouldBe(9);
@@ -142,7 +143,11 @@ public sealed class ConfigStateManifestTests
         // 0.3.0 = 0.2.0 + the two levy treatment rows of a distance-withdrawal void (NX-HD-06), nothing else.
         v3.Take(v2.Count).ToList().ShouldBe([.. v2]);
         v3.Skip(v2.Count).Select(v => v.Key).ShouldBe(["tax.treatment.rule.LEVY.VOID.DistanceWithdrawal", "tax.treatment.rule.LEVY.DISTANCE_WITHDRAWAL_VOID.ANY"]);
-        gr.Values.ShouldBe([.. v3]);
+
+        // 0.4.0 = 0.3.0 + the capability switch rows (BO-MKT-05), nothing else.
+        v4.Take(v3.Count).ToList().ShouldBe([.. v3]);
+        v4.Skip(v3.Count).Select(v => v.Key).ShouldBe(["cap.clm.friendly_settlement"]);
+        gr.Values.ShouldBe([.. v4]);
     }
 
     [Fact]
@@ -150,15 +155,16 @@ public sealed class ConfigStateManifestTests
     {
         var cy = new CyTreatmentRules();
 
-        cy.Versions.Select(v => v.Version).ShouldBe(["0.1.0", "0.2.0"]);
-        cy.PackVersion.ShouldBe("0.2.0");
+        cy.Versions.Select(v => v.Version).ShouldBe(["0.1.0", "0.2.0", "0.3.0"]);
+        cy.PackVersion.ShouldBe("0.3.0");
         cy.Versions[0].Values.ShouldBeEmpty();
         cy.Versions[1].Values.Count.ShouldBeGreaterThan(0);
-        cy.Values.ShouldBe([.. cy.Versions[1].Values]);
-        cy.Values.ShouldAllBe(v => v.Key.StartsWith("tax.treatment.rule.", StringComparison.Ordinal) && v.SourceRef.Contains("SYNTHETIC", StringComparison.Ordinal));
+        cy.Values.ShouldBe([.. cy.Versions[2].Values]);
+        cy.Versions[2].Values.Skip(cy.Versions[1].Values.Count).Select(v => v.Key).ShouldBe(["cap.clm.friendly_settlement"]);
+        cy.Values.Where(v => !v.Key.StartsWith("cap.", StringComparison.Ordinal)).ShouldAllBe(v => v.Key.StartsWith("tax.treatment.rule.", StringComparison.Ordinal) && v.SourceRef.Contains("SYNTHETIC", StringComparison.Ordinal));
 
         // The rule version written into every row stays what it was before the pack had versions.
-        cy.Values.ShouldAllBe(v => v.Value.Contains("\"ruleVersion\":\"0.1.0\"", StringComparison.Ordinal));
+        cy.Values.Where(v => !v.Key.StartsWith("cap.", StringComparison.Ordinal)).ShouldAllBe(v => v.Value.Contains("\"ruleVersion\":\"0.1.0\"", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -171,7 +177,7 @@ public sealed class ConfigStateManifestTests
             new CatalogueState(ConfigStateManifest.Genesis(content, CoreDefaults.Content.Digest), CoreDefaults.Content, content), Instant.FromUtc(2026, 10, 10));
 
         direct.Hash.ShouldBe(rebuilt.Hash);
-        direct.Manifest.Packs.Single().Version.ShouldBe("0.3.0");
+        direct.Manifest.Packs.Single().Version.ShouldBe("0.4.0");
         rebuilt.Entries.Count.ShouldBe(direct.Entries.Count);
         rebuilt.Entries.Select(e => (e.Key, e.Node, e.Value, e.LegalStatus)).Order().ShouldBe([.. direct.Entries.Select(e => (e.Key, e.Node, e.Value, e.LegalStatus)).Order()]);
     }

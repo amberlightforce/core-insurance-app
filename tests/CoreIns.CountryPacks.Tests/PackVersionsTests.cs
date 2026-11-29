@@ -18,9 +18,9 @@ public sealed class PackVersionsTests
     {
         var pack = new GrPackConfiguration();
 
-        pack.Versions.Select(v => v.Version).ShouldBe([GrPackConfiguration.FirstVersion, GrPackConfiguration.SecondVersion, GrPackConfiguration.Version]);
-        pack.PackVersion.ShouldBe("0.3.0");
-        pack.Values.ShouldBe([.. pack.Versions[2].Values]);
+        pack.Versions.Select(v => v.Version).ShouldBe([GrPackConfiguration.FirstVersion, GrPackConfiguration.SecondVersion, GrPackConfiguration.ThirdVersion, GrPackConfiguration.Version]);
+        pack.PackVersion.ShouldBe("0.4.0");
+        pack.Values.ShouldBe([.. pack.Versions[3].Values]);
         pack.Versions[0].Values.Any(IsTreatment).ShouldBeFalse();
         pack.Versions[1].Values.Where(v => !IsTreatment(v)).ToList().ShouldBe([.. pack.Versions[0].Values]);
         pack.Versions[1].Values.Count(IsTreatment).ShouldBe(10);
@@ -77,7 +77,9 @@ public sealed class PackVersionsTests
         pack.Versions[0].Version.ShouldBe("0.1.0");
         pack.Versions[0].Values.ShouldBeEmpty();
         pack.Versions[1].Version.ShouldBe("0.2.0");
-        pack.Values.ShouldBe([.. pack.Versions[1].Values]);
-        pack.Values.ShouldAllBe(v => v.SourceRef.Contains("SYNTHETIC", StringComparison.Ordinal) && v.Value.Contains("\"ruleVersion\":\"0.1.0\"", StringComparison.Ordinal));
+        pack.Versions[2].Version.ShouldBe("0.3.0");
+        pack.Values.ShouldBe([.. pack.Versions[2].Values]);
+        pack.Versions[2].Values.Skip(pack.Versions[1].Values.Count).Select(v => v.Key).ShouldBe(["cap.clm.friendly_settlement"]);
+        pack.Values.ShouldAllBe(v => v.SourceRef.Contains("SYNTHETIC", StringComparison.Ordinal) && (v.Key.StartsWith("cap.", StringComparison.Ordinal) || v.Value.Contains("\"ruleVersion\":\"0.1.0\"", StringComparison.Ordinal)));
     }
 }
