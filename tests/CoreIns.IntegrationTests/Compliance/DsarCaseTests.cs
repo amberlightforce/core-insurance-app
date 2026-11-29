@@ -46,7 +46,7 @@ public sealed class DsarCaseTests(PostgresFixture database) : IClassFixture<Post
             : factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
             {
                 // A stand-in replaces the real WRK participant; the engine refuses duplicate modules.
-                foreach (var real in s.Where(d => d.ServiceType == typeof(IDsarParticipant) && d.ImplementationType?.Name == "WorkDsarParticipant").ToList())
+                foreach (var real in s.Where(d => d.ServiceType == typeof(IDsarParticipant) && CoreIns.Host.Hosting.DsarParticipantDescriptors.InnerType(d)?.Name == "WorkDsarParticipant").ToList())
                 {
                     s.Remove(real);
                 }
