@@ -1,3 +1,4 @@
+import { parseDate } from '@internationalized/date';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -8,6 +9,7 @@ import {
   Banner,
   Button,
   Checkbox,
+  DatePicker,
   Dialog,
   EmptyState,
   KeyValueList,
@@ -27,14 +29,18 @@ import {
   createCancellation,
   type CancellationKind,
   type CancellationCreateRequest,
-  type CancellationCreateResponse,
   type ServicingPreview,
 } from './api';
-import { changeInstant } from './logic';
+import {
+  rememberScheduledCancellation,
+  scheduleCancellation,
+  type CancellationScheduleRequest,
+} from '../lifecycle/api';
+import { changeInstant, lastDayOfTerm } from './logic';
 import { ServicingPreviewView } from './ServicingPreviewView';
 import { ServicingProblem } from './ServicingProblem';
 import { useServicingPolicy } from './useServicingPolicy';
-import { athensToday } from '../../quote/time';
+import { addDays, athensToday } from '../../quote/time';
 
 /** Cancellation sources the slice accepts (D-SL3-11: only the policyholder's request). */
 const sources = ['Policyholder'] as const;
@@ -75,11 +81,18 @@ function CancellationForm({ data }: { data: PolicyGetResponse }) {
   const [reason, setReason] = useState<string | null>(null);
   const [kind, setKind] = useState<CancellationKind>(scheduled ? 'FLAT' : 'STANDARD');
   const [requestRef, setRequestRef] = useState('');
-  const [previewRequest, setPreviewRequest] = useState<CancellationCreateRequest | null>(null);
+  const [previewRequest, setPreviewRequest] = useState<
+    CancellationCreateRequest | CancellationScheduleRequest | null
+  >(null);
   const [preview, setPreview] = useState<ServicingPreview | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<{ error: unknown; title: string } | null>(null);
-  const [bound, setBound] = useState<CancellationCreateResponse | null>(null);
+  const [bound, setBound] = useState<{
+    servicingPreview: ServicingPreview;
+    scheduled?: { jobId: string; effectiveAt: string };
+  } | null>(null);
+  const [when, setWhen] = useState<'NOW' | 'LATER'>('NOW');
+  const [laterDate, setLaterDate] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -91,23 +104,32 @@ function CancellationForm({ data }: { data: PolicyGetResponse }) {
 
   const locked = previewRequest !== null;
   const reasonMissing = reason === null;
+  const later = when === 'LATER' && term?.state === 'IN_FORCE';
+  const laterMissing = later && laterDate === '';
 
   const previewRefund = async () => {
     setTouched(true);
-    if (reasonMissing || !term) return;
+    if (reasonMissing || laterMissing || !term) return;
     setError(null);
     setBusy('preview');
     try {
       instant.current ??= changeInstant(athensToday());
-      const request = {
+      const common = {
         policyId: policy.policyId,
         source,
         reasonCode: reason,
-        effectiveAt: instant.current,
-        kind,
         ...(requestRef.trim() ? { requestRef: requestRef.trim() } : {}),
       };
-      const created = await createCancellation(request, createKey.keyFor(request), true);
+      const request = later
+        ? { ...common, effectiveAt: changeInstant(laterDate) }
+        : { ...common, effectiveAt: instant.current, kind };
+      const created = later
+        ? await scheduleCancellation(request, createKey.keyFor(request), true)
+        : await createCancellation(
+            request as CancellationCreateRequest,
+            createKey.keyFor(request),
+            true,
+          );
       createKey.release();
       setPreviewRequest(request);
       setPreview(created.servicingPreview);
@@ -124,11 +146,22 @@ function CancellationForm({ data }: { data: PolicyGetResponse }) {
     setError(null);
     setBusy('bind');
     try {
-      const response = await createCancellation(previewRequest, bindKey.keyFor(previewRequest));
+      const response =
+        'kind' in previewRequest
+          ? await createCancellation(previewRequest, bindKey.keyFor(previewRequest))
+          : await scheduleCancellation(previewRequest, bindKey.keyFor(previewRequest));
       bindKey.release();
       setConfirmOpen(false);
       setConfirmed(false);
-      setBound(response);
+      if ('jobId' in response) {
+        rememberScheduledCancellation(policy.policyId, response.jobId);
+        setBound({
+          servicingPreview: response.servicingPreview,
+          scheduled: { jobId: response.jobId, effectiveAt: response.effectiveAt },
+        });
+      } else {
+        setBound(response);
+      }
       rememberRecent('policy', policy.policyId);
       announce(t('servicing.cancel.bound.title'));
     } catch (cause) {
@@ -191,8 +224,18 @@ function CancellationForm({ data }: { data: PolicyGetResponse }) {
       {error ? <ServicingProblem error={error.error} title={error.title} /> : null}
       {bound ? (
         <>
-          <Banner variant="success" live="status" title={t('servicing.cancel.bound.title')}>
-            {t('servicing.cancel.bound.body')}
+          <Banner
+            variant="success"
+            live="status"
+            title={t(
+              bound.scheduled ? 'servicing.cancel.scheduled.title' : 'servicing.cancel.bound.title',
+            )}
+          >
+            {bound.scheduled
+              ? t('servicing.cancel.scheduled.body', {
+                  date: fmt.date(bound.scheduled.effectiveAt),
+                })
+              : t('servicing.cancel.bound.body')}
           </Banner>
           <ServicingPreviewView preview={bound.servicingPreview} artefactHash={term.artefactHash} />
           <div className={styles.actions}>
@@ -235,36 +278,72 @@ function CancellationForm({ data }: { data: PolicyGetResponse }) {
                     ? { errorMessage: t('servicing.cancel.request.reasonRequired') }
                     : {})}
                 />
-                <SegmentedControl
-                  label={t('servicing.cancel.request.kind')}
-                  isDisabled={locked}
-                  value={kind}
-                  onChange={(value) => {
-                    setKind(value as CancellationKind);
-                  }}
-                  options={[
-                    {
-                      id: 'STANDARD',
-                      label: t('servicing.cancel.kinds.STANDARD'),
-                      ...(scheduled
-                        ? { disabledReason: t('servicing.cancel.kinds.standardScheduled') }
-                        : {}),
-                    },
-                    {
-                      id: 'FLAT',
-                      label: t('servicing.cancel.kinds.FLAT'),
-                      ...(!scheduled
-                        ? { disabledReason: t('servicing.cancel.kinds.flatInForce') }
-                        : {}),
-                    },
-                  ]}
-                />
+                {term.state === 'IN_FORCE' ? (
+                  <SegmentedControl
+                    label={t('servicing.cancel.request.when')}
+                    isDisabled={locked}
+                    value={when}
+                    onChange={(value) => {
+                      setWhen(value as 'NOW' | 'LATER');
+                    }}
+                    options={[
+                      { id: 'NOW', label: t('servicing.cancel.when.NOW') },
+                      { id: 'LATER', label: t('servicing.cancel.when.LATER') },
+                    ]}
+                  />
+                ) : null}
+                {later ? (
+                  <DatePicker
+                    label={t('servicing.cancel.request.laterDate')}
+                    description={t('servicing.cancel.request.laterHelp')}
+                    isRequired
+                    isReadOnly={locked}
+                    minValue={parseDate(addDays(athensToday(), 1))}
+                    maxValue={parseDate(
+                      term.period.to ? lastDayOfTerm(term.period.to) : addDays(athensToday(), 365),
+                    )}
+                    value={laterDate ? parseDate(laterDate) : null}
+                    onChange={(value) => {
+                      setLaterDate(value ? value.toString() : '');
+                    }}
+                    {...(touched && laterMissing
+                      ? { errorMessage: t('servicing.cancel.request.laterRequired') }
+                      : {})}
+                  />
+                ) : (
+                  <SegmentedControl
+                    label={t('servicing.cancel.request.kind')}
+                    isDisabled={locked}
+                    value={kind}
+                    onChange={(value) => {
+                      setKind(value as CancellationKind);
+                    }}
+                    options={[
+                      {
+                        id: 'STANDARD',
+                        label: t('servicing.cancel.kinds.STANDARD'),
+                        ...(scheduled
+                          ? { disabledReason: t('servicing.cancel.kinds.standardScheduled') }
+                          : {}),
+                      },
+                      {
+                        id: 'FLAT',
+                        label: t('servicing.cancel.kinds.FLAT'),
+                        ...(!scheduled
+                          ? { disabledReason: t('servicing.cancel.kinds.flatInForce') }
+                          : {}),
+                      },
+                    ]}
+                  />
+                )}
                 <p className={styles.muted}>
-                  {t(
-                    kind === 'FLAT'
-                      ? 'servicing.cancel.request.flatHelp'
-                      : 'servicing.cancel.request.nowHelp',
-                  )}
+                  {later
+                    ? t('servicing.cancel.request.laterNote')
+                    : t(
+                        kind === 'FLAT'
+                          ? 'servicing.cancel.request.flatHelp'
+                          : 'servicing.cancel.request.nowHelp',
+                      )}
                 </p>
                 <TextField
                   label={t('servicing.cancel.request.requestRef')}

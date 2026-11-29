@@ -16,6 +16,12 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'releases',
+        lazy: async () => ({
+          Component: (await import('./release/ReleasesPage')).ReleasesPage,
+        }),
+      },
+      {
         path: ':code',
         lazy: async () => ({
           Component: (await import('../products/ProductDetailPage')).ProductDetailPage,

@@ -23,6 +23,15 @@ export type AuthorityPreview = Schemas['AuthorityPreview'];
 export type IssueDecideRequest = Schemas['IssueDecideRequest'];
 export type IssueDecideResponse = Schemas['IssueDecideResponse'];
 export type IssueDecision = Schemas['IssueDecisionCode'];
+export type ReferralState = Schemas['ReferralState'];
+export type ApprovalHistoryItem = Schemas['ApprovalHistoryItem'];
+export type ReferralReferUpRequest = Schemas['ReferralReferUpRequest'];
+export type ReferralRequestInformationRequest = Schemas['ReferralRequestInformationRequest'];
+export type ReviewReleaseRequest = Schemas['ReviewReleaseRequest'];
+export type DeclineCreateRequest = Schemas['DeclineCreateRequest'];
+export type JobContingency = NonNullable<
+  Schemas['IssueBlockingStatusResponse']['contingencies']
+>[number];
 
 /** uw.Referral.list page (the generated allOf with PageEnvelope types items as unknown[]). */
 export interface ReferralListPage {
@@ -114,4 +123,90 @@ export function decideIssues(request: IssueDecideRequest, idempotencyKey: string
 export function useRefreshReferrals() {
   const client = useQueryClient();
   return useCallback(() => client.invalidateQueries({ queryKey: ['uw'] }), [client]);
+}
+
+/** uw.Approval.history of a job: every decision and invalidation of its issues. */
+export function useApprovalHistory(jobRef: string | null) {
+  return useQuery({
+    queryKey: ['uw', 'approval-history', jobRef],
+    enabled: jobRef !== null,
+    queryFn: ({ signal }) =>
+      apiRequest<{ items: ApprovalHistoryItem[] }>(`${uwRoot}/approval/history`, {
+        query: { jobRef, limit: 100 },
+        signal,
+      }),
+    select: (data) => data.items,
+  });
+}
+
+/**
+ * The open contingencies that gate the job (uw.Issue.blockingStatus carries them per blocking point): the bind and
+ * the issue gate are read and merged, so a contingency shows once.
+ */
+export function useJobContingencies(jobRef: string | null) {
+  return useQuery({
+    queryKey: ['uw', 'job-contingencies', jobRef],
+    enabled: jobRef !== null,
+    queryFn: async ({ signal }) => {
+      const points = ['PRE_BIND', 'PRE_ISSUE'] as const;
+      const answers = await Promise.all(
+        points.map((blockingPoint) =>
+          apiRequest<Schemas['IssueBlockingStatusResponse']>(`${uwRoot}/issues/blocking-status`, {
+            query: { jobRef, blockingPoint },
+            signal,
+          }),
+        ),
+      );
+      const byId = new Map<string, JobContingency>();
+      for (const answer of answers) {
+        for (const entry of answer.contingencies ?? []) byId.set(entry.contingencyId, entry);
+      }
+      return [...byId.values()].sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    },
+  });
+}
+
+/** uw.Review.lock: take or renew the soft review lock; the answer is the referral state with the lock. */
+export function lockReview(jobRef: string, key: string) {
+  return apiRequest<{ referral: ReferralState }>(`${uwRoot}/review/lock`, {
+    method: 'POST',
+    body: { jobRef },
+    idempotencyKey: key,
+  });
+}
+
+/** uw.Review.release: give the lock back, or (a manager, with a reason) break another underwriter's. */
+export function releaseReview(request: ReviewReleaseRequest, key: string) {
+  return apiRequest<{ referral: ReferralState }>(`${uwRoot}/review/release`, {
+    method: 'POST',
+    body: request,
+    idempotencyKey: key,
+  });
+}
+
+/** uw.Referral.referUp. */
+export function referUp(request: ReferralReferUpRequest, key: string) {
+  return apiRequest<{ referral: ReferralState }>(`${uwRoot}/referrals/refer-up`, {
+    method: 'POST',
+    body: request,
+    idempotencyKey: key,
+  });
+}
+
+/** uw.Referral.requestInformation: pauses the SLA and raises a work task. */
+export function requestInformation(request: ReferralRequestInformationRequest, key: string) {
+  return apiRequest<{ referral: ReferralState }>(`${uwRoot}/referrals/request-information`, {
+    method: 'POST',
+    body: request,
+    idempotencyKey: key,
+  });
+}
+
+/** uw.Decline.create: a manual decline of the job with reason codes and wording. */
+export function createDecline(request: DeclineCreateRequest, key: string) {
+  return apiRequest<{ decline?: { number?: string } }>(`${uwRoot}/declines`, {
+    method: 'POST',
+    body: request,
+    idempotencyKey: key,
+  });
 }

@@ -98,3 +98,10 @@ export function isPortalCustomerOnly(userRoles: readonly string[]): boolean {
 export function landingPathFor(userRoles: readonly string[]): string {
   return isPortalCustomerOnly(userRoles) ? '/portal' : '/';
 }
+
+/** Roles that work the maker-checker inbox (permissions plt.Approval.list / get / decide / withdraw in Platform:Permissions). */
+export const approvalRoles = [
+  'Staff.ClaimsHandler',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;

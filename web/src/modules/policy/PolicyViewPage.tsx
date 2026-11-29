@@ -153,6 +153,7 @@ function PolicyDetails({
               policyId={policy.policyId}
               termState={term?.state}
               renewalExists={!!renewal}
+              transactions={data.transactions}
             />
             <LinkButton variant="secondary" to={`/finance/journals/policy/${policy.policyNumber}`}>
               {t('openJournal')}

@@ -18,6 +18,7 @@ const screens = [
   ['intake', '/finance/intake-exceptions'],
   ['close', '/finance/period-close'],
   ['earning', '/finance/earning'],
+  ['returns', '/finance/returns'],
 ] as const;
 
 /** The latest accounting periods and their state: what the finance team is working in. */

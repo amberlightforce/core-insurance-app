@@ -3,6 +3,7 @@ import {
   SlidersHorizontal,
   BookOpen,
   BrainCircuit,
+  ClipboardCheck,
   DatabaseZap,
   DoorOpen,
   FileSearch,
@@ -97,6 +98,7 @@ export const moduleIcons = {
   marketConfig: SlidersHorizontal,
   migration: DatabaseZap,
   aiControl: BrainCircuit,
+  approvals: ClipboardCheck,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ModuleIconName = keyof typeof moduleIcons;
