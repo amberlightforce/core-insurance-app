@@ -44,6 +44,14 @@ public static class RatingModule
         services.AddOptions<RatingOptions>().Bind(configuration.GetSection(RatingOptions.Section));
         services.AddModuleDbContext<RatingDbContext>(Schema);
         services.AddScoped<RatingStore>();
+        services.AddScoped<RatingBatchService>(); // BO-RAT-01: batch rating (rateBatch, getBatch, getBatchResults, cancelBatch)
+        services.AddScoped<RatingBatchProcessor>();
+        services.AddSingleton<RatingBatchWorkerRunner>();
+        if (string.Equals(configuration["APP_ROLE"], "worker", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHostedService<RatingBatchWorker>();
+        }
+
         services.AddScoped<RateTableImportService>();
         services.AddScoped<ArtifactQueries>();
 
@@ -139,6 +147,10 @@ public static class RatingModule
             .Describe("Όλες οι περιπτώσεις αναφοράς περνούν· οι αναμενόμενες τιμές δεν αλλάζουν.", "Every golden case passes; the expected values do not change."),
         ErrorDefinition.For(ModuleCode.RAT, "DATA-STATUS", 422, "Τα δεδομένα τιμολόγησης δεν είναι εγκεκριμένα", "The rating data is not approved")
             .Describe("Εκτός νομικής οντότητας δοκιμών απαιτούνται εγκεκριμένα δεδομένα.", "Approved rating data is required outside a test legal entity."),
+        ErrorDefinition.For(ModuleCode.RAT, "BATCH-LIMIT", 422, "Το πλήθος στοιχείων της μαζικής τιμολόγησης δεν είναι έγκυρο", "The batch size is not valid")
+            .Describe("Στείλτε από 1 έως το όριο στοιχείων ανά παρτίδα.", "Send between 1 item and the configured batch limit."),
+        ErrorDefinition.For(ModuleCode.RAT, "BATCH-NOT-FOUND", 404, "Δεν βρέθηκε η παρτίδα τιμολόγησης", "Rating batch not found")
+            .Describe("Η παρτίδα δεν υπάρχει στη νομική σας οντότητα.", "The batch does not exist in your legal entity."),
         ErrorDefinition.For(ModuleCode.RAT, "WORKSHEET-NOT-FOUND", 404, "Δεν βρέθηκε το φύλλο τιμολόγησης", "Worksheet not found")
             .Describe("Το φύλλο δεν υπάρχει στη νομική σας οντότητα.", "The worksheet does not exist in your legal entity."),
     ];

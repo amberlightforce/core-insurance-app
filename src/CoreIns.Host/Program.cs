@@ -1,3 +1,4 @@
+using CoreIns.Modules.Compliance.Bureau;
 using CoreIns.Host.Database;
 using CoreIns.Host.Health;
 using CoreIns.Host.Hosting;
@@ -62,6 +63,8 @@ builder.Services.AddCountryPacks(builder.Configuration, builder.Environment);
 builder.Services.AddBillingPaymentAdapters(builder.Environment);
 // BO-WRK-11: malware scanner of inbound documents (ClamAV when configured, stub outside Production, none in Production otherwise = fail closed).
 builder.Services.AddWorkMalwareScanner(builder.Configuration, builder.Environment);
+// BO-CMP-08: motor bureau adapter stub outside Production; none in Production = fail closed (facts stay pending).
+builder.Services.AddComplianceBureauAdapter(builder.Environment);
 // D-SL2-05: PTY sanctions screening is a stub (Clear, marked) outside Production; in Production it fails closed.
 builder.Services.AddPartyScreening(builder.Environment);
 builder.Services.AddCoreInsDataProtection(builder.Configuration, builder.Environment);

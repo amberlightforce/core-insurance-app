@@ -4,31 +4,22 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.Rate.cancelBatch result. PRD outputs: "batch id, status, paged results"</summary>
+/// <summary>rat.Rate.cancelBatch result (BO-RAT-01): the remaining pending items are CANCELLED; items already rated keep their worksheet. Cancelling a finished batch changes nothing.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RateCancelBatchResponse
 {
-    /// <summary>PRD: "batch id"</summary>
+    /// <summary>Contract member 'batchId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? BatchId { get; init; }
+    public required global::System.Guid BatchId { get; init; }
 
-    /// <summary>PRD: "status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'status'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("status")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    public required global::CoreIns.Modules.Rating.Contracts.Api.RateBatchStatus Status { get; init; }
 
-    /// <summary>PRD: "paged results"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("pagedResults")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PagedResults { get; init; }
+    /// <summary>Items cancelled by this call.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("cancelledCount")]
+    public required int CancelledCount { get; init; }
 }

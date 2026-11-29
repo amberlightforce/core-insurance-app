@@ -413,6 +413,146 @@ namespace CoreIns.Modules.Rating.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateBatchItemRow", b =>
+                {
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<decimal?>("CoveragePremiumTotal")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("coverage_premium_total");
+
+                    b.Property<string>("Currency")
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("error_message");
+
+                    b.Property<decimal?>("GrossTotal")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("gross_total");
+
+                    b.Property<string>("ItemKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("item_key");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<DateTime?>("RatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("rated_at");
+
+                    b.Property<string>("Request")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("request");
+
+                    b.Property<decimal?>("TaxTotal")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tax_total");
+
+                    b.Property<string>("WorksheetId")
+                        .HasColumnType("char(64)")
+                        .HasColumnName("worksheet_id");
+
+                    b.HasKey("BatchId", "Seq")
+                        .HasName("pk_rate_batch_item");
+
+                    b.HasIndex("BatchId", "ItemKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_rate_batch_item_key");
+
+                    b.HasIndex("BatchId", "Outcome")
+                        .HasDatabaseName("ix_rate_batch_item_outcome");
+
+                    b.ToTable("rate_batch_item", "rat", t =>
+                        {
+                            t.HasCheckConstraint("ck_rate_batch_item_outcome", "outcome IN ('PENDING', 'RATED', 'FAILED', 'CANCELLED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateBatchRow", b =>
+                {
+                    b.Property<Guid>("BatchId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("finished_at");
+
+                    b.Property<int>("ItemCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("item_count");
+
+                    b.Property<DateTime?>("LeaseUntil")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("lease_until");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("origin");
+
+                    b.Property<string>("PriorityClass")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("priority_class");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("BatchId")
+                        .HasName("pk_rate_batch");
+
+                    b.HasIndex("LegalEntityId", "Status")
+                        .HasDatabaseName("ix_rate_batch_entity_status");
+
+                    b.ToTable("rate_batch", "rat", t =>
+                        {
+                            t.HasCheckConstraint("ck_rate_batch_origin", "origin IN ('LIVE', 'MIGRATION')");
+
+                            t.HasCheckConstraint("ck_rate_batch_priority", "priority_class IN ('HIGH', 'NORMAL', 'LOW')");
+
+                            t.HasCheckConstraint("ck_rate_batch_status", "status IN ('QUEUED', 'RUNNING', 'COMPLETED', 'COMPLETED_WITH_ERRORS', 'CANCELLED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateTableVersionRow", b =>
                 {
                     b.Property<string>("TableHash")
@@ -781,6 +921,16 @@ namespace CoreIns.Modules.Rating.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rate_activation_artifact");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateBatchItemRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Rating.Persistence.RateBatchRow", null)
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rate_batch_item_batch");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.WorksheetIndexRow", b =>

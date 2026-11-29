@@ -73,7 +73,14 @@
         "cmp.Submission.evidencePack": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Submission.query": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Submission.get": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
-        "cmp.Submission.archiveCompleteness": [ "Staff.ComplianceOfficer", "Platform.Admin" ]
+        "cmp.Submission.archiveCompleteness": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        // Motor bureau adapter (BO-CMP-08): the manual file layout is Unverified, refused in Production in code.
+        "cmp.Bureau.status": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Bureau.retransmit": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Bureau.reconcile": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Bureau.handover": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.BureauManualFile.generate": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.BureauManualFile.recordResponse": [ "Staff.ComplianceOfficer", "Platform.Admin" ]
       }
     },
     "Authority": {
