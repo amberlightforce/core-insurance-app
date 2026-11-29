@@ -324,6 +324,7 @@ public static class ReinsuranceModule
         services.AddCommand<RerunCessionException, CessionExceptionRerunResponse, RerunCessionExceptionHandler>(CommandDescriptor.For("ri.CessionException.rerun"));
         services.AddScoped<TrackerService>();
         services.AddScoped<IMigrationImporter, MigrationImport.ReinsuranceMigrationImporter>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(ReinsuranceModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<IMigrationReverser, MigrationImport.ReinsuranceMigrationReverser>();
         services.AddScoped<IMigrationReconciliationReader, MigrationImport.ReinsuranceMigrationReconciliationReader>();
         services.AddEventHandler<ChargeDeltaEmittedV1, ChargeDeltaCessionHandler>(EventDescriptor.From(ChargeDeltaEmittedV1.Descriptor), ChargeDeltaCessionHandler.Name, ModuleCode.RI);

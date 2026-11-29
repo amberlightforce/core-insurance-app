@@ -56,6 +56,7 @@ public static class FinanceModule
         services.AddScoped<JournalWriter>();
         services.AddScoped<JournalReversal>();
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationImporter, MigrationImport.FinanceMigrationImporter>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(FinanceModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationReverser, MigrationImport.FinanceMigrationReverser>();
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationReconciliationReader, MigrationImport.FinanceMigrationReconciliationReader>();
         services.AddScoped<PaymentVoidPosting>();

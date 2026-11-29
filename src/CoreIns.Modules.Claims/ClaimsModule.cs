@@ -99,6 +99,7 @@ public static class ClaimsModule
         services.AddScoped<FnolValidation>();
         services.AddScoped<ICoverageSource, PolicySnapshotAdapter>();
         services.AddScoped<IMigrationImporter, MigrationImport.ClaimMigrationImporter>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(ClaimsModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<IMigrationReverser, MigrationImport.ClaimMigrationReverser>();
         services.AddScoped<IMigrationReconciliationReader, MigrationImport.ClaimMigrationReconciliationReader>();
 

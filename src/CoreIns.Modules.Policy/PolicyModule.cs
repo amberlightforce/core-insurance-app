@@ -151,6 +151,7 @@ public static class PolicyModule
 
         // In-process contracts other modules call (D-ARC-16).
         services.AddScoped<IMigrationImporter, MigrationImport.PolicyMigrationImporter>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(PolicyModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<IMigrationReverser, MigrationImport.PolicyMigrationReverser>();
         services.AddScoped<IPolicySubmissionService, PolicySubmissionService>();
         services.AddScoped<IPolicyJobService, PolicyJobService>();
