@@ -10,6 +10,7 @@
     "network": "The server cannot be reached",
     "trace": "Trace id: {id}",
     "codes": {
+      "CMP-ERR-RETURN-SOURCE-UNAVAILABLE": "The policy data source for this return is not available yet, so the return cannot be built.",
       "POL-ERR-QUOTE-STALE": "The quote is no longer current. Calculate a new quote before binding.",
       "POL-ERR-RETROACTIVE-MTPL": "Motor third-party liability cover cannot start retroactively.",
       "POL-ERR-STALE": "The draft was changed by someone else. Reload it and try again.",
