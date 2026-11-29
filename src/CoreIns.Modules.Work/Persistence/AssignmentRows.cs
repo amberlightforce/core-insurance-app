@@ -3,8 +3,8 @@ using CoreIns.SharedKernel.Identifiers;
 namespace CoreIns.Modules.Work.Persistence;
 
 /// <summary>
-/// <c>wrk.assignee_profile</c>: a staff member the assignment rules may route to (BO-WRK-02). Stand-in for the platform user directory
-/// until BO-PLT-05 exists; <c>IWorkUserDirectory</c> is the port that will switch over.
+/// <c>wrk.assignee_profile</c>: a staff member the assignment rules may route to (BO-WRK-02). Work specific data (skills, extra roles) of a
+/// user; existence and status come from the platform user directory (<c>IWorkUserDirectory</c>), this table is the fallback for users it does not know.
 /// </summary>
 internal sealed class AssigneeProfileRow
 {

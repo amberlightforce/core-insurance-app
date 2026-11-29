@@ -28,7 +28,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-APPROVAL-SAME-USER (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): cmp.ClockDef.decide, cmp.Submission.approve.</para>
+    /// <para>Declared by 4 operation(s): cmp.AnnualReturn.approve, cmp.ClockDef.decide, cmp.EnfiaConfirmation.transmit, cmp.Submission.approve.</para>
     /// </remarks>
     public const string ApprovalSameUser = "CMP-ERR-APPROVAL-SAME-USER";
 
@@ -80,6 +80,12 @@ public static class ComplianceErrorCodes
     /// </remarks>
     public const string DatapointUnmapped = "CMP-ERR-DATAPOINT-UNMAPPED";
 
+    /// <summary>CMP-ERR-ENFIA-STATE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): cmp.EnfiaConfirmation.decide, cmp.EnfiaConfirmation.propose, cmp.EnfiaConfirmation.transmit.</para>
+    /// </remarks>
+    public const string EnfiaState = "CMP-ERR-ENFIA-STATE";
+
     /// <summary>CMP-ERR-EXTENSION-NOT-ALLOWED (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 16 operation(s): cmp.Clock.cancel, cmp.Clock.extend, cmp.Clock.pause, cmp.Clock.resume, cmp.Clock.start, cmp.Clock.stop, cmp.Dsar.approve, cmp.Dsar.create, cmp.Dsar.decideItem, cmp.Dsar.extend, cmp.Dsar.get, cmp.Dsar.query, ….</para>
@@ -100,7 +106,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 70 operation(s): cmp.AiSystem.approve, cmp.AiSystem.register, cmp.AiSystem.retire, cmp.AiSystem.submitForReview, cmp.AiSystem.suspend, cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.Bureau.handover, cmp.Bureau.retransmit, ….</para>
+    /// <para>Declared by 71 operation(s): cmp.AiSystem.approve, cmp.AiSystem.register, cmp.AiSystem.retire, cmp.AiSystem.submitForReview, cmp.AiSystem.suspend, cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.handover, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "CMP-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -130,7 +136,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 28 operation(s): cmp.Bureau.status, cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, cmp.Complaint.classify, cmp.Complaint.close, cmp.Complaint.create, cmp.Complaint.escalate, cmp.Complaint.get, cmp.Complaint.link, cmp.Complaint.query, cmp.Complaint.submitReply, ….</para>
+    /// <para>Declared by 39 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.get, cmp.AnnualReturn.lines, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.status, cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, ….</para>
     /// </remarks>
     public const string NotFound = "CMP-ERR-NOT-FOUND";
 
@@ -151,6 +157,36 @@ public static class ComplianceErrorCodes
     /// <para>Declared by 2 operation(s): cmp.Evidence.submit, cmp.Traceability.export.</para>
     /// </remarks>
     public const string ReqUnknown = "CMP-ERR-REQ-UNKNOWN";
+
+    /// <summary>CMP-ERR-RETURN-EXISTS (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.AnnualReturn.generate.</para>
+    /// </remarks>
+    public const string ReturnExists = "CMP-ERR-RETURN-EXISTS";
+
+    /// <summary>CMP-ERR-RETURN-NOT-APPROVED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.AnnualReturn.submit.</para>
+    /// </remarks>
+    public const string ReturnNotApproved = "CMP-ERR-RETURN-NOT-APPROVED";
+
+    /// <summary>CMP-ERR-RETURN-RULES-UNVERIFIED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): cmp.AnnualReturn.approve, cmp.AnnualReturn.submit, cmp.EnfiaConfirmation.transmit.</para>
+    /// </remarks>
+    public const string ReturnRulesUnverified = "CMP-ERR-RETURN-RULES-UNVERIFIED";
+
+    /// <summary>CMP-ERR-RETURN-SOURCE-UNAVAILABLE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 4 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.generate, cmp.EnfiaConfirmation.decide, cmp.EnfiaConfirmation.propose.</para>
+    /// </remarks>
+    public const string ReturnSourceUnavailable = "CMP-ERR-RETURN-SOURCE-UNAVAILABLE";
+
+    /// <summary>CMP-ERR-RETURN-STATE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 5 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate.</para>
+    /// </remarks>
+    public const string ReturnState = "CMP-ERR-RETURN-STATE";
 
     /// <summary>CMP-ERR-ROOT-CAUSE-REQUIRED (HTTP 422).</summary>
     /// <remarks>
@@ -214,7 +250,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-VALIDATION-BLOCKING (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 15 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Submission.approve, cmp.Submission.attachContent, cmp.Submission.comment, cmp.Submission.create, cmp.Submission.evidencePack, cmp.Submission.recordFiling, ….</para>
+    /// <para>Declared by 13 operation(s): cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.EnfiaConfirmation.decide, cmp.EnfiaConfirmation.import, cmp.Submission.approve, cmp.Submission.attachContent, cmp.Submission.comment, cmp.Submission.create, cmp.Submission.evidencePack, cmp.Submission.recordFiling, cmp.Submission.recordResponse, cmp.Submission.renderXbrl, ….</para>
     /// </remarks>
     public const string ValidationBlocking = "CMP-ERR-VALIDATION-BLOCKING";
 
@@ -222,7 +258,7 @@ public static class ComplianceErrorCodes
     public const string Prefix = "CMP-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiChecklistIncomplete, AiProhibited, ApprovalRequired, ApprovalSameUser, BulkLimit, ClockCancelReason, ClockNoValue, ClockState, ClockUnknown, ComplaintState, CorrelatedNotFound, DatapointUnmapped, ExtensionNotAllowed, FiscalTotal, Held, IdempotencyMismatch, IdentityNotVerified, NotAComplaint, NotCancellable, NotCorrectable, NotFound, NotRejected, PackUnavailable, ReqUnknown, RootCauseRequired, RulesMissing, Sod, SourceUnknown, SubmissionNotApproved, SubmissionState, SubmissionUnverifiedDue, TaxonomyUnknown, TransportUnavailable, Validation, ValidationBlocking];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiChecklistIncomplete, AiProhibited, ApprovalRequired, ApprovalSameUser, BulkLimit, ClockCancelReason, ClockNoValue, ClockState, ClockUnknown, ComplaintState, CorrelatedNotFound, DatapointUnmapped, EnfiaState, ExtensionNotAllowed, FiscalTotal, Held, IdempotencyMismatch, IdentityNotVerified, NotAComplaint, NotCancellable, NotCorrectable, NotFound, NotRejected, PackUnavailable, ReqUnknown, ReturnExists, ReturnNotApproved, ReturnRulesUnverified, ReturnSourceUnavailable, ReturnState, RootCauseRequired, RulesMissing, Sod, SourceUnknown, SubmissionNotApproved, SubmissionState, SubmissionUnverifiedDue, TaxonomyUnknown, TransportUnavailable, Validation, ValidationBlocking];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -239,6 +275,7 @@ public static class ComplianceErrorCodes
         [ComplaintState] = 422,
         [CorrelatedNotFound] = 422,
         [DatapointUnmapped] = 422,
+        [EnfiaState] = 422,
         [ExtensionNotAllowed] = 422,
         [FiscalTotal] = 422,
         [Held] = 422,
@@ -251,6 +288,11 @@ public static class ComplianceErrorCodes
         [NotRejected] = 422,
         [PackUnavailable] = 422,
         [ReqUnknown] = 422,
+        [ReturnExists] = 422,
+        [ReturnNotApproved] = 422,
+        [ReturnRulesUnverified] = 422,
+        [ReturnSourceUnavailable] = 422,
+        [ReturnState] = 422,
         [RootCauseRequired] = 422,
         [RulesMissing] = 422,
         [Sod] = 403,

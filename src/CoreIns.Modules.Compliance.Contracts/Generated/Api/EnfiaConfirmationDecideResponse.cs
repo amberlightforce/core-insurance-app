@@ -4,15 +4,11 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.EnfiaConfirmation.decide result. PRD outputs: "confirmations"</summary>
+/// <summary>cmp.EnfiaConfirmation.decide result</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record EnfiaConfirmationDecideResponse
 {
-    /// <summary>PRD: "confirmations"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'confirmations'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("confirmations")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Confirmations { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Compliance.Contracts.Api.EnfiaConfirmationView> Confirmations { get; init; }
 }

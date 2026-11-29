@@ -190,6 +190,34 @@ internal static class UserDirectoryStore
         return rows;
     }
 
+    /// <summary>The roles in force (active, inside their validity window) of every user of the legal entity, keyed by user id.</summary>
+    public static async Task<IReadOnlyDictionary<Guid, HashSet<string>>> RolesInForceAsync(
+        NpgsqlConnection connection, NpgsqlTransaction? transaction, string legalEntity, Instant now, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT user_id, role FROM plt.role_assignment
+            WHERE legal_entity = @le AND status = 'Active' AND (valid_from IS NULL OR valid_from <= @now) AND (valid_to IS NULL OR valid_to > @now)
+            """,
+            connection, transaction);
+        command.Parameters.AddWithValue("le", legalEntity);
+        command.Parameters.AddWithValue("now", now.ToUtcDateTime());
+        var roles = new Dictionary<Guid, HashSet<string>>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var id = reader.GetGuid(0);
+            if (!roles.TryGetValue(id, out var set))
+            {
+                roles[id] = set = new HashSet<string>(StringComparer.Ordinal);
+            }
+
+            set.Add(reader.GetString(1));
+        }
+
+        return roles;
+    }
+
     public static async Task<IReadOnlyList<RoleAssignmentRow>> AssignmentsOfAsync(
         NpgsqlConnection connection, NpgsqlTransaction? transaction, Guid userId, CancellationToken cancellationToken)
     {

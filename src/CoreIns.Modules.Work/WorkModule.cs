@@ -54,7 +54,7 @@ public static class WorkModule
         services.AddModuleDbContext<WorkDbContext>(Schema);
         services.AddSingleton<IDsarParticipant, WorkDsarParticipant>();
 
-        services.AddScoped<IWorkUserDirectory, LocalWorkUserDirectory>();
+        services.AddScoped<IWorkUserDirectory, PlatformWorkUserDirectory>();
         services.AddSingleton<CatalogueCache>();
         services.AddScoped<WorkCatalogue>();
         services.AddScoped<PatternCatalogueReader>();

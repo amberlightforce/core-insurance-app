@@ -1255,11 +1255,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Returns
-         * @description Returns
+         * Generate an annual return
+         * @description Generate an annual return
          *
-         *     PRD inputs: type, period
-         *     PRD outputs: return, file, findings
+         *     Builds the return of a type and period from the policy source and validates it (DRAFT).
          */
         post: operations["cmp.AnnualReturn.generate"];
         delete?: never;
@@ -1278,11 +1277,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Returns
-         * @description Returns
+         * Validate an annual return
+         * @description Validate an annual return
          *
-         *     PRD inputs: type, period
-         *     PRD outputs: return, file, findings
+         *     Re-runs the validation rules over the stored records of a DRAFT return and stores the findings.
          */
         post: operations["cmp.AnnualReturn.validate"];
         delete?: never;
@@ -1301,11 +1299,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Returns
-         * @description Returns
+         * Approve an annual return (maker-checker)
+         * @description Approve an annual return (maker-checker)
          *
-         *     PRD inputs: type, period
-         *     PRD outputs: return, file, findings
+         *     REQUEST (preparer) freezes the content and opens the approval; APPROVE or REJECT is decided by a different user.
          */
         post: operations["cmp.AnnualReturn.approve"];
         delete?: never;
@@ -1324,11 +1321,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Returns
-         * @description Returns
+         * Submit an annual return
+         * @description Submit an annual return
          *
-         *     PRD inputs: type, period
-         *     PRD outputs: return, file, findings
+         *     Records the filing of an approved return (manual upload; no automated channel is verified).
          */
         post: operations["cmp.AnnualReturn.submit"];
         delete?: never;
@@ -1347,11 +1343,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Returns
-         * @description Returns
+         * Record the authority receipt
+         * @description Record the authority receipt
          *
-         *     PRD inputs: type, period
-         *     PRD outputs: return, file, findings
+         *     Stores the authority acknowledgement or rejection of a SUBMITTED return.
          */
         post: operations["cmp.AnnualReturn.recordReceipt"];
         delete?: never;
@@ -1370,13 +1365,78 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Returns
-         * @description Returns
+         * Amend an annual return
+         * @description Amend an annual return
          *
-         *     PRD inputs: type, period
-         *     PRD outputs: return, file, findings
+         *     Supersedes an ACKNOWLEDGED or REJECTED return with a new DRAFT version built again from the source.
          */
         post: operations["cmp.AnnualReturn.amend"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/annual-returns/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Annual returns list
+         * @description Annual returns list
+         *
+         *     List of annual returns
+         */
+        get: operations["cmp.AnnualReturn.query"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/annual-returns/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Annual return records
+         * @description Annual return records
+         *
+         *     The records (lines) of one return; the tax number is masked
+         */
+        get: operations["cmp.AnnualReturn.lines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/annual-returns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Annual return detail
+         * @description Annual return detail
+         *
+         *     One annual return with findings and history
+         */
+        get: operations["cmp.AnnualReturn.get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1393,11 +1453,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * ENFIA
-         * @description ENFIA
+         * Import ENFIA match requests
+         * @description Import ENFIA match requests
          *
-         *     PRD inputs: file / ids, decisions
-         *     PRD outputs: confirmations
+         *     Stores ENFIA match requests (owner tax number, property id, declared policy number); a repeated request is kept once.
          */
         post: operations["cmp.EnfiaConfirmation.import"];
         delete?: never;
@@ -1416,11 +1475,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * ENFIA
-         * @description ENFIA
+         * Propose ENFIA matches
+         * @description Propose ENFIA matches
          *
-         *     PRD inputs: file / ids, decisions
-         *     PRD outputs: confirmations
+         *     Matches requests against the residential policies and proposes confirm or decline per request.
          */
         post: operations["cmp.EnfiaConfirmation.propose"];
         delete?: never;
@@ -1439,11 +1497,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * ENFIA
-         * @description ENFIA
+         * Decide ENFIA confirmations
+         * @description Decide ENFIA confirmations
          *
-         *     PRD inputs: file / ids, decisions
-         *     PRD outputs: confirmations
+         *     An analyst confirms or declines each request; a confirmation needs a policy that meets the cover rule.
          */
         post: operations["cmp.EnfiaConfirmation.decide"];
         delete?: never;
@@ -1462,13 +1519,34 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * ENFIA
-         * @description ENFIA
+         * Transmit ENFIA confirmations
+         * @description Transmit ENFIA confirmations
          *
-         *     PRD inputs: file / ids, decisions
-         *     PRD outputs: confirmations
+         *     Records the transmission of decided confirmations by someone other than the decider.
          */
         post: operations["cmp.EnfiaConfirmation.transmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/enfia-confirmations/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * ENFIA confirmations list
+         * @description ENFIA confirmations list
+         *
+         *     List of ENFIA confirmations
+         */
+        get: operations["cmp.EnfiaConfirmation.query"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3235,157 +3313,275 @@ export interface components {
             package?: components["schemas"]["DsarPackageView"];
             perItemOutcome?: components["schemas"]["DsarOutcomeView"][];
         };
-        /** @description cmp.AnnualReturn.generate request. PRD inputs: "type, period" */
+        /** @description One validation finding of a return. BLOCKING findings stop the approval; WARNING findings are informational. */
+        AnnualReturnFinding: {
+            /** @description Rule code, for example MISSING_FIELD, AFM_CHECK_DIGIT, DUPLICATE_POLICY, RULES_UNVERIFIED */
+            code: string;
+            /** @enum {string} */
+            severity: "BLOCKING" | "WARNING";
+            /** @description Record number (1-based); absent for a finding on the whole return */
+            lineNo?: number;
+            field?: string;
+            message: string;
+        };
+        /** @description A control total of the return file (decimals travel as strings) */
+        AnnualReturnControlTotal: {
+            name: string;
+            value: string;
+        };
+        /** @description The return file as built from the stored records: deterministic CSV text, identified by its hash */
+        AnnualReturnFile: {
+            name: string;
+            hash: components["schemas"]["Sha256"];
+            recordCount: number;
+        };
+        /** @description An annual return (cmp.annual_return): generated records, findings, maker-checker, filing and receipt */
+        AnnualReturnView: {
+            returnId: components["schemas"]["Uuid"];
+            number: string;
+            /** @description A1004 (residential property insurance return) */
+            returnType: string;
+            /** @description Reference year, for example 2025 */
+            referencePeriod: string;
+            periodFrom?: components["schemas"]["LocalDate"];
+            periodTo?: components["schemas"]["LocalDate"];
+            version: number;
+            amendedFromId?: components["schemas"]["Uuid"];
+            /** @description The regulatory submission (tracker) this return is linked to, when one was given */
+            submissionId?: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            status: "DRAFT" | "READY" | "SUBMITTED" | "ACKNOWLEDGED" | "REJECTED" | "SUPERSEDED";
+            recordCount: number;
+            controlTotals?: components["schemas"]["AnnualReturnControlTotal"][];
+            file?: components["schemas"]["AnnualReturnFile"];
+            findings: components["schemas"]["AnnualReturnFinding"][];
+            blockingCount: number;
+            warningCount: number;
+            validatedAt?: components["schemas"]["Instant"];
+            /** @description Version of the validation rules the return was checked with */
+            rulesVersion?: string;
+            /**
+             * @description Legal status of the layout, rules and deadline: anything but Settled is refused for approval and filing in Production (D-USR-19)
+             * @enum {string}
+             */
+            rulesLegalStatus: "Settled" | "Unverified" | "PendingOpinion";
+            dueDate?: components["schemas"]["LocalDate"];
+            overdue: boolean;
+            /** @enum {string} */
+            approvalStatus: "NONE" | "PENDING" | "APPROVED";
+            approvalRequestId?: components["schemas"]["Uuid"];
+            preparedBy?: string;
+            requestedBy?: string;
+            approvedBy?: string;
+            filingChannel?: string;
+            filedAt?: components["schemas"]["Instant"];
+            filer?: string;
+            filingReference?: string;
+            receiptOutcome?: string;
+            receiptReference?: string;
+            receiptNote?: string;
+            receiptAt?: components["schemas"]["Instant"];
+            note?: string;
+            createdAt?: components["schemas"]["Instant"];
+            recordVersion?: number;
+            history: components["schemas"]["SubmissionHistoryEntry"][];
+        };
+        /** @description One record of an A1004 return. The tax number is masked (last 3 digits only). */
+        AnnualReturnLine: {
+            lineNo: number;
+            policyNumber: string;
+            holderAfmMasked?: string;
+            holderName?: string;
+            coverStart?: components["schemas"]["LocalDate"];
+            coverEnd?: components["schemas"]["LocalDate"];
+            coveredRisks: string[];
+            /** @description Exact decimal text */
+            insuredCapital?: string;
+            currency?: string;
+            prefecture?: string;
+            municipality?: string;
+            street?: string;
+            streetNumber?: string;
+            postcode?: string;
+            floor?: string;
+            /** @description Exact decimal text */
+            areaSqm?: string;
+            constructionYear?: number;
+            registrationNumber?: string;
+            previousRegistrationNumber?: string;
+        };
+        /** @description Page of cmp.AnnualReturn.lines results (cursor pagination, contract §3.5.5) */
+        AnnualReturnLinePage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["AnnualReturnLine"][];
+        };
+        /** @description Page of cmp.AnnualReturn.query results (cursor pagination, contract §3.5.5) */
+        AnnualReturnQueryPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["AnnualReturnView"][];
+        };
+        /** @description cmp.AnnualReturn.get result */
+        AnnualReturnGetResponse: {
+            annualReturn: components["schemas"]["AnnualReturnView"];
+        };
+        /** @description cmp.AnnualReturn.generate request: build the return of a type and reference year from the residential policy source. One active return per type and period; use amend for a later version. */
         AnnualReturnGenerateRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            returnType: "A1004";
+            /** @description Reference year */
+            referencePeriod: string;
+            /** @description Optional ANNUAL_RETURN submission of the tracker (BO-CMP-09): the return file is linked to it as TAX_RETURN evidence */
+            submissionId?: components["schemas"]["Uuid"];
+            note?: string;
         };
-        /** @description cmp.AnnualReturn.generate result. PRD outputs: "return, file, findings" */
+        /** @description cmp.AnnualReturn.generate result: the DRAFT return with its findings */
         AnnualReturnGenerateResponse: {
-            /** @description PRD: "return" */
-            return?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "findings" */
-            findings?: components["schemas"]["Unspecified"];
+            annualReturn: components["schemas"]["AnnualReturnView"];
         };
-        /** @description cmp.AnnualReturn.validate request. PRD inputs: "type, period" */
+        /** @description cmp.AnnualReturn.validate request: re-run the validation rules over a DRAFT return */
         AnnualReturnValidateRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            id: components["schemas"]["Uuid"];
         };
-        /** @description cmp.AnnualReturn.validate result. PRD outputs: "return, file, findings" */
+        /** @description cmp.AnnualReturn.validate result */
         AnnualReturnValidateResponse: {
-            /** @description PRD: "return" */
-            return?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "findings" */
-            findings?: components["schemas"]["Unspecified"];
+            annualReturn: components["schemas"]["AnnualReturnView"];
         };
-        /** @description cmp.AnnualReturn.approve request. PRD inputs: "type, period" */
+        /** @description cmp.AnnualReturn.approve request: maker-checker. REQUEST (preparer) moves a DRAFT without blocking findings to READY and opens the approval; APPROVE or REJECT (a different user) decides it. REJECT returns the return to DRAFT. */
         AnnualReturnApproveRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            id: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "REQUEST" | "APPROVE" | "REJECT";
+            comment?: string;
         };
-        /** @description cmp.AnnualReturn.approve result. PRD outputs: "return, file, findings" */
+        /** @description cmp.AnnualReturn.approve result */
         AnnualReturnApproveResponse: {
-            /** @description PRD: "return" */
-            return?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "findings" */
-            findings?: components["schemas"]["Unspecified"];
+            annualReturn: components["schemas"]["AnnualReturnView"];
         };
-        /** @description cmp.AnnualReturn.submit request. PRD inputs: "type, period" */
+        /** @description cmp.AnnualReturn.submit request: record the filing of an approved return */
         AnnualReturnSubmitRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            id: components["schemas"]["Uuid"];
+            /** @description How the file was filed, for example MANUAL_UPLOAD */
+            channel: string;
+            filingReference: string;
+            filer?: string;
+            filedAt?: components["schemas"]["Instant"];
         };
-        /** @description cmp.AnnualReturn.submit result. PRD outputs: "return, file, findings" */
+        /** @description cmp.AnnualReturn.submit result */
         AnnualReturnSubmitResponse: {
-            /** @description PRD: "return" */
-            return?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "findings" */
-            findings?: components["schemas"]["Unspecified"];
+            annualReturn: components["schemas"]["AnnualReturnView"];
         };
-        /** @description cmp.AnnualReturn.recordReceipt request. PRD inputs: "type, period" */
+        /** @description cmp.AnnualReturn.recordReceipt request: the authority answer to a SUBMITTED return */
         AnnualReturnRecordReceiptRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            id: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            outcome: "ACKNOWLEDGED" | "REJECTED";
+            /** @description Receipt or protocol number of the authority */
+            reference: string;
+            note?: string;
         };
-        /** @description cmp.AnnualReturn.recordReceipt result. PRD outputs: "return, file, findings" */
+        /** @description cmp.AnnualReturn.recordReceipt result */
         AnnualReturnRecordReceiptResponse: {
-            /** @description PRD: "return" */
-            return?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "findings" */
-            findings?: components["schemas"]["Unspecified"];
+            annualReturn: components["schemas"]["AnnualReturnView"];
         };
-        /** @description cmp.AnnualReturn.amend request. PRD inputs: "type, period" */
+        /** @description cmp.AnnualReturn.amend request: supersede an ACKNOWLEDGED or REJECTED return by a new DRAFT version built again from the source */
         AnnualReturnAmendRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            id: components["schemas"]["Uuid"];
+            reason: string;
         };
-        /** @description cmp.AnnualReturn.amend result. PRD outputs: "return, file, findings" */
+        /** @description cmp.AnnualReturn.amend result: the new DRAFT version */
         AnnualReturnAmendResponse: {
-            /** @description PRD: "return" */
-            return?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "findings" */
-            findings?: components["schemas"]["Unspecified"];
+            annualReturn: components["schemas"]["AnnualReturnView"];
         };
-        /** @description cmp.EnfiaConfirmation.import request. PRD inputs: "file / ids, decisions" */
+        /** @description One ENFIA match request of the authority */
+        EnfiaConfirmationItem: {
+            /** @description Owner tax number (AFM) */
+            taxpayerAfm: string;
+            /** @description Property registration id (ATAK) */
+            propertyId: string;
+            declaredPolicyNumber?: string;
+        };
+        /** @description An ENFIA confirmation: request, proposed match, analyst decision and transmission */
+        EnfiaConfirmationView: {
+            confirmationId: components["schemas"]["Uuid"];
+            batchId: components["schemas"]["Uuid"];
+            referenceYear: number;
+            taxpayerAfmMasked: string;
+            propertyId: string;
+            declaredPolicyNumber?: string;
+            /** @enum {string} */
+            status: "IMPORTED" | "PROPOSED" | "DECIDED" | "TRANSMITTED";
+            /** @enum {string} */
+            proposal: "NONE" | "CONFIRM" | "DECLINE";
+            proposalReason?: string;
+            matchedPolicyNumber?: string;
+            coverDays?: number;
+            requiredCoverDays?: number;
+            /** @enum {string} */
+            decision?: "CONFIRM" | "DECLINE";
+            decisionReason?: string;
+            decidedBy?: string;
+            decidedAt?: components["schemas"]["Instant"];
+            transmittedBy?: string;
+            transmittedAt?: components["schemas"]["Instant"];
+            transmissionChannel?: string;
+            acknowledgementReference?: string;
+            /** @enum {string} */
+            rulesLegalStatus: "Settled" | "Unverified" | "PendingOpinion";
+            dueDate?: components["schemas"]["LocalDate"];
+            createdAt?: components["schemas"]["Instant"];
+            recordVersion?: number;
+        };
+        /** @description Page of cmp.EnfiaConfirmation.query results (cursor pagination, contract §3.5.5) */
+        EnfiaConfirmationQueryPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["EnfiaConfirmationView"][];
+        };
+        /** @description cmp.EnfiaConfirmation.import request: the authority match requests of a reference year (at most 2000 per call). A request already stored (same year, tax number, property) is kept once. */
         EnfiaConfirmationImportRequest: {
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ids" */
-            ids?: components["schemas"]["Uuid"][];
-            /** @description PRD: "decisions" */
-            decisions?: components["schemas"]["Unspecified"];
+            referenceYear: number;
+            items: components["schemas"]["EnfiaConfirmationItem"][];
         };
-        /** @description cmp.EnfiaConfirmation.import result. PRD outputs: "confirmations" */
+        /** @description cmp.EnfiaConfirmation.import result: the stored requests of the batch */
         EnfiaConfirmationImportResponse: {
-            /** @description PRD: "confirmations" */
-            confirmations?: components["schemas"]["Unspecified"];
+            batchId: components["schemas"]["Uuid"];
+            confirmations: components["schemas"]["EnfiaConfirmationView"][];
+            duplicateCount: number;
         };
-        /** @description cmp.EnfiaConfirmation.propose request. PRD inputs: "file / ids, decisions" */
+        /** @description cmp.EnfiaConfirmation.propose request: the confirmations of a batch (or the listed ids) that are IMPORTED or PROPOSED and not yet decided */
         EnfiaConfirmationProposeRequest: {
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ids" */
+            batchId?: components["schemas"]["Uuid"];
             ids?: components["schemas"]["Uuid"][];
-            /** @description PRD: "decisions" */
-            decisions?: components["schemas"]["Unspecified"];
         };
-        /** @description cmp.EnfiaConfirmation.propose result. PRD outputs: "confirmations" */
+        /** @description cmp.EnfiaConfirmation.propose result */
         EnfiaConfirmationProposeResponse: {
-            /** @description PRD: "confirmations" */
-            confirmations?: components["schemas"]["Unspecified"];
+            confirmations: components["schemas"]["EnfiaConfirmationView"][];
         };
-        /** @description cmp.EnfiaConfirmation.decide request. PRD inputs: "file / ids, decisions" */
+        /** @description The analyst decision on one confirmation */
+        EnfiaConfirmationDecision: {
+            id: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "CONFIRM" | "DECLINE";
+            /** @description Required for DECLINE */
+            reason?: string;
+            /** @description For an unmatched request: the policy the analyst found; the cover rule is checked on it */
+            policyNumber?: string;
+        };
+        /** @description cmp.EnfiaConfirmation.decide request */
         EnfiaConfirmationDecideRequest: {
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ids" */
-            ids?: components["schemas"]["Uuid"][];
-            /** @description PRD: "decisions" */
-            decisions?: components["schemas"]["Unspecified"];
+            decisions: components["schemas"]["EnfiaConfirmationDecision"][];
         };
-        /** @description cmp.EnfiaConfirmation.decide result. PRD outputs: "confirmations" */
+        /** @description cmp.EnfiaConfirmation.decide result */
         EnfiaConfirmationDecideResponse: {
-            /** @description PRD: "confirmations" */
-            confirmations?: components["schemas"]["Unspecified"];
+            confirmations: components["schemas"]["EnfiaConfirmationView"][];
         };
-        /** @description cmp.EnfiaConfirmation.transmit request. PRD inputs: "file / ids, decisions" */
+        /** @description cmp.EnfiaConfirmation.transmit request: DECIDED confirmations, transmitted by someone other than the decider */
         EnfiaConfirmationTransmitRequest: {
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ids" */
-            ids?: components["schemas"]["Uuid"][];
-            /** @description PRD: "decisions" */
-            decisions?: components["schemas"]["Unspecified"];
+            ids: components["schemas"]["Uuid"][];
+            /** @description How they were transmitted, for example MANUAL_PORTAL */
+            channel: string;
+            /** @description Acknowledgement of the authority, when already received */
+            acknowledgementReference?: string;
         };
-        /** @description cmp.EnfiaConfirmation.transmit result. PRD outputs: "confirmations" */
+        /** @description cmp.EnfiaConfirmation.transmit result */
         EnfiaConfirmationTransmitResponse: {
-            /** @description PRD: "confirmations" */
-            confirmations?: components["schemas"]["Unspecified"];
+            confirmations: components["schemas"]["EnfiaConfirmationView"][];
         };
         /** @description cmp.Submission.create request: register a regulatory submission (status PLANNED), or start the next version of a REJECTED one (resubmitOf) */
         SubmissionCreateRequest: {
@@ -6497,14 +6693,7 @@ export interface operations {
     };
     "cmp.AnnualReturn.generate": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -6549,7 +6738,13 @@ export interface operations {
     "cmp.AnnualReturn.validate": {
         parameters: {
             query?: never;
-            header?: {
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
                  *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
@@ -6579,6 +6774,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
@@ -6759,6 +6955,127 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    "cmp.AnnualReturn.query": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+                /** @description Filter by status */
+                status?: string;
+                /** @description Filter by return type */
+                returnType?: string;
+                /** @description Filter by reference period */
+                referencePeriod?: string;
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualReturnQueryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.AnnualReturn.lines": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the record */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualReturnLinePage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.AnnualReturn.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the record */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnnualReturnGetResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     "cmp.EnfiaConfirmation.import": {
         parameters: {
             query?: never;
@@ -6805,14 +7122,7 @@ export interface operations {
     };
     "cmp.EnfiaConfirmation.propose": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -6939,6 +7249,50 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.EnfiaConfirmation.query": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+                /** @description Filter by status */
+                status?: string;
+                /** @description Filter by reference year */
+                referenceYear?: string;
+                /** @description Filter by import batch */
+                batchId?: string;
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnfiaConfirmationQueryPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
         };
     };

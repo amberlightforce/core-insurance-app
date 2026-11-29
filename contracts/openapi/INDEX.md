@@ -18,14 +18,14 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
-| [CMP](#cmp) | 94 | 62 | 32 | 70 | 24 | 21 | 0 | 3 |
+| [CMP](#cmp) | 98 | 66 | 32 | 71 | 27 | 20 | 0 | 3 |
 | [CHN](#chn) | 106 | 62 | 44 | 66 | 40 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1244 | 1027 | 217 | 791 | 453 | 127 | 69 | 63 |
+| **Total** | 1248 | 1031 | 217 | 792 | 456 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -889,12 +889,15 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `cmp.AiSystem.retire` | POST `/api/cmp/v1/ai-systems/retire` | C |  | ui |  | W8 | full | REQ-CMP-007, REQ-CMP-237..REQ-CMP-246 |
 | `cmp.AiSystem.submitForReview` | POST `/api/cmp/v1/ai-systems/submit-for-review` | C |  | ui |  | W8 | full | REQ-CMP-007, REQ-CMP-237..REQ-CMP-246 |
 | `cmp.AiSystem.suspend` | POST `/api/cmp/v1/ai-systems/suspend` | C |  | ui |  | W8 | full | REQ-CMP-007, REQ-CMP-237..REQ-CMP-246 |
-| `cmp.AnnualReturn.amend` | POST `/api/cmp/v1/annual-returns/amend` | C |  | ui |  | unscheduled | full | REQ-CMP-177..REQ-CMP-184 |
-| `cmp.AnnualReturn.approve` | POST `/api/cmp/v1/annual-returns/approve` | C |  | ui |  | unscheduled | full | REQ-CMP-177..REQ-CMP-184 |
-| `cmp.AnnualReturn.generate` | POST `/api/cmp/v1/annual-returns/generate` | C | yes | ui |  | unscheduled | full | REQ-CMP-177..REQ-CMP-184 |
-| `cmp.AnnualReturn.recordReceipt` | POST `/api/cmp/v1/annual-returns/record-receipt` | C |  | ui |  | unscheduled | full | REQ-CMP-177..REQ-CMP-184 |
-| `cmp.AnnualReturn.submit` | POST `/api/cmp/v1/annual-returns/submit` | C |  | ui |  | unscheduled | full | REQ-CMP-177..REQ-CMP-184 |
-| `cmp.AnnualReturn.validate` | POST `/api/cmp/v1/annual-returns/validate` | Q |  | ui |  | unscheduled | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.amend` | POST `/api/cmp/v1/annual-returns/amend` | C |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.approve` | POST `/api/cmp/v1/annual-returns/approve` | C |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.generate` | POST `/api/cmp/v1/annual-returns/generate` | C |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.get` | GET `/api/cmp/v1/annual-returns/{id}` | Q |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.lines` | GET `/api/cmp/v1/annual-returns/{id}/lines` | Q |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.query` | GET `/api/cmp/v1/annual-returns/query` | Q |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.recordReceipt` | POST `/api/cmp/v1/annual-returns/record-receipt` | C |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.submit` | POST `/api/cmp/v1/annual-returns/submit` | C |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
+| `cmp.AnnualReturn.validate` | POST `/api/cmp/v1/annual-returns/validate` | C |  | ui |  | W8 | full | REQ-CMP-177..REQ-CMP-184 |
 | `cmp.Bureau.handover` | POST `/api/cmp/v1/bureaus/handover` | C | yes | internal | MIG | W5 | minimal | REQ-CMP-009, REQ-CMP-002, REQ-CMP-086 … |
 | `cmp.Bureau.reconcile` | POST `/api/cmp/v1/bureaus/reconcile` | Q |  | ui |  | W5 | full | REQ-CMP-002, REQ-CMP-074..REQ-CMP-080 |
 | `cmp.Bureau.retransmit` | POST `/api/cmp/v1/bureaus/retransmit` | C |  | ui |  | W5 | full | REQ-CMP-002, REQ-CMP-074..REQ-CMP-080 |
@@ -943,10 +946,11 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `cmp.Dsar.retryTask` | POST `/api/cmp/v1/dsar/retry-task` | C |  | internal |  | W8 | minimal | REQ-CMP-005, REQ-CMP-150..REQ-CMP-169 |
 | `cmp.Dsar.startFanOut` | POST `/api/cmp/v1/dsar/start-fan-out` | C | yes | internal |  | W8 | minimal | REQ-CMP-005, REQ-CMP-150..REQ-CMP-169 |
 | `cmp.Dsar.verifyIdentity` | POST `/api/cmp/v1/dsar/verify-identity` | C |  | internal |  | W8 | minimal | REQ-CMP-005, REQ-CMP-150..REQ-CMP-169 |
-| `cmp.EnfiaConfirmation.decide` | POST `/api/cmp/v1/enfia-confirmations/decide` | C |  | ui |  | unscheduled | full | REQ-CMP-185..REQ-CMP-188 |
-| `cmp.EnfiaConfirmation.import` | POST `/api/cmp/v1/enfia-confirmations/import` | C |  | internal |  | unscheduled | full | REQ-CMP-185..REQ-CMP-188 |
-| `cmp.EnfiaConfirmation.propose` | POST `/api/cmp/v1/enfia-confirmations/propose` | C | yes | ui |  | unscheduled | full | REQ-CMP-185..REQ-CMP-188 |
-| `cmp.EnfiaConfirmation.transmit` | POST `/api/cmp/v1/enfia-confirmations/transmit` | C |  | ui |  | unscheduled | full | REQ-CMP-185..REQ-CMP-188 |
+| `cmp.EnfiaConfirmation.decide` | POST `/api/cmp/v1/enfia-confirmations/decide` | C |  | ui |  | W8 | full | REQ-CMP-185..REQ-CMP-188 |
+| `cmp.EnfiaConfirmation.import` | POST `/api/cmp/v1/enfia-confirmations/import` | C |  | ui |  | W8 | full | REQ-CMP-185..REQ-CMP-188 |
+| `cmp.EnfiaConfirmation.propose` | POST `/api/cmp/v1/enfia-confirmations/propose` | C |  | ui |  | W8 | full | REQ-CMP-185..REQ-CMP-188 |
+| `cmp.EnfiaConfirmation.query` | GET `/api/cmp/v1/enfia-confirmations/query` | Q |  | ui |  | W8 | full | REQ-CMP-185..REQ-CMP-188 |
+| `cmp.EnfiaConfirmation.transmit` | POST `/api/cmp/v1/enfia-confirmations/transmit` | C |  | ui |  | W8 | full | REQ-CMP-185..REQ-CMP-188 |
 | `cmp.Evidence.submit` | POST `/api/cmp/v1/evidence/submit` | C |  | ui | PFC | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
 | `cmp.FiscalDocument.bulkResubmit` | POST `/api/cmp/v1/fiscal-documents/bulk-resubmit` | C | yes | ui |  | W5 | full | REQ-CMP-001, REQ-CMP-049..REQ-CMP-052 |
 | `cmp.FiscalDocument.cancel` | POST `/api/cmp/v1/fiscal-documents/cancel` | C | yes | ui |  | W5 | full | REQ-CMP-001, REQ-CMP-049..REQ-CMP-052 |

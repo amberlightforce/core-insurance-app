@@ -4,23 +4,38 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.AnnualReturn.generate request. PRD inputs: "type, period"</summary>
+/// <summary>cmp.AnnualReturn.generate request: build the return of a type and reference year from the residential policy source. One active return per type and period; use amend for a later version.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AnnualReturnGenerateRequest
 {
-    /// <summary>PRD: "type"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("type")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Type { get; init; }
+    /// <summary>Contract member 'returnType'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("returnType")]
+    public required ReturnTypeValue ReturnType { get; init; }
 
-    /// <summary>PRD: "period"</summary>
+    /// <summary>Reference year</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("referencePeriod")]
+    public required string ReferencePeriod { get; init; }
+
+    /// <summary>Optional ANNUAL_RETURN submission of the tracker (BO-CMP-09): the return file is linked to it as TAX_RETURN evidence</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'submissionId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("period")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("submissionId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Period { get; init; }
+    public global::System.Guid? SubmissionId { get; init; }
+
+    /// <summary>Contract member 'note'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("note")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<ReturnTypeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum ReturnTypeValue
+    {
+        /// <summary><c>A1004</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("A1004")]
+        A1004,
+    }
 }
