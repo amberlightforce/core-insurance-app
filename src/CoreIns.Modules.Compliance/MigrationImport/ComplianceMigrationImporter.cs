@@ -82,8 +82,8 @@ internal sealed class ComplianceMigrationImporter(
 
         var legalEntity = LegalEntity();
 
-        // TODO(hardening): the market pack's plate normalisation; here upper case without spaces or hyphens.
-        var vehicle = new string([.. payload.VehicleRef.Where(char.IsLetterOrDigit)]).ToUpperInvariant();
+        // Shared with the bureau adapter (BO-CMP-08).
+        var vehicle = Bureau.BureauPlate.Normalise(payload.VehicleRef);
         if (vehicle.Length == 0)
         {
             return Failed(Validation, "vehicleRef has no letters or digits.");

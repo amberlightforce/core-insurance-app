@@ -4,31 +4,53 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.Rate.rateBatch request. PRD inputs: "items with item keys, priority class, origin"</summary>
+/// <summary>rat.Rate.rateBatch request (BO-RAT-01). PRD inputs: "items with item keys, priority class, origin"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RateRateBatchRequest
 {
-    /// <summary>PRD: "items with item keys"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("itemsItemKeys")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ItemsItemKeys { get; init; }
+    /// <summary>PRD: "items with item keys". At most the configured batch limit (RAT-ERR-BATCH-LIMIT).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("items")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.RateBatchItemInput> Items { get; init; }
 
-    /// <summary>PRD: "priority class"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>PRD: "priority class". NORMAL when absent; the worker takes HIGH batches first.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("priorityClass")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PriorityClass { get; init; }
+    public PriorityClassValue? PriorityClass { get; init; }
 
-    /// <summary>PRD: "origin"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>PRD: "origin". LIVE when absent; the origin the events of the rated items carry.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("origin")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Origin { get; init; }
+    public OriginValue? Origin { get; init; }
+
+    /// <summary>PRD: "priority class". NORMAL when absent; the worker takes HIGH batches first.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<PriorityClassValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum PriorityClassValue
+    {
+        /// <summary><c>HIGH</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("HIGH")]
+        High,
+
+        /// <summary><c>NORMAL</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NORMAL")]
+        Normal,
+
+        /// <summary><c>LOW</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LOW")]
+        Low,
+    }
+
+    /// <summary>PRD: "origin". LIVE when absent; the origin the events of the rated items carry.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OriginValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OriginValue
+    {
+        /// <summary><c>LIVE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LIVE")]
+        Live,
+
+        /// <summary><c>MIGRATION</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MIGRATION")]
+        Migration,
+    }
 }

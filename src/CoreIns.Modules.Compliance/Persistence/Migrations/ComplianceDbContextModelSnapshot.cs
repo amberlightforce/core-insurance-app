@@ -84,6 +84,189 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Bureau.BureauFactRow", b =>
+                {
+                    b.Property<Guid>("FactId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("fact_id");
+
+                    b.Property<DateTime?>("AcknowledgedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("BureauRef")
+                        .HasColumnType("text")
+                        .HasColumnName("bureau_ref");
+
+                    b.Property<DateOnly?>("CoverEnd")
+                        .HasColumnType("date")
+                        .HasColumnName("cover_end");
+
+                    b.Property<DateOnly>("CoverStart")
+                        .HasColumnType("date")
+                        .HasColumnName("cover_start");
+
+                    b.Property<string>("FactType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fact_type");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text")
+                        .HasColumnName("last_error");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid?>("ManualFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("manual_file_id");
+
+                    b.Property<string>("Plate")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("plate");
+
+                    b.Property<Guid>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<string>("PolicyNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_number");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<DateTime?>("ReportedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("reported_at");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_key");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TermId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("term_id");
+
+                    b.Property<string>("Transport")
+                        .HasColumnType("text")
+                        .HasColumnName("transport");
+
+                    b.HasKey("FactId")
+                        .HasName("pk_bureau_fact");
+
+                    b.HasIndex("ManualFileId")
+                        .HasDatabaseName("ix_bureau_fact_manual_file");
+
+                    b.HasIndex("LegalEntityId", "Plate")
+                        .HasDatabaseName("ix_bureau_fact_plate");
+
+                    b.HasIndex("LegalEntityId", "PolicyId")
+                        .HasDatabaseName("ix_bureau_fact_policy");
+
+                    b.HasIndex("LegalEntityId", "SourceKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_bureau_fact_source");
+
+                    b.ToTable("bureau_fact", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_bureau_fact_status", "status IN ('PENDING','ACKNOWLEDGED','REJECTED','MANUAL_FILE','NOT_REQUIRED')");
+
+                            t.HasCheckConstraint("ck_bureau_fact_type", "fact_type IN ('INSURED','CHANGED','CANCELLED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Bureau.BureauManualFileRow", b =>
+                {
+                    b.Property<Guid>("FileId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<int>("FactCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("fact_count");
+
+                    b.Property<string>("FileNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("file_number");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("generated_at");
+
+                    b.Property<string>("GeneratedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("generated_by");
+
+                    b.Property<string>("Layout")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("layout");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<DateTime?>("RespondedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("responded_at");
+
+                    b.Property<string>("ResponseSummary")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("response_summary");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("FileId")
+                        .HasName("pk_bureau_manual_file");
+
+                    b.HasIndex("LegalEntityId", "FileNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_bureau_manual_file_number");
+
+                    b.ToTable("bureau_manual_file", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_bureau_manual_file_status", "status IN ('GENERATED','RESPONDED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Compliance.Clocks.ClockDefProposalRow", b =>
                 {
                     b.Property<Guid>("ProposalId")

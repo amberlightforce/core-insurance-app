@@ -44,6 +44,12 @@ internal sealed record ImportCharge(string CoverageCode, string ChargeType, stri
 /// <summary>The legacy risk: one vehicle, its drivers and the selected coverages.</summary>
 internal sealed record ImportRisk(Vehicle Vehicle, List<Driver>? Drivers, List<string>? Coverages);
 
+/// <summary>The legacy pre-term of a renewal-based conversion: kept as history on the opening transaction, never converted (BO-MIG-08).</summary>
+internal sealed record ImportLegacyTerm(DateTimeOffset TermStart, DateTimeOffset TermEnd);
+
+/// <summary>The fiscal credit of the legacy term: the legacy fiscal number and its MARK, as kept by CMP (<c>FiscalContinuity</c> import) (BO-MIG-08).</summary>
+internal sealed record ImportFiscalCredit(string SeriesId, long LegacyNumber, string Mark, decimal? Amount);
+
 /// <summary>The legacy policy payload (SL6-MIG-POL-IMPORT). Premium, IPT and levies are taken as given: no re-rating.</summary>
 internal sealed record ImportPolicyPayload(
     string LegacyNumber,
@@ -57,7 +63,10 @@ internal sealed record ImportPolicyPayload(
     string? Status,
     string? PaymentPlan,
     ImportRisk Risk,
-    List<ImportCharge> Charges);
+    List<ImportCharge> Charges,
+    ImportLegacyTerm? LegacyTerm = null,
+    DateOnly? TaxBoundaryDate = null,
+    ImportFiscalCredit? FiscalCredit = null);
 
 /// <summary>
 /// <c>IMigrationImporter</c> for module POL (SL6-MIG-POL-IMPORT). Writes policy, term, an OPENING transaction, the segment and the
@@ -111,6 +120,16 @@ internal sealed class PolicyMigrationImporter(
             return Failed(Validation, $"Unknown import mode '{mode}' (OPENING or RENEWAL_BASED).");
         }
 
+        if (payload.LegacyTerm is not null && mode != PolicyImportModes.RenewalBased)
+        {
+            return Failed(Validation, "legacyTerm (the pre-term kept as history) is only valid in RENEWAL_BASED mode.");
+        }
+
+        if (payload.FiscalCredit is { } credit && (string.IsNullOrWhiteSpace(credit.SeriesId) || credit.LegacyNumber <= 0 || string.IsNullOrWhiteSpace(credit.Mark)))
+        {
+            return Failed(Validation, "fiscalCredit needs seriesId, a positive legacyNumber and the legacy mark.");
+        }
+
         // TODO(hardening): cancelled, lapsed and suspended legacy policies; only in-force ones are imported.
         if (!string.Equals(payload.Status ?? "IN_FORCE", "IN_FORCE", StringComparison.Ordinal))
         {
@@ -135,6 +154,28 @@ internal sealed class PolicyMigrationImporter(
         if (end != PolicyTime.AnnualEnd(start, zone))
         {
             return Failed(Validation, "Only annual terms are imported (termEnd = termStart + 12 months).");
+        }
+
+        var startDate = start.ToBusinessDate(zone);
+        if (payload.LegacyTerm is { } legacy)
+        {
+            var legacyStart = Instant.FromUtcDateTime(legacy.TermStart.UtcDateTime);
+            var legacyEnd = Instant.FromUtcDateTime(legacy.TermEnd.UtcDateTime);
+            if (legacyEnd <= legacyStart || legacyEnd != start)
+            {
+                return Failed(Validation, "legacyTerm must end exactly where the converted renewal term starts.");
+            }
+
+            // Only the renewal term is converted, never data of a term that is already running (D-CON-07).
+            if (startDate < now.ToBusinessDate(zone))
+            {
+                return Failed("MIG-ERR-MID-TERM", "A renewal-based conversion converts the renewal term only: the term has already started (mid-term data is never converted).");
+            }
+        }
+
+        if (payload.TaxBoundaryDate is { } declared && (new BusinessDate(declared) <= startDate || new BusinessDate(declared) >= end.ToBusinessDate(zone)))
+        {
+            return Failed(Validation, "taxBoundaryDate must fall strictly inside the term.");
         }
 
         var currency = payload.Currency is { } code ? Currency.FromCode(code) : options.Value.Currency;
@@ -166,6 +207,8 @@ internal sealed class PolicyMigrationImporter(
         };
 
         var charges = new List<ChargeLine>();
+        var periods = new List<DateRange>();
+        var termPeriod = PolicyTime.Dates(start, end, zone);
         foreach (var charge in payload.Charges)
         {
             if (string.IsNullOrWhiteSpace(charge.CoverageCode) || string.IsNullOrWhiteSpace(charge.ChargeType))
@@ -180,14 +223,28 @@ internal sealed class PolicyMigrationImporter(
             }
 
             var category = charge.ChargeCategory ?? ChargeCategories.Premium;
-            charges.Add(new ChargeLine
-            {
-                ElementLocator = vehicleLocator, CoverageCode = charge.CoverageCode, ChargeType = charge.ChargeType, ChargeCategory = category,
+            var isPremium = category == ChargeCategories.Premium;
 
-                // Annual term: the term amount is the annual rate (premium); a tax or levy line carries its rate.
-                AnnualRate = category == ChargeCategories.Premium ? charge.Amount : charge.Rate ?? 0m,
-                Amount = amount, LegalStatus = charge.LegalStatus, Provisional = charge.Provisional,
-            });
+            // Fail closed: a tax or levy rate that is not declared verified stays Unverified and provisional (D-REG-02).
+            var legalStatus = isPremium ? charge.LegalStatus : charge.LegalStatus ?? "Unverified";
+            var provisional = isPremium ? charge.Provisional : charge.Provisional ?? (charge.LegalStatus is null ? true : null);
+
+            // Tax and levy lines are split on the declared tax-period boundary so each line belongs to one tax period (BO-MIG-08).
+            var parts = !isPremium && payload.TaxBoundaryDate is { } boundary
+                ? TaxPeriodSplit.Split(amount, termPeriod, new BusinessDate(boundary))
+                : [(amount, termPeriod)];
+            foreach (var (partAmount, partPeriod) in parts)
+            {
+                charges.Add(new ChargeLine
+                {
+                    ElementLocator = vehicleLocator, CoverageCode = charge.CoverageCode, ChargeType = charge.ChargeType, ChargeCategory = category,
+
+                    // Annual term: the term amount is the annual rate (premium); a tax or levy line carries its rate.
+                    AnnualRate = isPremium ? charge.Amount : charge.Rate ?? 0m,
+                    Amount = partAmount, LegalStatus = legalStatus, Provisional = provisional,
+                });
+                periods.Add(partPeriod);
+            }
         }
 
         var (premium, taxes, total) = Charges.Totals(charges, currency);
@@ -262,7 +319,7 @@ internal sealed class PolicyMigrationImporter(
             Kind = Codes.Of(PolicyTransactionKind.Opening), Sequence = 1, EffectiveAt = start, RecordedAt = now,
             ConfigurationHash = configuration.Hash.Value, ArtefactHash = resolved.ArtefactHash.Value, RatingArtefactHash = ratingHash,
             ResolutionHash = resolved.ResolutionHash.Hash.Value,
-            Intent = JobSupport.Json(new { migration = new { legacyNumber = payload.LegacyNumber, mode, batchId = importContext.BatchId, baselineHash = importContext.BaselineHash }, riskTree = tree }),
+            Intent = JobSupport.Json(new { migration = new { legacyNumber = payload.LegacyNumber, mode, batchId = importContext.BatchId, baselineHash = importContext.BaselineHash, legacyTerm = payload.LegacyTerm, taxBoundaryDate = payload.TaxBoundaryDate, fiscalCredit = payload.FiscalCredit }, riskTree = tree }),
             Premium = premium.Amount, Taxes = taxes.Amount, Total = total.Amount, Currency = currency.Code, Actor = actor,
             CorrelationId = context.CorrelationId.ToString(), Origin = EventOrigin.Migration.ToCode(),
         });
@@ -277,10 +334,10 @@ internal sealed class PolicyMigrationImporter(
             Mode = mode, BaselineHash = importContext.BaselineHash, ImportedAt = now,
         });
 
-        var period = PolicyTime.Dates(start, end, zone);
         for (var i = 0; i < charges.Count; i++)
         {
             var line = charges[i];
+            var period = periods[i];
             var chargeId = ChargeId.New();
             db.ChargeLines.Add(new ChargeLineRow
             {
