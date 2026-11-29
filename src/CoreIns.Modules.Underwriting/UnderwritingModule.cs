@@ -1,4 +1,4 @@
-﻿using CoreIns.Modules.Underwriting.Authority;
+using CoreIns.Modules.Underwriting.Authority;
 using CoreIns.Modules.Underwriting.Commands;
 using CoreIns.Modules.Underwriting.Contracts;
 using CoreIns.Modules.Underwriting.Contracts.Api;
@@ -155,6 +155,7 @@ public static class UnderwritingModule
         services.AddScoped<ContingencySupport>();
         services.AddScoped<ContingencyQueries>();
         services.AddSingleton<ContingencySweepRunner>();
+        services.AddHostedService<BuiltInRuleSetSeeder>();
         if (string.Equals(configuration["APP_ROLE"], "worker", StringComparison.OrdinalIgnoreCase) && configuration.GetValue("Underwriting:ContingencySweepEnabled", true))
         {
             services.AddHostedService<ContingencySweeper>();

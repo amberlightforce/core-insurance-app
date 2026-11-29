@@ -26,7 +26,7 @@ internal static class DsarHosting
         {
             services.Remove(descriptor);
             var captured = descriptor;
-            services.Add(new ServiceDescriptor(
+            var wrapper = new ServiceDescriptor(
                 typeof(IDsarParticipant),
                 sp =>
                 {
@@ -38,7 +38,30 @@ internal static class DsarHosting
                     };
                     return new HoldAwareDsarParticipant(participant, sp.GetRequiredService<HoldQueries>());
                 },
-                captured.Lifetime));
+                captured.Lifetime);
+            DsarParticipantDescriptors.Remember(wrapper, captured.ImplementationType ?? captured.ImplementationInstance?.GetType());
+            services.Add(wrapper);
         }
     }
+}
+
+/// <summary>
+/// Remembers which participant type each hold-aware wrapper descriptor wraps. The wrapper is a factory, so
+/// <see cref="ServiceDescriptor.ImplementationType"/> is null; tests that swap a module's participant for a stand-in use this to find it.
+/// </summary>
+public static class DsarParticipantDescriptors
+{
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServiceDescriptor, Type> Wrapped = new();
+
+    internal static void Remember(ServiceDescriptor wrapper, Type? inner)
+    {
+        if (inner is not null)
+        {
+            Wrapped.AddOrUpdate(wrapper, inner);
+        }
+    }
+
+    /// <summary>The participant type wrapped by <paramref name="descriptor"/>, or its own implementation type when it is not wrapped.</summary>
+    public static Type? InnerType(ServiceDescriptor descriptor) =>
+        Wrapped.TryGetValue(descriptor, out var inner) ? inner : descriptor.ImplementationType;
 }

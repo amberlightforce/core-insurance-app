@@ -13,6 +13,12 @@ public enum ImportStatus
 
     /// <summary>The importer refused the payload; <see cref="ImportOutcome.ErrorCode"/> says why.</summary>
     Failed,
+
+    /// <summary>
+    /// The importer deliberately carries the object over nowhere (it runs off in legacy, or goes to the archive). Not a failure: the item is
+    /// recorded as <c>EXCLUDED_&lt;ErrorCode&gt;</c> with the class code and reason, no xref is written and the batch can still complete.
+    /// </summary>
+    Excluded,
 }
 
 /// <summary>One legacy object of a batch.</summary>
@@ -30,7 +36,7 @@ public sealed record MigrationImportContext(Guid BatchId, bool DryRun, string? B
 /// <summary>Outcome of importing one object.</summary>
 /// <param name="Status">Imported or Failed (the framework sets SkippedExisting itself).</param>
 /// <param name="CoreId">Id of the core object (null on failure).</param>
-/// <param name="ErrorCode">Machine-readable reason on failure.</param>
+/// <param name="ErrorCode">Machine-readable reason on failure; on Imported or Excluded an optional class code (e.g. a tail class) shown in the batch counts.</param>
 /// <param name="Message">Human-readable detail.</param>
 public sealed record ImportOutcome(ImportStatus Status, Guid? CoreId = null, string? ErrorCode = null, string? Message = null);
 

@@ -34,6 +34,24 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'cessions',
+        lazy: async () => ({
+          Component: (await import('./cessions/CessionsPage')).CessionsPage,
+        }),
+      },
+      {
+        path: 'cessions/:cessionId',
+        lazy: async () => ({
+          Component: (await import('./cessions/CessionPage')).CessionPage,
+        }),
+      },
+      {
+        path: 'cession-exceptions',
+        lazy: async () => ({
+          Component: (await import('./cessions/CessionExceptionsPage')).CessionExceptionsPage,
+        }),
+      },
+      {
         path: 'claims/:claimId',
         lazy: async () => ({
           Component: (await import('../reinsurance/ClaimRecoveriesPage')).ClaimRecoveriesPage,
@@ -46,5 +64,5 @@ const routes: RouteObject[] = [
 export default {
   order: 90,
   routes,
-  implemented: ['/reinsurance'],
+  implemented: ['/reinsurance', '/reinsurance/cessions', '/reinsurance/cession-exceptions'],
 } satisfies ModuleRoutes;

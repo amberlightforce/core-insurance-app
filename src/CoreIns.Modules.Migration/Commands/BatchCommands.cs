@@ -31,10 +31,20 @@ internal static class Batches
     {
         var counts = await db.Items.AsNoTracking().Where(i => i.BatchId == batch.BatchId)
             .GroupBy(i => i.Outcome).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var byOutcome = counts.ToDictionary(c => c.Key, c => c.Count, StringComparer.Ordinal);
+
+        // Imported items that carry a class code (BO-MIG-09 claim tails) are also counted per class: IMPORTED/FULL_HISTORY.
+        var classes = await db.Items.AsNoTracking().Where(i => i.BatchId == batch.BatchId && i.Outcome == ItemOutcome.Imported && i.ErrorCode != null)
+            .GroupBy(i => i.ErrorCode!).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var c in classes)
+        {
+            byOutcome[ItemOutcome.Imported + "/" + c.Key] = c.Count;
+        }
+
         return new BatchView(
             batch.BatchId, batch.Name, batch.Status, batch.BaselineHash, batch.ContentHash,
             batch.DryRunHash is not null && batch.DryRunHash == batch.ContentHash, batch.StartedBy, batch.ApprovalRequestId,
-            counts.Sum(c => c.Count), counts.ToDictionary(c => c.Key, c => c.Count, StringComparer.Ordinal), batch.ProcessedCount, batch.FailedCount);
+            counts.Sum(c => c.Count), byOutcome, batch.ProcessedCount, batch.FailedCount);
     }
 
     public static OutcomeView Outcome(BatchItemRow i) => new(i.Seq, i.ModuleName, i.ObjectType, i.LegacyId, i.Outcome, i.CoreId, i.ErrorCode, i.Message);
@@ -205,6 +215,13 @@ internal sealed class BatchRunner(MigrationDbContext db, IEnumerable<IMigrationI
         using var payload = System.Text.Json.JsonDocument.Parse(item.Payload);
         var outcome = await importer.ImportAsync(new MigrationImportItem(item.ObjectType, item.LegacyId, payload.RootElement.Clone()), importContext, cancellationToken)
             .ConfigureAwait(false);
+        if (outcome.Status == ImportStatus.Excluded)
+        {
+            // Not imported on purpose (BO-MIG-09): counted per class, no xref, not a failure.
+            Set(item, ItemOutcome.ExcludedPrefix + (outcome.ErrorCode ?? "OTHER"), null, outcome.ErrorCode, outcome.Message);
+            return;
+        }
+
         if (outcome.Status == ImportStatus.Failed || (!dryRun && outcome.CoreId is null))
         {
             Set(item, ItemOutcome.Failed, null, outcome.ErrorCode ?? "MIG-ERR-VALIDATION", outcome.Message ?? "The importer did not return a core id.");
@@ -212,7 +229,7 @@ internal sealed class BatchRunner(MigrationDbContext db, IEnumerable<IMigrationI
         }
 
         // A dry run reports what would be imported; nothing is stored for it.
-        Set(item, ItemOutcome.Imported, outcome.CoreId, null, outcome.Message);
+        Set(item, ItemOutcome.Imported, outcome.CoreId, outcome.ErrorCode, outcome.Message);
         if (dryRun)
         {
             return;

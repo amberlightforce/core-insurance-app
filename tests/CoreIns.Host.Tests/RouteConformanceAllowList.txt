@@ -74,8 +74,6 @@ CONTRACT_NOT_SERVED GET /api/plt/v1/jobs/history
 CONTRACT_NOT_SERVED GET /api/plt/v1/lineage/walk
 CONTRACT_NOT_SERVED GET /api/plt/v1/time/now
 CONTRACT_NOT_SERVED GET /api/plt/v1/workflows/query
-CONTRACT_NOT_SERVED GET /api/rat/v1/breakdowns/{}
-CONTRACT_NOT_SERVED GET /api/rat/v1/change-explanations/get
 CONTRACT_NOT_SERVED GET /api/rat/v1/impact-analysises/{}
 CONTRACT_NOT_SERVED GET /api/rat/v1/pricing-modifications
 CONTRACT_NOT_SERVED GET /api/rat/v1/pricing-modifications/{}

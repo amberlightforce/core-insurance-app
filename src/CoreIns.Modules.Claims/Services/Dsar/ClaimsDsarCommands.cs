@@ -55,6 +55,10 @@ internal static class DsarRoutes
     public static JsonElement Result(DsarModuleResult result, object? extra = null) =>
         JsonSerializer.SerializeToElement(new { module = result.Module, outcomes = result.Outcomes, exportPayload = result.ExportPayload, extra }, Json);
 
+    /// <summary>The CLM participant by module key: the host may wrap it (hold-aware decorator), so never match on the concrete type.</summary>
+    public static IDsarParticipant Participant(IEnumerable<IDsarParticipant> participants) =>
+        participants.Single(p => string.Equals(p.Module, "CLM", StringComparison.Ordinal));
+
     public static DomainError InvalidParty() => FnolAssessment.Invalid("party", "PARTY", "party must be a party id (string or { partyId }).");
 }
 
@@ -67,7 +71,7 @@ internal sealed class DsarExportHandler(IEnumerable<IDsarParticipant> participan
             return DsarRoutes.InvalidParty();
         }
 
-        var participant = participants.OfType<ClaimsDsarParticipant>().Single();
+        var participant = DsarRoutes.Participant(participants);
         var result = await participant.ExportAsync(SubjectRef.ForParty(party), DsarRoutes.Context(null, context), cancellationToken).ConfigureAwait(false);
         return new DsarExportResponse { ClaimDataPackage = DsarRoutes.Result(result) };
     }
@@ -83,7 +87,7 @@ internal sealed class DsarRectifyHandler(IEnumerable<IDsarParticipant> participa
         }
 
         // GDPR Art 18(1)(a): the records are restricted while the accuracy is verified. The corrections themselves belong to PTY (CLM keeps party ids).
-        var participant = participants.OfType<ClaimsDsarParticipant>().Single();
+        var participant = DsarRoutes.Participant(participants);
         var result = await participant.RestrictAsync(SubjectRef.ForParty(party), "RECTIFICATION_REQUEST", string.Empty, null, cancellationToken).ConfigureAwait(false);
         return new DsarRectifyResponse
         {
@@ -113,7 +117,7 @@ internal sealed class DsarRestrictHandler(IEnumerable<IDsarParticipant> particip
             end = parsed;
         }
 
-        var participant = participants.OfType<ClaimsDsarParticipant>().Single();
+        var participant = DsarRoutes.Participant(participants);
         var result = await participant.RestrictAsync(
             SubjectRef.ForParty(party), DsarRoutes.Text(scope, "reason") ?? "DSAR_RESTRICTION", DsarRoutes.Text(scope, "legalBasis") ?? string.Empty, end, cancellationToken)
             .ConfigureAwait(false);
@@ -130,7 +134,7 @@ internal sealed class DsarPurgeHandler(IEnumerable<IDsarParticipant> participant
             return DsarRoutes.InvalidParty();
         }
 
-        var participant = participants.OfType<ClaimsDsarParticipant>().Single();
+        var participant = DsarRoutes.Participant(participants);
         var result = await participant.EraseAsync(SubjectRef.ForParty(party), DsarRoutes.Context(command.Request.Scope, context), cancellationToken).ConfigureAwait(false);
         return new DsarPurgeResponse { Result = DsarRoutes.Result(result) };
     }

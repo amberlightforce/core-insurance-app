@@ -82,6 +82,9 @@ public sealed class HoldAwareDsarParticipant(IDsarParticipant inner, HoldQueries
 {
     private const string Basis = "Legal hold (plt.LegalHold)";
 
+    /// <summary>The wrapped module participant (for module-specific read-only operations such as dry runs).</summary>
+    public IDsarParticipant Inner => inner;
+
     /// <inheritdoc />
     public string Module => inner.Module;
 
