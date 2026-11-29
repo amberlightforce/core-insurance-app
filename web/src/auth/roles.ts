@@ -134,6 +134,8 @@ export const noteExportRoles = [
   'Staff.UnderwritingManager',
   'Staff.BillingManager',
   'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
 
 /** Roles that browse rating artefacts and worksheets (permissions rat.RatingArtifact.list/get, rat.Worksheet.*). */
 export const ratingRoles = [
