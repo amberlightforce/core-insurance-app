@@ -1,4 +1,4 @@
-import { aiAdminRoles, approvalRoles } from '../../auth/roles';
+import { aiAdminRoles, approvalRoles, auditRoles } from '../../auth/roles';
 import type { ModuleNav } from '../../app-shell/moduleRegistry';
 
 export default {
@@ -17,6 +17,13 @@ export default {
       label: 'approvals',
       icon: 'approvals',
       roles: approvalRoles,
+    },
+    {
+      id: 'admin',
+      to: '/admin/audit',
+      label: 'audit',
+      icon: 'audit',
+      roles: auditRoles,
     },
   ],
 } satisfies ModuleNav;

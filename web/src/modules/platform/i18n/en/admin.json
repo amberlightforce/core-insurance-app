@@ -19,7 +19,8 @@
       "marketConfig": "Request, review and approve market configuration changes.",
       "migration": "Run and reconcile migration batches.",
       "aiControl": "Switch AI features on or off and stop all AI at once.",
-      "approvals": "Decide the maker-checker requests waiting for your roles."
+      "approvals": "Decide the maker-checker requests waiting for your roles.",
+      "audit": "Search the audit trail, verify its hash chain and export it."
     }
   }
 }
