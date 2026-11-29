@@ -1,7 +1,12 @@
 import type { RouteObject } from 'react-router';
 
 import { RequireRole } from '../../auth/RequireRole';
-import { migrationDataRoles, migrationRoles, migrationWaveRoles } from '../../auth/roles';
+import {
+  migrationDataRoles,
+  migrationRoles,
+  migrationSignoffRoles,
+  migrationWaveRoles,
+} from '../../auth/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -65,6 +70,49 @@ const routes: RouteObject[] = [
       },
     ],
   },
+  {
+    path: 'admin/migration/reconciliation',
+    element: <RequireRole roles={migrationSignoffRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../migration/reconciliation/ReconciliationPage'))
+            .ReconciliationPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: 'admin/migration/signoff',
+    element: <RequireRole roles={migrationSignoffRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../migration/reconciliation/SignoffPage')).SignoffPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: 'admin/migration/cutover',
+    element: <RequireRole roles={migrationSignoffRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../migration/cutover/CutoverHomePage')).CutoverHomePage,
+        }),
+      },
+      {
+        path: ':planId',
+        lazy: async () => ({
+          Component: (await import('../migration/cutover/CutoverPage')).CutoverPage,
+        }),
+      },
+    ],
+  },
 ];
 
 export default {
@@ -75,5 +123,8 @@ export default {
     '/admin/migration/waves',
     '/admin/migration/quality',
     '/admin/migration/mapping',
+    '/admin/migration/reconciliation',
+    '/admin/migration/signoff',
+    '/admin/migration/cutover',
   ],
 } satisfies ModuleRoutes;

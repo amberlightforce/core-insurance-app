@@ -97,22 +97,22 @@ describe('CommandPalette', () => {
   it('opens as a labelled dialog with the input focused and recents shown', async () => {
     renderWithDs(<Harness />);
     const dialog = await screen.findByRole('dialog', { name: 'Παλέτα εντολών' });
-    const input = within(dialog).getByRole('searchbox');
+    const input = within(dialog).getByRole('combobox');
     await waitFor(() => {
       expect(input).toHaveFocus();
     });
     expect(within(dialog).getByText('ΠΡΟΣΦΑΤΑ')).toBeInTheDocument();
-    expect(within(dialog).getByRole('menuitem', { name: /Ελένη Γεωργίου/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole('option', { name: /Ελένη Γεωργίου/ })).toBeInTheDocument();
   });
 
   it('filters accent-insensitively, highlights, navigates with arrows and runs with Enter', async () => {
     const onAction = vi.fn();
     const { user } = renderWithDs(<Harness items={makeItems(onAction)} />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'νεα');
-    const menu = screen.getByRole('menu');
+    const menu = screen.getByRole('listbox');
     expect(within(menu).getByText('ΕΝΕΡΓΕΙΕΣ')).toBeInTheDocument();
-    const items = within(menu).getAllByRole('menuitem');
+    const items = within(menu).getAllByRole('option');
     expect(items).toHaveLength(2);
     expect(items[0]?.querySelector('mark')).toHaveTextContent('Νέα');
     await waitFor(() => {
@@ -131,13 +131,13 @@ describe('CommandPalette', () => {
 
   it('turns a prefix into a scope chip that Backspace removes, and Tab cycles it', async () => {
     const { user } = renderWithDs(<Harness />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'ζημ:');
     expect(input).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Αφαίρεση φίλτρου' })).toHaveTextContent(
       'Σε: Ζημίες',
     );
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+    expect(screen.getAllByRole('option')).toHaveLength(1);
     await user.keyboard('{Backspace}');
     expect(screen.queryByRole('button', { name: 'Αφαίρεση φίλτρου' })).not.toBeInTheDocument();
     await user.keyboard('{Tab}');
@@ -150,10 +150,10 @@ describe('CommandPalette', () => {
   it('offers full-text search when nothing matches', async () => {
     const onFullTextSearch = vi.fn();
     const { user } = renderWithDs(<Harness onFullTextSearch={onFullTextSearch} />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'ξυλοκάρβουνο');
     expect(
-      screen.getByRole('menuitem', { name: 'Καμία αντιστοιχία · Αναζήτηση σε πλήρες κείμενο (↵)' }),
+      screen.getByRole('option', { name: 'Καμία αντιστοιχία · Αναζήτηση σε πλήρες κείμενο (↵)' }),
     ).toBeInTheDocument();
     await user.keyboard('{Enter}');
     expect(onFullTextSearch).toHaveBeenCalledWith('ξυλοκάρβουνο');
@@ -171,21 +171,21 @@ describe('CommandPalette', () => {
       query.startsWith('νικ') ? Promise.resolve([remote]) : Promise.reject(new Error('offline')),
     );
     const { user } = renderWithDs(<Harness onSearch={onSearch} />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'νικ');
-    expect(await screen.findByRole('menuitem', { name: /Νίκος Δημητρίου/ })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: /Νίκος Δημητρίου/ })).toBeInTheDocument();
     expect(onSearch).toHaveBeenLastCalledWith('νικ', null);
 
     await user.clear(input);
     await user.type(input, 'νεα');
     expect(await screen.findByText('Η αναζήτηση δεν είναι διαθέσιμη')).toBeInTheDocument();
-    expect(screen.getAllByRole('menuitem', { name: /Νέα/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('option', { name: /Νέα/ }).length).toBeGreaterThan(0);
   });
 
   it('opens the highlighted item in a new tab with Ctrl+Enter', async () => {
     const onOpenInNewTab = vi.fn();
     const { user } = renderWithDs(<Harness onOpenInNewTab={onOpenInNewTab} />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'papad');
     await user.keyboard('{Control>}{Enter}{/Control}');
     expect(onOpenInNewTab).toHaveBeenCalledWith(expect.objectContaining({ id: 'pol-4471' }));
@@ -193,7 +193,7 @@ describe('CommandPalette', () => {
 
   it('announces the result count politely and closes with Esc', async () => {
     const { user } = renderWithDs(<Harness />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'νεα');
     await waitFor(() => {
       expect(document.getElementById('ds-live-polite')).toHaveTextContent('2 αποτελέσματα');
@@ -213,7 +213,7 @@ describe('CommandPalette', () => {
 
   it('has no axe violations', async () => {
     const { user } = renderWithDs(<Harness />);
-    const input = await screen.findByRole('searchbox');
+    const input = await screen.findByRole('combobox');
     await user.type(input, 'νεα');
     const dialog = screen.getByRole('dialog');
     await expectNoA11yViolations(dialog.closest('[data-material]') ?? dialog);

@@ -13,6 +13,11 @@ namespace CoreIns.Modules.Migration.Api;
 [Route("api/mig/v1/cutover")]
 internal sealed class CutoverController : ControllerBase
 {
+    [HttpGet("{planId:guid}")]
+    [Authorize(Policy = "mig.Cutover.get")]
+    public async Task<IResult> GetAsync(Guid planId, [FromServices] CutoverService service, CancellationToken cancellationToken) =>
+        (await service.GetAsync(planId, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
     [HttpPost("plan")]
     [Authorize(Policy = "mig.Cutover.plan")]
     public async Task<IResult> PlanAsync([FromBody] CutoverPlanBody body, [FromServices] ICommandHandler<PlanCutover, CutoverPlanView> handler, CancellationToken cancellationToken) =>

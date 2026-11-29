@@ -28,6 +28,8 @@
     "quotes": "Προσφορές",
     "fsStatements": "Καταστάσεις ΦΔ",
     "claimCertificates": "Πιστοποιητικά ζημιών",
+    "bankReconciliation": "Συμφωνία τράπεζας",
+    "writeOffs": "Διαγραφές οφειλών",
     "withdrawals": "Αιτήματα υπαναχώρησης",
     "packRollback": "Εξαιρέσεις επαναφοράς",
     "ruleSets": "Σύνολα κανόνων",

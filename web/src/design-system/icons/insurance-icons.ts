@@ -1,4 +1,6 @@
 import {
+  Eraser,
+  Landmark,
   Blocks,
   Calculator,
   ListChecks,
@@ -103,6 +105,8 @@ export const moduleIcons = {
   withdrawals: DoorOpen,
   fsStatements: ReceiptText,
   claimCertificates: FileBadge,
+  bankReconciliation: Landmark,
+  writeOffs: Eraser,
   complaints: MessageSquareWarning,
   dsar: FileSearch,
   fiscal: Landmark,

@@ -103,3 +103,67 @@
   background: var(--color-surface-sunken, transparent);
   border-radius: var(--radius-sm, 4px);
 }
+
+/* Sign-off seats and the cut-over step board (v3 mockup cards on the sheet). */
+.seats,
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: var(--space-3);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.seat,
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-raised, var(--color-surface-default, transparent));
+  border: var(--border-width-hairline) solid var(--color-border-subtle);
+  border-radius: var(--radius-md, 8px);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.step[data-status='IN_PROGRESS'] {
+  border-color: var(--color-border-focus, var(--color-border-subtle));
+}
+
+.stepHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stepNo {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-surface-sunken, transparent);
+  font-weight: 600;
+}
+
+.timing {
+  display: flex;
+  gap: var(--space-4);
+  margin: var(--space-0);
+}
+
+.timing dt {
+  font-size: var(--font-size-caption, 12px);
+  color: var(--color-text-secondary);
+}
+
+.timing dd {
+  margin: var(--space-0);
+}
+
+.linkWrap {
+  display: flex;
+}

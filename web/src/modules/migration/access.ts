@@ -1,4 +1,4 @@
-import { dataStewardRoles, migrationRoles } from '../../auth/roles';
+import { dataStewardRoles, migrationRoles, migrationSignoffRoles } from '../../auth/roles';
 import { useDevSession } from '../../dev-auth/devAuth';
 
 /**
@@ -9,5 +9,9 @@ import { useDevSession } from '../../dev-auth/devAuth';
 export function useMigrationCaller() {
   const roles = useDevSession()?.user.roles ?? [];
   const has = (list: readonly string[]) => roles.some((r) => list.includes(r));
-  return { canWork: has(migrationRoles), canWaive: has(dataStewardRoles) };
+  return {
+    canWork: has(migrationRoles),
+    canWaive: has(dataStewardRoles),
+    canSign: has(migrationSignoffRoles),
+  };
 }

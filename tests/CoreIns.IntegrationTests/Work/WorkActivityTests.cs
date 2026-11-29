@@ -267,6 +267,23 @@ public sealed class WorkActivityTests(PostgresFixture database) : IClassFixture<
     }
 
     [Fact]
+    public async Task Bulk_reassign_targets_a_platform_directory_user_and_refuses_a_suspended_one()
+    {
+        var id = (await SendAsync(HttpMethod.Post, "/api/wrk/v1/activities", CreateBody(Psr, "POL", Guid.NewGuid().ToString()), Admin)).Body.Text("activityId");
+        await PlatformUserAsync("bulk-pat", "Staff.Underwriter");
+        await PlatformUserAsync("bulk-sam", "Staff.Underwriter", status: "Suspended");
+        var selection = new { ids = new[] { id } };
+
+        var refused = await SendAsync(HttpMethod.Post, "/api/wrk/v1/activities/bulk-reassign", new { selection, target = new { type = "USER", id = "bulk-sam" }, reason = "rebalance" }, Manager, "alice");
+        refused.Response.StatusCode.ShouldBe(HttpStatusCode.OK, refused.Body?.ToJsonString());
+        refused.Body.Text("results.reassigned").ShouldBe("0");
+
+        var moved = await SendAsync(HttpMethod.Post, "/api/wrk/v1/activities/bulk-reassign", new { selection, target = new { type = "USER", id = "bulk-pat" }, reason = "rebalance" }, Manager, "alice");
+        moved.Response.StatusCode.ShouldBe(HttpStatusCode.OK, moved.Body?.ToJsonString());
+        moved.Body.Text("results.reassigned").ShouldBe("1");
+    }
+
+    [Fact]
     public async Task Bulk_reassign_gives_one_result_per_activity_and_a_failure_does_not_stop_the_rest()
     {
         var ids = new List<string>();
@@ -405,6 +422,22 @@ public sealed class WorkActivityTests(PostgresFixture database) : IClassFixture<
     {
         int Of(JsonNode node) => int.Parse(node["queues"]!.AsArray().SingleOrDefault(q => q!.Text("queueCode") == queue)?.Text(field) ?? "0", CultureInfo.InvariantCulture);
         return Of(after) - Of(before);
+    }
+
+    /// <summary>A platform directory user (BO-PLT-05): provisioned by a first call with its token, then given a role in force and a status. No wrk.assignee_profile.</summary>
+    private async Task PlatformUserAsync(string oid, string? role, string status = "Active")
+    {
+        (await SendAsync(HttpMethod.Get, "/api/plt/v1/user-profile/get-preferences", null, "Staff.Underwriter", oid)).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        await using var dataSource = NpgsqlDataSource.Create(database.SuperuserConnectionString);
+        if (role is not null)
+        {
+            await using var grant = dataSource.CreateCommand(
+                $"INSERT INTO plt.role_assignment (assignment_id, user_id, legal_entity, role, status, granted_by, granted_at) SELECT gen_random_uuid(), user_id, legal_entity, '{role}', 'Active', 'test', now() FROM plt.user_profile WHERE entra_oid = '{oid}'");
+            await grant.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using var set = dataSource.CreateCommand($"UPDATE plt.user_profile SET status = '{status}' WHERE entra_oid = '{oid}'");
+        await set.ExecuteNonQueryAsync(Ct);
     }
 
     private async Task ProfileAsync(string user, string roles)

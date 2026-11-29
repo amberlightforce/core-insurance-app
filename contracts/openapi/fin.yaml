@@ -201,7 +201,9 @@ paths:
       - CLM
       - DAT
       x-permission: fin.Ifrs17Group.get
-      x-error-codes: []
+      x-error-codes:
+      - code: FIN-ERR-NOT-FOUND
+        status: 404
       x-source:
       - PRD-09 §9.1 l.1528
       parameters:
@@ -265,7 +267,9 @@ paths:
       x-exposure:
       - ui
       x-permission: fin.Ifrs17Group.list
-      x-error-codes: []
+      x-error-codes:
+      - code: FIN-ERR-VALIDATION
+        status: 422
       x-source:
       - PRD-09 §9.1 l.1528
       parameters:
@@ -5441,7 +5445,9 @@ paths:
       x-exposure:
       - ui
       x-permission: fin.Ifrs17.movements
-      x-error-codes: []
+      x-error-codes:
+      - code: FIN-ERR-VALIDATION
+        status: 422
       x-source:
       - PRD-09 §9.1 l.1549
       parameters:
@@ -6133,77 +6139,229 @@ components:
     entra:
       $ref: common.yaml#/components/securitySchemes/entra
   schemas:
-    Ifrs17GroupAssignmentResponse:
+    Ifrs17GroupView:
       type: object
-      description: 'fin.Ifrs17Group.assignment result. PRD outputs: "group id and code, portfolio, cohort, profitability group,
-        model, recognition date, version; or PENDING"'
+      description: One IFRS 17 group (BO-FIN-14a, REQ-FIN-011), portfolio, annual cohort, profitability group and measurement model; fixed at initial recognition.
+      required:
+      - groupId
+      - groupCode
+      - kind
+      - portfolio
+      - cohort
+      - profitabilityGroup
+      - model
+      - state
+      - currency
+      - paaEligible
+      - legalStatus
+      - termCount
       properties:
         groupId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "group id and code"'
         groupCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "group id and code"'
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: portfolio-cohort-profitability-model, upper case.
+        kind:
+          type: string
+          enum:
+          - ISSUED
+          - REINSURANCE_HELD
         portfolio:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "portfolio"'
+          $ref: ../events/common.schema.json#/$defs/Code
         cohort:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "cohort"'
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: Cohort-calendar year containing the recognition date (calendar year by default, BR-FIN-030).
         profitabilityGroup:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "profitability group"'
+          type: string
+          enum:
+          - ONEROUS
+          - NO_SIGNIFICANT_POSSIBILITY
+          - REMAINING
         model:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "model"'
+          type: string
+          enum:
+          - PAA
+          - GMM_REQUIRED
+        state:
+          type: string
+          enum:
+          - OPEN
+          - CLOSED_TO_NEW_CONTRACTS
+          - RUN_OFF
+          - DERECOGNISED
+        currency:
+          $ref: ../events/common.schema.json#/$defs/CurrencyCode
+        paaEligible:
+          type: boolean
+          description: Coverage of every contract is at most 12 months (BR-FIN-035). The 12 month threshold is an assumption no actuary has verified.
+        legalStatus:
+          type: string
+          enum:
+          - Unverified
+          - Settled
+          description: Fail-closed default Unverified until the entity's IFRS 17 policy elections and the PAA assessment are confirmed (PRD-09 OI-FIN-12).
+        termCount:
+          type: integer
+          description: Terms (issued) or RI contracts (held) whose current assignment is in this group.
+        coverageStart:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/LocalDate
+          - type: 'null'
+        coverageEnd:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/LocalDate
+          - type: 'null'
+    Ifrs17GroupLink:
+      type: object
+      description: A link between an issued group and a reinsurance-held group (REQ-FIN-139).
+      required:
+      - kind
+      - groupId
+      - groupCode
+      properties:
+        kind:
+          type: string
+          enum:
+          - ISSUED
+          - REINSURANCE_HELD
+        groupId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        groupCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+    Ifrs17AssignmentView:
+      type: object
+      description: One immutable version of the assignment of a term (or RI contract) to a group.
+      required:
+      - assignmentId
+      - subjectKind
+      - groupId
+      - groupCode
+      - version
+      - entryKind
+      - recognitionDate
+      properties:
+        assignmentId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        subjectKind:
+          type: string
+          enum:
+          - TERM
+          - RI_CONTRACT
+        termId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        riContractId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        groupId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        groupCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        version:
+          type: integer
+          minimum: 1
+        entryKind:
+          type: string
+          enum:
+          - ASSIGNMENT
+          - REVERSAL
+          description: A correction appends a REVERSAL of the current version and then a new ASSIGNMENT (versions are never edited).
         recognitionDate:
           $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "recognition date"'
+        ruleId:
+          type: string
+          description: Decision-table rule that produced the assignment (default rule set, all NO_SIGNIFICANT_POSSIBILITY).
+        decisionTableVersion:
+          type: string
+        correctionReason:
+          oneOf:
+          - type: string
+          - type: 'null'
+        correctionEvidence:
+          oneOf:
+          - type: string
+          - type: 'null'
+        recordedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+    Ifrs17GroupAssignmentResponse:
+      type: object
+      description: 'fin.Ifrs17Group.assignment result: the current assignment of the term (as at validAt), or pending = true while FIN has not assigned it.'
+      required:
+      - pending
+      properties:
+        pending:
+          type: boolean
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        groupId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        groupCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        portfolio:
+          $ref: ../events/common.schema.json#/$defs/Code
+        cohort:
+          $ref: ../events/common.schema.json#/$defs/Code
+        profitabilityGroup:
+          type: string
+        model:
+          type: string
+        recognitionDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
         version:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "version"'
-        orPending:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "or PENDING"'
+          type: integer
+        assignment:
+          $ref: '#/components/schemas/Ifrs17AssignmentView'
     Ifrs17GroupRiHeldAssignmentResponse:
       type: object
-      description: 'fin.Ifrs17Group.riHeldAssignment result. PRD outputs: "group, links to issued groups; or PENDING"'
+      description: 'fin.Ifrs17Group.riHeldAssignment result (R-52): the reinsurance-held group of an RI contract, the issued groups it covers, or pending = true.'
+      required:
+      - pending
+      - linksIssuedGroups
       properties:
+        pending:
+          type: boolean
         group:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "group"'
+          $ref: '#/components/schemas/Ifrs17GroupView'
+        assignment:
+          $ref: '#/components/schemas/Ifrs17AssignmentView'
         linksIssuedGroups:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "links to issued groups"'
-        orPending:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "or PENDING"'
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17GroupLink'
     Ifrs17GroupGetResponse:
       type: object
-      description: 'fin.Ifrs17Group.get result. PRD outputs: "group, status, links"'
+      description: 'fin.Ifrs17Group.get result: the group, its state and links (issued to reinsurance-held).'
+      required:
+      - group
+      - status
+      - links
       properties:
         group:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "group"'
+          $ref: '#/components/schemas/Ifrs17GroupView'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
         links:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "links"'
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17GroupLink'
     Ifrs17GroupListItem:
       type: object
-      description: 'fin.Ifrs17Group.list result. PRD outputs: "group, status, links"'
+      description: 'fin.Ifrs17Group.list result: one group row.'
+      required:
+      - group
+      - status
+      - links
       properties:
         group:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "group"'
+          $ref: '#/components/schemas/Ifrs17GroupView'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
         links:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "links"'
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17GroupLink'
     Ifrs17GroupListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -6214,32 +6372,64 @@ components:
             items:
               $ref: '#/components/schemas/Ifrs17GroupListItem'
       description: Page of fin.Ifrs17Group.list results (cursor pagination, contract §3.5.5)
+    Ifrs17GroupKey:
+      type: object
+      description: The group a term is moved to; the group is created when it does not exist yet.
+      required:
+      - portfolio
+      - cohort
+      - profitabilityGroup
+      properties:
+        portfolio:
+          $ref: ../events/common.schema.json#/$defs/Code
+        cohort:
+          $ref: ../events/common.schema.json#/$defs/Code
+        profitabilityGroup:
+          type: string
+          enum:
+          - ONEROUS
+          - NO_SIGNIFICANT_POSSIBILITY
+          - REMAINING
     Ifrs17GroupCorrectAssignmentRequest:
       type: object
-      description: 'fin.Ifrs17Group.correctAssignment request. PRD inputs: "term id, target group, reason, evidence"'
+      description: 'fin.Ifrs17Group.correctAssignment request: term id, target group, reason, evidence.'
+      required:
+      - termId
+      - targetGroup
+      - reason
+      - evidence
       properties:
         termId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "term id"'
         targetGroup:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target group"'
+          $ref: '#/components/schemas/Ifrs17GroupKey'
         reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reason"'
+          type: string
+          minLength: 1
         evidence:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "evidence"'
+          type: string
+          minLength: 1
     Ifrs17GroupCorrectAssignmentResponse:
       type: object
-      description: 'fin.Ifrs17Group.correctAssignment result. PRD outputs: "new assignment version, approval ref"'
+      description: 'fin.Ifrs17Group.correctAssignment result: the reversal of the current version and the new version. With X-Dry-Run nothing is stored.'
+      required:
+      - newAssignmentVersion
+      - reversedVersion
+      - dryRun
       properties:
         newAssignmentVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "new assignment version"'
+          type: integer
+        reversedVersion:
+          type: integer
+        dryRun:
+          type: boolean
+        assignment:
+          $ref: '#/components/schemas/Ifrs17AssignmentView'
         approvalRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "approval ref"'
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+          description: Always null until the two-person approval of corrections (actuary and controller) is wired (TODO hardening).
     JournalQueryItem:
       type: object
       description: 'fin.Journal.query result: one journal with its lines. PRD outputs: "journals with lines"'
@@ -8920,13 +9110,90 @@ components:
         extractControlTotals:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "extract with control totals"'
+    Ifrs17MovementLine:
+      type: object
+      description: One movement of the LRC (excluding loss component) of a group in a period, in the functional currency of the book.
+      required:
+      - code
+      - label
+      - amount
+      properties:
+        code:
+          type: string
+          enum:
+          - OPENING
+          - PREMIUMS_WRITTEN
+          - PREMIUM_ADJUSTMENTS
+          - INSURANCE_REVENUE
+          - CLOSING
+        label:
+          type: string
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
+    Ifrs17MovementTable:
+      type: object
+      description: LRC roll-forward of one group for one period. Opening plus movements equals closing.
+      required:
+      - groupId
+      - groupCode
+      - portfolio
+      - cohort
+      - period
+      - lrcExcludingLossComponent
+      - lossComponent
+      - lic
+      properties:
+        groupId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        groupCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        portfolio:
+          $ref: ../events/common.schema.json#/$defs/Code
+        cohort:
+          $ref: ../events/common.schema.json#/$defs/Code
+        period:
+          type: string
+          description: Accounting period, yyyy-MM.
+        lrcExcludingLossComponent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17MovementLine'
+        lossComponent:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17MovementLine'
+          description: Empty until onerous assessment exists (TODO hardening).
+        lic:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17MovementLine'
+          description: Empty until claims reserves are grouped (TODO hardening).
     Ifrs17MovementsResponse:
       type: object
-      description: 'fin.Ifrs17.movements result. PRD outputs: "tables"'
+      description: 'fin.Ifrs17.movements result: LRC movement tables per group, derived from the IFRS17 book journals (GL-2110, earning run split off).'
+      required:
+      - period
+      - book
+      - lrcPremiumBasis
+      - legalStatus
+      - tables
       properties:
+        period:
+          type: string
+        book:
+          type: string
+        lrcPremiumBasis:
+          type: string
+          description: Configured LRC premium basis (D-CON-12 default PREMIUMS_RECEIVED). The ledger posts LRC at written premium; the presentation mapping is not built.
+        legalStatus:
+          type: string
+          enum:
+          - Unverified
+          - Settled
         tables:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "tables"'
+          type: array
+          items:
+            $ref: '#/components/schemas/Ifrs17MovementTable'
     ImportConvertCurrencyRequest:
       type: object
       description: 'fin.Import.convertCurrency request. PRD inputs: "plan id"'

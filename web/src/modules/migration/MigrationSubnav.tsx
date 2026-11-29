@@ -8,6 +8,9 @@ const links = [
   { id: 'waves', to: '/admin/migration/waves' },
   { id: 'quality', to: '/admin/migration/quality' },
   { id: 'mapping', to: '/admin/migration/mapping' },
+  { id: 'reconciliation', to: '/admin/migration/reconciliation' },
+  { id: 'signoff', to: '/admin/migration/signoff' },
+  { id: 'cutover', to: '/admin/migration/cutover' },
 ] as const;
 
 /** Links between the migration areas (the nav rail has one entry for the whole module). */

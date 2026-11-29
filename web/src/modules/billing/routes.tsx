@@ -165,10 +165,36 @@ const routes: RouteObject[] = [
       },
     ],
   },
+  {
+    // BO-BIL-22: bank statement reconciliation and the write-off inbox.
+    path: 'billing/reconciliation',
+    element: <RequireRole roles={[...billingRoles, 'Staff.Finance', 'Platform.Admin']} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../billing/reconciliation/ReconciliationPage'))
+            .ReconciliationPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: 'billing/write-offs',
+    element: <RequireRole roles={[...billingRoles, 'Platform.Admin']} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../billing/writeoffs/WriteOffsPage')).WriteOffsPage,
+        }),
+      },
+    ],
+  },
 ];
 
 export default {
   order: 80,
   routes,
-  implemented: ['/billing'],
+  implemented: ['/billing', '/billing/reconciliation', '/billing/write-offs'],
 } satisfies ModuleRoutes;

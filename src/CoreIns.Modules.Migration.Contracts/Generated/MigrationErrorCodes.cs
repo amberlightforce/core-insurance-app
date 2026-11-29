@@ -58,7 +58,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 20 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Mapping.get, mig.Mapping.preview, mig.Mapping.publish, mig.Profile.run, mig.Signoff.approve, mig.Signoff.reject, ….</para>
+    /// <para>Declared by 21 operation(s): mig.Cutover.completeStep, mig.Cutover.get, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Mapping.get, mig.Mapping.preview, mig.Mapping.publish, mig.Profile.run, mig.Signoff.approve, ….</para>
     /// </remarks>
     public const string NotFound = "MIG-ERR-NOT-FOUND";
 
