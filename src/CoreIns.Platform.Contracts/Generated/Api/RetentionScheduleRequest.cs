@@ -4,23 +4,30 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Retention.schedule request. PRD inputs: "RC code, jurisdiction"</summary>
+/// <summary>plt.Retention.schedule request: without proposedPeriod it reads the schedule; with it, it requests the maker-checker approval of the change. Repeating the request with the approved approvalRequestId records the period (the legal status stays Unverified).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RetentionScheduleRequest
 {
-    /// <summary>PRD: "RC code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'rcCode'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("rcCode")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RcCode { get; init; }
+    public required string RcCode { get; init; }
 
-    /// <summary>PRD: "jurisdiction"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'jurisdiction'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("jurisdiction")]
+    public required string Jurisdiction { get; init; }
+
+    /// <summary>ISO-8601 duration (years, months or days), for example P10Y.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("proposedPeriod")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Jurisdiction { get; init; }
+    public string? ProposedPeriod { get; init; }
+
+    /// <summary>The legal source that supports the proposed period.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalSource")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? LegalSource { get; init; }
+
+    /// <summary>Contract member 'approvalRequestId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("approvalRequestId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Identifiers.ApprovalRequestId? ApprovalRequestId { get; init; }
 }

@@ -14,5 +14,5 @@ public sealed class FakePlatformErasureService : global::CoreIns.Testing.Contrac
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> ExecuteAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.Erasure.execute", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ErasureExecuteResponse> ExecuteAsync(global::CoreIns.Platform.Contracts.Api.ErasureExecuteRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.ErasureExecuteResponse>("plt.Erasure.execute", [request, options], cancellationToken);
 }

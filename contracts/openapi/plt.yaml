@@ -9302,38 +9302,189 @@ components:
       required:
       - scope
       - active
+    RetentionLegalStatus:
+      type: string
+      description: Whether the retention period of a dataset is legally verified. Only Verified datasets are ever eligible for purge (fail closed, D-REG-07).
+      enum:
+      - Unverified
+      - Verified
+    RetentionDatasetView:
+      type: object
+      description: A registered record class (dataset) of a module with its retention schedule. Periods stay empty and Unverified until a legal source is confirmed.
+      required:
+      - datasetId
+      - module
+      - recordClass
+      - personalData
+      - legalStatus
+      - registeredAt
+      properties:
+        datasetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        module:
+          type: string
+        recordClass:
+          type: string
+        description:
+          type: string
+        personalData:
+          type: boolean
+        rcCode:
+          type: string
+          description: Record-category code the schedule is kept under.
+        jurisdiction:
+          type: string
+        retentionPeriod:
+          type: string
+          description: ISO-8601 duration (for example P10Y); absent while undefined.
+        legalStatus:
+          $ref: '#/components/schemas/RetentionLegalStatus'
+        registeredBy:
+          type: string
+        registeredAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
     RetentionRegisterDatasetRequest:
       type: object
-      description: 'plt.Retention.registerDataset request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.Retention.registerDataset request: registers (or updates the description of) a module record class in the retention catalogue. A retention period cannot be set here.'
+      required:
+      - module
+      - recordClass
+      - personalData
+      properties:
+        module:
+          type: string
+          minLength: 2
+          maxLength: 8
+        recordClass:
+          type: string
+          minLength: 1
+          maxLength: 64
+        description:
+          type: string
+          maxLength: 512
+        personalData:
+          type: boolean
+        rcCode:
+          type: string
+          maxLength: 64
+        jurisdiction:
+          type: string
+          maxLength: 8
     RetentionRegisterDatasetResponse:
       type: object
-      description: 'plt.Retention.registerDataset result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Retention.registerDataset result
+      required:
+      - dataset
+      - created
+      properties:
+        dataset:
+          $ref: '#/components/schemas/RetentionDatasetView'
+        created:
+          type: boolean
+          description: False when the record class was already registered (idempotent update).
     RetentionScheduleRequest:
       type: object
-      description: 'plt.Retention.schedule request. PRD inputs: "RC code, jurisdiction"'
+      description: 'plt.Retention.schedule request: without proposedPeriod it reads the schedule; with it, it requests the maker-checker approval of the change. Repeating the request with the approved approvalRequestId records the period (the legal status stays Unverified).'
+      required:
+      - rcCode
+      - jurisdiction
       properties:
         rcCode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "RC code"'
+          type: string
+          minLength: 1
+          maxLength: 64
         jurisdiction:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "jurisdiction"'
+          type: string
+          minLength: 1
+          maxLength: 8
+        proposedPeriod:
+          type: string
+          description: ISO-8601 duration (years, months or days), for example P10Y.
+        legalSource:
+          type: string
+          maxLength: 512
+          description: The legal source that supports the proposed period.
+        approvalRequestId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+    RetentionScheduleView:
+      type: object
+      description: The retention schedule of a record category in a jurisdiction.
+      required:
+      - rcCode
+      - jurisdiction
+      - legalStatus
+      - datasets
+      properties:
+        rcCode:
+          type: string
+        jurisdiction:
+          type: string
+        retentionPeriod:
+          type: string
+        legalStatus:
+          $ref: '#/components/schemas/RetentionLegalStatus'
+        datasets:
+          type: array
+          items:
+            $ref: '#/components/schemas/RetentionDatasetView'
     RetentionScheduleResponse:
       type: object
-      description: 'plt.Retention.schedule result. PRD outputs: "schedule; change → approval request"'
+      description: plt.Retention.schedule result
+      required:
+      - schedule
       properties:
         schedule:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "schedule"'
+          $ref: '#/components/schemas/RetentionScheduleView'
         changeApprovalRequest:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "change → approval request"'
+          $ref: ../events/common.schema.json#/$defs/Uuid
     RetentionRunsItem:
       type: object
-      description: 'plt.Retention.runs result. PRD outputs: "—"'
-      x-status: minimal
+      description: One erasure run with its record counts.
+      required:
+      - runId
+      - kind
+      - status
+      - dryRun
+      - startedAt
+      - modules
+      - erased
+      - anonymised
+      - restricted
+      - notHeld
+      - notBuilt
+      properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum:
+          - Erasure
+        status:
+          type: string
+          enum:
+          - Completed
+          - Held
+          - DryRun
+        dryRun:
+          type: boolean
+        caseId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        startedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        modules:
+          type: integer
+        erased:
+          type: integer
+        anonymised:
+          type: integer
+        restricted:
+          type: integer
+        notHeld:
+          type: integer
+        notBuilt:
+          type: integer
+        triggeredBy:
+          type: string
     RetentionRunsPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -9344,54 +9495,273 @@ components:
             items:
               $ref: '#/components/schemas/RetentionRunsItem'
       description: Page of plt.Retention.runs results (cursor pagination, contract §3.5.5)
+    LegalHoldStatus:
+      type: string
+      enum:
+      - Active
+      - Released
+    LegalHoldView:
+      type: object
+      description: A legal hold on a party or on one object. While a hold is active, erasure of the held data is refused (PLT-ERR-HELD).
+      required:
+      - holdId
+      - status
+      - reason
+      - appliedBy
+      - appliedAt
+      properties:
+        holdId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        objectType:
+          type: string
+        objectId:
+          type: string
+        reason:
+          type: string
+        caseReference:
+          type: string
+        status:
+          $ref: '#/components/schemas/LegalHoldStatus'
+        appliedBy:
+          type: string
+        appliedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        releasedBy:
+          type: string
+        releasedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        releaseReason:
+          type: string
     LegalHoldApplyRequest:
       type: object
-      description: 'plt.LegalHold.apply request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.LegalHold.apply request: holds a party, or one object (objectType and objectId). Exactly one of the two.'
+      required:
+      - reason
+      properties:
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        objectType:
+          type: string
+          maxLength: 64
+        objectId:
+          type: string
+          maxLength: 128
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        caseReference:
+          type: string
+          maxLength: 128
     LegalHoldApplyResponse:
       type: object
-      description: 'plt.LegalHold.apply result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.LegalHold.apply result
+      required:
+      - hold
+      properties:
+        hold:
+          $ref: '#/components/schemas/LegalHoldView'
     LegalHoldReleaseRequest:
       type: object
-      description: 'plt.LegalHold.release request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.LegalHold.release request: ends an active hold.'
+      required:
+      - holdId
+      - reason
+      properties:
+        holdId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1024
     LegalHoldReleaseResponse:
       type: object
-      description: 'plt.LegalHold.release result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.LegalHold.release result
+      required:
+      - hold
+      properties:
+        hold:
+          $ref: '#/components/schemas/LegalHoldView'
     LegalHoldCheckRequest:
       type: object
-      description: 'plt.LegalHold.check request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.LegalHold.check request: is the party (or the object) under an active hold? Exactly one of partyId or objectType with objectId.'
+      properties:
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        objectType:
+          type: string
+          maxLength: 64
+        objectId:
+          type: string
+          maxLength: 128
     LegalHoldCheckResponse:
       type: object
-      description: 'plt.LegalHold.check result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.LegalHold.check result
+      required:
+      - held
+      - holds
+      properties:
+        held:
+          type: boolean
+        holds:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegalHoldView'
+    ErasureRecordKind:
+      type: string
+      enum:
+      - Erased
+      - Anonymised
+      - Restricted
+      - NotHeld
+      - NotBuilt
+    ErasureRecordOutcome:
+      type: object
+      description: The outcome for one record class of a module.
+      required:
+      - recordClass
+      - kind
+      properties:
+        recordClass:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ErasureRecordKind'
+        recordCount:
+          type: integer
+        detail:
+          type: string
+    ErasureModuleOutcome:
+      type: object
+      description: What one module did in an erasure run.
+      required:
+      - module
+      - outcomes
+      properties:
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErasureRecordOutcome'
     ErasureExecuteRequest:
       type: object
-      description: 'plt.Erasure.execute request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.Erasure.execute request: erases the data of a party across all module participants, after the hold check and with the approver of the data-subject case. With dryRun nothing is called.'
+      required:
+      - partyId
+      - caseId
+      - approvedBy
+      properties:
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        caseId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        approvedBy:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: The approver (DPO) of the case; never the caller.
+        knownIdentifiers:
+          type: object
+          description: Other identifiers by kind (for example email, policyNumber); never logged.
+          additionalProperties:
+            type: array
+            items:
+              type: string
     ErasureExecuteResponse:
       type: object
-      description: 'plt.Erasure.execute result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Erasure.execute result
+      required:
+      - runId
+      - status
+      - dryRun
+      - modules
+      properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        status:
+          type: string
+          enum:
+          - Completed
+          - DryRun
+        dryRun:
+          type: boolean
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErasureModuleOutcome'
     SubjectExportRequest:
       type: object
-      description: 'plt.Subject.export request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.Subject.export request: collects the data of a party from all module participants.'
+      required:
+      - partyId
+      properties:
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        caseId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        knownIdentifiers:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    SubjectExportModule:
+      type: object
+      required:
+      - module
+      - outcomes
+      properties:
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErasureRecordOutcome'
+        payload:
+          description: The module's portable export (JSON text).
+          type: string
     SubjectExportResponse:
       type: object
-      description: 'plt.Subject.export result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Subject.export result. Contains personal data; never stored by the idempotency layer.
+      required:
+      - partyId
+      - generatedAt
+      - modules
+      properties:
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        generatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectExportModule'
     RorExportRequest:
       type: object
-      description: 'plt.Ror.export request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.Ror.export request: exports one template of the DORA register of information.'
+      required:
+      - templateCode
+      properties:
+        templateCode:
+          type: string
+          description: EBA template code, for example B_01.01.
+          maxLength: 16
     RorExportResponse:
       type: object
-      description: 'plt.Ror.export result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.Ror.export result. Template layouts are Unverified; the register holds no ICT third-party rows yet.
+      required:
+      - templateCode
+      - legalStatus
+      - rowCount
+      properties:
+        templateCode:
+          type: string
+        legalStatus:
+          $ref: '#/components/schemas/RetentionLegalStatus'
+        rowCount:
+          type: integer
     TimeNowResponse:
       type: object
       description: 'plt.Time.now result. PRD outputs: "instant (offset applied in non-production)"'

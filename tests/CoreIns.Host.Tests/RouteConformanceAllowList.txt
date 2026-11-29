@@ -72,7 +72,6 @@ CONTRACT_NOT_SERVED GET /api/plt/v1/fx/get-rate
 CONTRACT_NOT_SERVED GET /api/plt/v1/fx/list-rates
 CONTRACT_NOT_SERVED GET /api/plt/v1/jobs/history
 CONTRACT_NOT_SERVED GET /api/plt/v1/lineage/walk
-CONTRACT_NOT_SERVED GET /api/plt/v1/retention/runs
 CONTRACT_NOT_SERVED GET /api/plt/v1/time/now
 CONTRACT_NOT_SERVED GET /api/plt/v1/workflows/query
 CONTRACT_NOT_SERVED GET /api/rat/v1/breakdowns/{}
@@ -261,7 +260,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/calendars/publish
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/activate
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/test
-CONTRACT_NOT_SERVED POST /api/plt/v1/erasure/execute
 CONTRACT_NOT_SERVED POST /api/plt/v1/expressions/check
 CONTRACT_NOT_SERVED POST /api/plt/v1/expressions/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/external-users/invite
@@ -277,9 +275,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/import/users
 CONTRACT_NOT_SERVED POST /api/plt/v1/jobs/run
 CONTRACT_NOT_SERVED POST /api/plt/v1/jobs/schedule
 CONTRACT_NOT_SERVED POST /api/plt/v1/jobs/stop
-CONTRACT_NOT_SERVED POST /api/plt/v1/legal-holds/apply
-CONTRACT_NOT_SERVED POST /api/plt/v1/legal-holds/check
-CONTRACT_NOT_SERVED POST /api/plt/v1/legal-holds/release
 CONTRACT_NOT_SERVED POST /api/plt/v1/numbers/next
 CONTRACT_NOT_SERVED POST /api/plt/v1/numbers/reserve
 CONTRACT_NOT_SERVED POST /api/plt/v1/numbers/void
@@ -288,10 +283,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/policies/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/approve
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/request
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/revoke
-CONTRACT_NOT_SERVED POST /api/plt/v1/retention/register-dataset
-CONTRACT_NOT_SERVED POST /api/plt/v1/retention/schedule
-CONTRACT_NOT_SERVED POST /api/plt/v1/ror/export
-CONTRACT_NOT_SERVED POST /api/plt/v1/subject/export
 CONTRACT_NOT_SERVED POST /api/plt/v1/tokens/exchange
 CONTRACT_NOT_SERVED POST /api/plt/v1/tokens/grant-agent-scope
 CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/cancel
