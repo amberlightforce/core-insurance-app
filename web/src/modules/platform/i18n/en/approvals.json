@@ -1,0 +1,106 @@
+{
+  "approvals": {
+    "overline": "Platform · Administration",
+    "title": "Approvals",
+    "description": "Maker-checker requests from every module that wait for your roles. The maker of a request never decides it.",
+    "section": "Requests",
+    "more": "Load more",
+    "back": "Back to approvals",
+    "approve": "Approve",
+    "reject": "Reject",
+    "withdraw": "Withdraw request",
+    "notFound": "This approval request does not exist.",
+    "tabs": {
+      "label": "Approval views",
+      "pending": "Pending for me",
+      "mine": "Requested by me",
+      "history": "History"
+    },
+    "filter": { "status": "Status" },
+    "status": {
+      "PendingApproval": "Pending approval",
+      "Approved": "Approved",
+      "Rejected": "Rejected",
+      "Withdrawn": "Withdrawn"
+    },
+    "columns": {
+      "type": "Type",
+      "subject": "Subject",
+      "maker": "Requested by",
+      "amount": "Amount",
+      "authority": "Authority",
+      "age": "Age",
+      "status": "Status"
+    },
+    "age": {
+      "dh": "{d} d {h} h",
+      "hm": "{h} h {m} min",
+      "m": "{m, plural, =0 {< 1 min} other {# min}}"
+    },
+    "empty": {
+      "pendingTitle": "Nothing is waiting for you",
+      "pendingBody": "No request of your roles is pending. Requests you made yourself are never listed here.",
+      "historyTitle": "No requests with this status",
+      "historyBody": "Decided requests of your roles appear here. Requests you made yourself are not listed."
+    },
+    "mine": {
+      "noteTitle": "Your own requests are not listed",
+      "noteBody": "The approvals list never returns requests you made yourself, so they cannot be shown as a list. Open one by its request id to follow it, see the decision or withdraw it.",
+      "idLabel": "Request id",
+      "idInvalid": "Enter the request id as a UUID.",
+      "open": "Open request"
+    },
+    "sod": {
+      "title": "You made this request",
+      "body": "A second person must decide it: approve is not offered for your own request. You may withdraw it while it is pending."
+    },
+    "detail": {
+      "request": "Request",
+      "requestedAt": "Requested at",
+      "referralRole": "Decided by role",
+      "reason": "Reason of the maker",
+      "hash": "Content hash",
+      "diff": "What changes",
+      "noDiff": "The maker supplied no field-level summary. Review the subject in its own screen before deciding.",
+      "decision": "Decision",
+      "outcome": "Outcome",
+      "checker": "Decided by",
+      "decidedAt": "Decided at",
+      "comment": "Comment"
+    },
+    "dialog": {
+      "comment": "Comment",
+      "commentRequired": "Enter a comment.",
+      "Approve": {
+        "title": "Approve request",
+        "lead": "You approve this {type} request exactly as you reviewed it. The owning module can then execute it.",
+        "submit": "Approve",
+        "failed": "The approval failed",
+        "done": "Request approved."
+      },
+      "Reject": {
+        "title": "Reject request",
+        "lead": "You reject the request {type}. The maker has to submit a new one.",
+        "submit": "Reject",
+        "failed": "The rejection failed",
+        "done": "Request rejected."
+      },
+      "Withdraw": {
+        "title": "Withdraw request",
+        "lead": "You withdraw your pending request {type}. It can no longer be decided or executed.",
+        "submit": "Withdraw",
+        "failed": "The withdrawal failed",
+        "done": "Request withdrawn."
+      }
+    },
+    "types": {
+      "FIN_LEVY_RETURN": "Levy return",
+      "FIN_POSTING_RULE_SET": "Posting rule set",
+      "DOC_STATUTORY_REPRINT": "Statutory reprint",
+      "RAT_GoldenRebaseline": "Golden rebaseline",
+      "PLT_ROLE_GRANT": "Role grant",
+      "PTY_SCREENING_DECISION": "Screening decision",
+      "CLM_TRANSACTION_SET": "Claim transaction set"
+    }
+  }
+}

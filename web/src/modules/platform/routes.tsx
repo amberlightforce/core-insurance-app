@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 import { RequireRole } from '../../auth/RequireRole';
-import { aiAdminRoles } from '../../auth/roles';
+import { aiAdminRoles, approvalRoles } from '../../auth/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -26,6 +26,25 @@ const routes: RouteObject[] = [
         index: true,
         lazy: async () => ({
           Component: (await import('../platform/ai/AiControlPage')).AiControlPage,
+        }),
+      },
+    ],
+  },
+  {
+    // Approvals inbox (BO-PLT-14): maker-checker decisions for the caller's roles.
+    path: 'admin/approvals',
+    element: <RequireRole roles={approvalRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('./approvals/ApprovalsPage')).ApprovalsPage,
+        }),
+      },
+      {
+        path: ':id',
+        lazy: async () => ({
+          Component: (await import('./approvals/ApprovalDetailPage')).ApprovalDetailPage,
         }),
       },
     ],
