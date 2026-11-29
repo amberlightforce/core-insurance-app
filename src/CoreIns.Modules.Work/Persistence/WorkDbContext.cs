@@ -1,5 +1,6 @@
 using CoreIns.Modules.Work.Inbound;
 using CoreIns.Modules.Work.Notes;
+using CoreIns.Modules.Work.Requests;
 using CoreIns.Modules.Work.Search;
 using CoreIns.Platform.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,10 @@ internal sealed class WorkDbContext(DbContextOptions<WorkDbContext> options) : M
     public DbSet<NoteVersionRow> NoteVersions => Set<NoteVersionRow>();
 
     public DbSet<InboundDocumentRow> InboundDocuments => Set<InboundDocumentRow>();
+
+    public DbSet<RequestRow> Requests => Set<RequestRow>();
+
+    public DbSet<RequestMessageRow> RequestMessages => Set<RequestMessageRow>();
 
     protected override string Schema => WorkModule.Schema;
 
@@ -203,6 +208,63 @@ internal sealed class WorkDbContext(DbContextOptions<WorkDbContext> options) : M
             entity.HasIndex(e => new { e.LegalEntityId, e.State, e.CreatedAt }).HasDatabaseName("ix_inbound_document_queue");
             entity.HasIndex(e => new { e.LegalEntityId, e.LinkObject }).HasDatabaseName("ix_inbound_document_link");
             entity.HasIndex(e => e.EnvelopeId).HasDatabaseName("ix_inbound_document_envelope");
+        });
+
+        modelBuilder.Entity<RequestRow>(entity =>
+        {
+            entity.ToTable("request", table =>
+            {
+                table.HasCheckConstraint("ck_request_status", "status IN ('OPEN', 'INFO_REQUESTED', 'ANSWERED', 'WITHDRAWN', 'CLOSED', 'CONVERTED')");
+                table.HasCheckConstraint("ck_request_final_status", "final_status IS NULL OR final_status IN ('CLOSED', 'WITHDRAWN', 'REJECTED')");
+                table.HasCheckConstraint("ck_request_final", "(status IN ('WITHDRAWN', 'CLOSED', 'CONVERTED')) = (closed_at IS NOT NULL)");
+            });
+            entity.HasKey(e => e.RequestId).HasName("pk_request");
+            entity.Property(e => e.RequestId).HasColumnName("request_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Number).HasColumnName("number").HasMaxLength(40);
+            entity.Property(e => e.RequestType).HasColumnName("request_type").HasMaxLength(64);
+            entity.Property(e => e.RequesterRealm).HasColumnName("requester_realm").HasMaxLength(32);
+            entity.Property(e => e.RequesterRef).HasColumnName("requester_ref").HasMaxLength(200);
+            entity.Property(e => e.Channel).HasColumnName("channel").HasMaxLength(32);
+            entity.Property(e => e.ObjectModule).HasColumnName("object_module").HasMaxLength(8);
+            entity.Property(e => e.ObjectType).HasColumnName("object_type").HasMaxLength(128);
+            entity.Property(e => e.ObjectId).HasColumnName("object_id").HasMaxLength(200);
+            entity.Property(e => e.Subject).HasColumnName("subject").HasMaxLength(200);
+            entity.Property(e => e.Body).HasColumnName("body");
+            entity.Property(e => e.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(e => e.ActivityId).HasColumnName("activity_id");
+            entity.Property(e => e.ActivityNumber).HasColumnName("activity_number").HasMaxLength(64);
+            entity.Property(e => e.QueueCode).HasColumnName("queue_code").HasMaxLength(100);
+            entity.Property(e => e.SlaPolicy).HasColumnName("sla_policy").HasMaxLength(100);
+            entity.Property(e => e.TargetAt).HasColumnName("target_at").HasColumnType("timestamptz");
+            entity.Property(e => e.AnsweredAt).HasColumnName("answered_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ClosedAt).HasColumnName("closed_at").HasColumnType("timestamptz");
+            entity.Property(e => e.FinalStatus).HasColumnName("final_status").HasMaxLength(16);
+            entity.Property(e => e.CloseReason).HasColumnName("close_reason");
+            entity.Property(e => e.ComplaintId).HasColumnName("complaint_id");
+            entity.Property(e => e.ComplaintNumber).HasColumnName("complaint_number").HasMaxLength(64);
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(200);
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => e.Number).IsUnique().HasDatabaseName("ux_request_number");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Status, e.CreatedAt }).HasDatabaseName("ix_request_status");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ObjectModule, e.ObjectType, e.ObjectId }).HasDatabaseName("ix_request_object");
+            entity.HasIndex(e => e.ActivityId).HasDatabaseName("ix_request_activity");
+        });
+
+        modelBuilder.Entity<RequestMessageRow>(entity =>
+        {
+            entity.ToTable("request_message", table => table.HasCheckConstraint("ck_request_message_kind", "kind IN ('SUBMITTED', 'REPLY', 'INFO_REQUEST', 'INFO_PROVIDED')"));
+            entity.HasKey(e => e.MessageId).HasName("pk_request_message");
+            entity.Property(e => e.MessageId).HasColumnName("message_id");
+            entity.Property(e => e.RequestId).HasColumnName("request_id");
+            entity.Property(e => e.Kind).HasColumnName("kind").HasMaxLength(16);
+            entity.Property(e => e.Body).HasColumnName("body");
+            entity.Property(e => e.Author).HasColumnName("author").HasMaxLength(200);
+            entity.Property(e => e.At).HasColumnName("at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.RequestId, e.At }).HasDatabaseName("ix_request_message_request");
+            entity.HasOne<RequestRow>().WithMany().HasForeignKey(e => e.RequestId).HasConstraintName("fk_request_message_request");
         });
 
         modelBuilder.Entity<ActivityRow>(entity =>
