@@ -30,7 +30,8 @@ internal sealed class RatingRateService(
     DbSession session,
     RequestContext context,
     ILegalEntityDirectory legalEntities,
-    IEventPublisher events) : IRatingRateService
+    IEventPublisher events,
+    RatingBatchService batches) : IRatingRateService
 {
     private const int MaxSegments = 400;
 
@@ -256,8 +257,9 @@ internal sealed class RatingRateService(
         };
     }
 
+    /// <summary><c>rat.Rate.rateBatch</c> (BO-RAT-01): stores the batch and returns; the worker rates the items through <see cref="RateAsync"/>.</summary>
     public Task<RateRateBatchResponse> RateBatchAsync(RateRateBatchRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
-        throw Error("DATA-UNAVAILABLE", "rat.Rate.rateBatch is not built yet (the slice implements rat.Rate.rate).");
+        batches.CreateAsync(request, cancellationToken);
 
     private async Task<CompiledArtefact> ResolveArtefactAsync(
         RateRateRequest.EnvelopeDetail envelope, string? version, DateOnly basis, CancellationToken cancellationToken)

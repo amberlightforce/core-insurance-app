@@ -22,6 +22,10 @@ internal static class RatingPermissions
     public const string WorksheetExport = "rat.Worksheet.export";
     public const string WorksheetAttach = "rat.Worksheet.attach";
     public const string ArtifactResolve = "rat.RatingArtifact.resolve";
+    public const string RateBatch = "rat.Rate.rateBatch";
+    public const string GetBatch = "rat.Rate.getBatch";
+    public const string GetBatchResults = "rat.Rate.getBatchResults";
+    public const string CancelBatch = "rat.Rate.cancelBatch";
 }
 
 /// <summary>REST facade of the rating operations. Controllers stay thin: bind the contract DTO, call the in-process service, map failures.</summary>
@@ -35,6 +39,32 @@ internal sealed class RatingController : ControllerBase
     [Authorize(Policy = RatingPermissions.Rate)]
     public async Task<IResult> RateAsync([FromBody] RateRateRequest request, [FromServices] IRatingRateService service, CancellationToken cancellationToken) =>
         await RunAsync(() => service.RateAsync(request, cancellationToken)).ConfigureAwait(false);
+
+    /// <summary>rat.Rate.rateBatch: stores the batch and returns 202; a worker rates the items (BO-RAT-01). Idempotent on the Idempotency-Key.</summary>
+    [HttpPost("rates/rate-batch")]
+    [Authorize(Policy = RatingPermissions.RateBatch)]
+    public async Task<IResult> RateBatchAsync([FromBody] RateRateBatchRequest request, [FromServices] IRatingRateService service, CancellationToken cancellationToken) =>
+        await RunAsync(() => service.RateBatchAsync(request, CommandOptions.New(), cancellationToken), StatusCodes.Status202Accepted).ConfigureAwait(false);
+
+    /// <summary>rat.Rate.getBatch: status and progress counters of a batch.</summary>
+    [HttpGet("rates/get-batch")]
+    [Authorize(Policy = RatingPermissions.GetBatch)]
+    public async Task<IResult> GetBatchAsync([FromQuery] Guid? batchId, [FromServices] RatingBatchService service, CancellationToken cancellationToken) =>
+        await RunAsync(() => service.GetAsync(batchId ?? Guid.Empty, cancellationToken)).ConfigureAwait(false);
+
+    /// <summary>rat.Rate.getBatchResults: keyset-paged item outcomes of a batch, in submission order.</summary>
+    [HttpGet("rates/get-batch-results")]
+    [Authorize(Policy = RatingPermissions.GetBatchResults)]
+    public async Task<IResult> GetBatchResultsAsync(
+        [FromQuery] Guid? batchId, [FromQuery] string? outcome, [FromQuery] string? cursor, [FromQuery] int? limit,
+        [FromServices] RatingBatchService service, CancellationToken cancellationToken) =>
+        await RunAsync(() => service.ResultsAsync(batchId ?? Guid.Empty, outcome, cursor, limit, cancellationToken)).ConfigureAwait(false);
+
+    /// <summary>rat.Rate.cancelBatch: cancels the items nobody rated yet (202; idempotent on the Idempotency-Key).</summary>
+    [HttpPost("rates/cancel-batch")]
+    [Authorize(Policy = RatingPermissions.CancelBatch)]
+    public async Task<IResult> CancelBatchAsync([FromBody] RateCancelBatchRequest request, [FromServices] RatingBatchService service, CancellationToken cancellationToken) =>
+        await RunAsync(() => service.CancelAsync(request.BatchId, cancellationToken), StatusCodes.Status202Accepted).ConfigureAwait(false);
 
     /// <summary>rat.Worksheet.explain: plain-language step text of a stored worksheet (BO-RAT-02).</summary>
     [HttpGet("worksheets/explain")]
@@ -85,11 +115,11 @@ internal sealed class RatingController : ControllerBase
         return await RunAsync(() => service.ResolveAsync(request, ValidAt.From(date), null, cancellationToken)).ConfigureAwait(false);
     }
 
-    private async Task<IResult> RunAsync<T>(Func<Task<T>> call)
+    private async Task<IResult> RunAsync<T>(Func<Task<T>> call, int status = StatusCodes.Status200OK)
     {
         try
         {
-            return Results.Ok(await call().ConfigureAwait(false));
+            return Results.Json(await call().ConfigureAwait(false), statusCode: status);
         }
         catch (DomainException ex)
         {
