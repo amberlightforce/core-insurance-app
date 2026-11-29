@@ -14,6 +14,7 @@ using CoreIns.Platform.Events;
 using CoreIns.Platform.Identity;
 using CoreIns.Platform.Numbering;
 using CoreIns.Platform.Persistence;
+using CoreIns.Platform.Retention;
 using CoreIns.Platform.Time;
 using CoreIns.SharedKernel.Identifiers;
 using FluentValidation;
@@ -113,6 +114,7 @@ public static class PlatformModule
                 .Describe("Ο τύπος αναγνωριστικού δεν έχει ορισμό σειράς στις ρυθμίσεις της πλατφόρμας.", "The identifier type has no series definition in the platform settings."));
         services.AddApprovals();
         services.AddUserDirectory();
+        services.AddRetention();
         services.AddDeadLetters(configuration);
         services.AddOperations();
         services.AddAuditApi();
@@ -278,6 +280,9 @@ public static class PlatformModule
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.approval_type TO {appRole}",
         // User directory and role assignments (BO-PLT-05): never deleted (revoked/disabled instead).
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.user_profile, {Schema}.role_assignment TO {appRole}",
+        // Retention catalogue, legal holds and erasure runs (BO-PLT-07): never deleted (holds are released, runs are history).
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.retention_dataset, {Schema}.legal_hold TO {appRole}",
+        $"GRANT SELECT, INSERT ON {Schema}.retention_run TO {appRole}",
         // Dev clock offset (D-SL3-12): never deleted (trigger); only read/advanced when the Development dev clock is registered.
         $"GRANT SELECT, UPDATE ON {Schema}.dev_clock TO {appRole}",
         // Platform operations (BO-PLT-04): the schema registry is append-only; the exchange log and file transfers are written by their adapters.

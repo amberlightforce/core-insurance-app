@@ -14,5 +14,5 @@ public sealed class FakePlatformSubjectService : global::CoreIns.Testing.Contrac
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> ExportAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.Subject.export", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.SubjectExportResponse> ExportAsync(global::CoreIns.Platform.Contracts.Api.SubjectExportRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.SubjectExportResponse>("plt.Subject.export", [request, options], cancellationToken);
 }

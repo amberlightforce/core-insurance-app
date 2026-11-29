@@ -12,6 +12,18 @@ const routes: RouteObject[] = [
     }),
   },
   {
+    path: 'policies/quotes',
+    lazy: async () => ({
+      Component: (await import('../quote/QuotesListPage')).QuotesListPage,
+    }),
+  },
+  {
+    path: 'policies/quotes/:jobId',
+    lazy: async () => ({
+      Component: (await import('../quote/QuoteJobPage')).QuoteJobPage,
+    }),
+  },
+  {
     path: 'policies/quotes/new',
     lazy: async () => ({
       Component: (await import('../quote/QuoteWizardPage')).QuoteWizardPage,
@@ -65,5 +77,5 @@ const routes: RouteObject[] = [
 export default {
   order: 40,
   routes,
-  implemented: ['/policies', '/policies/pack-rollback'],
+  implemented: ['/policies', '/policies/quotes', '/policies/pack-rollback'],
 } satisfies ModuleRoutes;

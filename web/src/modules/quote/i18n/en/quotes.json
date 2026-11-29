@@ -1,0 +1,137 @@
+{
+  "quotes": {
+    "overline": "Policies · Quotes",
+    "list": {
+      "title": "Quotes",
+      "lead": "New-business quote jobs: open one to compare versions, or create a new version, copy, requote or close it.",
+      "newQuote": "New quote",
+      "filters": "Filters",
+      "results": "Quotes",
+      "table": "Quotes",
+      "empty": "No quotes match these filters.",
+      "more": "Load more"
+    },
+    "filters": {
+      "state": "State",
+      "allStates": "All states",
+      "producer": "Producer code",
+      "product": "Product code",
+      "apply": "Apply"
+    },
+    "columns": {
+      "number": "Quote",
+      "state": "State",
+      "holder": "Policyholder",
+      "product": "Product",
+      "producer": "Producer",
+      "version": "Version",
+      "total": "Total",
+      "created": "Created",
+      "actions": "Actions"
+    },
+    "states": {
+      "DRAFT": "Draft",
+      "QUOTED": "Quoted",
+      "BOUND": "Bound",
+      "NOT_TAKEN": "Not taken",
+      "EXPIRED": "Expired",
+      "DECLINED": "Declined",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "versionStates": {
+      "DRAFT": "Draft",
+      "QUOTED": "Quoted",
+      "SUPERSEDED": "Superseded",
+      "EXPIRED": "Expired"
+    },
+    "actions": {
+      "label": "Actions for quote {number}",
+      "newVersion": "New version",
+      "copy": "Copy",
+      "requote": "Requote",
+      "notTaken": "Not taken"
+    },
+    "dialog": {
+      "newVersion": {
+        "title": "New version of {number}",
+        "lead": "Version {version} stays as it is; a new editable draft version is created from it.",
+        "submit": "Create version"
+      },
+      "copy": {
+        "title": "Copy {number}",
+        "lead": "Copies version {version}.",
+        "target": "Copy into",
+        "newVersion": "A new version of this quote",
+        "newJob": "A new quote",
+        "submit": "Copy"
+      },
+      "requote": {
+        "title": "Requote {number}",
+        "lead": "Rates the current version again as a new quote version.",
+        "artefact": "Rating basis",
+        "inForceNow": "Rating in force now",
+        "pinned": "Keep the pinned rating",
+        "submit": "Requote"
+      },
+      "notTaken": {
+        "title": "Mark {number} as not taken",
+        "lead": "Closes the quote; it can no longer be bound.",
+        "reason": "Reason",
+        "reasonRequired": "Choose a reason.",
+        "text": "Note (optional)",
+        "submit": "Mark not taken"
+      }
+    },
+    "reasons": {
+      "PRICE": "Price",
+      "COMPETITOR": "Went to a competitor",
+      "NO_RESPONSE": "No response",
+      "COVER_CHANGED": "Cover no longer needed",
+      "OTHER": "Other"
+    },
+    "done": {
+      "newVersion": "New version created",
+      "copy": "Quote copied",
+      "requote": "Quote requoted",
+      "notTaken": "Quote closed as not taken"
+    },
+    "failed": "The action failed",
+    "job": {
+      "title": "Quote {number}",
+      "notFound": "Quote not found.",
+      "back": "All quotes",
+      "product": "Product",
+      "producer": "Producer",
+      "total": "Total",
+      "effective": "Effective"
+    },
+    "versions": {
+      "title": "Versions",
+      "table": "Quote versions",
+      "no": "Version",
+      "state": "State",
+      "total": "Total",
+      "quotedAt": "Quoted",
+      "validUntil": "Valid until"
+    },
+    "compare": {
+      "title": "Compare versions",
+      "table": "Version comparison",
+      "version": "Version {no}",
+      "left": "From",
+      "right": "To",
+      "showUnchanged": "Show unchanged fields",
+      "summary": "{count, plural, =0 {No differences} one {# difference} other {# differences}}",
+      "identical": "The two versions are identical.",
+      "needTwo": "Compare is available once the quote has two versions.",
+      "group": "Area",
+      "field": "Field",
+      "groups": {
+        "summary": "Premium",
+        "charges": "Charges",
+        "risk": "Risk",
+        "issues": "Issues"
+      }
+    }
+  }
+}

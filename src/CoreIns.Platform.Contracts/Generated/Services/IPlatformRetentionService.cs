@@ -20,7 +20,7 @@ public interface IPlatformRetentionService
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
     /// <para>Errors: PLT-ERR-HELD (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RegisterDatasetAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.RetentionRegisterDatasetResponse> RegisterDatasetAsync(global::CoreIns.Platform.Contracts.Api.RetentionRegisterDatasetRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>Named entry of plt.Retention.*: read or submit (maker-checker) the retention schedule of an RC code and …</summary>
     /// <remarks>

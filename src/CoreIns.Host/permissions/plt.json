@@ -46,6 +46,16 @@
         "plt.Audit.query": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
         "plt.Audit.export": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
         "plt.Audit.verify": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        // BO-PLT-07: retention catalogue, legal holds and data-subject operations are for administrators and the compliance officer.
+        "plt.Retention.registerDataset": [ "Platform.Admin" ],
+        "plt.Retention.schedule": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.Retention.runs": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.LegalHold.apply": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.LegalHold.release": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.LegalHold.check": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.Erasure.execute": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.Subject.export": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        "plt.Ror.export": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
         "plt.DevClock.advance": [ "Platform.Admin" ],
         "plt.DevClock.get": [ "Platform.Admin" ]
       }
@@ -54,7 +64,9 @@
       // BO-PLT-05: any administrator may decide a role grant (the maker can never decide their own request: four eyes in plt.Approval).
       // ILLUSTRATIVE (no approved authority matrix; ignored in Production, so role grants fail closed there until an approved grant is configured).
       "Grants": [
-        { "Id": "plt-admin-role-grant", "Role": "Platform.Admin", "Type": "PLT.ROLE_GRANT", "Illustrative": true }
+        { "Id": "plt-admin-role-grant", "Role": "Platform.Admin", "Type": "PLT.ROLE_GRANT", "Illustrative": true },
+        // BO-PLT-07: a retention schedule change is decided by an administrator other than the requester.
+        { "Id": "plt-admin-retention-schedule", "Role": "Platform.Admin", "Type": "PLT.RETENTION_SCHEDULE", "Illustrative": true }
       ]
     }
   }
