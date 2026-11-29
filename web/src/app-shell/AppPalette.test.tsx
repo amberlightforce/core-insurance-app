@@ -2,6 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '../i18n';
+import { expectNoA11yViolations } from '../test/axe';
 import { mockApi, renderScreen } from '../test/mockApi';
 import { AppPalette } from './AppPalette';
 import { routeForObject } from './paletteApi';
@@ -79,18 +80,39 @@ describe('AppPalette', () => {
       path: '/',
       url: '/',
     });
-    expect(await screen.findByRole('menuitem', { name: /CLM000000007/ })).toBeInTheDocument();
-    await user.type(screen.getByRole('searchbox'), 'POL0000');
-    expect(await screen.findByRole('menuitem', { name: /POL000000001/ })).toBeInTheDocument();
+    expect(await screen.findByRole('option', { name: /CLM000000007/ })).toBeInTheDocument();
+    await user.type(screen.getByRole('combobox'), 'POL0000');
+    expect(await screen.findByRole('option', { name: /POL000000001/ })).toBeInTheDocument();
     // A failed source is reported once, not as an error.
-    expect(
-      await screen.findByText(/Ζημίες/, { selector: '[role=menuitem] *' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/Ζημίες/, { selector: '[role=option] *' })).toBeInTheDocument();
     const [search] = api.callsTo('POST', '/api/wrk/v1/search/global').slice(-1);
     expect(search?.body).toMatchObject({ query: 'POL0000', limitPerSource: 5 });
     await waitFor(() => {
       expect(api.callsTo('GET', '/api/wrk/v1/palette/query').length).toBe(1);
     });
+  });
+
+  it('is a combobox over a listbox, with recents and with search results, and has no axe violations', async () => {
+    mockApi(routes());
+    const { user } = renderScreen(<AppPalette isOpen onOpenChange={vi.fn()} navItems={[]} />, {
+      path: '/',
+      url: '/',
+    });
+    const input = await screen.findByRole('combobox');
+    await screen.findByRole('option', { name: /CLM000000007/ });
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-controls', screen.getByRole('listbox').id);
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected');
+    await user.keyboard('{ArrowDown}');
+    await waitFor(() => {
+      expect(input).toHaveAttribute('aria-activedescendant');
+    });
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    await expectNoA11yViolations(document.body);
+
+    await user.type(input, 'POL0000');
+    await screen.findByRole('option', { name: /POL000000001/ });
+    await expectNoA11yViolations(document.body);
   });
 
   it('opens a hit on its object page', async () => {
@@ -99,8 +121,8 @@ describe('AppPalette', () => {
       path: '/',
       url: '/',
     });
-    await user.type(await screen.findByRole('searchbox'), 'POL0000');
-    await user.click(await screen.findByRole('menuitem', { name: /POL000000001/ }));
+    await user.type(await screen.findByRole('combobox'), 'POL0000');
+    await user.click(await screen.findByRole('option', { name: /POL000000001/ }));
     expect(screen.getByTestId('location')).toHaveTextContent(
       '/policies/11111111-1111-1111-1111-111111111111',
     );

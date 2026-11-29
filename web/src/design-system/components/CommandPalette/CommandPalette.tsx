@@ -6,9 +6,9 @@ import {
   Dialog as AriaDialog,
   Header,
   Input,
-  Menu as AriaMenu,
-  MenuItem as AriaMenuItem,
-  MenuSection as AriaMenuSection,
+  ListBox as AriaListBox,
+  ListBoxItem as AriaListBoxItem,
+  ListBoxSection as AriaListBoxSection,
   Modal,
   ModalOverlay,
   SearchField,
@@ -36,6 +36,7 @@ import {
 } from './paletteQuery';
 
 const FULL_TEXT_KEY = '__full-text';
+const noSelection: never[] = [];
 
 export interface CommandPaletteProps {
   isOpen: boolean;
@@ -227,6 +228,8 @@ function PaletteDialog({
             <Input
               className={cx(styles.input)}
               placeholder={t('commandPalette.placeholder')}
+              role="combobox"
+              aria-expanded={sections.length > 0 || showFullText}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                   event.preventDefault();
@@ -256,15 +259,21 @@ function PaletteDialog({
             {t('commandPalette.error')}
           </p>
         ) : null}
-        <AriaMenu
+        <AriaListBox
           ref={menuRef}
           className={cx(styles.list)}
           aria-label={t('commandPalette.label')}
           data-stale={status === 'loading' || undefined}
           onAction={run}
+          selectionMode="single"
+          selectedKeys={noSelection}
         >
           {sections.map((section) => (
-            <AriaMenuSection key={section.group} id={section.group} className={cx(styles.section)}>
+            <AriaListBoxSection
+              key={section.group}
+              id={section.group}
+              className={cx(styles.section)}
+            >
               <Header className={cx(styles.header)}>
                 {toGreekUpper(t(groupTitleKey(section.group)))}
               </Header>
@@ -276,14 +285,14 @@ function PaletteDialog({
                   openLabel={t('commandPalette.open')}
                 />
               ))}
-            </AriaMenuSection>
+            </AriaListBoxSection>
           ))}
           {showFullText ? (
-            <AriaMenuSection id="full-text" className={cx(styles.section)}>
+            <AriaListBoxSection id="full-text" className={cx(styles.section)}>
               <Header className={cx(styles.header)}>
                 {toGreekUpper(t('commandPalette.groups.fullText'))}
               </Header>
-              <AriaMenuItem id={FULL_TEXT_KEY} className={cx(styles.item)} textValue={query}>
+              <AriaListBoxItem id={FULL_TEXT_KEY} className={cx(styles.item)} textValue={query}>
                 <span className={styles.itemIcon} aria-hidden="true">
                   <Icon icon={Search} size={16} />
                 </span>
@@ -292,10 +301,10 @@ function PaletteDialog({
                     {t('commandPalette.noResults')}
                   </Text>
                 </span>
-              </AriaMenuItem>
-            </AriaMenuSection>
+              </AriaListBoxItem>
+            </AriaListBoxSection>
           ) : null}
-        </AriaMenu>
+        </AriaListBox>
       </Autocomplete>
       <div className={styles.footer} aria-label={t('commandPalette.hints.label')} role="group">
         <span className={styles.hint}>
@@ -336,7 +345,7 @@ function PaletteRow({
   const { item } = hit;
   const style = { '--_i': String(Math.min(index, 8)) } as CSSProperties;
   return (
-    <AriaMenuItem id={item.id} className={cx(styles.item)} textValue={item.title} style={style}>
+    <AriaListBoxItem id={item.id} className={cx(styles.item)} textValue={item.title} style={style}>
       {({ isFocused }) => (
         <>
           <span className={styles.itemIcon} aria-hidden="true">
@@ -362,6 +371,6 @@ function PaletteRow({
           ) : null}
         </>
       )}
-    </AriaMenuItem>
+    </AriaListBoxItem>
   );
 }

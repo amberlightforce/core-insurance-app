@@ -104,7 +104,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: /Αναζήτηση ή εντολή/ }));
     const dialog = await screen.findByRole('dialog');
     await user.keyboard('ανάλ');
-    await user.click(within(dialog).getByRole('menuitem', { name: /Ανάληψη κινδύνου/ }));
+    await user.click(within(dialog).getByRole('option', { name: /Ανάληψη κινδύνου/ }));
     await waitFor(
       () => {
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ανάληψη κινδύνου');
