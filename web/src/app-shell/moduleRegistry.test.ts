@@ -40,6 +40,8 @@ describe('module registry', () => {
       '/admin/config',
       '/admin/migration',
       '/admin/ai',
+      '/admin/approvals',
+      '/admin/audit',
     ]);
   });
 });

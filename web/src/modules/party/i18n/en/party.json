@@ -105,6 +105,12 @@
     "tabs": {
       "label": "Customer sections",
       "overview": "Overview",
+      "roles": "Roles",
+      "relationships": "Relationships",
+      "accounts": "Accounts",
+      "policies": "Policies",
+      "consent": "Consent",
+      "vulnerability": "Vulnerability",
       "documents": "Documents"
     },
     "edit": "Edit"

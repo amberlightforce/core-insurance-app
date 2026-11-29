@@ -27,6 +27,23 @@ export type LocationAddRequest = Pty['schemas']['LocationAddRequest'];
 export type LocationUpdateRequest = Pty['schemas']['LocationUpdateRequest'];
 export type LocationRemoveRequest = Pty['schemas']['LocationRemoveRequest'];
 export type LocationResponse = Pty['schemas']['LocationAddResponse'];
+export type PartyRoleView = Pty['schemas']['PartyRoleView'];
+export type PartyRoleQueryPage = Pty['schemas']['PartyRoleQueryPage'];
+export type RelationshipView = Pty['schemas']['RelationshipView'];
+export type RelationshipQueryPage = Pty['schemas']['RelationshipQueryPage'];
+export type AccountSearchItem = Pty['schemas']['AccountSearchItem'];
+export type AccountSearchPage = Pty['schemas']['AccountSearchPage'];
+export type ConsentQueryItem = Pty['schemas']['ConsentQueryItem'];
+export type ConsentQueryPage = Pty['schemas']['ConsentQueryPage'];
+export type ConsentWithdrawRequest = Pty['schemas']['ConsentWithdrawRequest'];
+export type ConsentWithdrawResponse = Pty['schemas']['ConsentWithdrawResponse'];
+export type CommunicationPreferenceResolveResponse =
+  Pty['schemas']['CommunicationPreferenceResolveResponse'];
+export type VulnerabilityQueryItem = Pty['schemas']['VulnerabilityQueryItem'];
+export type VulnerabilityQueryPage = Pty['schemas']['VulnerabilityQueryPage'];
+export type VulnerabilityRecordRequest = Pty['schemas']['VulnerabilityRecordRequest'];
+export type VulnerabilityRecordResponse = Pty['schemas']['VulnerabilityRecordResponse'];
+export type VulnerabilityRemoveRequest = Pty['schemas']['VulnerabilityRemoveRequest'];
 
 // Product (pfc.yaml)
 export type ProductVersionResolveRequest = Pfc['schemas']['ProductVersionResolveRequest'];
@@ -41,6 +58,28 @@ export type CatalogueCoverage = Pfc['schemas']['CatalogueCoverage'];
 export type QuestionSetGetResponse = Pfc['schemas']['QuestionSetGetResponse'];
 export type Question = Pfc['schemas']['Question'];
 export type QuestionSetEvaluateResponse = Pfc['schemas']['QuestionSetEvaluateResponse'];
+
+// Product release lifecycle (BO-PFC-04, fall-back D-SL5-09)
+export type ChangeSetValidation = Pfc['schemas']['ChangeSetValidation'];
+export type ProductVersionSubmitRequest = Pfc['schemas']['ProductVersionSubmitRequest'];
+export type ProductVersionSubmitResponse = Pfc['schemas']['ProductVersionSubmitResponse'];
+export type ProductVersionSignOffRequest = Pfc['schemas']['ProductVersionSignOffRequest'];
+export type ProductVersionSignOffResponse = Pfc['schemas']['ProductVersionSignOffResponse'];
+export type ProductVersionScheduleRequest = Pfc['schemas']['ProductVersionScheduleRequest'];
+export type ProductVersionScheduleResponse = Pfc['schemas']['ProductVersionScheduleResponse'];
+export type ProductVersionCancelScheduleRequest =
+  Pfc['schemas']['ProductVersionCancelScheduleRequest'];
+export type ProductVersionCancelScheduleResponse =
+  Pfc['schemas']['ProductVersionCancelScheduleResponse'];
+export type ProductVersionDiffResponse = Pfc['schemas']['ProductVersionDiffResponse'];
+export type ProductVersionEmergencyFallbackRequest =
+  Pfc['schemas']['ProductVersionEmergencyFallbackRequest'];
+export type ProductVersionEmergencyFallbackResponse =
+  Pfc['schemas']['ProductVersionEmergencyFallbackResponse'];
+export type ProductVersionDecideFallbackRequest =
+  Pfc['schemas']['ProductVersionDecideFallbackRequest'];
+export type ProductVersionDecideFallbackResponse =
+  Pfc['schemas']['ProductVersionDecideFallbackResponse'];
 
 // Policy (pol.yaml)
 export type SubmissionCreateRequest = Pol['schemas']['SubmissionCreateRequest'];
