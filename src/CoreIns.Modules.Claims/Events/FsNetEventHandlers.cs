@@ -6,6 +6,7 @@ using CoreIns.Platform.Contracts.Events;
 using CoreIns.Platform.Errors;
 using CoreIns.Platform.Events;
 using CoreIns.Platform.Time;
+using CoreIns.Rules;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using Microsoft.EntityFrameworkCore;
@@ -213,8 +214,8 @@ internal sealed partial class FsReceivableCollectedHandler(ClaimsDbContext db, F
         var allocated = 0m;
         for (var i = 0; i < lines.Count; i++)
         {
-            var amount = i == lines.Count - 1 ? Math.Min(lines[i].Amount, Math.Round(total * share, 2, MidpointRounding.ToEven) - allocated)
-                : Math.Round(lines[i].Amount * share, 2, MidpointRounding.ToEven);
+            var amount = i == lines.Count - 1 ? Math.Min(lines[i].Amount, DecimalRounding.RoundTo(total * share, 2, RoundingMode.HalfEven) - allocated)
+                : DecimalRounding.RoundTo(lines[i].Amount * share, 2, RoundingMode.HalfEven);
             lines[i].CollectedAmount = amount;
             lines[i].UpdatedAt = clock.Now;
             lines[i].RecordVersion++;

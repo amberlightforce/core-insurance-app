@@ -27,6 +27,10 @@ internal sealed class RatingDbContext(DbContextOptions<RatingDbContext> options)
 
     public DbSet<GoldenRebaselineRow> GoldenRebaselines => Set<GoldenRebaselineRow>();
 
+    public DbSet<RateBatchRow> RateBatches => Set<RateBatchRow>();
+
+    public DbSet<RateBatchItemRow> RateBatchItems => Set<RateBatchItemRow>();
+
     public DbSet<WorksheetRow> Worksheets => Set<WorksheetRow>();
 
     public DbSet<WorksheetIndexRow> WorksheetIndex => Set<WorksheetIndexRow>();
@@ -215,6 +219,53 @@ internal sealed class RatingDbContext(DbContextOptions<RatingDbContext> options)
             entity.HasIndex(e => new { e.ProductCode, e.Status }).HasDatabaseName("ix_golden_rebaseline_product_status");
             entity.HasOne<GoldenRunRow>().WithMany().HasForeignKey(e => e.RunId)
                 .HasConstraintName("fk_golden_rebaseline_run").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RateBatchRow>(entity =>
+        {
+            entity.ToTable("rate_batch", table =>
+            {
+                table.HasCheckConstraint("ck_rate_batch_status", "status IN ('QUEUED', 'RUNNING', 'COMPLETED', 'COMPLETED_WITH_ERRORS', 'CANCELLED')");
+                table.HasCheckConstraint("ck_rate_batch_priority", "priority_class IN ('HIGH', 'NORMAL', 'LOW')");
+                table.HasCheckConstraint("ck_rate_batch_origin", "origin IN ('LIVE', 'MIGRATION')");
+            });
+            entity.HasKey(e => e.BatchId).HasName("pk_rate_batch");
+            entity.Property(e => e.BatchId).HasColumnName("batch_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.PriorityClass).HasColumnName("priority_class");
+            entity.Property(e => e.Origin).HasColumnName("origin");
+            entity.Property(e => e.ItemCount).HasColumnName("item_count");
+            entity.Property(e => e.LeaseUntil).HasColumnName("lease_until").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.Property(e => e.FinishedAt).HasColumnName("finished_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Status }).HasDatabaseName("ix_rate_batch_entity_status");
+        });
+
+        modelBuilder.Entity<RateBatchItemRow>(entity =>
+        {
+            entity.ToTable("rate_batch_item", table =>
+                table.HasCheckConstraint("ck_rate_batch_item_outcome", "outcome IN ('PENDING', 'RATED', 'FAILED', 'CANCELLED')"));
+            entity.HasKey(e => new { e.BatchId, e.Seq }).HasName("pk_rate_batch_item");
+            entity.Property(e => e.BatchId).HasColumnName("batch_id");
+            entity.Property(e => e.Seq).HasColumnName("seq");
+            entity.Property(e => e.ItemKey).HasColumnName("item_key");
+            entity.Property(e => e.Request).HasColumnName("request").HasColumnType("jsonb");
+            entity.Property(e => e.Outcome).HasColumnName("outcome");
+            entity.Property(e => e.WorksheetId).HasColumnName("worksheet_id").HasColumnType("char(64)");
+            entity.Property(e => e.CoveragePremiumTotal).HasColumnName("coverage_premium_total").HasColumnType("numeric(18,2)");
+            entity.Property(e => e.TaxTotal).HasColumnName("tax_total").HasColumnType("numeric(18,2)");
+            entity.Property(e => e.GrossTotal).HasColumnName("gross_total").HasColumnType("numeric(18,2)");
+            entity.Property(e => e.Currency).HasColumnName("currency").HasColumnType("char(3)");
+            entity.Property(e => e.ErrorCode).HasColumnName("error_code");
+            entity.Property(e => e.ErrorMessage).HasColumnName("error_message");
+            entity.Property(e => e.RatedAt).HasColumnName("rated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.BatchId, e.ItemKey }).IsUnique().HasDatabaseName("ux_rate_batch_item_key");
+            entity.HasIndex(e => new { e.BatchId, e.Outcome }).HasDatabaseName("ix_rate_batch_item_outcome");
+            entity.HasOne<RateBatchRow>().WithMany().HasForeignKey(e => e.BatchId)
+                .HasConstraintName("fk_rate_batch_item_batch").OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<WorksheetRow>(entity =>

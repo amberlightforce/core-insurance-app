@@ -136,8 +136,8 @@
     },
     "rat.Rate.rateBatch": {
       "batchId": "01920d67-193a-7e66-8de7-5d6c26af84bd",
-      "status": "unspecified",
-      "pagedResults": "unspecified"
+      "status": "QUEUED",
+      "itemCount": 1
     },
     "rat.RatingArtifact.resolve": {
       "artefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
@@ -528,57 +528,191 @@
         "note": "sample"
       }
     },
+    "RateBatchItemInput": {
+      "itemKey": "sample",
+      "request": {
+        "envelope": {
+          "legalEntity": "SAMPLE_CODE",
+          "jurisdiction": "GR",
+          "productCode": "SAMPLE_CODE",
+          "productArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "productVersion": "1.0",
+          "ratingArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "pinnedRatingArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "configurationHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "mode": "FULL",
+          "transactionType": "SAMPLE_CODE",
+          "ratingBasisDate": "2026-10-07",
+          "taxPointDate": "2026-10-07",
+          "currency": "EUR",
+          "channel": "SAMPLE_CODE",
+          "producerCode": "SAMPLE_CODE",
+          "lineage": {
+            "quoteId": "0192a90b-82f0-7ccd-8721-378e8b1e28b9",
+            "jobId": "01929fd4-2833-7a0d-8495-da665bb59692",
+            "transactionId": "0192d255-a93b-77e6-8173-55cce9268fdf"
+          },
+          "origin": "LIVE"
+        },
+        "segments": [
+          {
+            "segmentId": "sample",
+            "validPeriod": {
+              "from": "2026-01-01",
+              "to": "2027-01-01"
+            },
+            "riskTree": {
+              "note": "sample"
+            }
+          }
+        ],
+        "policyInputs": {
+          "note": "sample"
+        },
+        "history": {
+          "note": "sample"
+        },
+        "modificationRefs": [
+          "0192a08b-23d7-72de-83e6-157b3490afaa"
+        ],
+        "priorRates": [
+          "unspecified"
+        ],
+        "explain": true
+      }
+    },
     "RateCancelBatchRequest": {
-      "itemsItemKeys": "unspecified",
-      "priorityClass": "unspecified",
-      "origin": "unspecified"
+      "batchId": "0192a77b-bf3b-74b4-8d82-4b1cce322509"
     },
     "RateCancelBatchResponse": {
       "batchId": "0192302f-9b87-7ddb-8e7a-7e0779387ad3",
-      "status": "unspecified",
-      "pagedResults": "unspecified"
+      "status": "QUEUED",
+      "cancelledCount": 1
     },
-    "RateGetBatchItem": {
-      "batchId": "01929805-b204-7e53-8e98-f32967bfafa8",
-      "status": "unspecified",
-      "pagedResults": "unspecified"
-    },
-    "RateGetBatchPage": {
-      "items": [
-        {
-          "batchId": "019254d5-7cfc-70fd-88a7-7620ba78b281",
-          "status": "unspecified",
-          "pagedResults": "unspecified"
-        }
-      ],
-      "nextCursor": "sample",
-      "limit": 1
+    "RateGetBatchResponse": {
+      "batchId": "0192c8b8-6dd8-7849-8922-6cd0eb3a8546",
+      "status": "QUEUED",
+      "priorityClass": "HIGH",
+      "origin": "LIVE",
+      "itemCount": 1,
+      "ratedCount": 1,
+      "failedCount": 1,
+      "cancelledCount": 1,
+      "pendingCount": 1,
+      "createdAt": "2026-10-07T09:00:00Z",
+      "finishedAt": "2026-10-07T09:00:00Z"
     },
     "RateGetBatchResultsItem": {
-      "batchId": "0192c7df-c62a-7b6f-8fd5-ef154e22ce7f",
-      "status": "unspecified",
-      "pagedResults": "unspecified"
+      "itemKey": "sample",
+      "seq": 1,
+      "outcome": "PENDING",
+      "worksheetId": "sample",
+      "coveragePremiumTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "grossTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "errorCode": "sample",
+      "errorMessage": "sample",
+      "ratedAt": "2026-10-07T09:00:00Z"
     },
     "RateGetBatchResultsPage": {
       "items": [
         {
-          "batchId": "0192aef6-ddac-75ff-8fe8-fd4ed088aa93",
-          "status": "unspecified",
-          "pagedResults": "unspecified"
+          "itemKey": "sample",
+          "seq": 1,
+          "outcome": "PENDING",
+          "worksheetId": "sample",
+          "coveragePremiumTotal": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "taxTotal": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "grossTotal": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "errorCode": "sample",
+          "errorMessage": "sample",
+          "ratedAt": "2026-10-07T09:00:00Z"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "RateRateBatchRequest": {
-      "itemsItemKeys": "unspecified",
-      "priorityClass": "unspecified",
-      "origin": "unspecified"
+      "items": [
+        {
+          "itemKey": "sample",
+          "request": {
+            "envelope": {
+              "legalEntity": "SAMPLE_CODE",
+              "jurisdiction": "GR",
+              "productCode": "SAMPLE_CODE",
+              "productArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "productVersion": "1.0",
+              "ratingArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "pinnedRatingArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "configurationHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+              "mode": "FULL",
+              "transactionType": "SAMPLE_CODE",
+              "ratingBasisDate": "2026-10-07",
+              "taxPointDate": "2026-10-07",
+              "currency": "EUR",
+              "channel": "SAMPLE_CODE",
+              "producerCode": "SAMPLE_CODE",
+              "lineage": {
+                "quoteId": "01926c53-29d0-7524-8959-00e8aa67df3f",
+                "jobId": "0192ef86-3784-7705-81f4-bb64ae33f558",
+                "transactionId": "0192314f-1a05-7e06-8a00-9394a4c99456"
+              },
+              "origin": "LIVE"
+            },
+            "segments": [
+              {
+                "segmentId": "sample",
+                "validPeriod": {
+                  "from": "2026-01-01",
+                  "to": "2027-01-01"
+                },
+                "riskTree": {
+                  "note": "sample"
+                }
+              }
+            ],
+            "policyInputs": {
+              "note": "sample"
+            },
+            "history": {
+              "note": "sample"
+            },
+            "modificationRefs": [
+              "019255da-fd89-7b49-8d0e-1f94d32179b1"
+            ],
+            "priorRates": [
+              "unspecified"
+            ],
+            "explain": true
+          }
+        }
+      ],
+      "priorityClass": "HIGH",
+      "origin": "LIVE"
     },
     "RateRateBatchResponse": {
       "batchId": "0192d493-76af-7c20-86e5-d6ff48b7c3c8",
-      "status": "unspecified",
-      "pagedResults": "unspecified"
+      "status": "QUEUED",
+      "itemCount": 1
     },
     "RateRateRequest": {
       "envelope": {

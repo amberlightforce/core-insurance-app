@@ -19,6 +19,18 @@ internal sealed class RatingOptions
 
     /// <summary>Product codes for which the illustrative motor artefact is published (SL-RAT-UW: stands in for rate-table import and approval).</summary>
     public List<string> SeedProductCodes { get; set; } = [BuiltInArtefacts.DefaultProductCode];
+
+    /// <summary>Most items one rating batch may hold (BO-RAT-01); more is refused with RAT-ERR-BATCH-LIMIT.</summary>
+    public int MaxBatchItems { get; set; } = 1000;
+
+    /// <summary>Items a worker rates before it saves progress, renews its lease and looks for a cancel (BO-RAT-01).</summary>
+    public int BatchChunkSize { get; set; } = 10;
+
+    /// <summary>Seconds between worker polls for queued batches.</summary>
+    public int BatchPollSeconds { get; set; } = 5;
+
+    /// <summary>Seconds a worker owns a batch without renewing; renewed after every chunk.</summary>
+    public int BatchLeaseSeconds { get; set; } = 60;
 }
 
 /// <summary>A stored rate table version as read.</summary>

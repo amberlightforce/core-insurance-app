@@ -22,9 +22,15 @@ public static class RatingErrorCodes
 
     /// <summary>RAT-ERR-BATCH-LIMIT (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 4 operation(s): rat.Rate.cancelBatch, rat.Rate.getBatch, rat.Rate.getBatchResults, rat.Rate.rateBatch.</para>
+    /// <para>Declared by 2 operation(s): rat.Rate.cancelBatch, rat.Rate.rateBatch.</para>
     /// </remarks>
     public const string BatchLimit = "RAT-ERR-BATCH-LIMIT";
+
+    /// <summary>RAT-ERR-BATCH-NOT-FOUND (HTTP 404).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): rat.Rate.cancelBatch, rat.Rate.getBatch, rat.Rate.getBatchResults.</para>
+    /// </remarks>
+    public const string BatchNotFound = "RAT-ERR-BATCH-NOT-FOUND";
 
     /// <summary>RAT-ERR-CONVENTION (HTTP 422).</summary>
     /// <remarks>
@@ -210,7 +216,7 @@ public static class RatingErrorCodes
     public const string Prefix = "RAT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, AuthorityDenied, BatchLimit, Convention, Currency, DataUnavailable, Domain, Envelope, EvidenceIncomplete, Floor, Forbidden, ForbiddenMode, GoldenNothingToRebaseline, HitPolicy, IdempotencyMismatch, ImportInvalid, IncompatibleArtefact, Input, InputSet, InputUndeclared, NoActiveArtefact, NoCompatibleSlot, Period, ProhibitedInput, ReasonRequired, RetentionExpired, Scale, Scheme, ShadowrunConflict, SodViolation, Tax, UnknownArtefact, WorksheetNotFound];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, AuthorityDenied, BatchLimit, BatchNotFound, Convention, Currency, DataUnavailable, Domain, Envelope, EvidenceIncomplete, Floor, Forbidden, ForbiddenMode, GoldenNothingToRebaseline, HitPolicy, IdempotencyMismatch, ImportInvalid, IncompatibleArtefact, Input, InputSet, InputUndeclared, NoActiveArtefact, NoCompatibleSlot, Period, ProhibitedInput, ReasonRequired, RetentionExpired, Scale, Scheme, ShadowrunConflict, SodViolation, Tax, UnknownArtefact, WorksheetNotFound];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -218,6 +224,7 @@ public static class RatingErrorCodes
         [Allocation] = 422,
         [AuthorityDenied] = 403,
         [BatchLimit] = 422,
+        [BatchNotFound] = 404,
         [Convention] = 422,
         [Currency] = 422,
         [DataUnavailable] = 503,
