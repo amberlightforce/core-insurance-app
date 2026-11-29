@@ -78,6 +78,13 @@ public sealed class IntermediaryApiTests(PostgresFixture database) : IClassFixtu
         again.StatusCode.ShouldBe(HttpStatusCode.Conflict);
         againBody.Text("code").ShouldBe("PTY-ERR-INVALID-STATE-TRANSITION");
 
+        var (read, readBody) = await SendAsync(_client, HttpMethod.Get, $"/api/pty/v1/intermediaries/{id}", null, withKey: false);
+        read.StatusCode.ShouldBe(HttpStatusCode.OK, readBody?.ToJsonString());
+        readBody.Text("intermediary.producerCode").ShouldBe(code);
+        readBody.Text("intermediary.recordVersion").ShouldBe("2");
+        var (missing, _) = await SendAsync(_client, HttpMethod.Get, $"/api/pty/v1/intermediaries/{Guid.NewGuid()}", null, withKey: false);
+        missing.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
         // In-process contract (what POL's bind gate calls), before the code's validity and on a valid date.
         await using (var scope = _factory.Services.CreateAsyncScope())
         {

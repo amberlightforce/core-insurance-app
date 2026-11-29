@@ -2188,6 +2188,30 @@
         "cpdStatus": "COMPLIANT"
       }
     },
+    "IntermediaryGetResponse": {
+      "intermediary": {
+        "intermediaryId": "019284cf-f48a-74de-8067-a9e870794604",
+        "partyId": "0192d1fa-2f0c-70ac-8d68-91af81831a28",
+        "partyNumber": "SAMPLE-000001",
+        "name": "sample",
+        "intermediaryType": "SAMPLE_CODE",
+        "status": "ONBOARDING",
+        "registerNumber": "sample",
+        "registerStatus": "ACTIVE",
+        "producerCode": "SAMPLE_CODE",
+        "producerCodeStatus": "ACTIVE",
+        "authorities": {
+          "collectPremium": true,
+          "issueCoverNotes": true,
+          "bindWithinAuthority": true,
+          "serviceOnly": true
+        },
+        "validFrom": "2026-10-07",
+        "recordVersion": 1,
+        "parentIntermediaryId": "019299b3-c55d-7797-8d02-e92a2797501a",
+        "cpdStatus": "COMPLIANT"
+      }
+    },
     "IntermediaryImportRegisterRequest": {
       "format": "CSV",
       "content": "sample"

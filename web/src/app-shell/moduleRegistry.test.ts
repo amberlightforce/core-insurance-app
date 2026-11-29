@@ -18,6 +18,7 @@ describe('module registry', () => {
       '/',
       '/work',
       '/parties',
+      '/intermediaries',
       '/policies',
       '/policies/quotes',
       '/underwriting',
