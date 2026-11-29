@@ -4,23 +4,19 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Retention.schedule result. PRD outputs: "schedule; change → approval request"</summary>
+/// <summary>plt.Retention.schedule result</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RetentionScheduleResponse
 {
-    /// <summary>PRD: "schedule"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'schedule'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("schedule")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Schedule { get; init; }
+    public required global::CoreIns.Platform.Contracts.Api.RetentionScheduleView Schedule { get; init; }
 
-    /// <summary>PRD: "change → approval request"</summary>
+    /// <summary>Contract member 'changeApprovalRequest'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'changeApprovalRequest' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("changeApprovalRequest")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ChangeApprovalRequest { get; init; }
+    public global::System.Guid? ChangeApprovalRequest { get; init; }
 }

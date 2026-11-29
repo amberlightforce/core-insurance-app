@@ -36,6 +36,195 @@
       "ESCALATED": "Escalated",
       "CLOSED": "Closed"
     },
-    "openList": "Open all complaints"
+    "openList": "Open all complaints",
+    "case": {
+      "overline": "Complaint",
+      "title": "Complaint case",
+      "back": "All complaints",
+      "notFound": "This complaint does not exist.",
+      "failed": "The action failed",
+      "cancel": "Cancel",
+      "vulnerable": "Vulnerable complainant",
+      "unclassified": "Not classified",
+      "replyClock": "Reply due",
+      "noClock": "No clock",
+      "createdBy": "Registered by",
+      "rulesMissing": {
+        "title": "No reply deadline could be set",
+        "body": "No complaint rule exists for this jurisdiction, so no reply clock was started. A task is open for the officer to set the deadline by hand."
+      },
+      "awaiting": {
+        "title": "Reply waiting for approval",
+        "body": "{author} drafted the reply. A second user approves it or returns it."
+      },
+      "returned": {
+        "title": "Reply returned",
+        "body": "The approver returned the reply. Draft and submit it again."
+      },
+      "actionsTitle": "Actions",
+      "description": "What the complainant says",
+      "clocks": "Statutory clocks",
+      "linked": "Linked objects",
+      "noLinks": "Nothing is linked yet.",
+      "timeline": "History"
+    },
+    "sod": {
+      "title": "You drafted this reply",
+      "body": "The approver must differ from the author, so approval is not offered to you. Another user with the right role approves it."
+    },
+    "actions": {
+      "none": "No action is available in this state.",
+      "note": "Note",
+      "noteHelp": "No personal data.",
+      "category": "Class",
+      "categoryHelp": "Code from the market pack, e.g. CLAIMS_HANDLING. A claim notification is not a complaint.",
+      "cause": "Cause",
+      "productLine": "Product line",
+      "vulnerable": "Complainant is vulnerable",
+      "linkKind": "Object",
+      "objectId": "Identifier",
+      "required": "Required",
+      "kind": "Kind of step",
+      "outcome": "Outcome",
+      "replyText": "Reply to the complainant",
+      "redress": "Redress awarded",
+      "redressHelp": "Decimal amount in the entity currency, e.g. 120.50. Leave empty for none.",
+      "amountInvalid": "Use digits with up to two decimals.",
+      "rootCause": "Root cause",
+      "rootCauseHelp": "Needed to close an upheld complaint.",
+      "decision": "Decision",
+      "decisionApprove": "Approve and send",
+      "decisionReturn": "Return to the author",
+      "comment": "Comment",
+      "adrBody": "ADR body",
+      "adrReference": "Reference at the ADR body",
+      "closeReason": "Closing reason",
+      "paymentRef": "Redress payment reference",
+      "redressReason": "Why redress is not paid here",
+      "redressReasonHelp": "Waived or paid outside the system.",
+      "classify": {
+        "button": "Classify",
+        "title": "Classify complaint",
+        "lead": "Set class, cause and product line of {number}.",
+        "submit": "Save class",
+        "done": "{number} classified"
+      },
+      "link": {
+        "button": "Link object",
+        "title": "Link an object",
+        "lead": "Link a policy, claim or party to {number}.",
+        "submit": "Link",
+        "done": "Object linked to {number}"
+      },
+      "acknowledge": {
+        "button": "Acknowledge",
+        "title": "Acknowledge complaint",
+        "lead": "Confirm to the complainant that {number} was received.",
+        "submit": "Acknowledge",
+        "done": "{number} acknowledged"
+      },
+      "addAction": {
+        "button": "Add step",
+        "title": "Add an investigation step",
+        "lead": "Record what was done on {number}.",
+        "submit": "Add step",
+        "done": "Step added to {number}"
+      },
+      "submitReply": {
+        "button": "Submit reply",
+        "title": "Submit reply",
+        "lead": "Draft the reply to {number}.",
+        "submit": "Submit reply",
+        "done": "Reply submitted for {number}"
+      },
+      "approveReply": {
+        "button": "Review reply",
+        "title": "Review reply",
+        "lead": "Approve or return the reply to {number}. You did not draft it.",
+        "submit": "Approve",
+        "submitReturn": "Return reply",
+        "done": "Reply decided for {number}"
+      },
+      "escalate": {
+        "button": "Escalate",
+        "title": "Escalate to ADR",
+        "lead": "Refer {number} to an alternative dispute resolution body.",
+        "submit": "Escalate",
+        "done": "{number} escalated"
+      },
+      "close": {
+        "button": "Close",
+        "title": "Close complaint",
+        "lead": "Close {number}. This ends the case.",
+        "submit": "Close complaint",
+        "done": "{number} closed"
+      }
+    },
+    "link": {
+      "POLICY": "Policy",
+      "CLAIM": "Claim",
+      "PARTY": "Party"
+    },
+    "stepKind": {
+      "CONTACT": "Contact",
+      "REQUEST_INFO": "Request for information",
+      "REVIEW": "Review",
+      "OTHER": "Other"
+    },
+    "outcome": {
+      "UPHELD": "Upheld",
+      "PARTIALLY_UPHELD": "Partially upheld",
+      "REJECTED": "Rejected"
+    },
+    "procedure": {
+      "show": "Show complaint-handling procedure",
+      "hide": "Hide procedure",
+      "loading": "Loading the procedure.",
+      "failed": "The procedure could not be loaded.",
+      "version": "Version {version}"
+    },
+    "approvalRule": {
+      "title": "Second approval",
+      "body": "A rejected outcome, or redress above the entity threshold, waits for a second user. Any other reply is approved on submission."
+    },
+    "redress": {
+      "title": "Redress was awarded",
+      "body": "{amount} was awarded. To close, give the payment reference, or the reason it is not paid through the system.",
+      "required": "Give a payment reference or a reason."
+    },
+    "reply": {
+      "title": "Reply",
+      "none": "No reply has been drafted.",
+      "status": "Status",
+      "outcome": "Outcome",
+      "redress": "Redress",
+      "author": "Drafted by",
+      "approver": "Approved by",
+      "rootCause": "Root cause"
+    },
+    "replyStatus": {
+      "NONE": "None",
+      "PENDING_APPROVAL": "Waiting for approval",
+      "RETURNED": "Returned",
+      "APPROVED": "Approved"
+    },
+    "timeline": {
+      "received": "registered the complaint",
+      "acknowledged": "acknowledged the complaint",
+      "answered": "approved the reply",
+      "closed": "closed the complaint"
+    },
+    "clock": {
+      "CMP_COMPLAINT_REPLY": "Reply",
+      "CMP_COMPLAINT_ACK": "Acknowledgement",
+      "undefined": "Not defined: the acknowledgement period is not configured for this market yet."
+    },
+    "clockStatus": {
+      "RUNNING": "Running",
+      "WARNED": "Due soon",
+      "PAUSED": "Paused",
+      "MET": "Met",
+      "BREACHED": "Breached"
+    }
   }
 }

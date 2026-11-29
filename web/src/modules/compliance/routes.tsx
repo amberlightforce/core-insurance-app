@@ -65,7 +65,7 @@ const routes: RouteObject[] = [
     ],
   },
   {
-    // BO-CMP-01: complaints list (the case page follows with BO-CMP-02).
+    // BO-CMP-01: complaints list; BO-CMP-02: the case page.
     path: 'compliance/complaints',
     element: <RequireRole roles={complianceRoles} />,
     children: [
@@ -73,6 +73,12 @@ const routes: RouteObject[] = [
         index: true,
         lazy: async () => ({
           Component: (await import('../compliance/complaints/ComplaintListPage')).ComplaintListPage,
+        }),
+      },
+      {
+        path: ':id',
+        lazy: async () => ({
+          Component: (await import('../compliance/complaints/ComplaintCasePage')).ComplaintCasePage,
         }),
       },
     ],

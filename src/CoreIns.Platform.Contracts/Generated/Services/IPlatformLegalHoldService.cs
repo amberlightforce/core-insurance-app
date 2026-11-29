@@ -19,5 +19,5 @@ public interface IPlatformLegalHoldService
     /// <para>Exposure: ui; consumers: DOC, MIG.</para>
     /// <para>Errors: PLT-ERR-HELD (422).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> CheckAsync(global::System.Text.Json.JsonElement request, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.LegalHoldCheckResponse> CheckAsync(global::CoreIns.Platform.Contracts.Api.LegalHoldCheckRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }

@@ -1,3 +1,4 @@
+using CoreIns.Rules;
 using CoreIns.SharedKernel;
 
 namespace CoreIns.Modules.Policy.MigrationImport;
@@ -17,7 +18,7 @@ internal static class TaxPeriodSplit
         }
 
         var firstDays = boundary.DaysSince(term.Start);
-        var first = decimal.Round(amount.Amount * firstDays / end.DaysSince(term.Start), amount.Currency.MinorUnits, MidpointRounding.AwayFromZero);
+        var first = DecimalRounding.RoundTo(amount.Amount * firstDays / end.DaysSince(term.Start), amount.Currency.MinorUnits, DecimalRounding.DefaultMoneyMode);
         return
         [
             (new Money(first, amount.Currency), DateRange.Of(term.Start, boundary)),

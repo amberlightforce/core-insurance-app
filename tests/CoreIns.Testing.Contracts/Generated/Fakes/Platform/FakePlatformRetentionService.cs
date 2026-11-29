@@ -14,7 +14,7 @@ public sealed class FakePlatformRetentionService : global::CoreIns.Testing.Contr
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RegisterDatasetAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.Retention.registerDataset", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.RetentionRegisterDatasetResponse> RegisterDatasetAsync(global::CoreIns.Platform.Contracts.Api.RetentionRegisterDatasetRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.RetentionRegisterDatasetResponse>("plt.Retention.registerDataset", [request, options], cancellationToken);
 
     /// <inheritdoc />
     public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.RetentionScheduleResponse> ScheduleAsync(global::CoreIns.Platform.Contracts.Api.RetentionScheduleRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.RetentionScheduleResponse>("plt.Retention.schedule", [request, options], cancellationToken);
