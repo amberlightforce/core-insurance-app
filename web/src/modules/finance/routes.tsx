@@ -56,6 +56,18 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'returns',
+        lazy: async () => ({
+          Component: (await import('../finance/returns/ReturnsListPage')).ReturnsListPage,
+        }),
+      },
+      {
+        path: 'returns/:id',
+        lazy: async () => ({
+          Component: (await import('../finance/returns/ReturnDetailPage')).ReturnDetailPage,
+        }),
+      },
+      {
         path: 'earning',
         lazy: async () => ({
           Component: (await import('../finance/ops/EarningRunPage')).EarningRunPage,

@@ -1,0 +1,169 @@
+{
+  "returns": {
+    "title": "Tax and levy returns",
+    "lead": "IPT and levy returns per period, computed from the ledger and reconciled to the billing tax lines. Each return is reviewed by a second user, filed, then paid; a filed return is locked and amended as a new version.",
+    "filters": "Find a return",
+    "kind": "Return type",
+    "kindTax": "Tax (IPT)",
+    "kindLevy": "Levies",
+    "period": "Period",
+    "periodHelp": "Calendar month as yyyy-mm, e.g. 2026-10",
+    "periodInvalid": "Use the form yyyy-mm, e.g. 2026-10",
+    "code": { "tax": "Tax code", "levy": "Levy type" },
+    "codeHelp": { "tax": "Upper-case code, e.g. IPT", "levy": "Levy type of the country pack" },
+    "codeRequired": "Enter a code",
+    "version": "Version",
+    "supersededVersion": "v{n} (amended)",
+    "statusLabel": "Status",
+    "allStatuses": "All statuses",
+    "reconciliation": "Reconciliation",
+    "netPayable": "Net payable",
+    "filedAt": "Filed",
+    "listTitle": { "tax": "Tax returns", "levy": "Levy returns" },
+    "emptyTitle": "No returns yet",
+    "emptyBody": "Compute a return for a soft-closed or locked period to see it here.",
+    "recalculate": {
+      "title": "Compute a return",
+      "lead": {
+        "tax": "Computes the IPT return of a soft-closed or locked period from the journal lines. A filed return is amended as a new version.",
+        "levy": "Computes the levy return of a soft-closed or locked period from the journal lines and the pack levy rows. A filed return is amended as a new version."
+      },
+      "submit": "Compute return",
+      "done": "Return for {period} computed",
+      "failed": "The return could not be computed"
+    },
+    "stage": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Awaiting review",
+      "REVIEWED": "Reviewed",
+      "FILED": "Filed",
+      "PAID": "Paid"
+    },
+    "recon": { "MATCHED": "Matched", "EXPLAINED": "Explained", "UNEXPLAINED": "Unexplained" },
+    "legal": {
+      "pill": "Legal status: {status}",
+      "title": "Legal status {status}: provisional figures",
+      "body": "The rules behind this return are not settled by a legal opinion. The figures are provisional and Production refuses to submit, file or pay a return until the rules are Settled.",
+      "column": "Legal basis",
+      "provisional": "Provisional",
+      "settled": "Settled"
+    },
+    "adjust": {
+      "title": "Add an adjustment",
+      "lead": "A signed adjustment changes the net payable. It is recorded with your name and reason; the person who adjusts cannot approve the return.",
+      "submit": "Add adjustment",
+      "done": "Adjustment added",
+      "failed": "The adjustment was refused",
+      "amount": "Amount",
+      "amountHelp": "Signed decimal with at most 2 places, e.g. -12.50",
+      "amountInvalid": "Enter a non-zero amount with at most 2 decimals",
+      "reason": "Reason",
+      "reasonRequired": "A reason is required",
+      "evidence": "Evidence reference",
+      "explains": "This adjustment explains the difference between ledger and billing",
+      "explainsShort": "Explains difference"
+    },
+    "transition": {
+      "failed": "The step was refused",
+      "comment": "Comment",
+      "commentRequired": "A rejection needs a comment",
+      "SUBMIT": {
+        "title": "Submit for review",
+        "lead": "The content of the return is frozen with a hash. A second user must approve it; you cannot.",
+        "submit": "Submit",
+        "done": "Return submitted for review"
+      },
+      "APPROVE": {
+        "title": "Approve the return",
+        "lead": "Approving confirms the figures that were submitted. The maker of the return cannot approve it.",
+        "submit": "Approve",
+        "done": "Return approved"
+      },
+      "REJECT": {
+        "title": "Reject the return",
+        "lead": "The return goes back to draft so it can be corrected and submitted again.",
+        "submit": "Reject",
+        "done": "Return rejected"
+      }
+    },
+    "filing": {
+      "title": "Record the filing",
+      "lead": "Records the filing reference of the authority. A filed return is locked; changes are made as a new version.",
+      "submit": "Record filing",
+      "done": "Filing recorded",
+      "failed": "The filing was refused",
+      "reference": "Filing reference",
+      "referenceRequired": "The filing reference is required",
+      "filedOn": "Filed on"
+    },
+    "payment": {
+      "title": "Request payment",
+      "lead": "Asks billing for a disbursement of the net payable to the authority. One payment is created per return.",
+      "submit": "Request payment",
+      "done": "Payment requested",
+      "failed": "The payment request was refused",
+      "party": "Payee party id",
+      "account": "Payee account id",
+      "uuidHelp": "UUID of the authority record",
+      "uuidInvalid": "Enter a valid UUID"
+    },
+    "actions": {
+      "title": "Actions",
+      "supersededTitle": "Amended by a newer version",
+      "supersededBody": "This version is history. Work continues on the current version.",
+      "openCurrent": "Open current version",
+      "makerTitle": "You prepared or submitted this return",
+      "makerBody": "A second user must approve or reject it. If you try, the server refuses and says why.",
+      "lockedTitle": "The return is filed and locked",
+      "lockedBody": "Figures and adjustments no longer change. Recompute to amend it as a new version.",
+      "submit": "Submit for review",
+      "adjust": "Add adjustment",
+      "approve": "Approve",
+      "reject": "Reject",
+      "generateFile": "Generate file",
+      "fileDone": "File generated",
+      "fileFailed": "The file could not be generated",
+      "recordFiling": "Record filing",
+      "requestPayment": "Request payment",
+      "amend": "Amend as new version",
+      "recalculate": "Recompute"
+    },
+    "kindOverline": { "tax": "Finance · IPT return", "levy": "Finance · Levy return" },
+    "detailTitle": { "tax": "{code} return {period}", "levy": "{code} levy return {period}" },
+    "backToList": "Back to returns",
+    "reconBanner": {
+      "title": "Ledger and billing differ",
+      "body": "The difference of {difference} must be explained by an adjustment before the return can be submitted."
+    },
+    "figures": "Figures",
+    "ledgerAmount": "Ledger amount",
+    "bilAmount": "Billing tax lines",
+    "adjustmentsTotal": "Adjustments",
+    "entryCount": "Journal lines",
+    "reconDifference": "Difference",
+    "reconExplanation": "Explanation",
+    "workflow": "Workflow",
+    "createdBy": "Prepared by",
+    "submittedBy": "Submitted",
+    "reviewedBy": "Reviewed",
+    "filedBy": "Filed",
+    "filingReference": "Filing reference",
+    "paymentStatus": "Payment status",
+    "disbursement": "Disbursement",
+    "contentHash": "Content hash",
+    "amends": "Amends",
+    "openPrevious": "Open previous version",
+    "adjustments": "Adjustments",
+    "adjustmentsEmpty": "No adjustments.",
+    "yes": "Yes",
+    "no": "No",
+    "notFound": "This return does not exist.",
+    "file": {
+      "title": "Return file",
+      "name": "File name",
+      "hash": "File hash",
+      "preview": "File content",
+      "download": "Download file"
+    }
+  }
+}
