@@ -60,6 +60,14 @@ public sealed record RulesEvaluateRequest
     [global::System.Text.Json.Serialization.JsonPropertyName("producerCode")]
     public string? ProducerCode { get; init; }
 
+    /// <summary>RENEWAL checkpoint, POL in-process only (BO-UW-13) - the job of the expiring term; its approvals whose risk facts are unchanged carry forward to this job</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'priorJobRef' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("priorJobRef")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Guid? PriorJobRef { get; init; }
+
     /// <summary>REQ-UW-001</summary>
     [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<CheckpointValue>))]
     [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]

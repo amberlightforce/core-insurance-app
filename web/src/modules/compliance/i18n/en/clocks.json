@@ -1,0 +1,148 @@
+{
+  "clocks": {
+    "overline": "Compliance",
+    "title": "Statutory clocks",
+    "lead": "Running, overdue and paused regulatory deadlines by clock and subject, with the legal status of each value.",
+    "list": {
+      "title": "Clock instances",
+      "empty": "No clocks match these filters."
+    },
+    "filter": {
+      "view": "Show",
+      "code": "Clock",
+      "subject": "Subject",
+      "all": "All"
+    },
+    "view": {
+      "ALL": "All",
+      "OPEN": "Open",
+      "OVERDUE": "Overdue",
+      "PAUSED": "Paused",
+      "CLOSED": "Closed"
+    },
+    "summary": "{open} open, {overdue} overdue",
+    "columns": {
+      "code": "Clock",
+      "subject": "Subject",
+      "status": "Status",
+      "deadline": "Due",
+      "legal": "Legal status"
+    },
+    "status": {
+      "RUNNING": "Running",
+      "WARNED": "Due soon",
+      "PAUSED": "Paused",
+      "MET": "Met",
+      "BREACHED": "Breached",
+      "ELAPSED": "Elapsed",
+      "CANCELLED": "Cancelled"
+    },
+    "overdue": "Overdue",
+    "countdown": {
+      "left": "{count, plural, =0 {due today} one {# day left} other {# days left}}",
+      "late": "{count, plural, one {# day late} other {# days late}}"
+    },
+    "kind": {
+      "DEADLINE": "Deadline",
+      "WAITING_PERIOD": "Waiting period"
+    },
+    "legal": {
+      "VERIFIED": "Verified",
+      "SECONDARYSOURCE": "Secondary source",
+      "ILLUSTRATIVE": "Illustrative",
+      "UNVERIFIED": "Unverified",
+      "PENDINGOPINION": "Pending opinion",
+      "UNKNOWN": "Unknown",
+      "bannerTitle": "Legal status not confirmed",
+      "bannerBody": "The value of this clock is not legally confirmed. It is shown for information and is refused in Production until a clock definition is approved."
+    },
+    "drawer": {
+      "failed": "The clock could not be read",
+      "kind": "Kind",
+      "started": "Started",
+      "pausedAt": "Paused at",
+      "closedAt": "Closed",
+      "metLate": "met late",
+      "duration": "Length",
+      "source": "Source",
+      "version": "Value version",
+      "history": "History"
+    },
+    "history": {
+      "started": "Clock started",
+      "paused": "Clock paused",
+      "closedGeneric": "Clock closed",
+      "closed": {
+        "MET": "Deadline met",
+        "BREACHED": "Deadline breached",
+        "ELAPSED": "Waiting period elapsed",
+        "CANCELLED": "Clock cancelled"
+      }
+    },
+    "outcome": {
+      "Met": "Met",
+      "Cured": "Cured",
+      "Exercised": "Exercised",
+      "Withdrawn": "Withdrawn"
+    },
+    "period": {
+      "P7D": "7 days",
+      "P14D": "14 days",
+      "P1M": "1 month",
+      "P2M": "2 months"
+    },
+    "actions": {
+      "pause": {
+        "button": "Pause",
+        "title": "Pause clock",
+        "lead": "Pause {code}. The deadline stops moving until the clock is resumed.",
+        "submit": "Pause",
+        "done": "{code} paused"
+      },
+      "resume": {
+        "button": "Resume",
+        "title": "Resume clock",
+        "lead": "Resume {code}. The deadline moves out by the time it was paused.",
+        "submit": "Resume",
+        "done": "{code} resumed"
+      },
+      "extend": {
+        "button": "Extend",
+        "title": "Extend deadline",
+        "lead": "Extend {code}. Only definitions that allow it can be extended; the note is kept for the approver.",
+        "submit": "Extend",
+        "done": "{code} extended",
+        "period": "Extension",
+        "notExtendable": "This clock definition does not allow extension; the server will refuse it."
+      },
+      "stop": {
+        "button": "Stop",
+        "title": "Stop clock",
+        "lead": "Stop {code} with an outcome. A stop after the deadline is recorded as late.",
+        "submit": "Stop clock",
+        "done": "{code} stopped",
+        "outcome": "Outcome"
+      },
+      "cancel": {
+        "button": "Cancel clock",
+        "title": "Cancel clock",
+        "lead": "Cancel {code}. The clock was started in error and no longer applies.",
+        "submit": "Cancel clock",
+        "done": "{code} cancelled"
+      },
+      "dismiss": "Close",
+      "failed": "The action failed",
+      "required": "Required",
+      "reason": "Reason",
+      "reasonHelp": "Kept with the clock history.",
+      "approverNote": "Note for the approver",
+      "approverNoteHelp": "Required: why the deadline moves.",
+      "adminOnly": "Clock commands are limited to platform administrators.",
+      "closed": "This clock is closed; no commands apply."
+    },
+    "defsFailed": {
+      "title": "Legal status not loaded",
+      "body": "The clock definitions could not be read, so the legal status of each clock is shown as unknown and must not be relied on."
+    }
+  }
+}

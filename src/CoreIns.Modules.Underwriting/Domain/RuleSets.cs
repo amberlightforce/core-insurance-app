@@ -67,6 +67,26 @@ internal sealed record UwRisk(
     }
 
     /// <summary>
+    /// The carry-forward fingerprint (BO-UW-13): the raw facts a rule read and the rule id, without the effective date and the rule-set
+    /// version. An approval of the expiring term carries to the renewal job while this is unchanged (ages move with time; the
+    /// facts the underwriter saw do not). TODO(hardening): tolerances per input and a cap on consecutive carries.
+    /// </summary>
+    public string CarryFingerprint(string ruleId)
+    {
+        var canonical = string.Join(
+            '\n',
+            "carry-v1",
+            "rule=" + ruleId,
+            "vehicleFirstRegistration=" + FirstRegistrationDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            "vehicleValue=" + DecimalRounding.RoundTo(VehicleValue, 2, DecimalRounding.DefaultMoneyMode).ToString("0.00", CultureInfo.InvariantCulture),
+            "engineCc=" + EngineCc.ToString(CultureInfo.InvariantCulture),
+            "usage=" + Usage,
+            "driverBirthDates=" + string.Join(',', DriverBirthDates.Order().Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))),
+            "claimsLast5Years=" + ClaimsLast5Years.ToString(CultureInfo.InvariantCulture));
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(canonical)));
+    }
+
+    /// <summary>
     /// The facts the rules read at <paramref name="effectiveDate"/> in a form without personal data, stored with POL's evaluation
     /// for the referral workbench (D-USR-13): the vehicle facts as read, the vehicle age and the youngest driver's age band the
     /// rules compute (the birth date is P2 and is never stored by UW).
@@ -297,6 +317,7 @@ internal static class BuiltInRuleSets
 {
     public const string QuoteCode = "UW-MOTOR-GR-Q";
     public const string BindCode = "UW-MOTOR-GR-B";
+    public const string RenewalCode = "UW-MOTOR-GR-R";
     public const string Note = "ILLUSTRATIVE TEST DATA. These thresholds are made up for development and tests; they are not an approved underwriting guideline.";
 
     public const string FactDriverAge = "youngestDriverAge";
@@ -334,11 +355,26 @@ internal static class BuiltInRuleSets
             "\"The vehicle value is above 100,000.\"", "\"Η αξία του οχήματος υπερβαίνει τις 100.000.\""), FactVehicleValue, "100000"),
     ];
 
+    /// <summary>
+    /// The renewal checkpoint's referrals on top of the bind ones (BO-UW-13): three or four claims in five years renew only after a look
+    /// (five or more is a decline already).
+    /// </summary>
+    private static readonly RuleRowDto[] RenewalReferrals =
+    [
+        R("REFER-RENEWAL-CLAIMS", ["-", "-", "-", "[3..4]", "-"], "\"REFER\"", "\"RENEWAL_CLAIMS_REFERRAL\"", "\"REFER\"", "\"PRE_BIND\"",
+            "\"Three or four claims in the last five years at renewal.\"", "\"Τρεις ή τέσσερις ζημιές την τελευταία πενταετία κατά την ανανέωση.\""),
+    ];
+
     /// <summary>The PRE_QUOTE rule set (declines only).</summary>
     public static RuleSetDto Quote(string productCode) => Build(QuoteCode, productCode, "PRE_QUOTE", Declines, DeclineCases());
 
     /// <summary>The PRE_BIND rule set (declines and referrals).</summary>
     public static RuleSetDto Bind(string productCode) => Build(BindCode, productCode, "PRE_BIND", [.. Declines, .. Referrals], [.. DeclineCases(), .. ReferralCases()]);
+
+    /// <summary>The RENEWAL rule set: the declines, the bind referrals and the renewal-only referral.</summary>
+    public static RuleSetDto Renewal(string productCode) => Build(
+        RenewalCode, productCode, "RENEWAL", [.. Declines, .. Referrals, .. RenewalReferrals],
+        [.. DeclineCases(), .. ReferralCases(), Case("refer-renewal-claims", "2020", "15000.00", 1400, "PRIVATE", ["1985-06-15"], 3, ["REFER-RENEWAL-CLAIMS"])]);
 
     private static RuleSetDto Build(string code, string productCode, string checkpoint, RuleRowDto[] rules, List<RuleTestCaseDto> cases) => new(
         code, "1.0", productCode, checkpoint, "2026-01-01", "ILLUSTRATIVE_TEST_DATA", Note, "Collect",

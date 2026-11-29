@@ -4,15 +4,19 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.RenewalDirection.bulkSet result. PRD outputs: "direction(s)"</summary>
+/// <summary>uw.RenewalDirection.bulkSet result: one entry per term.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RenewalDirectionBulkSetResponse
 {
-    /// <summary>PRD: "direction(s)"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("direction")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Direction { get; init; }
+    /// <summary>Contract member 'results'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("results")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Underwriting.Contracts.Api.RenewalDirectionBulkItem> Results { get; init; }
+
+    /// <summary>Contract member 'setCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("setCount")]
+    public required int SetCount { get; init; }
+
+    /// <summary>Contract member 'rejectedCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rejectedCount")]
+    public required int RejectedCount { get; init; }
 }

@@ -45,12 +45,12 @@
       "reviewReferralRef": "unspecified"
     },
     "uw.DisclosureFinding.get": {
-      "findingSInclDecision": "unspecified",
-      "reductionFactor": "unspecified"
+      "finding": "unspecified",
+      "reductionFactor": "12.50"
     },
     "uw.DisclosureFinding.record": {
-      "findingSInclDecision": "unspecified",
-      "reductionFactor": "unspecified"
+      "finding": "unspecified",
+      "reductionFactor": "12.50"
     },
     "uw.ExternalReport.order": {
       "order": "unspecified"
@@ -369,46 +369,43 @@
       "reviewReferralRef": "unspecified"
     },
     "DisclosureFindingDecideRequest": {
-      "term": "unspecified",
-      "kind": "unspecified",
-      "evidence": "unspecified",
-      "decision": "unspecified",
       "findingId": "01928184-fa82-74fd-8607-3b060b74eca2",
-      "termRef": "unspecified"
+      "decision": "NO_ACTION",
+      "reason": "sample",
+      "premiumCharged": "12.50",
+      "premiumDue": "12.50",
+      "recordVersion": 1
     },
     "DisclosureFindingDecideResponse": {
-      "findingSInclDecision": "unspecified",
-      "reductionFactor": "unspecified"
+      "finding": "unspecified",
+      "reductionFactor": "12.50"
     },
     "DisclosureFindingGetResponse": {
-      "findingSInclDecision": "unspecified",
-      "reductionFactor": "unspecified"
+      "finding": "unspecified",
+      "reductionFactor": "12.50"
     },
     "DisclosureFindingListItem": {
-      "findingSInclDecision": "unspecified",
-      "reductionFactor": "unspecified"
+      "finding": "unspecified",
+      "reductionFactor": "12.50"
     },
     "DisclosureFindingListPage": {
       "items": [
         {
-          "findingSInclDecision": "unspecified",
-          "reductionFactor": "unspecified"
+          "finding": "unspecified",
+          "reductionFactor": "12.50"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "DisclosureFindingRecordRequest": {
-      "term": "unspecified",
-      "kind": "unspecified",
-      "evidence": "unspecified",
-      "decision": "unspecified",
-      "findingId": "0192c5d4-36d0-77a3-8a7f-56e6d9970e26",
-      "termRef": "unspecified"
+      "kind": "NON_DISCLOSURE",
+      "evidence": "sample",
+      "termRef": "0192cfcc-853d-7520-8a5a-7f470f382449"
     },
     "DisclosureFindingRecordResponse": {
-      "findingSInclDecision": "unspecified",
-      "reductionFactor": "unspecified"
+      "finding": "unspecified",
+      "reductionFactor": "12.50"
     },
     "ExternalReportCancelRequest": {
       "type": "unspecified",
@@ -1571,26 +1568,74 @@
       "nextCursor": "sample",
       "limit": 1
     },
-    "RenewalDirectionBulkSetRequest": {
-      "termRef": "unspecified",
+    "RenewalChange": {
+      "code": "SAMPLE_CODE",
+      "text": "sample"
+    },
+    "RenewalDirectionBulkItem": {
+      "termRef": "019292cc-1331-759c-8c0b-9f9de6fefeea",
+      "outcome": "SET",
       "direction": "unspecified",
-      "changes": "unspecified",
-      "reason": "unspecified"
+      "errorCode": "sample",
+      "message": "sample"
+    },
+    "RenewalDirectionBulkSetRequest": {
+      "terms": [
+        {
+          "termRef": "0192b8c1-e26b-7503-8332-0ed494d9f846",
+          "termEndDate": "2026-10-07"
+        }
+      ],
+      "direction": "RENEW",
+      "changes": [
+        {
+          "code": "SAMPLE_CODE",
+          "text": "sample"
+        }
+      ],
+      "reasonCode": "SAMPLE_CODE",
+      "reason": "sample",
+      "acknowledgeLateNotice": true
     },
     "RenewalDirectionBulkSetResponse": {
-      "direction": "unspecified"
+      "results": [
+        {
+          "termRef": "0192a482-844a-7d9c-85cd-ddb33d37f943",
+          "outcome": "SET",
+          "direction": "unspecified",
+          "errorCode": "sample",
+          "message": "sample"
+        }
+      ],
+      "setCount": 1,
+      "rejectedCount": 1
     },
     "RenewalDirectionGetResponse": {
       "direction": "unspecified"
     },
     "RenewalDirectionSetRequest": {
-      "termRef": "unspecified",
-      "direction": "unspecified",
-      "changes": "unspecified",
-      "reason": "unspecified"
+      "termRef": "01928244-ec04-7a62-822a-4d6bad5ff18c",
+      "termEndDate": "2026-10-07",
+      "direction": "RENEW",
+      "changes": [
+        {
+          "code": "SAMPLE_CODE",
+          "text": "sample"
+        }
+      ],
+      "reasonCode": "SAMPLE_CODE",
+      "reason": "sample",
+      "acknowledgeLateNotice": true
     },
     "RenewalDirectionSetResponse": {
-      "direction": "unspecified"
+      "direction": "unspecified",
+      "warnings": [
+        "sample"
+      ]
+    },
+    "RenewalTermTarget": {
+      "termRef": "0192306f-4ab7-772a-8619-fbf51a084a15",
+      "termEndDate": "2026-10-07"
     },
     "ReviewLock": {
       "owner": "sample",
@@ -2570,7 +2615,8 @@
       "jobParticipants": [
         "sample"
       ],
-      "producerCode": "sample"
+      "producerCode": "sample",
+      "priorJobRef": "0192e85e-441d-768d-80ad-d2a71ac12721"
     },
     "RulesEvaluateResponse": {
       "evaluationId": "0192dc19-250e-7bef-832d-c7d6571eb739",
