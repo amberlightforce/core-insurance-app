@@ -10,6 +10,7 @@ import {
   MessageSquareWarning,
   History,
   ReceiptText,
+  ScrollText,
   FileBadge,
   FilePenLine,
   Boxes,
@@ -99,6 +100,7 @@ export const moduleIcons = {
   migration: DatabaseZap,
   aiControl: BrainCircuit,
   approvals: ClipboardCheck,
+  audit: ScrollText,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ModuleIconName = keyof typeof moduleIcons;

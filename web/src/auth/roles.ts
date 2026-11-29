@@ -99,6 +99,9 @@ export function landingPathFor(userRoles: readonly string[]): string {
   return isPortalCustomerOnly(userRoles) ? '/portal' : '/';
 }
 
+/** Roles that read the audit trail, verify its chain and export it (permissions plt.Audit.query / verify / export). */
+export const auditRoles = ['Platform.Admin', 'Staff.ComplianceOfficer'] as const;
+
 /** Roles that work the maker-checker inbox (permissions plt.Approval.list / get / decide / withdraw in Platform:Permissions). */
 export const approvalRoles = [
   'Staff.ClaimsHandler',

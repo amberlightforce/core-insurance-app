@@ -27,6 +27,23 @@ export type LocationAddRequest = Pty['schemas']['LocationAddRequest'];
 export type LocationUpdateRequest = Pty['schemas']['LocationUpdateRequest'];
 export type LocationRemoveRequest = Pty['schemas']['LocationRemoveRequest'];
 export type LocationResponse = Pty['schemas']['LocationAddResponse'];
+export type PartyRoleView = Pty['schemas']['PartyRoleView'];
+export type PartyRoleQueryPage = Pty['schemas']['PartyRoleQueryPage'];
+export type RelationshipView = Pty['schemas']['RelationshipView'];
+export type RelationshipQueryPage = Pty['schemas']['RelationshipQueryPage'];
+export type AccountSearchItem = Pty['schemas']['AccountSearchItem'];
+export type AccountSearchPage = Pty['schemas']['AccountSearchPage'];
+export type ConsentQueryItem = Pty['schemas']['ConsentQueryItem'];
+export type ConsentQueryPage = Pty['schemas']['ConsentQueryPage'];
+export type ConsentWithdrawRequest = Pty['schemas']['ConsentWithdrawRequest'];
+export type ConsentWithdrawResponse = Pty['schemas']['ConsentWithdrawResponse'];
+export type CommunicationPreferenceResolveResponse =
+  Pty['schemas']['CommunicationPreferenceResolveResponse'];
+export type VulnerabilityQueryItem = Pty['schemas']['VulnerabilityQueryItem'];
+export type VulnerabilityQueryPage = Pty['schemas']['VulnerabilityQueryPage'];
+export type VulnerabilityRecordRequest = Pty['schemas']['VulnerabilityRecordRequest'];
+export type VulnerabilityRecordResponse = Pty['schemas']['VulnerabilityRecordResponse'];
+export type VulnerabilityRemoveRequest = Pty['schemas']['VulnerabilityRemoveRequest'];
 
 // Product (pfc.yaml)
 export type ProductVersionResolveRequest = Pfc['schemas']['ProductVersionResolveRequest'];

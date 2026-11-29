@@ -105,6 +105,12 @@
     "tabs": {
       "label": "Ενότητες πελάτη",
       "overview": "Επισκόπηση",
+      "roles": "Ρόλοι",
+      "relationships": "Σχέσεις",
+      "accounts": "Λογαριασμοί",
+      "policies": "Συμβόλαια",
+      "consent": "Συγκαταθέσεις",
+      "vulnerability": "Ευάλωτος πελάτης",
       "documents": "Έγγραφα"
     },
     "edit": "Επεξεργασία"

@@ -49,3 +49,16 @@
 .wide {
   grid-column: 1 / -1;
 }
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4, 16px);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
