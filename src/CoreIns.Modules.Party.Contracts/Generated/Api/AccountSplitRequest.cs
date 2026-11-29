@@ -4,31 +4,27 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Account.split request. PRD inputs: "source, target, policies"</summary>
+/// <summary>pty.Account.split request (BO-PTY-13): only the chosen members move from the source to the (existing) target account; the policies listed go to WRK as a policy-move task. Refused while the source has an open request (PTY-ERR-OPEN-JOB).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AccountSplitRequest
 {
-    /// <summary>PRD: "source"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("source")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Source { get; init; }
+    /// <summary>Contract member 'sourceAccountId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("sourceAccountId")]
+    public required global::CoreIns.SharedKernel.Identifiers.AccountId SourceAccountId { get; init; }
 
-    /// <summary>PRD: "target"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("target")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Target { get; init; }
+    /// <summary>Contract member 'targetAccountId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("targetAccountId")]
+    public required global::CoreIns.SharedKernel.Identifiers.AccountId TargetAccountId { get; init; }
 
-    /// <summary>PRD: "policies"</summary>
+    /// <summary>Current members of the source that move</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'memberPartyId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("policies")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("memberPartyIds")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> MemberPartyIds { get; init; }
+
+    /// <summary>Policies to re-point to the target (optional)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("policyIds")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Policies { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.PolicyId>? PolicyIds { get; init; }
 }

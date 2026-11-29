@@ -152,6 +152,8 @@ public static class MarketModule
         services.AddScoped<IMarketRoundingService>(sp => sp.GetRequiredService<MarketRoundingService>());
         services.AddScoped<IMarketCapabilityService, MarketCapabilityService>();
         services.AddSingleton<StatutoryClockAndCodeService>();
+        services.AddScoped<MarketCurrencyService>();
+        services.AddScoped<IMarketCurrencyService>(sp => sp.GetRequiredService<MarketCurrencyService>());
 
         // SPI 4 treatment (SL3-MKT-TREATMENT): rows are pack data in the state, the calculator holds no default. Scoped: it prices under the
         // configuration hash pinned for the unit of work (REQ-MKT-051).
