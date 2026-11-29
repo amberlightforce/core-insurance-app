@@ -9,3 +9,5 @@ RIContractActivated $.payload.sectionsAndLayers[].layerNo: anyOf
 BusinessEventSuspended $.payload.amount.currency: type string
 # TODO(hardening): NX-OT-14 dead-letter API tests seed archived events of a test-only type (DlqTestEvent) directly with SQL; it has no schema.
 DlqTestEvent $: no event schema
+# TODO(hardening): BO-PLT-04 platform operations API tests seed archived events of a test-only type (OpsTestEvent) directly with SQL; it has no schema.
+OpsTestEvent $: no event schema
