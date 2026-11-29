@@ -16,6 +16,12 @@ const routes: RouteObject[] = [
     }),
   },
   {
+    path: 'parties/:partyId/edit',
+    lazy: async () => ({
+      Component: (await import('../party/PartyEditPage')).PartyEditPage,
+    }),
+  },
+  {
     path: 'parties/:partyId',
     lazy: async () => ({
       Component: (await import('../party/PartyViewPage')).PartyViewPage,

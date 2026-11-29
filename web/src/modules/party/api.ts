@@ -1,10 +1,16 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { apiRequest } from '../../api/client';
+import { apiRequest, isApiError } from '../../api/client';
 import type {
   PartyCreateRequest,
   PartyCreateResponse,
+  LocationAddRequest,
+  LocationRemoveRequest,
+  LocationResponse,
+  LocationUpdateRequest,
   PartyGetResponse,
+  PartyUpdateRequest,
+  PartyUpdateResponse,
   PartySearchCriteria,
   PartySearchPage,
 } from '../../api/types';
@@ -57,3 +63,89 @@ export const revealPurposes = [
   'COMPLIANCE_REVIEW',
   'DATA_SUBJECT_REQUEST',
 ] as const;
+
+/** A write that lost a race (PTY-ERR-STALE) reloads the party so the next attempt carries the current version. */
+function useRefreshParty(partyId: string) {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: ['party', partyId] });
+}
+
+/** pty.Party.update (a command: Idempotency-Key, optimistic `expectedRecordVersion`). */
+export function useUpdateParty(partyId: string) {
+  const refresh = useRefreshParty(partyId);
+  return useMutation({
+    mutationFn: ({ request, key }: { request: PartyUpdateRequest; key: string }) =>
+      apiRequest<PartyUpdateResponse>(`${base}/${encodeURIComponent(partyId)}`, {
+        method: 'PATCH',
+        body: request,
+        idempotencyKey: key,
+      }),
+    onSuccess: () => refresh(),
+    onError: (error) => {
+      if (isStale(error)) void refresh();
+    },
+  });
+}
+
+const locations = '/api/pty/v1/locations';
+
+/** pty.Location.add: one address or one contact point, effective-dated. */
+export function useAddLocation(partyId: string) {
+  const refresh = useRefreshParty(partyId);
+  return useMutation({
+    mutationFn: ({ request, key }: { request: LocationAddRequest; key: string }) =>
+      apiRequest<LocationResponse>(`${locations}/add`, {
+        method: 'POST',
+        body: request,
+        idempotencyKey: key,
+      }),
+    onSuccess: () => refresh(),
+    onError: (error) => {
+      if (isStale(error)) void refresh();
+    },
+  });
+}
+
+/** pty.Location.update: replaces the current address or contact point (history is kept). */
+export function useUpdateLocation(partyId: string) {
+  const refresh = useRefreshParty(partyId);
+  return useMutation({
+    mutationFn: ({
+      locationId,
+      request,
+      key,
+    }: {
+      locationId: string;
+      request: LocationUpdateRequest;
+      key: string;
+    }) =>
+      apiRequest<LocationResponse>(`${locations}/${encodeURIComponent(locationId)}`, {
+        method: 'PATCH',
+        body: request,
+        idempotencyKey: key,
+      }),
+    onSuccess: () => refresh(),
+    onError: (error) => {
+      if (isStale(error)) void refresh();
+    },
+  });
+}
+
+/** pty.Location.remove: ends an address or contact point from a date; the history is kept. */
+export function useRemoveLocation(partyId: string) {
+  const refresh = useRefreshParty(partyId);
+  return useMutation({
+    mutationFn: ({ request, key }: { request: LocationRemoveRequest; key: string }) =>
+      apiRequest<unknown>(`${locations}/remove`, {
+        method: 'POST',
+        body: request,
+        idempotencyKey: key,
+      }),
+    onSuccess: () => refresh(),
+    onError: (error) => {
+      if (isStale(error)) void refresh();
+    },
+  });
+}
+
+export const isStale = (error: unknown) => isApiError(error) && error.code === 'PTY-ERR-STALE';
