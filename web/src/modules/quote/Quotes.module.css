@@ -1,0 +1,62 @@
+/* Quotes list and job page: filter form, load-more footer, version compare. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: 100%;
+  max-inline-size: var(--size-page-max);
+  margin-inline: auto;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+}
+
+.filters > * {
+  min-inline-size: 0;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--space-3);
+}
+
+.pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-end;
+  margin-block-end: var(--space-3);
+}
+
+.pickers > * {
+  min-inline-size: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  align-items: center;
+  white-space: nowrap;
+}
+
+.changed {
+  font-weight: 600;
+}
+
+@media (width <= 600px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .filters > *,
+  .filters button,
+  .pickers > * {
+    inline-size: 100%;
+  }
+}
