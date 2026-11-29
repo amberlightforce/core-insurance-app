@@ -3,6 +3,7 @@ using CoreIns.Modules.Compliance.Clocks;
 using CoreIns.Modules.Compliance.AiRegister;
 using CoreIns.Modules.Compliance.Complaints;
 using CoreIns.Modules.Compliance.Reconciliation;
+using CoreIns.Modules.Compliance.Returns;
 using CoreIns.Modules.Compliance.Submissions;
 using CoreIns.Modules.Compliance.Domain;
 using CoreIns.Modules.Compliance.Dsar;
@@ -42,6 +43,7 @@ internal sealed class ComplianceDbContext(DbContextOptions<ComplianceDbContext> 
         modelBuilder.MapDsar();
         modelBuilder.MapComplaints();
         modelBuilder.MapSubmissions();
+        modelBuilder.MapReturns();
         modelBuilder.MapFiscalReconciliation();
         modelBuilder.MapBureau();
         modelBuilder.MapClockDefProposals();
