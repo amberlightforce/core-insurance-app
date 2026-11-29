@@ -174,4 +174,66 @@ public sealed class ClaimsImportRoutesTests(PostgresFixture database) : IClassFi
         var (invalid, _) = await _money.SendAsync(HttpMethod.Post, "/api/clm/v1/dsar/export", new { party = "nope" }, DpoRoles, "dpo");
         invalid.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
+
+    [Fact]
+    public async Task A_bi_claim_keeps_its_original_clock_start_and_is_classed_full_history()
+    {
+        var policy = _slice.Policy("MTPL");
+        var legacy = $"LEG-{Guid.NewGuid():N}";
+        var claim = await ImportAsync(Legacy(policy, legacy, Guid.NewGuid()));
+        claim.Text("imported").ShouldBe("true");
+        var clock = await _money.ScalarAsync<Guid>($"SELECT clock_id FROM clm.migration_import WHERE legacy_number = '{legacy}'");
+        clock.ShouldNotBe(Guid.Empty);
+
+        // Notified 5 days ago: the running clock started then, not at import time.
+        var ageDays = await _money.ScalarAsync<double>($"SELECT extract(epoch FROM (now() - started_at)) / 86400 FROM cmp.clock WHERE clock_id = '{clock}'");
+        ageDays.ShouldBeGreaterThan(4.0);
+        ageDays.ShouldBeLessThan(6.5);
+    }
+
+    [Fact]
+    public async Task A_recently_closed_claim_converts_as_a_summary_without_a_clock()
+    {
+        var policy = _slice.Policy("MTPL");
+        var legacy = $"LEG-{Guid.NewGuid():N}";
+        var payload = new
+        {
+            legacyNumber = legacy, batchId = Guid.NewGuid(), policyId = policy.PolicyId, lossAt = DateTimeOffset.UtcNow.AddDays(-40).ToString("yyyy-MM-ddTHH:mm:ssZ"),
+            notifiedOn = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-35)).ToString("yyyy-MM-dd"), lossCause = "COLLISION", coverageCode = "MTPL",
+            status = "CLOSED", closedOn = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-10)).ToString("yyyy-MM-dd"),
+        };
+        var claim = await ImportAsync(payload);
+        claim.Text("imported").ShouldBe("true");
+        claim.Text("status").ShouldBe("CLOSED");
+        (await _money.ScalarAsync<string>($"SELECT outcome FROM clm.claim WHERE claim_id = '{claim.Text("claimId")}'")).ShouldBe("COMPLETED");
+        (await _money.ScalarAsync<string>($"SELECT string_agg(status, ',') FROM clm.exposure WHERE claim_id = '{claim.Text("claimId")}'")).ShouldBe("CLOSED");
+        (await _money.ScalarAsync<long>($"SELECT count(*) FROM clm.migration_import WHERE legacy_number = '{legacy}' AND clock_id IS NULL")).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task An_open_md_claim_and_an_old_closed_claim_are_excluded_with_a_reason_and_nothing_is_written()
+    {
+        var policy = _slice.Policy("MTPL");
+        var md = $"LEG-{Guid.NewGuid():N}";
+        var old = $"LEG-{Guid.NewGuid():N}";
+        var open = new
+        {
+            legacyNumber = md, batchId = Guid.NewGuid(), policyId = policy.PolicyId, lossAt = DateTimeOffset.UtcNow.AddDays(-12).ToString("yyyy-MM-ddTHH:mm:ssZ"),
+            notifiedOn = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-5)).ToString("yyyy-MM-dd"), lossCause = "COLLISION", exposureKind = "MTPL_PD",
+            reserve = new { amount = 500.00m, currency = "EUR" },
+        };
+        var excluded = await ImportAsync(open);
+        excluded.Text("excluded").ShouldBe("true");
+        excluded.Text("tailClass").ShouldBe("SHORT_TAIL_RUN_OFF");
+        excluded.Text("message").ShouldContain("legacy");
+
+        var archived = await ImportAsync(new
+        {
+            legacyNumber = old, batchId = Guid.NewGuid(), policyId = policy.PolicyId, lossAt = DateTimeOffset.UtcNow.AddYears(-12).ToString("yyyy-MM-ddTHH:mm:ssZ"),
+            notifiedOn = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-12)).ToString("yyyy-MM-dd"), lossCause = "COLLISION", status = "CLOSED",
+            closedOn = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-11)).ToString("yyyy-MM-dd"),
+        });
+        archived.Text("tailClass").ShouldBe("ARCHIVE");
+        (await _money.ScalarAsync<long>($"SELECT count(*) FROM clm.migration_import WHERE legacy_number IN ('{md}', '{old}')")).ShouldBe(0);
+    }
 }

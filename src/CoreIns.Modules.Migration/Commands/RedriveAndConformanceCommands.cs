@@ -152,7 +152,7 @@ internal sealed class CheckConformanceHandler(
                     : new ConformanceElement(name, false, $"Expected {expected}, got {first.Status} {first.ErrorCode}.");
             }
 
-            if (first.Status == ImportStatus.Imported)
+            if (first.Status is ImportStatus.Imported or ImportStatus.Excluded)
             {
                 return new ConformanceElement(name, true, "Accepted in dry run.");
             }

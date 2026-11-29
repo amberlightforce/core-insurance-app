@@ -21,6 +21,7 @@ import { PageHeader, Section } from '../staff/PageHeader';
 import { QueryView } from '../staff/QueryView';
 import { SimpleTable } from '../staff/SimpleTable';
 import styles from '../staff/staff.module.css';
+import { StartDraftButton } from './authoring/StartDraftButton';
 import { useChargeTypes, useDescribe, useProducts } from './api';
 import { VersionStatusPill } from './VersionStatusPill';
 import { isoToday, versionInForce, type ProductVersion } from './versions';
@@ -408,6 +409,9 @@ function ProductView({
         ]}
         actions={
           <>
+            {selected.status === 'LOCKED' ? (
+              <StartDraftButton product={product.code} version={selected.version} />
+            ) : null}
             <LinkButton variant="secondary" to="/products">
               {t('back')}
             </LinkButton>

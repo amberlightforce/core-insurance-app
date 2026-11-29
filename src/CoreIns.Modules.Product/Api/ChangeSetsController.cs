@@ -1,5 +1,6 @@
 using CoreIns.Modules.Product.Commands;
 using CoreIns.Modules.Product.Contracts.Api;
+using CoreIns.Modules.Product.Queries;
 using CoreIns.Platform.Commands;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -25,6 +26,12 @@ internal sealed class ChangeSetsController : ControllerBase
             ? this.ProblemOf(result.Error)
             : Results.Created($"/api/pfc/v1/change-sets/{result.Value.ChangeSetState.ChangeSetId:D}", result.Value);
     }
+
+    /// <summary>pfc.ChangeSet.get: one change set with its draft, edit log and lint findings (BO-PFC-11).</summary>
+    [HttpGet("{changeSetId:guid}")]
+    [Authorize(Policy = ProductPermissions.ChangeSetGet)]
+    public async Task<IResult> GetAsync(Guid changeSetId, [FromServices] ChangeSetQueries queries, CancellationToken cancellationToken) =>
+        this.Respond(await queries.GetAsync(changeSetId, cancellationToken).ConfigureAwait(false));
 
     /// <summary>pfc.ChangeSet.edit: JSON-pointer operations on the draft; lint findings are returned, the draft is saved anyway.</summary>
     [HttpPost("edit")]

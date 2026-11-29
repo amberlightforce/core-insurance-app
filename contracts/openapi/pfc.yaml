@@ -1136,6 +1136,56 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/pfc/v1/change-sets/{changeSetId}:
+    get:
+      operationId: pfc.ChangeSet.get
+      summary: Read a change set
+      description: |-
+        Read a change set (BO-PFC-11): the draft, its edit log, its record version and the lint findings, so the authoring editor can open a draft by id.
+      tags:
+      - ChangeSet
+      x-requirement:
+      - REQ-PFC-182..REQ-PFC-188
+      x-wave: W2
+      x-work-packages:
+      - W2-PFC-05
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: Query
+      x-exposure:
+      - ui
+      x-permission: pfc.ChangeSet.get
+      x-error-codes:
+      - code: PFC-ERR-CHANGE-SET-NOT-FOUND
+        status: 404
+      x-source:
+      - BO-PFC-11
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: changeSetId
+        in: path
+        required: true
+        schema:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChangeSetCreateResponse'
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
   /api/pfc/v1/change-sets/edit:
     post:
       operationId: pfc.ChangeSet.edit
