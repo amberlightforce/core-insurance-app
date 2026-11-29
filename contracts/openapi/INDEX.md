@@ -11,7 +11,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PTY](#pty) | 79 | 62 | 17 | 55 | 24 | 5 | 0 | 4 |
 | [PFC](#pfc) | 35 | 32 | 3 | 17 | 18 | 1 | 1 | 0 |
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
-| [UW](#uw) | 82 | 58 | 24 | 57 | 25 | 3 | 2 | 4 |
+| [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
 | [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 80 | 80 | 0 | 55 | 25 | 10 | 9 | 5 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 49 | 49 | 0 | 33 | 16 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1239 | 1022 | 217 | 791 | 448 | 127 | 69 | 63 |
+| **Total** | 1241 | 1024 | 217 | 791 | 450 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -299,8 +299,10 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `uw.RuleSet.draft` | POST `/api/uw/v1/rule-sets/draft` | C |  | ui |  | W3 | minimal | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.edit` | POST `/api/uw/v1/rule-sets/edit` | C |  | ui |  | W3 | minimal | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.export` | POST `/api/uw/v1/rule-sets/export` | C |  | ui |  | W3 | minimal | REQ-UW-030..REQ-UW-054 |
+| `uw.RuleSet.get` | GET `/api/uw/v1/rule-sets/{ruleSetCode}/versions/{version}` | Q |  | ui |  | W3 | full | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.import` | POST `/api/uw/v1/rule-sets/import` | C |  | ui |  | W3 | minimal | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.schedule` | POST `/api/uw/v1/rule-sets/schedule` | C |  | ui |  | W3 | full | REQ-UW-030..REQ-UW-054 |
+| `uw.RuleSet.search` | GET `/api/uw/v1/rule-sets` | Q |  | ui |  | W3 | full | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.simulate` | POST `/api/uw/v1/rule-sets/simulate` | Q |  | ui |  | W3 | minimal | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.submit` | POST `/api/uw/v1/rule-sets/submit` | C |  | ui |  | W3 | full | REQ-UW-030..REQ-UW-054 |
 | `uw.RuleSet.test` | POST `/api/uw/v1/rule-sets/test` | C |  | ui |  | W3 | minimal | REQ-UW-030..REQ-UW-054 |

@@ -1506,7 +1506,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Rule governance
+         * @description Rule governance
+         *
+         *     List of the stored rule-set versions with their status, newest first.
+         */
+        get: operations["uw.RuleSet.search"];
         put?: never;
         /**
          * Rule governance
@@ -1516,6 +1522,28 @@ export interface paths {
          *     PRD outputs: versions, reports
          */
         post: operations["uw.RuleSet.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/uw/v1/rule-sets/{ruleSetCode}/versions/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rule governance
+         * @description Rule governance
+         *
+         *     One stored rule-set version with its definition and a fresh validation report.
+         */
+        get: operations["uw.RuleSet.get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3282,6 +3310,27 @@ export interface components {
             decidedAt?: string | null;
             decisionReason?: string | null;
             definition: components["schemas"]["RuleSetDefinition"];
+        };
+        /** @description One stored rule-set version in a list (no definition). */
+        RuleSetVersionSummary: {
+            ruleSetCode: string;
+            version: string;
+            productCode: string;
+            checkpoint: string;
+            /** @enum {string} */
+            status: "Draft" | "Submitted" | "Approved" | "Active" | "Superseded" | "Retired";
+            effectiveFrom: string;
+            dataStatus: string;
+            ruleCount: number;
+            testCaseCount: number;
+            recordVersion: number;
+            createdBy: string;
+            submittedBy?: string | null;
+            decidedBy?: string | null;
+        };
+        /** @description Page of uw.RuleSet.search results (cursor pagination, contract §3.5.5), ordered by code then newest version first. */
+        RuleSetSearchPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["RuleSetVersionSummary"][];
         };
         /** @description One validation finding. code is UW-ERR-VALIDATION, UW-ERR-RULE-UNTESTED, UW-ERR-TRANSLATION-MISSING or UW-ERR-RULESET-COMPILE. */
         RuleSetValidationIssue: {
@@ -6613,6 +6662,47 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    "uw.RuleSet.search": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+                /** @description Text in the rule set code or the product code (case insensitive). */
+                q?: string;
+                /** @description Only versions in this status. */
+                status?: "Draft" | "Submitted" | "Approved" | "Active" | "Superseded" | "Retired";
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleSetSearchPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     "uw.RuleSet.create": {
         parameters: {
             query?: never;
@@ -6654,6 +6744,44 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "uw.RuleSet.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Rule set code */
+                ruleSetCode: string;
+                /** @description Version number */
+                version: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleSetAuthoringResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             500: components["responses"]["InternalError"];
         };
     };

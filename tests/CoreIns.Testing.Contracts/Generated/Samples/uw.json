@@ -2355,6 +2355,27 @@
       "version": "sample",
       "effectiveFrom": "sample"
     },
+    "RuleSetSearchPage": {
+      "items": [
+        {
+          "ruleSetCode": "sample",
+          "version": "sample",
+          "productCode": "sample",
+          "checkpoint": "sample",
+          "status": "Draft",
+          "effectiveFrom": "sample",
+          "dataStatus": "sample",
+          "ruleCount": 1,
+          "testCaseCount": 1,
+          "recordVersion": 1,
+          "createdBy": "sample",
+          "submittedBy": "sample",
+          "decidedBy": "sample"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
     "RuleSetSimulateItem": {
       "evaluationId": "sample",
       "recordedRuleIds": [
@@ -2554,6 +2575,21 @@
           }
         ]
       }
+    },
+    "RuleSetVersionSummary": {
+      "ruleSetCode": "sample",
+      "version": "sample",
+      "productCode": "sample",
+      "checkpoint": "sample",
+      "status": "Draft",
+      "effectiveFrom": "sample",
+      "dataStatus": "sample",
+      "ruleCount": 1,
+      "testCaseCount": 1,
+      "recordVersion": 1,
+      "createdBy": "sample",
+      "submittedBy": "sample",
+      "decidedBy": "sample"
     },
     "RulesEvaluateBatchRequest": {
       "productCode": "SAMPLE_CODE",

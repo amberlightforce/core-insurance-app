@@ -26,6 +26,54 @@ internal sealed class RuleSetAuthoringQueries(RuleSetAuthoringStore store, Reque
         ["UNDER_18"] = 17, ["FROM_18_TO_20"] = 18, ["FROM_21_TO_24"] = 21, ["FROM_25_TO_29"] = 25, ["FROM_30_TO_69"] = 30, ["FROM_70"] = 70,
     };
 
+    public async Task<Result<RuleSetAuthoringResponse>> GetAsync(string code, string version, CancellationToken cancellationToken)
+    {
+        var record = await store.GetAsync(code, version, cancellationToken).ConfigureAwait(false);
+        return record is null ? NotFound(code, version) : RuleSetAuthoringSupport.Describe(record);
+    }
+
+    // TODO(hardening): keyset cursor; the offset cursor can skip or repeat a row when versions are created between two pages.
+    public async Task<Result<RuleSetSearchPage>> SearchAsync(string? q, string? status, string? cursor, int? limit, CancellationToken cancellationToken)
+    {
+        var skip = 0;
+        if (limit is < 1 or > 100
+            || (cursor is not null && !(int.TryParse(cursor, NumberStyles.None, CultureInfo.InvariantCulture, out skip) && skip <= 100_000))
+            || (status is not null && !Enum.TryParse<RuleSetVersionDetail.StatusValue>(status, out _)))
+        {
+            return DomainError.Of(ModuleCode.UW, "VALIDATION", "cursor is malformed, status is unknown or limit is outside 1..100.");
+        }
+
+        var size = limit ?? 50;
+        var rows = await store.SearchAsync(string.IsNullOrWhiteSpace(q) ? null : q.Trim(), status, skip, size + 1, cancellationToken).ConfigureAwait(false);
+        return new RuleSetSearchPage
+        {
+            Items = [.. rows.Take(size).Select(Summary)],
+            NextCursor = rows.Count > size ? (skip + size).ToString(CultureInfo.InvariantCulture) : null,
+            Limit = size,
+        };
+    }
+
+    private static RuleSetVersionSummary Summary(RuleSetVersionRecord record)
+    {
+        var dto = RuleSetJson.Deserialize(record.Definition);
+        return new RuleSetVersionSummary
+        {
+            RuleSetCode = record.RuleSetCode,
+            Version = record.VersionNo,
+            ProductCode = record.ProductCode,
+            Checkpoint = record.Checkpoint,
+            Status = Enum.Parse<RuleSetVersionSummary.StatusValue>(record.Status),
+            EffectiveFrom = DateOnly.FromDateTime(record.EffectiveFrom).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            DataStatus = record.DataStatus,
+            RuleCount = dto.Rules.Count,
+            TestCaseCount = dto.TestCases.Count,
+            RecordVersion = record.RecordVersion,
+            CreatedBy = record.CreatedBy,
+            SubmittedBy = record.SubmittedBy,
+            DecidedBy = record.DecidedBy,
+        };
+    }
+
     public async Task<Result<RuleSetValidationReport>> ValidateAsync(RuleSetRef request, CancellationToken cancellationToken)
     {
         var record = await store.GetAsync(request.RuleSetCode, request.Version, cancellationToken).ConfigureAwait(false);
