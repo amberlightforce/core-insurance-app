@@ -1,5 +1,6 @@
 import {
   Blocks,
+  Calculator,
   ListChecks,
   SlidersHorizontal,
   BookOpen,
@@ -89,6 +90,7 @@ export const moduleIcons = {
   compliance: ShieldCheck,
   reports: ChartColumn,
   products: Boxes,
+  rating: Calculator,
   admin: Settings,
   // Sub-destinations that share a module id get their own glyph, so no two rail entries look alike.
   quotes: FilePenLine,

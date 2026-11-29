@@ -134,5 +134,30 @@ export const noteExportRoles = [
   'Staff.UnderwritingManager',
   'Staff.BillingManager',
   'Staff.ClaimsManager',
+
+/** Roles that browse rating artefacts and worksheets (permissions rat.RatingArtifact.list/get, rat.Worksheet.*). */
+export const ratingRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Staff.Billing',
+  'Platform.ReleaseManager',
+  'Platform.DesignAuthority',
+  'Platform.Admin',
+] as const;
+
+/** Makers of a rating release: rate-table import, build, submit, golden suites (rat.RatingArtifact.build/submit, rat.RateTable.import). */
+export const ratingMakerRoles = [
+  'Staff.UnderwritingManager',
+  'Platform.ReleaseManager',
+  'Platform.Admin',
+] as const;
+
+/** Checkers of a rating release: return, schedule (rat.RatingArtifact.return/schedule). */
+export const ratingCheckerRoles = ['Platform.DesignAuthority', 'Platform.Admin'] as const;
+
+/** Who may cancel a schedule or roll back an activation (rat.RatingArtifact.cancelSchedule/rollback). */
+export const ratingRollbackRoles = [
+  'Platform.DesignAuthority',
+  'Platform.ReleaseManager',
   'Platform.Admin',
 ] as const;
