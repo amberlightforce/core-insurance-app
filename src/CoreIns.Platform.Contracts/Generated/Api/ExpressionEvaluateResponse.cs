@@ -4,23 +4,18 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Expression.evaluate result. PRD outputs: "type check result; value"</summary>
+/// <summary>plt.Expression.evaluate result. A compile error is PLT-ERR-EXPRESSION-TYPE (422), a cost or time budget breach PLT-ERR-EXPRESSION-COST (422), any other evaluation failure PLT-ERR-EXPRESSION-EVALUATION (422).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ExpressionEvaluateResponse
 {
-    /// <summary>PRD: "type check result"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'typeCheckResult'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("typeCheckResult")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TypeCheckResult { get; init; }
+    public required global::CoreIns.Platform.Contracts.Api.ExpressionTypeCheck TypeCheckResult { get; init; }
 
-    /// <summary>PRD: "value"</summary>
+    /// <summary>The result as JSON (decimals keep their scale, dates are yyyy-MM-dd)</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Shape not defined by the contract yet (Unspecified).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("value")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Value { get; init; }
+    public required global::System.Text.Json.JsonElement Value { get; init; }
 }

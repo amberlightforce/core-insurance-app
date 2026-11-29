@@ -4,23 +4,19 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Number.void request. PRD inputs: "scheme, context"</summary>
+/// <summary>plt.Number.void request (BO-PLT-09): marks an issued number of a gapless series as void. The number stays in the sequence and is never issued again.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record NumberVoidRequest
 {
-    /// <summary>PRD: "scheme"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("scheme")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Scheme { get; init; }
+    /// <summary>Contract member 'identifierType'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("identifierType")]
+    public required string IdentifierType { get; init; }
 
-    /// <summary>PRD: "context"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("context")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Context { get; init; }
+    /// <summary>Contract member 'number'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("number")]
+    public required string Number { get; init; }
+
+    /// <summary>Contract member 'reason'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+    public required string Reason { get; init; }
 }

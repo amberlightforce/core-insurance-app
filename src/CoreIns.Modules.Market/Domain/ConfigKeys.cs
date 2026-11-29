@@ -43,6 +43,9 @@ internal static class ConfigKeys
     public const string OrderOfOperations = "cur.order_of_operations";
 
     /// <summary>Claims-history certificate look-back in whole years (REQ-CLM-008, BO-CLM-07); registered, no pack value: the PRDs state no N.</summary>
+    /// <summary>Prefix of capability switches (REQ-MKT-004): pack data, default OFF.</summary>
+    public const string CapabilityPrefix = "cap.";
+
     public const string ClaimsHistoryLookbackYears = "clm.history.lookback_years";
 
     public static IReadOnlyList<ConfigKeyDescriptor> All { get; } =
@@ -70,6 +73,7 @@ internal static class ConfigKeys
         new(OrderOfOperations, ConfigValueType.Json, TimeBases.EffectiveDate, "Order of operations for money calculations (REQ-MKT-194)"),
         new(TaxTreatmentRules.KeyPrefix, ConfigValueType.Json, TimeBases.TaxPointDate, "Tax treatment rule row per charge category, transaction kind and cancellation source (REQ-MKT-330/331); pack data, no core default", IsPrefix: true),
         new(TaxTreatmentRules.WithdrawalVoidRouting, ConfigValueType.Text, TimeBases.TaxPointDate, "Withdrawal/void routing, REVERSE_AS_VOID or INSURER_BEARS (REQ-MKT-331); registered, not used by the slice"),
+        new(CapabilityPrefix, ConfigValueType.Flag, TimeBases.EffectiveDate, "Capability switch per jurisdiction, cap.<area>.<name> (REQ-MKT-004, BO-MKT-05); pack data, off when absent; only keys the code looks up are served (CapabilityCatalogue)", IsPrefix: true),
         new(CancellationSources.CodeList, ConfigValueType.Json, TimeBases.EffectiveDate, "Shared cancellation-source code list (REQ-POL-205, R-84)"),
     ];
 

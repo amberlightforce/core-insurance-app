@@ -52,6 +52,12 @@ internal sealed class PartyDbContext(DbContextOptions<PartyDbContext> options) :
 
     public DbSet<AccountMemberRow> AccountMembers => Set<AccountMemberRow>();
 
+    public DbSet<LifeEventRow> LifeEvents => Set<LifeEventRow>();
+
+    public DbSet<LifeEventEffectRow> LifeEventEffects => Set<LifeEventEffectRow>();
+
+    public DbSet<AccountRestructureRow> AccountRestructures => Set<AccountRestructureRow>();
+
     public DbSet<CommissionAgreementRow> CommissionAgreements => Set<CommissionAgreementRow>();
 
     public DbSet<CommissionAgreementVersionRow> CommissionVersions => Set<CommissionAgreementVersionRow>();
@@ -311,6 +317,73 @@ internal sealed class PartyDbContext(DbContextOptions<PartyDbContext> options) :
             entity.HasIndex(e => new { e.LegalEntityId, e.AccountNumber }).IsUnique().HasDatabaseName("ux_account_number");
             entity.HasIndex(e => e.HolderPartyId).HasDatabaseName("ix_account_holder");
             entity.HasOne<PartyRow>().WithMany().HasForeignKey(e => e.HolderPartyId).HasConstraintName("fk_account_holder").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<LifeEventRow>(entity =>
+        {
+            entity.ToTable("life_event", table =>
+            {
+                table.HasCheckConstraint("ck_life_event_status", "status IN ('STARTED','COMPLETED','REVERSED')");
+            });
+            entity.HasKey(e => e.LifeEventId).HasName("pk_life_event");
+            entity.Property(e => e.LifeEventId).HasColumnName("life_event_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.EventType).HasColumnName("event_type");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.EffectiveDate).HasColumnName("effective_date");
+            entity.Property(e => e.AccountId).HasColumnName("account_id");
+            entity.Property(e => e.MemberRole).HasColumnName("member_role");
+            entity.Property(e => e.EvidenceRef).HasColumnName("evidence_ref");
+            entity.Property(e => e.Note).HasColumnName("note");
+            entity.Property(e => e.ReverseReason).HasColumnName("reverse_reason");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => e.PartyId).HasDatabaseName("ix_life_event_party");
+            entity.HasOne<PartyRow>().WithMany().HasForeignKey(e => e.PartyId).HasConstraintName("fk_life_event_party").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<LifeEventEffectRow>(entity =>
+        {
+            entity.ToTable("life_event_effect", table =>
+            {
+                table.HasCheckConstraint("ck_life_event_effect_kind", "kind IN ('MEMBER_ADDED','MEMBER_REMOVED')");
+            });
+            entity.HasKey(e => e.EffectId).HasName("pk_life_event_effect");
+            entity.Property(e => e.EffectId).HasColumnName("effect_id");
+            entity.Property(e => e.LifeEventId).HasColumnName("life_event_id");
+            entity.Property(e => e.Kind).HasColumnName("kind");
+            entity.Property(e => e.AccountId).HasColumnName("account_id");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.MemberId).HasColumnName("member_id");
+            entity.HasIndex(e => e.LifeEventId).HasDatabaseName("ix_life_event_effect_event");
+            entity.HasOne<LifeEventRow>().WithMany().HasForeignKey(e => e.LifeEventId).HasConstraintName("fk_life_event_effect_event").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<AccountRestructureRow>(entity =>
+        {
+            entity.ToTable("account_restructure", table =>
+            {
+                table.HasCheckConstraint("ck_account_restructure_kind", "kind IN ('MERGE','SPLIT','POLICY_MOVE')");
+                table.HasCheckConstraint("ck_account_restructure_status", "status IN ('REQUESTED','COMPLETED')");
+            });
+            entity.HasKey(e => e.RequestId).HasName("pk_account_restructure");
+            entity.Property(e => e.RequestId).HasColumnName("request_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Kind).HasColumnName("kind");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.SourceAccountId).HasColumnName("source_account_id");
+            entity.Property(e => e.TargetAccountId).HasColumnName("target_account_id");
+            entity.Property(e => e.PolicyIds).HasColumnName("policy_ids").HasColumnType("uuid[]");
+            entity.Property(e => e.MovedPartyIds).HasColumnName("moved_party_ids").HasColumnType("uuid[]");
+            entity.Property(e => e.WorkActivityRef).HasColumnName("work_activity_ref");
+            entity.Property(e => e.RequestedOn).HasColumnName("requested_on");
+            entity.Property(e => e.RequestedBy).HasColumnName("requested_by");
+            entity.Property(e => e.RequestedAt).HasColumnName("requested_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => e.SourceAccountId).HasDatabaseName("ix_account_restructure_source");
+            entity.HasOne<AccountRow>().WithMany().HasForeignKey(e => e.SourceAccountId).HasConstraintName("fk_account_restructure_source").OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<AccountRow>().WithMany().HasForeignKey(e => e.TargetAccountId).HasConstraintName("fk_account_restructure_target").OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<AccountMemberRow>(entity =>

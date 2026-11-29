@@ -146,6 +146,18 @@ public static class ProductErrorCodes
     /// </remarks>
     public const string UnknownProduct = "PFC-ERR-UNKNOWN-PRODUCT";
 
+    /// <summary>PFC-ERR-UNKNOWN-REFERENCE-TABLE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): pfc.ReferenceTable.get.</para>
+    /// </remarks>
+    public const string UnknownReferenceTable = "PFC-ERR-UNKNOWN-REFERENCE-TABLE";
+
+    /// <summary>PFC-ERR-UNKNOWN-XREF (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): pfc.LegacyXref.get.</para>
+    /// </remarks>
+    public const string UnknownXref = "PFC-ERR-UNKNOWN-XREF";
+
     /// <summary>PFC-ERR-VERSION-EXISTS (HTTP 409).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): pfc.ProductVersion.import.</para>
@@ -162,7 +174,7 @@ public static class ProductErrorCodes
     public const string Prefix = "PFC-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Abstract, ChangeSetNotFound, ChangeSetState, ChecksFailed, Conflict, DataUnavailable, FallbackSource, FallbackState, Forbidden, IdempotencyMismatch, ImportInvalid, InvalidDefinition, InvalidEdit, InvalidWindow, NoConversionRules, NoRating, NoVersion, ReleaseState, Sod, Stale, UnknownHash, UnknownItem, UnknownProduct, VersionExists, WindowOverlap];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Abstract, ChangeSetNotFound, ChangeSetState, ChecksFailed, Conflict, DataUnavailable, FallbackSource, FallbackState, Forbidden, IdempotencyMismatch, ImportInvalid, InvalidDefinition, InvalidEdit, InvalidWindow, NoConversionRules, NoRating, NoVersion, ReleaseState, Sod, Stale, UnknownHash, UnknownItem, UnknownProduct, UnknownReferenceTable, UnknownXref, VersionExists, WindowOverlap];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -190,6 +202,8 @@ public static class ProductErrorCodes
         [UnknownHash] = 404,
         [UnknownItem] = 422,
         [UnknownProduct] = 422,
+        [UnknownReferenceTable] = 422,
+        [UnknownXref] = 422,
         [VersionExists] = 409,
         [WindowOverlap] = 409,
     };

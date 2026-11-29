@@ -49,6 +49,8 @@ internal static class WorkCatalog
     public const string UwReferralReferUp = "WRK-UW-REFERRAL-REFER-UP";
 
     public const string ScreeningHit = "WRK-PTY-SCREENING-HIT";
+    public const string PtyLifeEvent = "WRK-PTY-LIFE-EVENT";
+    public const string PtyPolicyMove = "WRK-PTY-POLICY-MOVE";
 
     public const string PackRollbackReview = "WRK-MKT-PACK-ROLLBACK-REVIEW";
     public const string PsrException = "WRK-POL-NONPAY-PSR-EXCEPTION";
@@ -86,6 +88,11 @@ internal static class WorkCatalog
     [
         new(ScreeningHit, "1", "Review a potential sanctions screening hit", "REVIEW", "HIGH", ScreeningQueue, "WRK-SLA-SCREENING",
             TargetMinutes: 24 * 60, EscalationMinutes: 2 * 24 * 60, GateBlocking: false, [ModuleCode.PTY]),
+        // BO-PTY-13: follow-ups of life events and account restructuring (policy moves are executed with pol.PolicyMove.execute).
+        new(PtyLifeEvent, "1", "Follow up a customer life event", "REVIEW", "NORMAL", PsrQueue, "WRK-SLA-PSR",
+            TargetMinutes: 3 * 24 * 60, EscalationMinutes: 5 * 24 * 60, GateBlocking: false, [ModuleCode.PTY]),
+        new(PtyPolicyMove, "1", "Move policies to another account", "REVIEW", "NORMAL", PsrQueue, "WRK-SLA-PSR",
+            TargetMinutes: 3 * 24 * 60, EscalationMinutes: 5 * 24 * 60, GateBlocking: false, [ModuleCode.PTY]),
         new(PackRollbackReview, "1", "Review transactions recorded under a rolled-back pack version", "REVIEW", "HIGH", PackRollbackQueue, "WRK-SLA-PACK-ROLLBACK",
             TargetMinutes: 2 * 24 * 60, EscalationMinutes: 3 * 24 * 60, GateBlocking: false, [ModuleCode.MKT, ModuleCode.POL]),
         new(UwReferralInformation, "1", "Underwriting referral waits for information", "REVIEW", "NORMAL", UwReferralQueue, "WRK-SLA-UW-REFERRAL",

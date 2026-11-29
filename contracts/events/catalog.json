@@ -9,7 +9,7 @@
     "00-system-contract §3.4",
     "orchestration/DECISIONS.md"
   ],
-  "eventCount": 304,
+  "eventCount": 307,
   "events": [
     {
       "name": "PartyCreated",

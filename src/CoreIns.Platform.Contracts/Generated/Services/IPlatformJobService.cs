@@ -20,5 +20,5 @@ public interface IPlatformJobService
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
     /// <para>Errors: PLT-ERR-NOT-RUNNABLE (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RunAsync(global::CoreIns.Platform.Contracts.Api.JobRunRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.JobRunResponse> RunAsync(global::CoreIns.Platform.Contracts.Api.JobRunRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

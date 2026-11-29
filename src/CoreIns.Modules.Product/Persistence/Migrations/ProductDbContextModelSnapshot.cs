@@ -314,6 +314,63 @@ namespace CoreIns.Modules.Product.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.LegacyXrefRow", b =>
+                {
+                    b.Property<Guid>("XrefId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("xref_id");
+
+                    b.Property<string>("CoverageCode")
+                        .HasColumnType("text")
+                        .HasColumnName("coverage_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("LegacyCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legacy_code");
+
+                    b.Property<string>("LegacyScheme")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legacy_scheme");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("product_code");
+
+                    b.HasKey("XrefId")
+                        .HasName("pk_legacy_xref");
+
+                    b.HasIndex("LegalEntityId", "LegacyScheme", "LegacyCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_legacy_xref_code");
+
+                    b.ToTable("legacy_xref", "pfc", t =>
+                        {
+                            t.HasCheckConstraint("ck_legacy_xref_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Product.Persistence.ProductRow", b =>
                 {
                     b.Property<Guid>("ProductId")
@@ -529,6 +586,79 @@ namespace CoreIns.Modules.Product.Persistence.Migrations
                             t.HasCheckConstraint("ck_product_version_substate", "lifecycle_substate IN ('ACTIVE', 'CLOSED_TO_NEW_BUSINESS', 'RUN_OFF')");
 
                             t.HasCheckConstraint("ck_product_version_substate_locked", "(status = 'LOCKED') = (lifecycle_substate IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.ReferenceTableVersionRow", b =>
+                {
+                    b.Property<Guid>("ReferenceTableId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("reference_table_id");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly?>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("RowsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rows_json");
+
+                    b.Property<string>("TableCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("table_code");
+
+                    b.Property<string>("VersionLabel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version_label");
+
+                    b.HasKey("ReferenceTableId")
+                        .HasName("pk_reference_table");
+
+                    b.HasIndex("LegalEntityId", "TableCode", "EffectiveFrom")
+                        .HasDatabaseName("ix_reference_table_effective");
+
+                    b.HasIndex("LegalEntityId", "TableCode", "VersionLabel")
+                        .IsUnique()
+                        .HasDatabaseName("ux_reference_table_version");
+
+                    b.ToTable("reference_table", "pfc", t =>
+                        {
+                            t.HasCheckConstraint("ck_reference_table_hash", "content_hash ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_reference_table_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_reference_table_window", "effective_to IS NULL OR effective_to > effective_from");
                         });
                 });
 

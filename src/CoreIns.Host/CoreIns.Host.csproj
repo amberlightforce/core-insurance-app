@@ -49,6 +49,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CoreIns.SharedKernel\CoreIns.SharedKernel.csproj" />
     <ProjectReference Include="..\CoreIns.Platform\CoreIns.Platform.csproj" />
+    <ProjectReference Include="..\CoreIns.Rules\CoreIns.Rules.csproj" />
     <ProjectReference Include="..\CoreIns.CountryPacks.GR\CoreIns.CountryPacks.GR.csproj" />
     <ProjectReference Include="..\CoreIns.CountryPacks.CY\CoreIns.CountryPacks.CY.csproj" />
     <ProjectReference Include="..\CoreIns.Modules.Party\CoreIns.Modules.Party.csproj" />

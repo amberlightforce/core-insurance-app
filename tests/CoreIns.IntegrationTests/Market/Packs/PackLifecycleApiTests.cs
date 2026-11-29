@@ -188,10 +188,10 @@ public sealed class PackLifecycleApiTests(PostgresFixture database) : IClassFixt
     [Fact]
     public async Task Deprecating_the_active_pack_is_refused_and_a_deprecated_version_cannot_be_activated()
     {
-        var (active, refused) = await DeprecateAsync("gr", "0.3.0");
+        var (active, refused) = await DeprecateAsync("gr", "0.4.0");
         active.ShouldBe(HttpStatusCode.Conflict, refused.ToJsonString());
         refused.ToJsonString().ShouldContain("PACK-IN-USE", Case.Insensitive);
-        (await StatusOfAsync("gr", "0.3.0")).ShouldBe("PUBLISHED");
+        (await StatusOfAsync("gr", "0.4.0")).ShouldBe("PUBLISHED");
 
         var (older, dep) = await DeprecateAsync("gr", "0.1.0");
         older.ShouldBe(HttpStatusCode.OK, dep.ToJsonString());
