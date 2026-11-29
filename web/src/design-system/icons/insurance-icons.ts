@@ -1,5 +1,6 @@
 import {
   Blocks,
+  ListChecks,
   SlidersHorizontal,
   BookOpen,
   BrainCircuit,
@@ -90,6 +91,7 @@ export const moduleIcons = {
   // Sub-destinations that share a module id get their own glyph, so no two rail entries look alike.
   quotes: FilePenLine,
   packRollback: History,
+  ruleSets: ListChecks,
   withdrawals: DoorOpen,
   fsStatements: ReceiptText,
   claimCertificates: FileBadge,

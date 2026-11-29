@@ -329,6 +329,30 @@ public sealed class RuleSetReleaseTests(PostgresFixture database) : IClassFixtur
         (await SendAsync(HttpMethod.Post, "/api/uw/v1/issue-types/upsert", Maker, "Staff.Underwriter", Upsert())).Response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
+    // BO-UW-15: the authoring screen lists the stored versions (search) and reads one with its definition and a fresh report (get).
+    [Fact]
+    public async Task Rule_sets_are_searched_and_read_for_the_authoring_screen()
+    {
+        var (search, searchBody) = await SendAsync(HttpMethod.Get, "/api/uw/v1/rule-sets?q=motor-gr-b&status=Active", Maker, "Staff.Underwriter");
+        search.StatusCode.ShouldBe(HttpStatusCode.OK, searchBody?.ToJsonString());
+        var item = searchBody!["items"]!.AsArray().Single(i => i!.Text("ruleSetCode") == Bind)!;
+        item.Text("status").ShouldBe("Active");
+        item["ruleCount"]!.GetValue<int>().ShouldBeGreaterThan(0);
+        searchBody["items"]!.AsArray().ShouldAllBe(i => i!.Text("status") == "Active");
+        searchBody["nextCursor"].ShouldBeNull();
+
+        var (badStatus, _) = await SendAsync(HttpMethod.Get, "/api/uw/v1/rule-sets?status=Nope", Maker, "Staff.Underwriter");
+        badStatus.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+
+        var (got, gotBody) = await SendAsync(HttpMethod.Get, $"/api/uw/v1/rule-sets/{Bind}/versions/1.0", Maker, "Staff.Underwriter");
+        got.StatusCode.ShouldBe(HttpStatusCode.OK, gotBody?.ToJsonString());
+        gotBody!["version"]!["definition"]!["rules"]!.AsArray().Count.ShouldBeGreaterThan(0);
+        gotBody["validation"]!["valid"]!.GetValue<bool>().ShouldBeTrue();
+
+        var (missing, _) = await SendAsync(HttpMethod.Get, $"/api/uw/v1/rule-sets/{Bind}/versions/9.9", Maker, "Staff.Underwriter");
+        missing.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
     private async Task<long> CountAsync(string sql)
     {
         await using var dataSource = NpgsqlDataSource.Create(database.SuperuserConnectionString);

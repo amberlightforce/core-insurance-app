@@ -4,6 +4,7 @@ import { apiRequest } from '../../../api/client';
 import type {
   ClosePeriodView,
   CloseTaskCode,
+  EarningRunResponse,
   EarningStatus,
   FinancePeriod,
   IntakeException,
@@ -269,5 +270,17 @@ export function useRunEarning(onDone: () => void) {
       void client.invalidateQueries({ queryKey: ['fin', 'earning-status'] });
       onDone();
     },
+  });
+}
+
+/** fin.Earning.simulate as of a date: what a run would earn and post. Nothing is written. */
+export function useSimulateEarning() {
+  return useMutation({
+    mutationFn: ({ asOf, key }: { asOf: string; key: string }) =>
+      apiRequest<EarningRunResponse>(`${base}/earning/simulate`, {
+        method: 'POST',
+        body: { asOf },
+        idempotencyKey: key,
+      }),
   });
 }

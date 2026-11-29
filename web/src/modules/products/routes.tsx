@@ -22,6 +22,12 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: ':code/drafts/:id',
+        lazy: async () => ({
+          Component: (await import('./authoring/DraftEditorPage')).DraftEditorPage,
+        }),
+      },
+      {
         path: ':code',
         lazy: async () => ({
           Component: (await import('../products/ProductDetailPage')).ProductDetailPage,

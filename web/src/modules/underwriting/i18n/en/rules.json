@@ -1,0 +1,262 @@
+{
+  "rules": {
+    "title": "Rule sets",
+    "subtitle": "Author the underwriting decision tables, prove them with test cases, simulate them on stored evaluations and release them with a second approver.",
+    "versionLabel": "Version {version}",
+    "back": "All rule sets",
+    "export": "Export JSON",
+    "exportFailed": "The rule set could not be exported",
+    "notFound": "This rule-set version does not exist",
+    "illustrative": "Illustrative test data",
+    "status": {
+      "Draft": "Draft",
+      "Submitted": "Awaiting approval",
+      "Approved": "Approved",
+      "Active": "Active",
+      "Superseded": "Superseded",
+      "Retired": "Retired"
+    },
+    "checkpoint": {
+      "PRE_QUOTE": "Before quote",
+      "PRE_BIND": "Before bind",
+      "PRE_ISSUE": "Before issue",
+      "RENEWAL": "Renewal"
+    },
+    "severity": { "REFER": "Refer", "DECLINE": "Decline" },
+    "lane": {
+      "STRAIGHT_THROUGH": "Straight through",
+      "ASSISTED": "Assisted",
+      "EXPERT": "Expert"
+    },
+    "blocking": {
+      "PRE_QUOTE": "Before quote",
+      "PRE_BIND": "Before bind",
+      "PRE_ISSUE": "Before issue",
+      "NON_BLOCKING": "Not blocking"
+    },
+    "tabs": {
+      "label": "Rule-set sections",
+      "sets": "Rule sets",
+      "issueTypes": "Issue types",
+      "table": "Decision table",
+      "tests": "Test cases",
+      "checks": "Validation",
+      "simulate": "Simulation",
+      "release": "Release"
+    },
+    "columns": {
+      "code": "Rule set",
+      "version": "Version",
+      "status": "Status",
+      "product": "Product",
+      "checkpoint": "Checkpoint",
+      "effectiveFrom": "Effective from",
+      "rules": "Rules",
+      "rulesValue": "{rules} rules, {tests} tests",
+      "data": "Data"
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Rule set or product",
+      "status": "Status",
+      "allStatuses": "All statuses"
+    },
+    "sets": {
+      "title": "Rule-set versions",
+      "table": "Rule-set versions",
+      "emptyTitle": "No rule sets found",
+      "emptyBody": "Create a rule set, or change the filters."
+    },
+    "create": {
+      "open": "New rule set",
+      "title": "New rule set",
+      "lead": "Creates a first Draft on the standard motor columns. You then fill in the rules and test cases.",
+      "code": "Rule set code",
+      "codeHelp": "Letters, digits, dash and underscore.",
+      "codeInvalid": "Use 2 to 64 letters, digits, dash or underscore.",
+      "product": "Product code",
+      "productRequired": "Enter a product code.",
+      "checkpoint": "Checkpoint",
+      "submit": "Create draft",
+      "failed": "The rule set could not be created",
+      "done": "Draft created"
+    },
+    "draft": {
+      "open": "New draft from this version",
+      "done": "New draft created",
+      "failed": "The draft could not be created"
+    },
+    "readOnly": {
+      "title": "This version cannot be edited",
+      "body": "A version in status {status} is frozen. Create a new draft from it to change the rules."
+    },
+    "table": {
+      "label": "Decision table",
+      "rule": "Rule",
+      "conditions": "Conditions (one per input, a dash means any)",
+      "outputs": "Outputs",
+      "cell": "{rule}, {column}",
+      "remove": "Remove rule {rule}",
+      "removeShort": "Remove"
+    },
+    "edit": {
+      "hint": "Edit a cell, then save all changes together.",
+      "unsaved": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+      "save": "Save changes",
+      "discard": "Discard",
+      "saved": "Changes saved",
+      "failed": "The changes could not be saved"
+    },
+    "addRule": {
+      "open": "Add rule",
+      "title": "Add rule",
+      "lead": "The new rule matches any risk until you set its conditions. It raises the chosen issue type.",
+      "id": "Rule id",
+      "idInvalid": "Use 2 to 64 letters, digits, dash or underscore.",
+      "idTaken": "This rule id already exists.",
+      "issueType": "Issue type",
+      "issueTypeRequired": "Choose an issue type.",
+      "submit": "Add rule",
+      "failed": "The rule could not be added"
+    },
+    "testCases": {
+      "label": "Test cases",
+      "add": "Add test case",
+      "addTitle": "Add test case",
+      "addLead": "A risk and the rule ids that must hit. Every rule needs a passing test case before release.",
+      "addSubmit": "Add test case",
+      "addFailed": "The test case could not be added",
+      "name": "Name",
+      "year": "First registration year",
+      "value": "Vehicle value",
+      "cc": "Engine cc",
+      "usage": "Usage",
+      "claims": "Claims, last 5 years",
+      "effective": "Effective date",
+      "birth": "Driver birth dates",
+      "listHelp": "Separate several with commas.",
+      "expected": "Rules that must hit",
+      "expectedHelp": "Rule ids, separated by commas. Leave empty when nothing should hit.",
+      "risk": "Risk",
+      "riskValue": "{year}, {value}, {cc} cc, {usage}, {claims} claims",
+      "noHit": "No rule",
+      "remove": "Remove test case {name}",
+      "emptyTitle": "No test cases",
+      "emptyBody": "Every rule needs a test case that hits it before the version can be released.",
+      "required": "Required.",
+      "year4": "Enter a four-digit year.",
+      "amount": "Enter an amount like 15000.00.",
+      "integer": "Enter a whole number.",
+      "date": "Use yyyy-mm-dd."
+    },
+    "checks": {
+      "validate": "Validate",
+      "test": "Run test cases",
+      "valid": "Valid",
+      "invalid": "Not valid",
+      "compiles": "Compiles",
+      "noCompile": "Does not compile",
+      "hash": "Content hash",
+      "findings": "Findings",
+      "noFindings": "No findings.",
+      "uncovered": "Rules without a passing test case",
+      "testResults": "Test results",
+      "passed": "Passed",
+      "failed": "Failed",
+      "matched": "Hit",
+      "runFailed": "The check could not be run"
+    },
+    "simulate": {
+      "lead": "Runs this version on the facts of recent stored evaluations of its product and checkpoint and shows only what changes. Nothing is written.",
+      "limit": "Evaluations to simulate (1 to 1000)",
+      "limitInvalid": "Enter a whole number from 1 to 1000.",
+      "run": "Simulate",
+      "failed": "The simulation could not be run",
+      "done": "{count, plural, one {# evaluation changes} other {# evaluations change}}",
+      "evaluated": "Evaluated",
+      "changed": "Changed",
+      "newReferrals": "New referrals",
+      "newDeclines": "New declines",
+      "noChanges": "No evaluation changes.",
+      "diff": "Changed evaluations",
+      "evaluation": "Evaluation",
+      "outcome": "Outcome",
+      "added": "New hits",
+      "removed": "Lost hits",
+      "warning": {
+        "UW-WARN-NO-EVALUATIONS": "There are no stored evaluations to simulate.",
+        "UW-WARN-DRIVER-AGE-FROM-BAND": "The youngest driver age is rebuilt from the stored age band, so it is approximate."
+      }
+    },
+    "release": {
+      "reason": "Reason",
+      "reasonRequired": "Enter a reason.",
+      "saveFirst": "Save or discard your changes first.",
+      "notValid": "The version must be valid before it can be submitted.",
+      "submit": {
+        "open": "Submit for approval",
+        "title": "Submit {code} {version}",
+        "lead": "The version is frozen and goes to a second approver. You cannot approve your own submission.",
+        "submit": "Submit",
+        "failed": "The version could not be submitted",
+        "done": "Submitted for approval"
+      },
+      "decide": {
+        "open": "Decide",
+        "title": "Decide {code} {version}",
+        "lead": "The approver must be a different person from the submitter and hold the rule-set approval authority.",
+        "decision": "Decision",
+        "approve": "Approve",
+        "reject": "Reject (back to draft)",
+        "submit": { "Approve": "Approve", "Reject": "Reject" },
+        "failed": "The decision was refused",
+        "approved": "Version approved",
+        "rejected": "Version rejected"
+      },
+      "schedule": {
+        "open": "Schedule",
+        "title": "Schedule {code} {version}",
+        "lead": "The approved version becomes active from this date. An active version is never changed; a later date supersedes it.",
+        "from": "Effective from",
+        "help": "yyyy-mm-dd, today or later.",
+        "invalid": "Use yyyy-mm-dd.",
+        "submit": "Schedule",
+        "failed": "The version could not be scheduled",
+        "done": "Version scheduled"
+      }
+    },
+    "history": {
+      "created": "Created by",
+      "submitted": "Submitted by",
+      "decided": "Decided by",
+      "none": "Not yet",
+      "hash": "Content hash"
+    },
+    "issueTypes": {
+      "title": "Issue-type catalogue",
+      "table": "Issue types",
+      "new": "New issue type",
+      "newTitle": "New issue type",
+      "editTitle": "Edit {code}",
+      "lead": "The catalogue the rules refer to, with names in both languages, severity, default lane and blocking point.",
+      "code": "Code",
+      "codeHelp": "Capitals, digits and underscore, 2 to 64 characters.",
+      "codeInvalid": "Use 2 to 64 capitals, digits or underscores.",
+      "name": "Name",
+      "nameEn": "Name (English)",
+      "nameEl": "Name (Greek)",
+      "nameRequired": "Enter the name.",
+      "severity": "Severity",
+      "lane": "Default lane",
+      "blocking": "Blocks at",
+      "active": "Active",
+      "activeOnly": "Active only",
+      "save": "Save",
+      "failed": "The issue type could not be saved",
+      "done": "Issue type saved",
+      "searchPlaceholder": "Code or name",
+      "emptyTitle": "No issue types found",
+      "emptyBody": "Create an issue type, or change the search."
+    }
+  }
+}
