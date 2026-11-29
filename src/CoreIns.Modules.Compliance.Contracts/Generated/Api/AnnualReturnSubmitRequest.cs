@@ -4,23 +4,32 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.AnnualReturn.submit request. PRD inputs: "type, period"</summary>
+/// <summary>cmp.AnnualReturn.submit request: record the filing of an approved return</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AnnualReturnSubmitRequest
 {
-    /// <summary>PRD: "type"</summary>
+    /// <summary>Contract member 'id'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'id' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("type")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Type { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("id")]
+    public required global::System.Guid Id { get; init; }
 
-    /// <summary>PRD: "period"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("period")]
+    /// <summary>How the file was filed, for example MANUAL_UPLOAD</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("channel")]
+    public required string Channel { get; init; }
+
+    /// <summary>Contract member 'filingReference'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("filingReference")]
+    public required string FilingReference { get; init; }
+
+    /// <summary>Contract member 'filer'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("filer")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Period { get; init; }
+    public string? Filer { get; init; }
+
+    /// <summary>Contract member 'filedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("filedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Instant? FiledAt { get; init; }
 }

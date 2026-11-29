@@ -1323,6 +1323,434 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Returns.AnnualReturnHistoryRow", b =>
+                {
+                    b.Property<Guid>("HistoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("history_id");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("actor");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("at");
+
+                    b.Property<string>("FromStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("from_status");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid>("ReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("return_id");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<string>("ToStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("to_status");
+
+                    b.HasKey("HistoryId")
+                        .HasName("pk_annual_return_history");
+
+                    b.HasIndex("ReturnId", "At")
+                        .HasDatabaseName("ix_annual_return_history_return");
+
+                    b.ToTable("annual_return_history", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_annual_return_history_kind", "kind IN ('TRANSITION','COMMENT')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Returns.AnnualReturnLineRow", b =>
+                {
+                    b.Property<Guid>("LineId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_id");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_no");
+
+                    b.Property<string>("PolicyNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_number");
+
+                    b.Property<Guid>("ReturnId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("return_id");
+
+                    b.HasKey("LineId")
+                        .HasName("pk_annual_return_line");
+
+                    b.HasIndex("ReturnId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_annual_return_line_no");
+
+                    b.ToTable("annual_return_line", "cmp");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Returns.AnnualReturnRow", b =>
+                {
+                    b.Property<Guid>("ReturnId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("return_id");
+
+                    b.Property<Guid?>("AmendedFromId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("amended_from_id");
+
+                    b.Property<Guid?>("ApprovalRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approval_request_id");
+
+                    b.Property<string>("ApprovalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("approval_status");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("approved_by");
+
+                    b.Property<int>("BlockingCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("blocking_count");
+
+                    b.Property<string>("ContentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<string>("ControlTotals")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("control_totals");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("file_hash");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<DateTime?>("FiledAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("filed_at");
+
+                    b.Property<string>("Filer")
+                        .HasColumnType("text")
+                        .HasColumnName("filer");
+
+                    b.Property<string>("FilingChannel")
+                        .HasColumnType("text")
+                        .HasColumnName("filing_channel");
+
+                    b.Property<string>("FilingReference")
+                        .HasColumnType("text")
+                        .HasColumnName("filing_reference");
+
+                    b.Property<string>("Findings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("findings");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("number");
+
+                    b.Property<string>("Participants")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("participants");
+
+                    b.Property<DateOnly>("PeriodFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("period_from");
+
+                    b.Property<DateOnly>("PeriodTo")
+                        .HasColumnType("date")
+                        .HasColumnName("period_to");
+
+                    b.Property<string>("PreparedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("prepared_by");
+
+                    b.Property<DateTime?>("ReceiptAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("receipt_at");
+
+                    b.Property<string>("ReceiptNote")
+                        .HasColumnType("text")
+                        .HasColumnName("receipt_note");
+
+                    b.Property<string>("ReceiptOutcome")
+                        .HasColumnType("text")
+                        .HasColumnName("receipt_outcome");
+
+                    b.Property<string>("ReceiptReference")
+                        .HasColumnType("text")
+                        .HasColumnName("receipt_reference");
+
+                    b.Property<int>("RecordCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("record_count");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("ReferencePeriod")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reference_period");
+
+                    b.Property<string>("RequestedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("requested_by");
+
+                    b.Property<string>("ReturnType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("return_type");
+
+                    b.Property<string>("RulesLegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rules_legal_status");
+
+                    b.Property<string>("RulesVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rules_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("SubmissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("submission_id");
+
+                    b.Property<DateTime?>("ValidatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("validated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<int>("WarningCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("warning_count");
+
+                    b.HasKey("ReturnId")
+                        .HasName("pk_annual_return");
+
+                    b.HasIndex("AmendedFromId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_annual_return_amended_from");
+
+                    b.HasIndex("LegalEntityId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ux_annual_return_number");
+
+                    b.HasIndex("LegalEntityId", "ReturnType", "ReferencePeriod")
+                        .IsUnique()
+                        .HasDatabaseName("ux_annual_return_active")
+                        .HasFilter("status <> 'SUPERSEDED'");
+
+                    b.ToTable("annual_return", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_annual_return_approval_status", "approval_status IN ('NONE','PENDING','APPROVED')");
+
+                            t.HasCheckConstraint("ck_annual_return_legal_status", "rules_legal_status IN ('Settled','Unverified','PendingOpinion')");
+
+                            t.HasCheckConstraint("ck_annual_return_status", "status IN ('DRAFT','READY','SUBMITTED','ACKNOWLEDGED','REJECTED','SUPERSEDED')");
+
+                            t.HasCheckConstraint("ck_annual_return_version", "version >= 1 AND record_version >= 1 AND record_count >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Returns.EnfiaConfirmationRow", b =>
+                {
+                    b.Property<Guid>("ConfirmationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("confirmation_id");
+
+                    b.Property<string>("AcknowledgementReference")
+                        .HasColumnType("text")
+                        .HasColumnName("acknowledgement_reference");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<int?>("CoverDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("cover_days");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("Decision")
+                        .HasColumnType("text")
+                        .HasColumnName("decision");
+
+                    b.Property<string>("DecisionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("decision_reason");
+
+                    b.Property<string>("DeclaredPolicyNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("declared_policy_number");
+
+                    b.Property<DateOnly?>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("MatchedPolicyNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("matched_policy_number");
+
+                    b.Property<string>("PropertyId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("property_id");
+
+                    b.Property<string>("Proposal")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("proposal");
+
+                    b.Property<string>("ProposalReason")
+                        .HasColumnType("text")
+                        .HasColumnName("proposal_reason");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<int>("ReferenceYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("reference_year");
+
+                    b.Property<int?>("RequiredCoverDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("required_cover_days");
+
+                    b.Property<string>("RulesLegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rules_legal_status");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TaxpayerAfm")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("taxpayer_afm");
+
+                    b.Property<string>("TransmissionChannel")
+                        .HasColumnType("text")
+                        .HasColumnName("transmission_channel");
+
+                    b.Property<DateTime?>("TransmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("transmitted_at");
+
+                    b.Property<string>("TransmittedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("transmitted_by");
+
+                    b.HasKey("ConfirmationId")
+                        .HasName("pk_enfia_confirmation");
+
+                    b.HasIndex("LegalEntityId", "BatchId")
+                        .HasDatabaseName("ix_enfia_batch");
+
+                    b.HasIndex("LegalEntityId", "ReferenceYear", "TaxpayerAfm", "PropertyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_enfia_request");
+
+                    b.ToTable("enfia_confirmation", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_enfia_decision", "decision IS NULL OR decision IN ('CONFIRM','DECLINE')");
+
+                            t.HasCheckConstraint("ck_enfia_legal_status", "rules_legal_status IN ('Settled','Unverified','PendingOpinion')");
+
+                            t.HasCheckConstraint("ck_enfia_proposal", "proposal IN ('NONE','CONFIRM','DECLINE')");
+
+                            t.HasCheckConstraint("ck_enfia_status", "status IN ('IMPORTED','PROPOSED','DECIDED','TRANSMITTED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Compliance.Submissions.SubmissionHistoryRow", b =>
                 {
                     b.Property<Guid>("HistoryId")

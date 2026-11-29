@@ -3917,30 +3917,37 @@ paths:
   /api/cmp/v1/annual-returns/generate:
     post:
       operationId: cmp.AnnualReturn.generate
-      summary: Returns
+      summary: Generate an annual return
       description: |-
-        Returns
+        Generate an annual return
 
-        PRD inputs: type, period
-        PRD outputs: return, file, findings
+        Builds the return of a type and period from the policy source and validates it (DRAFT).
       tags:
       - AnnualReturn
       x-requirement:
       - REQ-CMP-177..REQ-CMP-184
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
       x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD dry-run: generate: Yes; PRD idempotency: Required'
+      x-dry-run: false
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.AnnualReturn.generate
       x-error-codes:
       - code: CMP-ERR-VALIDATION-BLOCKING
         status: 422
+      - code: CMP-ERR-RETURN-EXISTS
+        status: 422
+      - code: CMP-ERR-RETURN-SOURCE-UNAVAILABLE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3950,7 +3957,6 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -3979,33 +3985,40 @@ paths:
   /api/cmp/v1/annual-returns/validate:
     post:
       operationId: cmp.AnnualReturn.validate
-      summary: Returns
+      summary: Validate an annual return
       description: |-
-        Returns
+        Validate an annual return
 
-        PRD inputs: type, period
-        PRD outputs: return, file, findings
+        Re-runs the validation rules over the stored records of a DRAFT return and stores the findings.
       tags:
       - AnnualReturn
       x-requirement:
       - REQ-CMP-177..REQ-CMP-184
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
       x-io-shared: 6
-      x-operation-kind: query
-      x-idempotency: none
+      x-operation-kind: command
+      x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: generate: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.AnnualReturn.validate
       x-error-codes:
-      - code: CMP-ERR-VALIDATION-BLOCKING
+      - code: CMP-ERR-RETURN-STATE
         status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
       x-source:
       - PRD-11 §9.1 l.1239
       parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       requestBody:
@@ -4027,6 +4040,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -4034,30 +4049,39 @@ paths:
   /api/cmp/v1/annual-returns/approve:
     post:
       operationId: cmp.AnnualReturn.approve
-      summary: Returns
+      summary: Approve an annual return (maker-checker)
       description: |-
-        Returns
+        Approve an annual return (maker-checker)
 
-        PRD inputs: type, period
-        PRD outputs: return, file, findings
+        REQUEST (preparer) freezes the content and opens the approval; APPROVE or REJECT is decided by a different user.
       tags:
       - AnnualReturn
       x-requirement:
       - REQ-CMP-177..REQ-CMP-184
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
       x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: generate: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.AnnualReturn.approve
       x-error-codes:
+      - code: CMP-ERR-APPROVAL-SAME-USER
+        status: 403
       - code: CMP-ERR-VALIDATION-BLOCKING
         status: 422
+      - code: CMP-ERR-RETURN-RULES-UNVERIFIED
+        status: 422
+      - code: CMP-ERR-RETURN-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4095,30 +4119,37 @@ paths:
   /api/cmp/v1/annual-returns/submit:
     post:
       operationId: cmp.AnnualReturn.submit
-      summary: Returns
+      summary: Submit an annual return
       description: |-
-        Returns
+        Submit an annual return
 
-        PRD inputs: type, period
-        PRD outputs: return, file, findings
+        Records the filing of an approved return (manual upload; no automated channel is verified).
       tags:
       - AnnualReturn
       x-requirement:
       - REQ-CMP-177..REQ-CMP-184
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
       x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: generate: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.AnnualReturn.submit
       x-error-codes:
-      - code: CMP-ERR-VALIDATION-BLOCKING
+      - code: CMP-ERR-RETURN-NOT-APPROVED
         status: 422
+      - code: CMP-ERR-RETURN-RULES-UNVERIFIED
+        status: 422
+      - code: CMP-ERR-RETURN-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4156,30 +4187,33 @@ paths:
   /api/cmp/v1/annual-returns/record-receipt:
     post:
       operationId: cmp.AnnualReturn.recordReceipt
-      summary: Returns
+      summary: Record the authority receipt
       description: |-
-        Returns
+        Record the authority receipt
 
-        PRD inputs: type, period
-        PRD outputs: return, file, findings
+        Stores the authority acknowledgement or rejection of a SUBMITTED return.
       tags:
       - AnnualReturn
       x-requirement:
       - REQ-CMP-177..REQ-CMP-184
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
       x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: generate: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.AnnualReturn.recordReceipt
       x-error-codes:
-      - code: CMP-ERR-VALIDATION-BLOCKING
+      - code: CMP-ERR-RETURN-STATE
         status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4217,30 +4251,35 @@ paths:
   /api/cmp/v1/annual-returns/amend:
     post:
       operationId: cmp.AnnualReturn.amend
-      summary: Returns
+      summary: Amend an annual return
       description: |-
-        Returns
+        Amend an annual return
 
-        PRD inputs: type, period
-        PRD outputs: return, file, findings
+        Supersedes an ACKNOWLEDGED or REJECTED return with a new DRAFT version built again from the source.
       tags:
       - AnnualReturn
       x-requirement:
       - REQ-CMP-177..REQ-CMP-184
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
       x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: generate: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.AnnualReturn.amend
       x-error-codes:
-      - code: CMP-ERR-VALIDATION-BLOCKING
+      - code: CMP-ERR-RETURN-SOURCE-UNAVAILABLE
         status: 422
+      - code: CMP-ERR-RETURN-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4275,37 +4314,221 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/annual-returns/query:
+    get:
+      operationId: cmp.AnnualReturn.query
+      summary: Annual returns list
+      description: |-
+        Annual returns list
+
+        List of annual returns
+      tags:
+      - AnnualReturn
+      x-requirement:
+      - REQ-CMP-177..REQ-CMP-184
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 6
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: —; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.AnnualReturn.query
+      x-error-codes:
+      x-source:
+      - PRD-11 §9.1 l.1239
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: status
+        in: query
+        required: false
+        description: 'Filter by status'
+        schema:
+          type: string
+      - name: returnType
+        in: query
+        required: false
+        description: 'Filter by return type'
+        schema:
+          type: string
+      - name: referencePeriod
+        in: query
+        required: false
+        description: 'Filter by reference period'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualReturnQueryPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/annual-returns/{id}/lines:
+    get:
+      operationId: cmp.AnnualReturn.lines
+      summary: Annual return records
+      description: |-
+        Annual return records
+
+        The records (lines) of one return; the tax number is masked
+      tags:
+      - AnnualReturn
+      x-requirement:
+      - REQ-CMP-177..REQ-CMP-184
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 6
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: —; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.AnnualReturn.lines
+      x-error-codes:
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - PRD-11 §9.1 l.1239
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the record
+        schema:
+          type: string
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualReturnLinePage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/annual-returns/{id}:
+    get:
+      operationId: cmp.AnnualReturn.get
+      summary: Annual return detail
+      description: |-
+        Annual return detail
+
+        One annual return with findings and history
+      tags:
+      - AnnualReturn
+      x-requirement:
+      - REQ-CMP-177..REQ-CMP-184
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 6
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: —; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.AnnualReturn.get
+      x-error-codes:
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - PRD-11 §9.1 l.1239
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the record
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnualReturnGetResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
   /api/cmp/v1/enfia-confirmations/import:
     post:
       operationId: cmp.EnfiaConfirmation.import
-      summary: ENFIA
+      summary: Import ENFIA match requests
       description: |-
-        ENFIA
+        Import ENFIA match requests
 
-        PRD inputs: file / ids, decisions
-        PRD outputs: confirmations
+        Stores ENFIA match requests (owner tax number, property id, declared policy number); a repeated request is kept once.
       tags:
       - EnfiaConfirmation
       x-requirement:
       - REQ-CMP-185..REQ-CMP-188
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 4
+      x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: propose: Yes; PRD idempotency: Required'
-      x-in-process: true
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
-      - internal
+      - ui
       x-permission: cmp.EnfiaConfirmation.import
       x-error-codes:
+      - code: CMP-ERR-VALIDATION-BLOCKING
+        status: 422
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
       x-source:
-      - PRD-11 §9.1 l.1240
+      - PRD-11 §9.1 l.1239
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -4338,38 +4561,44 @@ paths:
   /api/cmp/v1/enfia-confirmations/propose:
     post:
       operationId: cmp.EnfiaConfirmation.propose
-      summary: ENFIA
+      summary: Propose ENFIA matches
       description: |-
-        ENFIA
+        Propose ENFIA matches
 
-        PRD inputs: file / ids, decisions
-        PRD outputs: confirmations
+        Matches requests against the residential policies and proposes confirm or decline per request.
       tags:
       - EnfiaConfirmation
       x-requirement:
       - REQ-CMP-185..REQ-CMP-188
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 4
+      x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD dry-run: propose: Yes; PRD idempotency: Required'
+      x-dry-run: false
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.EnfiaConfirmation.propose
       x-error-codes:
+      - code: CMP-ERR-RETURN-SOURCE-UNAVAILABLE
+        status: 422
+      - code: CMP-ERR-ENFIA-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
       x-source:
-      - PRD-11 §9.1 l.1240
+      - PRD-11 §9.1 l.1239
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -4398,33 +4627,42 @@ paths:
   /api/cmp/v1/enfia-confirmations/decide:
     post:
       operationId: cmp.EnfiaConfirmation.decide
-      summary: ENFIA
+      summary: Decide ENFIA confirmations
       description: |-
-        ENFIA
+        Decide ENFIA confirmations
 
-        PRD inputs: file / ids, decisions
-        PRD outputs: confirmations
+        An analyst confirms or declines each request; a confirmation needs a policy that meets the cover rule.
       tags:
       - EnfiaConfirmation
       x-requirement:
       - REQ-CMP-185..REQ-CMP-188
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 4
+      x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: propose: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.EnfiaConfirmation.decide
       x-error-codes:
+      - code: CMP-ERR-VALIDATION-BLOCKING
+        status: 422
+      - code: CMP-ERR-RETURN-SOURCE-UNAVAILABLE
+        status: 422
+      - code: CMP-ERR-ENFIA-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
       x-source:
-      - PRD-11 §9.1 l.1240
+      - PRD-11 §9.1 l.1239
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -4457,33 +4695,42 @@ paths:
   /api/cmp/v1/enfia-confirmations/transmit:
     post:
       operationId: cmp.EnfiaConfirmation.transmit
-      summary: ENFIA
+      summary: Transmit ENFIA confirmations
       description: |-
-        ENFIA
+        Transmit ENFIA confirmations
 
-        PRD inputs: file / ids, decisions
-        PRD outputs: confirmations
+        Records the transmission of decided confirmations by someone other than the decider.
       tags:
       - EnfiaConfirmation
       x-requirement:
       - REQ-CMP-185..REQ-CMP-188
-      x-wave: unscheduled
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 4
+      x-io-shared: 6
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: propose: Yes; PRD idempotency: Required'
+      x-dry-run-note: 'No dry run: the preview is the validate operation'
       x-exposure:
       - ui
       x-permission: cmp.EnfiaConfirmation.transmit
       x-error-codes:
+      - code: CMP-ERR-APPROVAL-SAME-USER
+        status: 403
+      - code: CMP-ERR-RETURN-RULES-UNVERIFIED
+        status: 422
+      - code: CMP-ERR-ENFIA-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
       x-source:
-      - PRD-11 §9.1 l.1240
+      - PRD-11 §9.1 l.1239
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -4511,6 +4758,74 @@ paths:
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/enfia-confirmations/query:
+    get:
+      operationId: cmp.EnfiaConfirmation.query
+      summary: ENFIA confirmations list
+      description: |-
+        ENFIA confirmations list
+
+        List of ENFIA confirmations
+      tags:
+      - EnfiaConfirmation
+      x-requirement:
+      - REQ-CMP-185..REQ-CMP-188
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-01
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 6
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: —; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.EnfiaConfirmation.query
+      x-error-codes:
+      x-source:
+      - PRD-11 §9.1 l.1239
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: status
+        in: query
+        required: false
+        description: 'Filter by status'
+        schema:
+          type: string
+      - name: referenceYear
+        in: query
+        required: false
+        description: 'Filter by reference year'
+        schema:
+          type: string
+      - name: batchId
+        in: query
+        required: false
+        description: 'Filter by import batch'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnfiaConfirmationQueryPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/cmp/v1/submissions:
@@ -8840,232 +9155,636 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DsarOutcomeView'
+    AnnualReturnFinding:
+      type: object
+      description: 'One validation finding of a return. BLOCKING findings stop the approval; WARNING findings are informational.'
+      properties:
+        code:
+          type: string
+          description: 'Rule code, for example MISSING_FIELD, AFM_CHECK_DIGIT, DUPLICATE_POLICY, RULES_UNVERIFIED'
+        severity:
+          type: string
+          enum:
+          - BLOCKING
+          - WARNING
+        lineNo:
+          type: integer
+          description: 'Record number (1-based); absent for a finding on the whole return'
+        field:
+          type: string
+        message:
+          type: string
+      required:
+      - code
+      - severity
+      - message
+    AnnualReturnControlTotal:
+      type: object
+      description: 'A control total of the return file (decimals travel as strings)'
+      properties:
+        name:
+          type: string
+        value:
+          type: string
+      required:
+      - name
+      - value
+    AnnualReturnFile:
+      type: object
+      description: 'The return file as built from the stored records: deterministic CSV text, identified by its hash'
+      properties:
+        name:
+          type: string
+        hash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        recordCount:
+          type: integer
+      required:
+      - name
+      - hash
+      - recordCount
+    AnnualReturnView:
+      type: object
+      description: 'An annual return (cmp.annual_return): generated records, findings, maker-checker, filing and receipt'
+      properties:
+        returnId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        number:
+          type: string
+        returnType:
+          type: string
+          description: 'A1004 (residential property insurance return)'
+        referencePeriod:
+          type: string
+          description: 'Reference year, for example 2025'
+        periodFrom:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        periodTo:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        version:
+          type: integer
+        amendedFromId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        submissionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The regulatory submission (tracker) this return is linked to, when one was given'
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - READY
+          - SUBMITTED
+          - ACKNOWLEDGED
+          - REJECTED
+          - SUPERSEDED
+        recordCount:
+          type: integer
+        controlTotals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnualReturnControlTotal'
+        file:
+          $ref: '#/components/schemas/AnnualReturnFile'
+        findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnualReturnFinding'
+        blockingCount:
+          type: integer
+        warningCount:
+          type: integer
+        validatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        rulesVersion:
+          type: string
+          description: 'Version of the validation rules the return was checked with'
+        rulesLegalStatus:
+          type: string
+          enum:
+          - Settled
+          - Unverified
+          - PendingOpinion
+          description: 'Legal status of the layout, rules and deadline: anything but Settled is refused for approval and filing in Production (D-USR-19)'
+        dueDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        overdue:
+          type: boolean
+        approvalStatus:
+          type: string
+          enum:
+          - NONE
+          - PENDING
+          - APPROVED
+        approvalRequestId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        preparedBy:
+          type: string
+        requestedBy:
+          type: string
+        approvedBy:
+          type: string
+        filingChannel:
+          type: string
+        filedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        filer:
+          type: string
+        filingReference:
+          type: string
+        receiptOutcome:
+          type: string
+        receiptReference:
+          type: string
+        receiptNote:
+          type: string
+        receiptAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        note:
+          type: string
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        recordVersion:
+          type: integer
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubmissionHistoryEntry'
+      required:
+      - returnId
+      - number
+      - returnType
+      - referencePeriod
+      - version
+      - status
+      - recordCount
+      - findings
+      - blockingCount
+      - warningCount
+      - rulesLegalStatus
+      - overdue
+      - approvalStatus
+      - history
+    AnnualReturnLine:
+      type: object
+      description: 'One record of an A1004 return. The tax number is masked (last 3 digits only).'
+      properties:
+        lineNo:
+          type: integer
+        policyNumber:
+          type: string
+        holderAfmMasked:
+          type: string
+        holderName:
+          type: string
+        coverStart:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        coverEnd:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        coveredRisks:
+          type: array
+          items:
+            type: string
+        insuredCapital:
+          type: string
+          description: 'Exact decimal text'
+        currency:
+          type: string
+        prefecture:
+          type: string
+        municipality:
+          type: string
+        street:
+          type: string
+        streetNumber:
+          type: string
+        postcode:
+          type: string
+        floor:
+          type: string
+        areaSqm:
+          type: string
+          description: 'Exact decimal text'
+        constructionYear:
+          type: integer
+        registrationNumber:
+          type: string
+        previousRegistrationNumber:
+          type: string
+      required:
+      - lineNo
+      - policyNumber
+      - coveredRisks
+    AnnualReturnLinePage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AnnualReturnLine'
+      description: Page of cmp.AnnualReturn.lines results (cursor pagination, contract §3.5.5)
+    AnnualReturnQueryPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AnnualReturnView'
+      description: Page of cmp.AnnualReturn.query results (cursor pagination, contract §3.5.5)
+    AnnualReturnGetResponse:
+      type: object
+      description: 'cmp.AnnualReturn.get result'
+      properties:
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
     AnnualReturnGenerateRequest:
       type: object
-      description: 'cmp.AnnualReturn.generate request. PRD inputs: "type, period"'
+      description: 'cmp.AnnualReturn.generate request: build the return of a type and reference year from the residential policy source. One active return per type and period; use amend for a later version.'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+        returnType:
+          type: string
+          enum:
+          - A1004
+        referencePeriod:
+          type: string
+          description: 'Reference year'
+        submissionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'Optional ANNUAL_RETURN submission of the tracker (BO-CMP-09): the return file is linked to it as TAX_RETURN evidence'
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - returnType
+      - referencePeriod
     AnnualReturnGenerateResponse:
       type: object
-      description: 'cmp.AnnualReturn.generate result. PRD outputs: "return, file, findings"'
+      description: 'cmp.AnnualReturn.generate result: the DRAFT return with its findings'
       properties:
-        return:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "return"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        findings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "findings"'
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
     AnnualReturnValidateRequest:
       type: object
-      description: 'cmp.AnnualReturn.validate request. PRD inputs: "type, period"'
+      description: 'cmp.AnnualReturn.validate request: re-run the validation rules over a DRAFT return'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - id
     AnnualReturnValidateResponse:
       type: object
-      description: 'cmp.AnnualReturn.validate result. PRD outputs: "return, file, findings"'
+      description: 'cmp.AnnualReturn.validate result'
       properties:
-        return:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "return"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        findings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "findings"'
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
     AnnualReturnApproveRequest:
       type: object
-      description: 'cmp.AnnualReturn.approve request. PRD inputs: "type, period"'
+      description: 'cmp.AnnualReturn.approve request: maker-checker. REQUEST (preparer) moves a DRAFT without blocking findings to READY and opens the approval; APPROVE or REJECT (a different user) decides it. REJECT returns the return to DRAFT.'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        decision:
+          type: string
+          enum:
+          - REQUEST
+          - APPROVE
+          - REJECT
+        comment:
+          type: string
+          maxLength: 512
+      required:
+      - id
+      - decision
     AnnualReturnApproveResponse:
       type: object
-      description: 'cmp.AnnualReturn.approve result. PRD outputs: "return, file, findings"'
+      description: 'cmp.AnnualReturn.approve result'
       properties:
-        return:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "return"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        findings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "findings"'
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
     AnnualReturnSubmitRequest:
       type: object
-      description: 'cmp.AnnualReturn.submit request. PRD inputs: "type, period"'
+      description: 'cmp.AnnualReturn.submit request: record the filing of an approved return'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        channel:
+          type: string
+          maxLength: 64
+          description: 'How the file was filed, for example MANUAL_UPLOAD'
+        filingReference:
+          type: string
+          maxLength: 128
+        filer:
+          type: string
+          maxLength: 128
+        filedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - id
+      - channel
+      - filingReference
     AnnualReturnSubmitResponse:
       type: object
-      description: 'cmp.AnnualReturn.submit result. PRD outputs: "return, file, findings"'
+      description: 'cmp.AnnualReturn.submit result'
       properties:
-        return:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "return"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        findings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "findings"'
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
     AnnualReturnRecordReceiptRequest:
       type: object
-      description: 'cmp.AnnualReturn.recordReceipt request. PRD inputs: "type, period"'
+      description: 'cmp.AnnualReturn.recordReceipt request: the authority answer to a SUBMITTED return'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        outcome:
+          type: string
+          enum:
+          - ACKNOWLEDGED
+          - REJECTED
+        reference:
+          type: string
+          maxLength: 128
+          description: 'Receipt or protocol number of the authority'
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - id
+      - outcome
+      - reference
     AnnualReturnRecordReceiptResponse:
       type: object
-      description: 'cmp.AnnualReturn.recordReceipt result. PRD outputs: "return, file, findings"'
+      description: 'cmp.AnnualReturn.recordReceipt result'
       properties:
-        return:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "return"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        findings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "findings"'
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
     AnnualReturnAmendRequest:
       type: object
-      description: 'cmp.AnnualReturn.amend request. PRD inputs: "type, period"'
+      description: 'cmp.AnnualReturn.amend request: supersede an ACKNOWLEDGED or REJECTED return by a new DRAFT version built again from the source'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - id
+      - reason
     AnnualReturnAmendResponse:
       type: object
-      description: 'cmp.AnnualReturn.amend result. PRD outputs: "return, file, findings"'
+      description: 'cmp.AnnualReturn.amend result: the new DRAFT version'
       properties:
-        return:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "return"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        findings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "findings"'
+        annualReturn:
+          $ref: '#/components/schemas/AnnualReturnView'
+      required:
+      - annualReturn
+    EnfiaConfirmationItem:
+      type: object
+      description: 'One ENFIA match request of the authority'
+      properties:
+        taxpayerAfm:
+          type: string
+          maxLength: 16
+          description: 'Owner tax number (AFM)'
+        propertyId:
+          type: string
+          maxLength: 32
+          description: 'Property registration id (ATAK)'
+        declaredPolicyNumber:
+          type: string
+          maxLength: 64
+      required:
+      - taxpayerAfm
+      - propertyId
+    EnfiaConfirmationView:
+      type: object
+      description: 'An ENFIA confirmation: request, proposed match, analyst decision and transmission'
+      properties:
+        confirmationId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        referenceYear:
+          type: integer
+        taxpayerAfmMasked:
+          type: string
+        propertyId:
+          type: string
+        declaredPolicyNumber:
+          type: string
+        status:
+          type: string
+          enum:
+          - IMPORTED
+          - PROPOSED
+          - DECIDED
+          - TRANSMITTED
+        proposal:
+          type: string
+          enum:
+          - NONE
+          - CONFIRM
+          - DECLINE
+        proposalReason:
+          type: string
+        matchedPolicyNumber:
+          type: string
+        coverDays:
+          type: integer
+        requiredCoverDays:
+          type: integer
+        decision:
+          type: string
+          enum:
+          - CONFIRM
+          - DECLINE
+        decisionReason:
+          type: string
+        decidedBy:
+          type: string
+        decidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        transmittedBy:
+          type: string
+        transmittedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        transmissionChannel:
+          type: string
+        acknowledgementReference:
+          type: string
+        rulesLegalStatus:
+          type: string
+          enum:
+          - Settled
+          - Unverified
+          - PendingOpinion
+        dueDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        recordVersion:
+          type: integer
+      required:
+      - confirmationId
+      - batchId
+      - referenceYear
+      - taxpayerAfmMasked
+      - propertyId
+      - status
+      - proposal
+      - rulesLegalStatus
+    EnfiaConfirmationQueryPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/EnfiaConfirmationView'
+      description: Page of cmp.EnfiaConfirmation.query results (cursor pagination, contract §3.5.5)
     EnfiaConfirmationImportRequest:
       type: object
-      description: 'cmp.EnfiaConfirmation.import request. PRD inputs: "file / ids, decisions"'
+      description: 'cmp.EnfiaConfirmation.import request: the authority match requests of a reference year (at most 2000 per call). A request already stored (same year, tax number, property) is kept once.'
       properties:
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        ids:
+        referenceYear:
+          type: integer
+          minimum: 2000
+          maximum: 2100
+        items:
           type: array
+          maxItems: 2000
           items:
-            $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "ids"'
-        decisions:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decisions"'
+            $ref: '#/components/schemas/EnfiaConfirmationItem'
+      required:
+      - referenceYear
+      - items
     EnfiaConfirmationImportResponse:
       type: object
-      description: 'cmp.EnfiaConfirmation.import result. PRD outputs: "confirmations"'
+      description: 'cmp.EnfiaConfirmation.import result: the stored requests of the batch'
       properties:
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         confirmations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "confirmations"'
+          type: array
+          items:
+            $ref: '#/components/schemas/EnfiaConfirmationView'
+        duplicateCount:
+          type: integer
+      required:
+      - batchId
+      - confirmations
+      - duplicateCount
     EnfiaConfirmationProposeRequest:
       type: object
-      description: 'cmp.EnfiaConfirmation.propose request. PRD inputs: "file / ids, decisions"'
+      description: 'cmp.EnfiaConfirmation.propose request: the confirmations of a batch (or the listed ids) that are IMPORTED or PROPOSED and not yet decided'
       properties:
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         ids:
           type: array
+          maxItems: 2000
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "ids"'
-        decisions:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decisions"'
     EnfiaConfirmationProposeResponse:
       type: object
-      description: 'cmp.EnfiaConfirmation.propose result. PRD outputs: "confirmations"'
+      description: 'cmp.EnfiaConfirmation.propose result'
       properties:
         confirmations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "confirmations"'
+          type: array
+          items:
+            $ref: '#/components/schemas/EnfiaConfirmationView'
+      required:
+      - confirmations
+    EnfiaConfirmationDecision:
+      type: object
+      description: 'The analyst decision on one confirmation'
+      properties:
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        decision:
+          type: string
+          enum:
+          - CONFIRM
+          - DECLINE
+        reason:
+          type: string
+          maxLength: 500
+          description: 'Required for DECLINE'
+        policyNumber:
+          type: string
+          maxLength: 64
+          description: 'For an unmatched request: the policy the analyst found; the cover rule is checked on it'
+      required:
+      - id
+      - decision
     EnfiaConfirmationDecideRequest:
       type: object
-      description: 'cmp.EnfiaConfirmation.decide request. PRD inputs: "file / ids, decisions"'
+      description: 'cmp.EnfiaConfirmation.decide request'
       properties:
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        ids:
-          type: array
-          items:
-            $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "ids"'
         decisions:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decisions"'
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/EnfiaConfirmationDecision'
+      required:
+      - decisions
     EnfiaConfirmationDecideResponse:
       type: object
-      description: 'cmp.EnfiaConfirmation.decide result. PRD outputs: "confirmations"'
+      description: 'cmp.EnfiaConfirmation.decide result'
       properties:
         confirmations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "confirmations"'
-    EnfiaConfirmationTransmitRequest:
-      type: object
-      description: 'cmp.EnfiaConfirmation.transmit request. PRD inputs: "file / ids, decisions"'
-      properties:
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
-        ids:
           type: array
           items:
+            $ref: '#/components/schemas/EnfiaConfirmationView'
+      required:
+      - confirmations
+    EnfiaConfirmationTransmitRequest:
+      type: object
+      description: 'cmp.EnfiaConfirmation.transmit request: DECIDED confirmations, transmitted by someone other than the decider'
+      properties:
+        ids:
+          type: array
+          minItems: 1
+          maxItems: 2000
+          items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "ids"'
-        decisions:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decisions"'
+        channel:
+          type: string
+          maxLength: 64
+          description: 'How they were transmitted, for example MANUAL_PORTAL'
+        acknowledgementReference:
+          type: string
+          maxLength: 128
+          description: 'Acknowledgement of the authority, when already received'
+      required:
+      - ids
+      - channel
     EnfiaConfirmationTransmitResponse:
       type: object
-      description: 'cmp.EnfiaConfirmation.transmit result. PRD outputs: "confirmations"'
+      description: 'cmp.EnfiaConfirmation.transmit result'
       properties:
         confirmations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "confirmations"'
+          type: array
+          items:
+            $ref: '#/components/schemas/EnfiaConfirmationView'
+      required:
+      - confirmations
     SubmissionCreateRequest:
       type: object
       description: 'cmp.Submission.create request: register a regulatory submission (status PLANNED), or start the next version of a REJECTED one (resubmitOf)'

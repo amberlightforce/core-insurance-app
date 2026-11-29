@@ -4,31 +4,23 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.EnfiaConfirmation.transmit request. PRD inputs: "file / ids, decisions"</summary>
+/// <summary>cmp.EnfiaConfirmation.transmit request: DECIDED confirmations, transmitted by someone other than the decider</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record EnfiaConfirmationTransmitRequest
 {
-    /// <summary>PRD: "file"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("file")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? File { get; init; }
-
-    /// <summary>PRD: "ids"</summary>
+    /// <summary>Contract member 'ids'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'id' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("ids")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Guid>? Ids { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> Ids { get; init; }
 
-    /// <summary>PRD: "decisions"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("decisions")]
+    /// <summary>How they were transmitted, for example MANUAL_PORTAL</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("channel")]
+    public required string Channel { get; init; }
+
+    /// <summary>Acknowledgement of the authority, when already received</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("acknowledgementReference")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Decisions { get; init; }
+    public string? AcknowledgementReference { get; init; }
 }
