@@ -86,8 +86,6 @@ CONTRACT_NOT_SERVED GET /api/wrk/v1/requests/{}
 CONTRACT_NOT_SERVED PATCH /api/pfc/v1/pogs/{}
 CONTRACT_NOT_SERVED POST /api/bil/v1/account-currents/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
-CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts/attach-term
-CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts/move-term
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/run-payments
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/simulate
