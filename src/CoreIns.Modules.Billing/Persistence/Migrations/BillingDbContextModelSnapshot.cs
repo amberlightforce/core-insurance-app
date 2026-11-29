@@ -1740,6 +1740,189 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                     b.ToTable("intake_exception", "bil");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.IntermediaryCollectionLineRow", b =>
+                {
+                    b.Property<Guid>("LineId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateOnly?>("CollectedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("collected_on");
+
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("ErrorCode")
+                        .HasColumnType("text")
+                        .HasColumnName("error_code");
+
+                    b.Property<string>("InsuredReference")
+                        .HasColumnType("text")
+                        .HasColumnName("insured_reference");
+
+                    b.Property<string>("InvoiceNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_number");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_no");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<Guid?>("ReceiptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("receipt_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("SuspenseItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("suspense_item_id");
+
+                    b.HasKey("LineId")
+                        .HasName("pk_intermediary_collection_line");
+
+                    b.HasIndex("ReceiptId")
+                        .HasDatabaseName("ix_intermediary_collection_line_receipt");
+
+                    b.HasIndex("CollectionId", "LineNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_intermediary_collection_line_no");
+
+                    b.ToTable("intermediary_collection_line", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_intermediary_collection_line_amount", "amount >= 0");
+
+                            t.HasCheckConstraint("ck_intermediary_collection_line_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_intermediary_collection_line_status", "status IN ('APPLIED', 'SUSPENSE', 'REJECTED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.IntermediaryCollectionRow", b =>
+                {
+                    b.Property<Guid>("CollectionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<decimal>("AppliedAmount")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("applied_amount");
+
+                    b.Property<int>("AppliedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("applied_count");
+
+                    b.Property<string>("BankReference")
+                        .HasColumnType("text")
+                        .HasColumnName("bank_reference");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<int>("LineCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_count");
+
+                    b.Property<string>("ProducerCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("producer_code");
+
+                    b.Property<int>("RejectedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("rejected_count");
+
+                    b.Property<DateOnly>("ReportDate")
+                        .HasColumnType("date")
+                        .HasColumnName("report_date");
+
+                    b.Property<string>("ReportRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("report_ref");
+
+                    b.Property<DateTime>("ReportedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("reported_at");
+
+                    b.Property<string>("ReportedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reported_by");
+
+                    b.Property<decimal?>("ReportedTotal")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("reported_total");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<decimal>("SuspenseAmount")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("suspense_amount");
+
+                    b.Property<int>("SuspenseCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("suspense_count");
+
+                    b.HasKey("CollectionId")
+                        .HasName("pk_intermediary_collection");
+
+                    b.HasIndex("LegalEntityId", "ProducerCode", "ReportRef")
+                        .IsUnique()
+                        .HasDatabaseName("ux_intermediary_collection_ref");
+
+                    b.ToTable("intermediary_collection", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_intermediary_collection_amounts", "applied_amount >= 0 AND suspense_amount >= 0");
+
+                            t.HasCheckConstraint("ck_intermediary_collection_counts", "line_count >= 0 AND applied_count + suspense_count + rejected_count = line_count");
+
+                            t.HasCheckConstraint("ck_intermediary_collection_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_intermediary_collection_hash", "content_hash ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_intermediary_collection_source", "source IN ('REPORT', 'FILE')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.InvoiceItemRow", b =>
                 {
                     b.Property<Guid>("InvoiceItemId")
@@ -4082,6 +4265,22 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_disbursement_payee_account");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.IntermediaryCollectionLineRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.IntermediaryCollectionRow", null)
+                        .WithMany()
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_intermediary_collection_line_collection");
+
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.ReceiptRow", null)
+                        .WithMany()
+                        .HasForeignKey("ReceiptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_intermediary_collection_line_receipt");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.InvoiceItemRow", b =>

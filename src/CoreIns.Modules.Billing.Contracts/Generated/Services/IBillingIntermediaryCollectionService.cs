@@ -18,7 +18,7 @@ public interface IBillingIntermediaryCollectionService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: ui, partner; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: BIL-ERR-NO-COLLECT-AUTHORITY (403), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: BIL-ERR-NO-COLLECT-AUTHORITY (403), BIL-ERR-DUPLICATE (409), BIL-ERR-AMOUNT-MISMATCH (422), BIL-ERR-REPORT-INVALID (422), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionReportResponse> ReportAsync(global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionReportRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

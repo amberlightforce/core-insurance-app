@@ -65,6 +65,8 @@ public static class BillingModule
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.levy_payable TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.disbursement_batch, {Schema}.disbursement_batch_item TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.bank_statement, {Schema}.bank_statement_line TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.intermediary_collection TO {appRole}",
+                $"GRANT SELECT, INSERT ON {Schema}.intermediary_collection_line TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.write_off TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.write_off_line TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.dd_collection TO {appRole}",
@@ -230,6 +232,16 @@ public static class BillingModule
         services.AddCommandAuditor<ImportBankStatement, ReconciliationBankResponse, ImportBankStatementAuditor>();
         services.AddCommand<ImportBankStatement, ReconciliationBankResponse, ImportBankStatementHandler>(
             CommandDescriptor.For("bil.Reconciliation.bank") with { SupportsDryRun = false });
+        // BO-BIL-15a: agency bill, intermediary collection reports (items or CSV file).
+        services.AddScoped<IntermediaryCollectionProcessor>();
+        services.AddScoped<IValidator<ReportIntermediaryCollection>, ReportIntermediaryCollectionValidator>();
+        services.AddCommandAuditor<ReportIntermediaryCollection, IntermediaryCollectionReportResponse, IntermediaryCollectionAuditor<ReportIntermediaryCollection, IntermediaryCollectionReportResponse>>();
+        services.AddCommand<ReportIntermediaryCollection, IntermediaryCollectionReportResponse, ReportIntermediaryCollectionHandler>(
+            CommandDescriptor.For("bil.IntermediaryCollection.report") with { SupportsDryRun = false });
+        services.AddScoped<IValidator<ReportIntermediaryCollectionFile>, ReportIntermediaryCollectionFileValidator>();
+        services.AddCommandAuditor<ReportIntermediaryCollectionFile, IntermediaryCollectionReportFileResponse, IntermediaryCollectionAuditor<ReportIntermediaryCollectionFile, IntermediaryCollectionReportFileResponse>>();
+        services.AddCommand<ReportIntermediaryCollectionFile, IntermediaryCollectionReportFileResponse, ReportIntermediaryCollectionFileHandler>(
+            CommandDescriptor.For("bil.IntermediaryCollection.reportFile") with { SupportsDryRun = false });
         services.AddScoped<IValidator<CreatePayeeAccount>, CreatePayeeAccountValidator>();
         services.AddCommandAuditor<CreatePayeeAccount, PayeeAccountCreateResponse, CreatePayeeAccountAuditor>();
         services.AddCommand<CreatePayeeAccount, PayeeAccountCreateResponse, CreatePayeeAccountHandler>(
@@ -474,6 +486,10 @@ public static class BillingModule
             .Describe("Μία ή περισσότερες πληρωμές δεν μπορούν να μπουν σε δέσμη (δεν είναι εγκεκριμένες, είναι ήδη σε δέσμη ή ο δικαιούχος δεν είναι επαληθευμένος).", "One or more disbursements cannot enter a batch (not Approved, already in a batch, or the payee is not verified)."),
         ErrorDefinition.For(ModuleCode.BIL, "STATEMENT-INVALID", 422, "Μη έγκυρο αντίγραφο κίνησης λογαριασμού", "The bank statement is not valid")
             .Describe("Το αρχείο δεν είναι έγκυρο camt.053 ή CSV, ή αφορά άλλον τραπεζικό λογαριασμό· δεν εισάγεται τίποτα.", "The file is not a well-formed camt.053 or CSV statement of the named bank account; nothing is imported."),
+        ErrorDefinition.For(ModuleCode.BIL, "REPORT-INVALID", 422, "Μη έγκυρη αναφορά εισπράξεων διαμεσολαβητή", "The collection report is not valid")
+            .Describe("Το αρχείο δεν είναι CSV με τις αναμενόμενες στήλες· δεν καταχωρείται τίποτα.", "The file is not a CSV report with the expected header columns; nothing is recorded."),
+        ErrorDefinition.For(ModuleCode.BIL, "NO-COLLECT-AUTHORITY", 403, "Ο διαμεσολαβητής δεν έχει εξουσιοδότηση είσπραξης", "The intermediary may not collect premium")
+            .Describe("Ο κωδικός παραγωγού δεν είναι έγκυρος ή δεν έχει την εξουσιοδότηση είσπραξης ασφαλίστρων.", "The producer code is not valid or has no authority to collect premium."),
         ErrorDefinition.For(ModuleCode.BIL, "STATEMENT-CONFLICT", 409, "Σύγκρουση αντιγράφου κίνησης", "Bank statement conflict")
             .Describe("Αντίγραφο με την ίδια αναφορά έχει ήδη εισαχθεί με διαφορετικό περιεχόμενο.", "A statement with this reference was imported before with different content."),
         ErrorDefinition.For(ModuleCode.BIL, "METHOD-UNAVAILABLE", 503, "Η τράπεζα δεν είναι διαθέσιμη", "Bank channel unavailable")
