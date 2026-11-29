@@ -94,11 +94,11 @@ export interface ManualJournal {
   currency: string;
   lines: ManualJournalLine[];
   evidenceRef: string;
-  createdBy?: string;
-  submittedBy?: string;
-  submittedAt?: string;
-  decidedBy?: string;
-  decisionReason?: string;
+  createdBy?: string | null;
+  submittedBy?: string | null;
+  submittedAt?: string | null;
+  decidedBy?: string | null;
+  decisionReason?: string | null;
 }
 
 /** fin.ManualJournal.list item and get result (the contract's `manualJournal` + `postedIds`). */
@@ -153,4 +153,11 @@ export interface EarningRun {
 /** fin.Earning.status: `run` is absent until the first run. */
 export interface EarningStatus {
   run?: EarningRun | null;
+}
+
+/** fin.Earning.run / fin.Earning.simulate response: the run and (a bounded number of) its per-term results. */
+export interface EarningRunResponse {
+  run: EarningRun;
+  results: unknown[];
+  resultsTruncated: boolean;
 }
