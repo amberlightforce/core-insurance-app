@@ -52,6 +52,7 @@ import { DocumentsTab } from '../documents/DocumentsTab';
 import { FinancialsTab } from './FinancialsTab';
 import { FsCasePanel, useFsHeaderFact } from './fs';
 import { LiabilityFactsEditor } from './recoveries/LiabilityFactsEditor';
+import { MtplTab } from './mtpl/MtplTab';
 import { RecoveriesTab } from './recoveries/RecoveriesTab';
 import { RiRecoverableCard } from './recoveries/RiRecoverableCard';
 import { ReverifyBanner } from './reverify/ReverifyBanner';
@@ -314,6 +315,7 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
       { id: 'overview', label: t('view.tabs.overview') },
       { id: 'financials', label: t('view.tabs.financials') },
       { id: 'recoveries', label: t('recovery.tab') },
+      { id: 'mtpl', label: t('mtpl.tab') },
       { id: 'documents', label: t('view.tabs.documents') },
     ],
     [t],
@@ -440,6 +442,8 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
             <FinancialsTab claim={claim} />
           ) : item.id === 'recoveries' ? (
             <RecoveriesTab claim={claim} />
+          ) : item.id === 'mtpl' ? (
+            <MtplTab claim={claim} />
           ) : item.id === 'documents' ? (
             <DocumentsTab subjectModule="CLM" subjectType="Claim" subjectId={summary.claimId} />
           ) : (

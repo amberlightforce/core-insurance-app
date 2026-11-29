@@ -39,6 +39,12 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'certificates',
+        lazy: async () => ({
+          Component: (await import('../claims/mtpl/CertificatesPage')).CertificatesPage,
+        }),
+      },
+      {
         path: ':claimId',
         lazy: async () => ({
           Component: (await import('../claims/ClaimViewPage')).ClaimViewPage,
