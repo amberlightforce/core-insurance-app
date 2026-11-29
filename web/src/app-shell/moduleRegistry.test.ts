@@ -36,6 +36,7 @@ describe('module registry', () => {
       '/compliance/dsar',
       '/reports',
       '/products',
+      '/rating',
       '/admin/packs',
       '/admin/config',
       '/admin/migration',
