@@ -129,6 +129,29 @@ public sealed class AssignmentTests(PostgresFixture database) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Explicit_assignment_resolves_users_from_the_platform_directory_and_refuses_suspended_ones()
+    {
+        await EnsureLegalEntityAsync();
+        await PlatformUserAsync("pd-ann", "Staff.Underwriter");
+        await PlatformUserAsync("pd-sue", "Staff.Underwriter");
+        await PlatformUserAsync("pd-ron", null); // provisioned, no role in force: cannot see the queue
+        await PlatformUserAsync("pd-dis", "Staff.Underwriter", status: "Disabled");
+        await SqlAsync("UPDATE plt.user_profile SET status = 'Suspended' WHERE entra_oid = 'pd-sue'");
+        var id = (await CreateAsync(Psr, "POL")).Body.Text("activityId");
+
+        foreach (var user in new[] { "pd-sue", "pd-dis", "pd-ron" })
+        {
+            var refused = await SendAsync(HttpMethod.Post, "/api/wrk/v1/activities/assign", new { id, target = new { type = "USER", id = user } }, Manager, "mia");
+            refused.Response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity, user);
+            refused.Body.Text("code").ShouldBe("WRK-ERR-TARGET-INELIGIBLE");
+        }
+
+        var ok = await SendAsync(HttpMethod.Post, "/api/wrk/v1/activities/assign", new { id, target = new { type = "USER", id = "pd-ann" } }, Manager, "mia");
+        ok.Response.StatusCode.ShouldBe(HttpStatusCode.OK, ok.Body?.ToJsonString());
+        ok.Body.Text("assignment.assignee.id").ShouldBe("pd-ann");
+    }
+
+    [Fact]
     public async Task Assign_by_rules_routes_an_open_activity_and_is_for_managers_only()
     {
         await EnsureLegalEntityAsync();
@@ -169,6 +192,22 @@ public sealed class AssignmentTests(PostgresFixture database) : IClassFixture<Po
 
         await using var command = dataSource.CreateCommand("SELECT legal_entity_id FROM wrk.activity LIMIT 1");
         _legalEntity = (Guid)(await command.ExecuteScalarAsync(Ct))!;
+    }
+
+    /// <summary>A platform directory user (BO-PLT-05): provisioned by a first call with its token, then given a role in force and a status. No wrk.assignee_profile.</summary>
+    private async Task PlatformUserAsync(string oid, string? role, string status = "Active")
+    {
+        (await SendAsync(HttpMethod.Get, "/api/plt/v1/user-profile/get-preferences", null, "Staff.Underwriter", oid)).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        await using var dataSource = NpgsqlDataSource.Create(database.SuperuserConnectionString);
+        if (role is not null)
+        {
+            await using var grant = dataSource.CreateCommand(
+                $"INSERT INTO plt.role_assignment (assignment_id, user_id, legal_entity, role, status, granted_by, granted_at) SELECT gen_random_uuid(), user_id, legal_entity, '{role}', 'Active', 'test', now() FROM plt.user_profile WHERE entra_oid = '{oid}'");
+            await grant.ExecuteNonQueryAsync(Ct);
+        }
+
+        await using var set = dataSource.CreateCommand($"UPDATE plt.user_profile SET status = '{status}' WHERE entra_oid = '{oid}'");
+        await set.ExecuteNonQueryAsync(Ct);
     }
 
     private Task ProfileAsync(string user, string roles, bool active = true, string skills = "") => SqlAsync(
