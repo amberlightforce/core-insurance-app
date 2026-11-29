@@ -26,7 +26,6 @@ CONTRACT_NOT_SERVED GET /api/chn/v1/wallets/status
 CONTRACT_NOT_SERVED GET /api/chn/v1/webhooks/deliveries
 CONTRACT_NOT_SERVED GET /api/chn/v1/{}/{}/documents
 CONTRACT_NOT_SERVED GET /api/clm/v1/conversations
-CONTRACT_NOT_SERVED GET /api/cmp/v1/bureaus/status
 CONTRACT_NOT_SERVED GET /api/cmp/v1/taxonomies
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/footprint
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/snapshot
@@ -178,11 +177,6 @@ CONTRACT_NOT_SERVED POST /api/cmp/v1/annual-returns/generate
 CONTRACT_NOT_SERVED POST /api/cmp/v1/annual-returns/record-receipt
 CONTRACT_NOT_SERVED POST /api/cmp/v1/annual-returns/submit
 CONTRACT_NOT_SERVED POST /api/cmp/v1/annual-returns/validate
-CONTRACT_NOT_SERVED POST /api/cmp/v1/bureau-manual-files/generate
-CONTRACT_NOT_SERVED POST /api/cmp/v1/bureau-manual-files/record-response
-CONTRACT_NOT_SERVED POST /api/cmp/v1/bureaus/handover
-CONTRACT_NOT_SERVED POST /api/cmp/v1/bureaus/reconcile
-CONTRACT_NOT_SERVED POST /api/cmp/v1/bureaus/retransmit
 CONTRACT_NOT_SERVED POST /api/cmp/v1/clocks/import
 CONTRACT_NOT_SERVED POST /api/cmp/v1/complaints/import
 CONTRACT_NOT_SERVED POST /api/cmp/v1/dsar/import
