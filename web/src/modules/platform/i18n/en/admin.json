@@ -1,0 +1,24 @@
+{
+  "adminHome": {
+    "overline": "Platform · Administration",
+    "title": "Administration",
+    "lead": "Settings and controls for the platform. Only the screens your roles may open are shown.",
+    "statusTitle": "Status",
+    "screens": "Screens",
+    "none": "No administration screens are available for your roles.",
+    "status": {
+      "packs": "Active pack versions",
+      "ai": "AI features",
+      "unknown": "Not available",
+      "noActivePack": "No pack is active",
+      "aiStopped": "All AI is stopped",
+      "aiOn": "{count, plural, =0 {No AI feature is on} one {# AI feature on} other {# AI features on}}"
+    },
+    "tiles": {
+      "packs": "Review market packs, their versions and activations.",
+      "marketConfig": "Request, review and approve market configuration changes.",
+      "migration": "Run and reconcile migration batches.",
+      "aiControl": "Switch AI features on or off and stop all AI at once."
+    }
+  }
+}

@@ -128,6 +128,7 @@ export function ComplianceHomePage() {
             />
           )}
         </QueryView>
+        <LinkButton to="/compliance/clocks">{t('home.clocks.openAll')}</LinkButton>
       </Section>
       <Section
         title={t('home.complaints.title')}

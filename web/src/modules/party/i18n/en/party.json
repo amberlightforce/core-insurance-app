@@ -106,7 +106,8 @@
       "label": "Customer sections",
       "overview": "Overview",
       "documents": "Documents"
-    }
+    },
+    "edit": "Edit"
   },
   "addressType": {
     "LEGAL": "Legal",
@@ -130,5 +131,79 @@
     "CLAIMS_HANDLING": "Claims handling",
     "COMPLIANCE_REVIEW": "Compliance review",
     "DATA_SUBJECT_REQUEST": "Data subject request"
+  },
+  "edit": {
+    "title": "Edit customer",
+    "subtitle": "Change the name, date of birth or contact language.",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saved": "Customer changes were saved.",
+    "failed": "The customer could not be saved",
+    "organisation": "Organisation details",
+    "legalName": "Legal name",
+    "birthDateHelp": "The current date of birth is hidden. Fill this in only to change it.",
+    "stale": {
+      "title": "The customer changed meanwhile",
+      "body": "Someone else changed this customer. The latest details were loaded. Review your entries and submit again."
+    }
+  },
+  "location": {
+    "effectiveFrom": "Effective from",
+    "effectiveFromHelp": "Leave empty for today.",
+    "primary": "Primary for its type",
+    "primaryBadge": "Primary",
+    "change": "Change",
+    "changeLabel": "Change {label}",
+    "endLabel": "End {label}",
+    "address": {
+      "add": "Add address",
+      "addTitle": "Add address",
+      "addLead": "The address applies from the chosen date. A new primary address replaces the previous primary one, which stays in the history.",
+      "addSubmit": "Add address",
+      "changeTitle": "Change address",
+      "changeLead": "The new values apply from the chosen date. The old values stay in the history.",
+      "changeSubmit": "Save address",
+      "added": "Address added.",
+      "changed": "Address changed.",
+      "failed": "The address could not be saved",
+      "types": "Address types",
+      "building": "Building",
+      "floor": "Floor",
+      "unit": "Unit",
+      "municipality": "Municipality"
+    },
+    "contact": {
+      "add": "Add contact",
+      "addTitle": "Add contact detail",
+      "addLead": "Phones are stored in international format and emails in lower case.",
+      "addSubmit": "Add contact",
+      "changeTitle": "Change contact detail",
+      "changeLead": "The new value applies from the chosen date. The old value stays in the history.",
+      "changeSubmit": "Save contact",
+      "added": "Contact detail added.",
+      "changed": "Contact detail changed.",
+      "failed": "The contact detail could not be saved",
+      "type": "Type",
+      "purpose": "Purpose",
+      "value": "Value"
+    },
+    "end": {
+      "action": "End",
+      "title": "End address or contact",
+      "lead": "{label} will stop applying. The history is kept. If it is the primary one, the oldest remaining one of the same type becomes primary.",
+      "submit": "End",
+      "done": "Ended.",
+      "failed": "It could not be ended",
+      "endsOn": "Ends on",
+      "endsOnHelp": "Leave empty for today."
+    }
+  },
+  "contactPurpose": {
+    "PERSONAL": "Personal",
+    "WORK": "Work"
+  },
+  "language": {
+    "el": "Greek",
+    "en": "English"
   }
 }

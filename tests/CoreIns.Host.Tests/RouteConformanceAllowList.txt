@@ -90,13 +90,10 @@ CONTRACT_NOT_SERVED GET /api/ri/v1/data-products/{}
 CONTRACT_NOT_SERVED GET /api/ri/v1/facs
 CONTRACT_NOT_SERVED GET /api/ri/v1/facs/{}
 CONTRACT_NOT_SERVED GET /api/ri/v1/ifrs17-links/query
-CONTRACT_NOT_SERVED GET /api/uw/v1/disclosure-findings
-CONTRACT_NOT_SERVED GET /api/uw/v1/disclosure-findings/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/external-reports
 CONTRACT_NOT_SERVED GET /api/uw/v1/external-reports/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/inspections/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/intakes/{}
-CONTRACT_NOT_SERVED GET /api/uw/v1/renewal-directions/{}
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
 CONTRACT_NOT_SERVED GET /api/wrk/v1/requests
@@ -373,8 +370,6 @@ CONTRACT_NOT_SERVED POST /api/ri/v1/reconciliation/fin
 CONTRACT_NOT_SERVED POST /api/uw/v1/data-subject/erase
 CONTRACT_NOT_SERVED POST /api/uw/v1/data-subject/export
 CONTRACT_NOT_SERVED POST /api/uw/v1/data-subject/restrict
-CONTRACT_NOT_SERVED POST /api/uw/v1/disclosure-findings/decide
-CONTRACT_NOT_SERVED POST /api/uw/v1/disclosure-findings/record
 CONTRACT_NOT_SERVED POST /api/uw/v1/external-reports/cancel
 CONTRACT_NOT_SERVED POST /api/uw/v1/external-reports/order
 CONTRACT_NOT_SERVED POST /api/uw/v1/external-reports/reorder
@@ -387,8 +382,6 @@ CONTRACT_NOT_SERVED POST /api/uw/v1/intakes/clear
 CONTRACT_NOT_SERVED POST /api/uw/v1/intakes/reject
 CONTRACT_NOT_SERVED POST /api/uw/v1/intakes/verify-value
 CONTRACT_NOT_SERVED POST /api/uw/v1/nat-cat/assess
-CONTRACT_NOT_SERVED POST /api/uw/v1/renewal-directions/bulk-set
-CONTRACT_NOT_SERVED POST /api/uw/v1/renewal-directions/set
 CONTRACT_NOT_SERVED POST /api/uw/v1/valuation/compute
 CONTRACT_NOT_SERVED POST /api/wrk/v1/command-registries/register
 CONTRACT_NOT_SERVED POST /api/wrk/v1/data-subject/erase

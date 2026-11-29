@@ -84,6 +84,19 @@ const routes: RouteObject[] = [
     ],
   },
   {
+    // BO-CMP-03: statutory clocks.
+    path: 'compliance/clocks',
+    element: <RequireRole roles={complianceRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../compliance/clocks/ClockListPage')).ClockListPage,
+        }),
+      },
+    ],
+  },
+  {
     path: 'compliance/ai-systems',
     element: <RequireRole roles={complianceRoles} />,
     children: [
@@ -126,5 +139,6 @@ export default {
     '/compliance/ai-systems',
     '/compliance/submissions',
     '/compliance/complaints',
+    '/compliance/clocks',
   ],
 } satisfies ModuleRoutes;
