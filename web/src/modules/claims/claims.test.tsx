@@ -5,6 +5,7 @@ import type {
   ApprovalView,
   ClaimSummary,
   ClaimView,
+  ExposureView,
   FnolSubmitResponse,
   PolicySearchItem,
 } from '../../api/types';
@@ -70,7 +71,7 @@ function summary(over: Partial<ClaimSummary> = {}): ClaimSummary {
   };
 }
 
-const exposure1 = {
+const exposure1: ExposureView = {
   exposureId: 'e0000000-1111-4222-8333-000000000001',
   exposureNumber: 'CLM000000001-01',
   kind: 'OWN_DAMAGE' as const,
@@ -83,7 +84,10 @@ const exposure1 = {
   createdAt: '2026-10-06T08:00:00Z',
 };
 
-function claim(over: Partial<ClaimSummary> = {}, exposures = [exposure1]): ClaimView {
+function claim(
+  over: Partial<ClaimSummary> = {},
+  exposures: ExposureView[] = [exposure1],
+): ClaimView {
   return {
     summary: summary(over),
     legalEntity: 'GR-TEST',
