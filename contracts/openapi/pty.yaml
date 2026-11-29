@@ -3621,6 +3621,57 @@ paths:
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pty/v1/intermediaries/{id}:
+    get:
+      operationId: pty.Intermediary.get
+      summary: Read one intermediary
+      description: |-
+        Read one intermediary with its producer code, authorities, register status, hierarchy parent and computed CPD status.
+        A read; the record version it returns is the one the lifecycle commands (update, suspend, terminate) expect.
+      tags:
+      - Intermediary
+      x-requirement:
+      - REQ-PTY-187..REQ-PTY-202
+      x-wave: W2
+      x-work-packages:
+      - W2-PTY-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: inherent'
+      x-exposure:
+      - ui
+      x-permission: pty.Intermediary.get
+      x-error-codes: []
+      x-source:
+      - PRD-01 §9.1 l.1654
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the Intermediary
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntermediaryGetResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
     patch:
       operationId: pty.Intermediary.update
       summary: Intermediaries
@@ -8156,6 +8207,14 @@ components:
       required:
       - status
       - expectedRecordVersion
+    IntermediaryGetResponse:
+      type: object
+      description: 'pty.Intermediary.get result.'
+      properties:
+        intermediary:
+          $ref: '#/components/schemas/IntermediaryView'
+      required:
+      - intermediary
     IntermediaryUpdateResponse:
       type: object
       description: 'pty.Intermediary.update result. Typed by SL-0.'

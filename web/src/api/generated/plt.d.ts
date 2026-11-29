@@ -3342,54 +3342,200 @@ export interface components {
             scope: string;
             active: boolean;
         };
-        /** @description plt.Retention.registerDataset request. PRD inputs: "per op" */
-        RetentionRegisterDatasetRequest: Record<string, never>;
-        /** @description plt.Retention.registerDataset result. PRD outputs: "—" */
-        RetentionRegisterDatasetResponse: Record<string, never>;
-        /** @description plt.Retention.schedule request. PRD inputs: "RC code, jurisdiction" */
+        /**
+         * @description Whether the retention period of a dataset is legally verified. Only Verified datasets are ever eligible for purge (fail closed, D-REG-07).
+         * @enum {string}
+         */
+        RetentionLegalStatus: "Unverified" | "Verified";
+        /** @description A registered record class (dataset) of a module with its retention schedule. Periods stay empty and Unverified until a legal source is confirmed. */
+        RetentionDatasetView: {
+            datasetId: components["schemas"]["Uuid"];
+            module: string;
+            recordClass: string;
+            description?: string;
+            personalData: boolean;
+            /** @description Record-category code the schedule is kept under. */
+            rcCode?: string;
+            jurisdiction?: string;
+            /** @description ISO-8601 duration (for example P10Y); absent while undefined. */
+            retentionPeriod?: string;
+            legalStatus: components["schemas"]["RetentionLegalStatus"];
+            registeredBy?: string;
+            registeredAt: components["schemas"]["Instant"];
+        };
+        /** @description plt.Retention.registerDataset request: registers (or updates the description of) a module record class in the retention catalogue. A retention period cannot be set here. */
+        RetentionRegisterDatasetRequest: {
+            module: string;
+            recordClass: string;
+            description?: string;
+            personalData: boolean;
+            rcCode?: string;
+            jurisdiction?: string;
+        };
+        /** @description plt.Retention.registerDataset result */
+        RetentionRegisterDatasetResponse: {
+            dataset: components["schemas"]["RetentionDatasetView"];
+            /** @description False when the record class was already registered (idempotent update). */
+            created: boolean;
+        };
+        /** @description plt.Retention.schedule request: without proposedPeriod it reads the schedule; with it, it requests the maker-checker approval of the change. Repeating the request with the approved approvalRequestId records the period (the legal status stays Unverified). */
         RetentionScheduleRequest: {
-            /** @description PRD: "RC code" */
-            rcCode?: components["schemas"]["Unspecified"];
-            /** @description PRD: "jurisdiction" */
-            jurisdiction?: components["schemas"]["Unspecified"];
+            rcCode: string;
+            jurisdiction: string;
+            /** @description ISO-8601 duration (years, months or days), for example P10Y. */
+            proposedPeriod?: string;
+            /** @description The legal source that supports the proposed period. */
+            legalSource?: string;
+            approvalRequestId?: components["schemas"]["Uuid"];
         };
-        /** @description plt.Retention.schedule result. PRD outputs: "schedule; change → approval request" */
+        /** @description The retention schedule of a record category in a jurisdiction. */
+        RetentionScheduleView: {
+            rcCode: string;
+            jurisdiction: string;
+            retentionPeriod?: string;
+            legalStatus: components["schemas"]["RetentionLegalStatus"];
+            datasets: components["schemas"]["RetentionDatasetView"][];
+        };
+        /** @description plt.Retention.schedule result */
         RetentionScheduleResponse: {
-            /** @description PRD: "schedule" */
-            schedule?: components["schemas"]["Unspecified"];
-            /** @description PRD: "change → approval request" */
-            changeApprovalRequest?: components["schemas"]["Unspecified"];
+            schedule: components["schemas"]["RetentionScheduleView"];
+            changeApprovalRequest?: components["schemas"]["Uuid"];
         };
-        /** @description plt.Retention.runs result. PRD outputs: "—" */
-        RetentionRunsItem: Record<string, never>;
+        /** @description One erasure run with its record counts. */
+        RetentionRunsItem: {
+            runId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "Erasure";
+            /** @enum {string} */
+            status: "Completed" | "Held" | "DryRun";
+            dryRun: boolean;
+            caseId?: components["schemas"]["Uuid"];
+            startedAt: components["schemas"]["Instant"];
+            modules: number;
+            erased: number;
+            anonymised: number;
+            restricted: number;
+            notHeld: number;
+            notBuilt: number;
+            triggeredBy?: string;
+        };
         /** @description Page of plt.Retention.runs results (cursor pagination, contract §3.5.5) */
         RetentionRunsPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["RetentionRunsItem"][];
         };
-        /** @description plt.LegalHold.apply request. PRD inputs: "per op" */
-        LegalHoldApplyRequest: Record<string, never>;
-        /** @description plt.LegalHold.apply result. PRD outputs: "—" */
-        LegalHoldApplyResponse: Record<string, never>;
-        /** @description plt.LegalHold.release request. PRD inputs: "per op" */
-        LegalHoldReleaseRequest: Record<string, never>;
-        /** @description plt.LegalHold.release result. PRD outputs: "—" */
-        LegalHoldReleaseResponse: Record<string, never>;
-        /** @description plt.LegalHold.check request. PRD inputs: "per op" */
-        LegalHoldCheckRequest: Record<string, never>;
-        /** @description plt.LegalHold.check result. PRD outputs: "—" */
-        LegalHoldCheckResponse: Record<string, never>;
-        /** @description plt.Erasure.execute request. PRD inputs: "per op" */
-        ErasureExecuteRequest: Record<string, never>;
-        /** @description plt.Erasure.execute result. PRD outputs: "—" */
-        ErasureExecuteResponse: Record<string, never>;
-        /** @description plt.Subject.export request. PRD inputs: "per op" */
-        SubjectExportRequest: Record<string, never>;
-        /** @description plt.Subject.export result. PRD outputs: "—" */
-        SubjectExportResponse: Record<string, never>;
-        /** @description plt.Ror.export request. PRD inputs: "per op" */
-        RorExportRequest: Record<string, never>;
-        /** @description plt.Ror.export result. PRD outputs: "—" */
-        RorExportResponse: Record<string, never>;
+        /** @enum {string} */
+        LegalHoldStatus: "Active" | "Released";
+        /** @description A legal hold on a party or on one object. While a hold is active, erasure of the held data is refused (PLT-ERR-HELD). */
+        LegalHoldView: {
+            holdId: components["schemas"]["Uuid"];
+            partyId?: components["schemas"]["Uuid"];
+            objectType?: string;
+            objectId?: string;
+            reason: string;
+            caseReference?: string;
+            status: components["schemas"]["LegalHoldStatus"];
+            appliedBy: string;
+            appliedAt: components["schemas"]["Instant"];
+            releasedBy?: string;
+            releasedAt?: components["schemas"]["Instant"];
+            releaseReason?: string;
+        };
+        /** @description plt.LegalHold.apply request: holds a party, or one object (objectType and objectId). Exactly one of the two. */
+        LegalHoldApplyRequest: {
+            partyId?: components["schemas"]["Uuid"];
+            objectType?: string;
+            objectId?: string;
+            reason: string;
+            caseReference?: string;
+        };
+        /** @description plt.LegalHold.apply result */
+        LegalHoldApplyResponse: {
+            hold: components["schemas"]["LegalHoldView"];
+        };
+        /** @description plt.LegalHold.release request: ends an active hold. */
+        LegalHoldReleaseRequest: {
+            holdId: components["schemas"]["Uuid"];
+            reason: string;
+        };
+        /** @description plt.LegalHold.release result */
+        LegalHoldReleaseResponse: {
+            hold: components["schemas"]["LegalHoldView"];
+        };
+        /** @description plt.LegalHold.check request: is the party (or the object) under an active hold? Exactly one of partyId or objectType with objectId. */
+        LegalHoldCheckRequest: {
+            partyId?: components["schemas"]["Uuid"];
+            objectType?: string;
+            objectId?: string;
+        };
+        /** @description plt.LegalHold.check result */
+        LegalHoldCheckResponse: {
+            held: boolean;
+            holds: components["schemas"]["LegalHoldView"][];
+        };
+        /** @enum {string} */
+        ErasureRecordKind: "Erased" | "Anonymised" | "Restricted" | "NotHeld" | "NotBuilt";
+        /** @description The outcome for one record class of a module. */
+        ErasureRecordOutcome: {
+            recordClass: string;
+            kind: components["schemas"]["ErasureRecordKind"];
+            recordCount?: number;
+            detail?: string;
+        };
+        /** @description What one module did in an erasure run. */
+        ErasureModuleOutcome: {
+            module: string;
+            outcomes: components["schemas"]["ErasureRecordOutcome"][];
+        };
+        /** @description plt.Erasure.execute request: erases the data of a party across all module participants, after the hold check and with the approver of the data-subject case. With dryRun nothing is called. */
+        ErasureExecuteRequest: {
+            partyId: components["schemas"]["Uuid"];
+            caseId: components["schemas"]["Uuid"];
+            /** @description The approver (DPO) of the case; never the caller. */
+            approvedBy: string;
+            /** @description Other identifiers by kind (for example email, policyNumber); never logged. */
+            knownIdentifiers?: {
+                [key: string]: string[];
+            };
+        };
+        /** @description plt.Erasure.execute result */
+        ErasureExecuteResponse: {
+            runId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            status: "Completed" | "DryRun";
+            dryRun: boolean;
+            modules: components["schemas"]["ErasureModuleOutcome"][];
+        };
+        /** @description plt.Subject.export request: collects the data of a party from all module participants. */
+        SubjectExportRequest: {
+            partyId: components["schemas"]["Uuid"];
+            caseId?: components["schemas"]["Uuid"];
+            knownIdentifiers?: {
+                [key: string]: string[];
+            };
+        };
+        SubjectExportModule: {
+            module: string;
+            outcomes: components["schemas"]["ErasureRecordOutcome"][];
+            /** @description The module's portable export (JSON text). */
+            payload?: string;
+        };
+        /** @description plt.Subject.export result. Contains personal data; never stored by the idempotency layer. */
+        SubjectExportResponse: {
+            partyId: components["schemas"]["Uuid"];
+            generatedAt: components["schemas"]["Instant"];
+            modules: components["schemas"]["SubjectExportModule"][];
+        };
+        /** @description plt.Ror.export request: exports one template of the DORA register of information. */
+        RorExportRequest: {
+            /** @description EBA template code, for example B_01.01. */
+            templateCode: string;
+        };
+        /** @description plt.Ror.export result. Template layouts are Unverified; the register holds no ICT third-party rows yet. */
+        RorExportResponse: {
+            templateCode: string;
+            legalStatus: components["schemas"]["RetentionLegalStatus"];
+            rowCount: number;
+        };
         /** @description plt.Time.now result. PRD outputs: "instant (offset applied in non-production)" */
         TimeNowResponse: {
             /** @description PRD: "instant (offset applied in non-production)" */

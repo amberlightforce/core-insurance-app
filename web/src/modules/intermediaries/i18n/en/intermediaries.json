@@ -1,0 +1,146 @@
+{
+  "overline": "Intermediaries",
+  "yes": "Yes",
+  "no": "No",
+  "status": {
+    "ONBOARDING": "Onboarding",
+    "ACTIVE": "Active",
+    "SUSPENDED": "Suspended",
+    "TERMINATED": "Terminated"
+  },
+  "cpd": {
+    "COMPLIANT": "CPD compliant",
+    "AT_RISK": "CPD at risk",
+    "NON_COMPLIANT": "CPD non-compliant"
+  },
+  "register": {
+    "ACTIVE": "Active on register",
+    "SUSPENDED": "Suspended on register",
+    "DELETED": "Deleted from register"
+  },
+  "type": {
+    "INSURANCE_AGENT": "Insurance agent",
+    "INSURANCE_BROKER": "Insurance broker",
+    "TIED_AGENT": "Tied agent"
+  },
+  "authority": {
+    "collectPremium": "Collect premium",
+    "issueCoverNotes": "Issue cover notes",
+    "bindWithinAuthority": "Bind within authority",
+    "serviceOnly": "Service only"
+  },
+  "reason": { "label": "Reason", "required": "Enter a reason." },
+  "list": {
+    "title": "Intermediaries",
+    "create": "New intermediary",
+    "lead": "Agents and brokers with their producer codes, register status and lifecycle.",
+    "search": "Search intermediaries",
+    "help": "Name, or producer code. Press Enter to search.",
+    "placeholder": "e.g. Papadopoulos or PC-000012",
+    "statusFilter": "Status",
+    "allStatuses": "All statuses",
+    "failed": "The list could not be loaded",
+    "results": "Intermediaries",
+    "emptyTitle": "No intermediaries found",
+    "emptyBody": "Change the search or filter, or create an intermediary for an existing customer.",
+    "columns": {
+      "code": "Producer code",
+      "name": "Name",
+      "type": "Type",
+      "status": "Status",
+      "codeStatus": "Code status"
+    }
+  },
+  "view": {
+    "notFound": "This intermediary does not exist.",
+    "openParty": "Customer file",
+    "noCpd": "No CPD status recorded.",
+    "noParent": "No parent intermediary",
+    "noParentBody": "This intermediary is at the top of its hierarchy.",
+    "noAppointments": "No appointments to show",
+    "noAppointmentsBody": "Appointments by product are not available from the API yet.",
+    "tabs": {
+      "label": "Intermediary sections",
+      "overview": "Overview",
+      "codes": "Producer code",
+      "hierarchy": "Hierarchy",
+      "appointments": "Appointments"
+    },
+    "sections": {
+      "identity": "Intermediary",
+      "register": "Register data",
+      "cpd": "Continuing professional development",
+      "producerCode": "Producer code",
+      "authorities": "Authorities",
+      "hierarchy": "Hierarchy",
+      "appointments": "Appointments"
+    },
+    "fields": {
+      "party": "Customer number",
+      "type": "Type",
+      "status": "Status",
+      "validFrom": "Valid from",
+      "registerNumber": "Register number",
+      "registerStatus": "Register status",
+      "cpdStatus": "CPD status",
+      "code": "Producer code",
+      "codeStatus": "Code status",
+      "parent": "Parent intermediary"
+    }
+  },
+  "activate": {
+    "action": "Activate",
+    "title": "Activate intermediary",
+    "lead": "{name} will become active and can be used on new business.",
+    "submit": "Activate",
+    "done": "{name} is active",
+    "failed": "Could not activate"
+  },
+  "suspend": {
+    "action": "Suspend",
+    "title": "Suspend intermediary",
+    "lead": "{name} ({code}) can no longer be used to bind or issue until reactivated. The reason is recorded in the audit trail.",
+    "submit": "Suspend",
+    "done": "{name} is suspended",
+    "failed": "Could not suspend"
+  },
+  "terminate": {
+    "action": "Terminate",
+    "title": "Terminate intermediary",
+    "lead": "Terminating {name} ends every producer code, including {code}. This cannot be undone. The reason is recorded in the audit trail.",
+    "submit": "Terminate",
+    "done": "{name} is terminated",
+    "failed": "Could not terminate",
+    "effectiveDate": "Effective date",
+    "effectiveDateHelp": "Last day of the producer codes. Leave empty for today."
+  },
+  "create": {
+    "title": "New intermediary",
+    "created": "Intermediary created with producer code {code}",
+    "failed": "The intermediary could not be created",
+    "submit": "Create intermediary",
+    "cancel": "Cancel",
+    "changeParty": "Change",
+    "partySearch": "Find the customer",
+    "registerHelp": "Entered after manual verification against the register.",
+    "sections": {
+      "party": "Customer",
+      "register": "Register data",
+      "code": "Producer code and authorities"
+    },
+    "fields": {
+      "registerName": "Name on the register",
+      "chamber": "Chamber",
+      "registrationCategory": "Registration category",
+      "registrationDate": "Registration date",
+      "codeValidFrom": "Code valid from",
+      "codeValidFromHelp": "A producer code is issued on creation."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "party": "Choose the customer first.",
+      "registerNumber": "Use letters, digits, dash, slash or dot.",
+      "summary": "Check these fields"
+    }
+  }
+}

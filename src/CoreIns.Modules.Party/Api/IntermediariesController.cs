@@ -34,6 +34,18 @@ internal sealed class IntermediariesController : ControllerBase
             : HttpResults.Problem(result.Error, HttpContext);
     }
 
+    /// <summary>pty.Intermediary.get: one intermediary with its producer code, authorities, CPD status and parent.</summary>
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = PartyPermissions.IntermediaryGet)]
+    public async Task<IResult> GetAsync(
+        Guid id, [FromServices] IntermediaryQueries queries, CancellationToken cancellationToken)
+    {
+        var view = await queries.ViewAsync(new IntermediaryId(id), cancellationToken).ConfigureAwait(false);
+        return view is null
+            ? HttpResults.Problem(DomainError.Of(ModuleCode.PTY, "NOT-FOUND", "The intermediary does not exist."), HttpContext)
+            : Results.Ok(new IntermediaryGetResponse { Intermediary = view });
+    }
+
     /// <summary>pty.Intermediary.update (activation).</summary>
     [HttpPatch("{id:guid}")]
     [Authorize(Policy = PartyPermissions.IntermediaryUpdate)]
