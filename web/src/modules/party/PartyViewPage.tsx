@@ -1,4 +1,4 @@
-import { Eye, EyeOff, FilePlus2 } from 'lucide-react';
+import { Eye, EyeOff, FilePlus2, Pencil } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
@@ -23,6 +23,7 @@ import { PageHeader, Section } from '../staff/PageHeader';
 import { QueryView } from '../staff/QueryView';
 import styles from '../staff/staff.module.css';
 import { useFormat } from '../staff/useFormat';
+import { LocationSections } from './LocationSections';
 import { revealPurposes, useParty, useRevealParty } from './api';
 
 const maskedDate = '••/••/••••';
@@ -37,11 +38,14 @@ function displayName(party: PartyView): string {
 
 function PartyDetails({
   party,
+  currentVersion,
   revealed,
   onReveal,
   onHide,
 }: {
   party: PartyView;
+  /** Record version of the latest loaded party (a revealed copy may be older). */
+  currentVersion: number;
   revealed: boolean;
   onReveal: () => void;
   onHide: () => void;
@@ -131,6 +135,15 @@ function PartyDetails({
               </Button>
             )}
             <Button
+              variant="secondary"
+              icon={Pencil}
+              onPress={() => {
+                void navigate(`/parties/${party.partyId}/edit`);
+              }}
+            >
+              {t('view.edit')}
+            </Button>
+            <Button
               variant="primary"
               icon={FilePlus2}
               onPress={() => {
@@ -176,41 +189,23 @@ function PartyDetails({
                   <p className={styles.muted}>{t('view.noIdentifiers')}</p>
                 )}
               </Section>
-              <Section title={t('view.sections.addresses')}>
-                {party.addresses.length > 0 ? (
-                  <KeyValueList
-                    aria-label={t('view.sections.addresses')}
-                    items={party.addresses.map((a) => ({
-                      id: a.addressId,
-                      label: a.types.map((type) => t(`addressType.${type}`)).join(' · '),
-                      value: a.formattedLines.join(', '),
-                    }))}
-                  />
-                ) : (
-                  <p className={styles.muted}>{t('view.noAddresses')}</p>
-                )}
-              </Section>
-              <Section title={t('view.sections.contacts')}>
-                {party.contactPoints.length > 0 ? (
-                  <KeyValueList
-                    aria-label={t('view.sections.contacts')}
-                    items={party.contactPoints.map((c) => ({
-                      id: c.contactPointId,
-                      label: t(`contactType.${c.type}`),
-                      value: c.value,
-                      kind: 'mono' as const,
-                    }))}
-                  />
-                ) : (
-                  <p className={styles.muted}>{t('view.noContacts')}</p>
-                )}
-              </Section>
+              <LocationSections
+                partyId={party.partyId}
+                recordVersion={currentVersion}
+                addresses={party.addresses}
+                contactPoints={party.contactPoints}
+              />
             </div>
           )
         }
       </Tabs>
     </div>
   );
+}
+
+/** A write changed the party (newer record version): the revealed copy is out of date, so personal data is masked again. */
+function shownReveal(revealed: PartyView | null, current: PartyView): PartyView | null {
+  return revealed?.recordVersion === current.recordVersion ? revealed : null;
 }
 
 /** Party view: personal (P2) values are masked until an audited reveal with a purpose (REQ-PTY-044). */
@@ -251,8 +246,9 @@ export function PartyViewPage() {
       {(data) => (
         <>
           <PartyDetails
-            party={revealedView ?? data.party}
-            revealed={revealedView !== null}
+            party={shownReveal(revealedView, data.party) ?? data.party}
+            currentVersion={data.party.recordVersion}
+            revealed={shownReveal(revealedView, data.party) !== null}
             onReveal={() => {
               setDialogOpen(true);
             }}

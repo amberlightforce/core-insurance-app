@@ -9,6 +9,7 @@ import {
   KeyValueList,
   LoadingState,
   StatusPill,
+  Tabs,
   Tooltip,
   useRegionFormat,
   type KeyValueItem,
@@ -19,9 +20,20 @@ import { PageHeader } from '../../staff/PageHeader';
 import { problemOf } from '../../staff/problem';
 import { ProblemBanner } from '../../staff/ProblemBanner';
 import { useFormat } from '../../staff/useFormat';
-import { useReferral, type ReferralIssue, type ReferralReason, type ReferralView } from '../api';
+import {
+  useJobContingencies,
+  useRefreshReferrals,
+  useReferral,
+  type ReferralIssue,
+  type ReferralReason,
+  type ReferralState,
+  type ReferralView,
+} from '../api';
+import { readSession } from '../../../dev-auth/devAuth';
 import { DecisionBar } from './DecisionBar';
-import { formatIssueFigure, useIssueTypeLabel } from './helpers';
+import { ContingenciesTab, IssueHistoryTab } from './JobTabs';
+import { ReviewLockBanner } from './ReviewLockBanner';
+import { formatIssueFigure, openIssuesOf, useIssueTypeLabel } from './helpers';
 import styles from './Workbench.module.css';
 
 type IssueStatus = ReferralIssue['issue']['status'];
@@ -215,7 +227,6 @@ export interface DetailPaneProps {
 /** The detail sheet (mockup `.detail`): record header, issue cards and the risk facts, then the decision bar. */
 export function DetailPane({ jobRef }: DetailPaneProps) {
   const { t } = useTranslation('underwriting');
-  const fmt = useFormat();
   const query = useReferral(jobRef);
 
   if (jobRef === null) {
@@ -271,9 +282,34 @@ export function DetailPane({ jobRef }: DetailPaneProps) {
     );
   }
 
-  const referral = query.data;
+  return <ReferralSheet key={jobRef} referral={query.data} />;
+}
+
+const managerRoles = ['Staff.UnderwritingManager', 'Platform.Admin'];
+
+/** The loaded referral: header, lock banner, tabs (overview, issue history, contingencies) and the decision bar. */
+function ReferralSheet({ referral }: { referral: ReferralView }) {
+  const { t } = useTranslation('underwriting');
+  const fmt = useFormat();
+  const refresh = useRefreshReferrals();
+  const [referralState, setReferralState] = useState<ReferralState | null>(null);
   const { summary } = referral;
+  const jobRef = summary.jobRef;
+  const contingencies = useJobContingencies(jobRef);
   const reasonsByIssue = new Map(summary.reasons.map((reason) => [reason.issueId, reason]));
+  const roles = readSession()?.user.roles ?? [];
+  const reviewable = openIssuesOf(referral).length > 0;
+  const lockedByOther = referral.decidability.reasons.includes('LOCKED_BY_OTHER');
+
+  const tabItems = [
+    { id: 'overview', label: t('detail.tabs.overview') },
+    { id: 'history', label: t('detail.tabs.history') },
+    {
+      id: 'contingencies',
+      label: t('detail.tabs.contingencies'),
+      ...(contingencies.data ? { count: contingencies.data.length } : {}),
+    },
+  ];
 
   return (
     <div className={cx(styles.sheet, styles.detail)}>
@@ -306,21 +342,52 @@ export function DetailPane({ jobRef }: DetailPaneProps) {
           ]}
         />
       </div>
-      <div className={styles.detailBody}>
-        <div className={styles.column}>
-          {referral.issues.map((entry) => (
-            <IssueCard
-              key={entry.issue.id}
-              entry={entry}
-              reason={reasonsByIssue.get(entry.issue.id)}
-            />
-          ))}
-        </div>
-        <div className={styles.column}>
-          <Facts referral={referral} />
-        </div>
+      <ReviewLockBanner
+        jobRef={jobRef}
+        reviewable={reviewable}
+        lockedByOther={lockedByOther}
+        isManager={roles.some((role) => managerRoles.includes(role))}
+        state={referralState}
+        onState={setReferralState}
+        onChanged={() => {
+          void refresh();
+        }}
+      />
+      <div className={styles.tabsWrap}>
+        <Tabs aria-label={t('detail.tabs.label')} items={tabItems}>
+          {(item) =>
+            item.id === 'history' ? (
+              <div className={styles.tabPanel}>
+                <IssueHistoryTab jobRef={jobRef} />
+              </div>
+            ) : item.id === 'contingencies' ? (
+              <div className={styles.tabPanel}>
+                <ContingenciesTab jobRef={jobRef} />
+              </div>
+            ) : (
+              <div className={styles.detailBody}>
+                <div className={styles.column}>
+                  {referral.issues.map((entry) => (
+                    <IssueCard
+                      key={entry.issue.id}
+                      entry={entry}
+                      reason={reasonsByIssue.get(entry.issue.id)}
+                    />
+                  ))}
+                </div>
+                <div className={styles.column}>
+                  <Facts referral={referral} />
+                </div>
+              </div>
+            )
+          }
+        </Tabs>
       </div>
-      <DecisionBar referral={referral} />
+      <DecisionBar
+        referral={referral}
+        referralState={referralState}
+        onReferralState={setReferralState}
+      />
     </div>
   );
 }

@@ -54,6 +54,18 @@ const routes: RouteObject[] = [
     }),
   },
   {
+    path: 'policies/:policyId/reinstate',
+    lazy: async () => ({
+      Component: (await import('../policy/servicing/ReinstatePage')).ReinstatePage,
+    }),
+  },
+  {
+    path: 'policies/:policyId/suspend',
+    lazy: async () => ({
+      Component: (await import('../policy/servicing/SuspensionPage')).SuspensionPage,
+    }),
+  },
+  {
     path: 'policies/pack-rollback',
     element: <RequireRole roles={packRollbackReviewerRoles} />,
     children: [

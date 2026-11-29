@@ -129,14 +129,69 @@ function view(
   };
 }
 
+function referralState(locked = true) {
+  return {
+    jobRef,
+    lifecycle: 'Active',
+    awaitingInformation: false,
+    priority: 'NORMAL',
+    requestedBy: 'agent',
+    requestedAt: '2026-10-07T08:00:00Z',
+    lock: locked
+      ? {
+          owner: 'Senior',
+          acquiredAt: '2026-10-07T09:00:00Z',
+          expiresAt: '2026-10-07T09:15:00Z',
+          heldByMe: true,
+        }
+      : null,
+    recordVersion: 4,
+  };
+}
+
 function routes(
   opts: {
     list?: ReferralListPage;
     referral?: ReferralView;
     decide?: () => { status?: number; body?: unknown };
+    history?: unknown[];
+    contingencies?: unknown[];
+    lock?: () => { status?: number; body?: unknown };
   } = {},
 ) {
   return mockApi([
+    {
+      method: 'GET',
+      path: '/api/uw/v1/approval/history',
+      respond: () => ({ body: { items: opts.history ?? [] } }),
+    },
+    {
+      method: 'GET',
+      path: '/api/uw/v1/issues/blocking-status',
+      respond: () => ({
+        body: { blocked: false, issues: [], contingencies: opts.contingencies ?? [] },
+      }),
+    },
+    {
+      method: 'POST',
+      path: '/api/uw/v1/review/lock',
+      respond: opts.lock ?? (() => ({ body: { referral: referralState() } })),
+    },
+    {
+      method: 'POST',
+      path: '/api/uw/v1/review/release',
+      respond: () => ({ body: { referral: referralState(false) } }),
+    },
+    {
+      method: 'POST',
+      path: '/api/uw/v1/referrals/refer-up',
+      respond: () => ({ body: { referral: referralState(false) } }),
+    },
+    {
+      method: 'POST',
+      path: '/api/uw/v1/declines',
+      respond: () => ({ status: 201, body: { decline: { number: 'DEC-2026-0001' } } }),
+    },
     {
       method: 'GET',
       path: '/api/uw/v1/referrals',
@@ -355,5 +410,105 @@ describe('WorkbenchPage', () => {
     await user.keyboard('{Control>}{Enter}{/Control}');
     expect(await screen.findByText(/άλλαξε από κάποιον άλλον/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ανανέωση παραπομπής' })).toBeInTheDocument();
+  });
+
+  it('takes and releases the review lock and shows the banner', async () => {
+    signIn(['Staff.UnderwritingManager']);
+    const api = routes();
+    const { user } = render(`/underwriting?job=${jobRef}`);
+    await user.click(await screen.findByRole('button', { name: 'Ανάληψη εξέτασης' }));
+    expect(await screen.findByText(/Εξετάζετε την παραπομπή έως/)).toBeInTheDocument();
+    expect(api.callsTo('POST', '/api/uw/v1/review/lock')[0]?.body).toEqual({ jobRef });
+    await user.click(screen.getByRole('button', { name: 'Αποδέσμευση' }));
+    expect(await screen.findByText('Κανείς δεν εξετάζει αυτή την παραπομπή')).toBeInTheDocument();
+  });
+
+  it('shows another underwriter holding the review', async () => {
+    signIn(['Staff.UnderwritingManager']);
+    routes({ referral: view({ referralReasons: ['LOCKED_BY_OTHER'] }) });
+    render(`/underwriting?job=${jobRef}`);
+    expect(
+      await screen.findByText('Άλλος αναδοχέας εξετάζει αυτή την παραπομπή'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ανάληψη…' })).toBeInTheDocument();
+  });
+
+  it('refers up with a required comment and the lock version', async () => {
+    signIn(['Staff.UnderwritingManager']);
+    const api = routes();
+    const { user } = render(`/underwriting?job=${jobRef}`);
+    await user.click(await screen.findByRole('button', { name: 'Ανάληψη εξέτασης' }));
+    await screen.findByText(/Εξετάζετε την παραπομπή έως/);
+    await user.click(screen.getByRole('button', { name: 'Ανάθεση σε ανώτερο…' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Ανάθεση' }));
+    expect(await within(dialog).findByText('Συμπληρώστε το σχόλιο.')).toBeInTheDocument();
+    expect(api.callsTo('POST', '/api/uw/v1/referrals/refer-up')).toHaveLength(0);
+    await user.type(within(dialog).getByRole('textbox'), 'Πάνω από το όριό μου');
+    await user.click(within(dialog).getByRole('button', { name: 'Ανάθεση' }));
+    await waitFor(() => {
+      expect(api.callsTo('POST', '/api/uw/v1/referrals/refer-up')).toHaveLength(1);
+    });
+    expect(api.callsTo('POST', '/api/uw/v1/referrals/refer-up')[0]?.body).toEqual({
+      jobRef,
+      comment: 'Πάνω από το όριό μου',
+      expectedRecordVersion: 4,
+    });
+  });
+
+  it('declines the quote with a reason code', async () => {
+    signIn(['Staff.UnderwritingManager']);
+    const api = routes();
+    const { user } = render(`/underwriting?job=${jobRef}`);
+    await user.click(await screen.findByRole('button', { name: 'Άρνηση…' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Άρνηση' }));
+    expect(await within(dialog).findByText('Επιλέξτε αιτία.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: /Αιτία/ }));
+    await user.click(await screen.findByRole('option', { name: 'Ιστορικό ζημιών' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Άρνηση' }));
+    await waitFor(() => {
+      expect(api.callsTo('POST', '/api/uw/v1/declines')).toHaveLength(1);
+    });
+    expect(api.callsTo('POST', '/api/uw/v1/declines')[0]?.body).toEqual({
+      jobRef,
+      scope: 'FULL',
+      reasons: ['CLAIMS_HISTORY'],
+    });
+  });
+
+  it('lists the issue history and the open contingencies in their tabs', async () => {
+    signIn(['Staff.UnderwritingManager']);
+    routes({
+      history: [
+        {
+          issueId,
+          jobRef,
+          issueKey: 'k',
+          issueType: 'VEHICLE_AGE_REFERRAL',
+          event: 'DECIDED',
+          decision: 'APPROVE',
+          approver: 'Maria',
+          reason: 'Εντός πολιτικής',
+          at: '2026-10-07T10:00:00Z',
+        },
+      ],
+      contingencies: [
+        {
+          contingencyId: 'c0000000-1111-4222-8333-000000000001',
+          contingencyType: 'PROOF_OF_NCB',
+          blockingPoint: 'PRE_ISSUE',
+          dueDate: '2026-10-20',
+          overdue: false,
+        },
+      ],
+    });
+    const { user } = render(`/underwriting?job=${jobRef}`);
+    await user.click(await screen.findByRole('tab', { name: 'Ιστορικό ζητημάτων' }));
+    expect(await screen.findByText('Εγκρίθηκε από Maria')).toBeInTheDocument();
+    expect(screen.getByText('Αιτιολογία: Εντός πολιτικής')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Εκκρεμότητες/ }));
+    expect(await screen.findByText('Απόδειξη μπόνους μη ζημιών')).toBeInTheDocument();
+    expect(screen.getByText(/μπλοκάρει την έκδοση/)).toBeInTheDocument();
   });
 });

@@ -22,13 +22,23 @@ import {
   useRefreshReferrals,
   type IssueDecideRequest,
   type IssueDecision,
+  type ReferralState,
   type ReferralView,
 } from '../api';
 import { mostRestrictive, openIssuesOf, useIssueTypeLabel } from './helpers';
+import {
+  DeclineDialog,
+  ReferUpDialog,
+  RequestInformationDialog,
+  type DialogBaseProps,
+} from './ReferralDialogs';
 import styles from './Workbench.module.css';
 
 export interface DecisionBarProps {
   referral: ReferralView;
+  /** The referral state a lock or referral command last answered (for the stale check of the next command). */
+  referralState: ReferralState | null;
+  onReferralState: (state: ReferralState | null) => void;
 }
 
 function Signature() {
@@ -46,7 +56,7 @@ function Signature() {
  * The «can I decide» preview only enables or disables the buttons: the server re-checks authority and separation
  * of duties on every call and its refusal is explained here (PITFALLS 1-7). Nothing about roles or authority is sent.
  */
-export function DecisionBar({ referral }: DecisionBarProps) {
+export function DecisionBar({ referral, referralState, onReferralState }: DecisionBarProps) {
   const { t, i18n } = useTranslation('underwriting');
   const region = useRegionFormat();
   const typeLabel = useIssueTypeLabel();
@@ -55,6 +65,7 @@ export function DecisionBar({ referral }: DecisionBarProps) {
   const [mode, setMode] = useState<IssueDecision | null>(null);
   const [reason, setReason] = useState('');
   const [tried, setTried] = useState(false);
+  const [extra, setExtra] = useState<'referUp' | 'requestInfo' | 'decline' | null>(null);
 
   const summary = referral.summary;
   const open = openIssuesOf(referral);
@@ -137,6 +148,18 @@ export function DecisionBar({ referral }: DecisionBarProps) {
       </span>
     ) : null;
 
+  const dialogProps: DialogBaseProps = {
+    jobRef: summary.jobRef,
+    recordVersion: referralState?.recordVersion,
+    onClose: () => {
+      setExtra(null);
+    },
+    onDone: (state) => {
+      if (state) onReferralState(state);
+      void refresh();
+    },
+  };
+
   const reasonText = (decision: IssueDecision) =>
     t(decision === 'APPROVE' ? 'decision.reasonApprove' : 'decision.reasonReject');
 
@@ -200,6 +223,41 @@ export function DecisionBar({ referral }: DecisionBarProps) {
           </Button>
         </div>
       ) : null}
+
+      {open.length > 0 ? (
+        <div className={styles.extras} role="group" aria-label={t('referral.actions')}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setExtra('referUp');
+            }}
+          >
+            {t('referral.referUp.button')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setExtra('requestInfo');
+            }}
+          >
+            {t('referral.requestInfo.button')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={() => {
+              setExtra('decline');
+            }}
+          >
+            {t('decline.button')}
+          </Button>
+        </div>
+      ) : null}
+      {extra === 'referUp' ? <ReferUpDialog {...dialogProps} /> : null}
+      {extra === 'requestInfo' ? <RequestInformationDialog {...dialogProps} /> : null}
+      {extra === 'decline' ? <DeclineDialog {...dialogProps} /> : null}
 
       {!canDecide && open.length > 0 ? (
         <div className={styles.blocked}>
