@@ -216,5 +216,61 @@
       "title": "Note history",
       "version": "Version {version}"
     }
+  },
+  "team": {
+    "summary": "Team totals",
+    "laneFilter": "Task lane",
+    "laneAll": "All open",
+    "laneBreached": "Breached",
+    "selectAll": "Select all",
+    "limit": "At most {max} tasks can be reassigned at once.",
+    "stat": {
+      "open": "Open",
+      "dueToday": "Due today",
+      "breached": "Breached",
+      "unassigned": "Unassigned"
+    },
+    "lane": {
+      "show": "Show tasks",
+      "showAll": "Show all queues",
+      "noAssignees": "Nobody holds work in this queue.",
+      "workload": "Workload per assignee",
+      "barLabel": "{open} open, {breached} breached"
+    },
+    "reassign": {
+      "open": "{count, plural, =0 {Reassign} one {Reassign # task} other {Reassign # tasks}}",
+      "title": "{count, plural, one {Reassign # task} other {Reassign # tasks}}",
+      "lead": "Choose the new owner, give a reason and preview the result before applying it. Nothing changes until you apply.",
+      "targetKind": "Reassign to",
+      "user": "User",
+      "queue": "Queue",
+      "rules": "By rules",
+      "userLabel": "User",
+      "queueLabel": "Queue",
+      "reasonLabel": "Reason",
+      "targetRequired": "Choose who the tasks go to.",
+      "reasonRequired": "Give a reason for the reassignment.",
+      "preview": "Preview",
+      "apply": "{count, plural, =0 {Apply} one {Apply to # task} other {Apply to # tasks}}",
+      "close": "Close",
+      "failed": "The tasks were not reassigned",
+      "results": "Result per task",
+      "summaryPreview": "Preview: {reassigned} would move, {failed} would fail. Nothing has changed yet.",
+      "summaryApplied": "{reassigned} reassigned, {failed} failed.",
+      "done": "{count, plural, one {# task reassigned} other {# tasks reassigned}}",
+      "closed": "Reassignment finished",
+      "outcome": {
+        "REASSIGNED": "Moves",
+        "FAILED": "Fails"
+      }
+    },
+    "simulate": {
+      "title": "Where the rules would route",
+      "lead": "Simulation of the assignment rules for the pattern of each selected task.",
+      "failed": "Simulation unavailable.",
+      "target": "Target: {target}",
+      "path": "Rule path: {path}",
+      "rejected": "Rejected: {list}"
+    }
   }
 }
