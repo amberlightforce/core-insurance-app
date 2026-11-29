@@ -3599,12 +3599,9 @@ paths:
   /api/clm/v1/services/request:
     post:
       operationId: clm.Service.request
-      summary: Vendor services and invoices (partner API through CHN)
+      summary: Request a vendor service
       description: |-
-        Vendor services and invoices (partner API through CHN)
-
-        PRD inputs: service data; invoice
-        PRD outputs: status
+        Requests a vendor service (repairer, assessor or tow) on a claim from a PTY organisation party holding the VENDOR role (BO-CLM-09)
       tags:
       - Service
       x-requirement:
@@ -3628,6 +3625,12 @@ paths:
       - CHN facade /api/chn/v1/vendor/services`, `/vendor/invoices
       x-permission: clm.Service.request
       x-error-codes:
+      - code: CLM-ERR-SERVICE-VENDOR
+        status: 422
+        note: the vendor is not a party holding the VENDOR role
+      - code: CLM-ERR-SERVICE-STATE
+        status: 422
+        note: the service request cannot take that step from its state
       - code: CLM-ERR-INVOICE-DUPLICATE
         status: 409
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
@@ -3670,12 +3673,9 @@ paths:
   /api/clm/v1/services/{id}:
     patch:
       operationId: clm.Service.update
-      summary: Vendor services and invoices (partner API through CHN)
+      summary: Update a vendor service request
       description: |-
-        Vendor services and invoices (partner API through CHN)
-
-        PRD inputs: service data; invoice
-        PRD outputs: status
+        Accepts or completes a service request, or changes its estimate, schedule or payee account (BO-CLM-09)
       tags:
       - Service
       x-requirement:
@@ -3695,6 +3695,15 @@ paths:
       - partner
       x-permission: clm.Service.update
       x-error-codes:
+      - code: CLM-ERR-SERVICE-PAYEE
+        status: 422
+        note: the payee account is not a claim-payment account of the vendor
+      - code: CLM-ERR-SERVICE-VENDOR
+        status: 422
+        note: the vendor is not a party holding the VENDOR role
+      - code: CLM-ERR-SERVICE-STATE
+        status: 422
+        note: the service request cannot take that step from its state
       - code: CLM-ERR-INVOICE-DUPLICATE
         status: 409
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
@@ -3745,12 +3754,9 @@ paths:
   /api/clm/v1/services/cancel:
     post:
       operationId: clm.Service.cancel
-      summary: Vendor services and invoices (partner API through CHN)
+      summary: Cancel a vendor service request
       description: |-
-        Vendor services and invoices (partner API through CHN)
-
-        PRD inputs: service data; invoice
-        PRD outputs: status
+        Cancels a service request that is not completed (BO-CLM-09)
       tags:
       - Service
       x-requirement:
@@ -3770,6 +3776,12 @@ paths:
       - partner
       x-permission: clm.Service.cancel
       x-error-codes:
+      - code: CLM-ERR-SERVICE-VENDOR
+        status: 422
+        note: the vendor is not a party holding the VENDOR role
+      - code: CLM-ERR-SERVICE-STATE
+        status: 422
+        note: the service request cannot take that step from its state
       - code: CLM-ERR-INVOICE-DUPLICATE
         status: 409
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
@@ -3805,6 +3817,60 @@ paths:
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/claims/{id}/services:
+    get:
+      operationId: clm.Service.list
+      summary: Service requests of a claim
+      description: |-
+        The vendor service requests of a claim, oldest first (BO-CLM-09). The vendor name is left out (null) when the claim is under a data-subject restriction.
+      tags:
+      - Service
+      x-requirement:
+      - REQ-CLM-188..REQ-CLM-200
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-03
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-bounded: 'Service requests of one claim; no cursor'
+      x-permission: clm.Service.list
+      x-error-codes: []
+      x-source:
+      - BO-CLM-09
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the Claim
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '429':
           $ref: common.yaml#/components/responses/TooManyRequests
         '500':
@@ -9146,57 +9212,190 @@ components:
             $ref: '#/components/schemas/CatEventView'
       required:
       - events
+    ServiceView:
+      type: object
+      description: 'A vendor service request on a claim (BO-CLM-09). vendorName is null when the claim is under a data-subject restriction; the payee account shows the masked IBAN only (BIL holds the IBAN encrypted).'
+      properties:
+        serviceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        exposureId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        serviceType:
+          type: string
+          enum:
+          - REPAIRER
+          - ASSESSOR
+          - TOW
+        vendorPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        vendorName:
+          oneOf:
+          - type: string
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - REQUESTED
+          - ACCEPTED
+          - COMPLETED
+          - CANCELLED
+        estimate:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Money
+          - type: 'null'
+        scheduledFor:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/LocalDate
+          - type: 'null'
+        payeeAccountId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        maskedIban:
+          oneOf:
+          - type: string
+          - type: 'null'
+        payeeVerification:
+          oneOf:
+          - type: string
+          - type: 'null'
+          description: BIL verification status of the vendor payee account (BIL-09)
+        cancelReason:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Code
+          - type: 'null'
+        requestedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        acceptedAt:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        completedAt:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        cancelledAt:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        recordVersion:
+          type: integer
+      required:
+      - serviceId
+      - claimId
+      - serviceType
+      - vendorPartyId
+      - status
+      - requestedAt
+      - recordVersion
     ServiceRequestRequest:
       type: object
-      description: 'clm.Service.request request. PRD inputs: "service data; invoice"'
+      description: 'clm.Service.request request: asks a vendor (a PTY organisation party holding the VENDOR role) for a repair, assessment or tow on a claim'
       properties:
-        serviceData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "service data"'
-        invoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice"'
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        exposureId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        serviceType:
+          type: string
+          enum:
+          - REPAIRER
+          - ASSESSOR
+          - TOW
+        vendorPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        estimate:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Money
+          - type: 'null'
+        scheduledFor:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/LocalDate
+          - type: 'null'
+      required:
+      - claimId
+      - serviceType
+      - vendorPartyId
     ServiceRequestResponse:
       type: object
-      description: 'clm.Service.request result. PRD outputs: "status"'
       properties:
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        service:
+          $ref: '#/components/schemas/ServiceView'
+      required:
+      - service
     ServiceUpdateRequest:
       type: object
-      description: 'clm.Service.update request. PRD inputs: "service data; invoice"'
+      description: 'clm.Service.update request: moves the request to ACCEPTED or COMPLETED and/or changes the estimate, schedule or vendor payee account (a BIL payee account of the vendor)'
       properties:
-        serviceData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "service data"'
-        invoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice"'
+        expectedRecordVersion:
+          type: integer
+          minimum: 1
+        status:
+          oneOf:
+          - type: string
+            enum:
+            - ACCEPTED
+            - COMPLETED
+          - type: 'null'
+        estimate:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Money
+          - type: 'null'
+        scheduledFor:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/LocalDate
+          - type: 'null'
+        payeeAccountId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+      required:
+      - expectedRecordVersion
     ServiceUpdateResponse:
       type: object
-      description: 'clm.Service.update result. PRD outputs: "status"'
       properties:
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        service:
+          $ref: '#/components/schemas/ServiceView'
+      required:
+      - service
     ServiceCancelRequest:
       type: object
-      description: 'clm.Service.cancel request. PRD inputs: "service data; invoice"'
+      description: 'clm.Service.cancel request: cancels a service request that is not completed'
       properties:
-        serviceData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "service data"'
-        invoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice"'
+        serviceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reasonCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        expectedRecordVersion:
+          type: integer
+          minimum: 1
+      required:
+      - serviceId
+      - reasonCode
+      - expectedRecordVersion
     ServiceCancelResponse:
       type: object
-      description: 'clm.Service.cancel result. PRD outputs: "status"'
       properties:
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        service:
+          $ref: '#/components/schemas/ServiceView'
+      required:
+      - service
+    ServiceListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/ServiceView'
+      description: Page of clm.Service.list results (one claim, no cursor in practice)
     VendorInvoiceSubmitRequest:
       type: object
       description: 'clm.VendorInvoice.submit request. PRD inputs: "service data; invoice"'

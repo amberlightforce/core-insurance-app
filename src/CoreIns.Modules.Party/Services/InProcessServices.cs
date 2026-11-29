@@ -1,3 +1,5 @@
+using CoreIns.Modules.Party.Persistence;
+using Microsoft.EntityFrameworkCore;
 using CoreIns.Modules.Party.Commands;
 using CoreIns.Modules.Party.Contracts;
 using CoreIns.Modules.Party.Contracts.Api;
@@ -215,5 +217,50 @@ internal sealed class PartyCommissionAgreementService(CommissionResolution resol
     {
         var result = await resolution.ResolveAsync(request, cancellationToken).ConfigureAwait(false);
         return result.IsSuccess ? result.Value : throw new DomainException(result.Error);
+    }
+}
+
+/// <summary>
+/// The in-process contract <see cref="IPartyPartyRoleService"/> (BO-CLM-09: CLM checks a vendor holds the VENDOR role). <c>query</c> mirrors
+/// <c>pty.PartyRole.query</c> (roles of one party, as known and valid now unless given); <c>assign</c> runs the command through the pipeline.
+/// </summary>
+internal sealed class PartyPartyRoleService(
+    PartyDbContext db, PartyProtection protection, RequestContext context, IClock clock, ICommandHandler<AssignPartyRole, PartyRoleAssignResponse> assign) : IPartyPartyRoleService
+{
+    public async Task<PartyRoleAssignResponse> AssignAsync(PartyRoleAssignRequest request, CommandOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        using (context.Use(options.IdempotencyKey, options.DryRun))
+        {
+            var result = await assign.HandleAsync(new AssignPartyRole(request), cancellationToken).ConfigureAwait(false);
+            return result.IsSuccess ? result.Value : throw new DomainException(result.Error);
+        }
+    }
+
+    public async Task<PartyRoleQueryPage> QueryAsync(
+        PartyId partyId, string? cursor = null, int? limit = null, ValidAt? validAt = null, Instant? knownAt = null, string? roleType = null,
+        CancellationToken cancellationToken = default)
+    {
+        var legalEntity = protection.Current(context);
+        var now = clock.Now;
+        var known = knownAt ?? now;
+        var valid = validAt switch
+        {
+            { Date: { } date } => date,
+            { Instant: { } instant } => new BusinessDate(DateOnly.FromDateTime(instant.ToUtcDateTime())),
+            _ => new BusinessDate(DateOnly.FromDateTime(now.ToUtcDateTime())),
+        };
+        var rows = await db.Roles.AsNoTracking()
+            .Where(r => r.LegalEntityId == legalEntity && r.PartyId == partyId && (roleType == null || r.RoleType == roleType)
+                && r.RecordedFrom <= known && (r.RecordedTo == null || r.RecordedTo > known))
+            .OrderBy(r => r.ValidFrom).ThenBy(r => r.RoleId)
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var take = Math.Clamp(limit ?? 25, 1, 200);
+        return new PartyRoleQueryPage
+        {
+            Items = [.. rows.Where(r => new DateRange(r.ValidFrom, r.ValidTo).Contains(valid)).Take(take).Select(RoleSupport.ToView)],
+            NextCursor = null,
+            Limit = take,
+        };
     }
 }

@@ -4,23 +4,49 @@
 
 namespace CoreIns.Modules.Claims.Contracts.Api;
 
-/// <summary>clm.Service.request request. PRD inputs: "service data; invoice"</summary>
+/// <summary>clm.Service.request request: asks a vendor (a PTY organisation party holding the VENDOR role) for a repair, assessment or tow on a claim</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ServiceRequestRequest
 {
-    /// <summary>PRD: "service data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("serviceData")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ServiceData { get; init; }
+    /// <summary>Contract member 'claimId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("claimId")]
+    public required global::CoreIns.SharedKernel.Identifiers.ClaimId ClaimId { get; init; }
 
-    /// <summary>PRD: "invoice"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("invoice")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Invoice { get; init; }
+    /// <summary>Contract member 'exposureId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("exposureId")]
+    public global::CoreIns.SharedKernel.Identifiers.ExposureId? ExposureId { get; init; }
+
+    /// <summary>Contract member 'serviceType'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("serviceType")]
+    public required ServiceTypeValue ServiceType { get; init; }
+
+    /// <summary>Contract member 'vendorPartyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("vendorPartyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId VendorPartyId { get; init; }
+
+    /// <summary>Contract member 'estimate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("estimate")]
+    public global::CoreIns.SharedKernel.Money? Estimate { get; init; }
+
+    /// <summary>Contract member 'scheduledFor'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scheduledFor")]
+    public global::CoreIns.SharedKernel.BusinessDate? ScheduledFor { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<ServiceTypeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum ServiceTypeValue
+    {
+        /// <summary><c>REPAIRER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REPAIRER")]
+        Repairer,
+
+        /// <summary><c>ASSESSOR</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ASSESSOR")]
+        Assessor,
+
+        /// <summary><c>TOW</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("TOW")]
+        Tow,
+    }
 }

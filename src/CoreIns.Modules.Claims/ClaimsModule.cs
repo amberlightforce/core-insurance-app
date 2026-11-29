@@ -67,6 +67,8 @@ public static class ClaimsModule
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.fnol_draft TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.cat_event TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.certificate_request TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.service_request TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.vendor_ref TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.statutory_offer TO {appRole}",
 
                 // Claim financials (SL2-CLM-MONEY, D-ARC-34): the ledger lines are insert-only; the set header, line flags,
@@ -210,6 +212,16 @@ public static class ClaimsModule
         services.AddScoped<FnolDraftReader>();
         services.AddScoped<ClaimTrackingReader>();
         services.AddScoped<CatEventReader>();
+        services.AddScoped<Commands.Vendors.ServiceSupport>();
+        services.AddScoped<IValidator<Commands.Vendors.RequestService>, Commands.Vendors.RequestServiceValidator>();
+        services.AddCommandAuditor<Commands.Vendors.RequestService, ServiceRequestResponse, Commands.Vendors.RequestServiceAuditor>();
+        services.AddCommand<Commands.Vendors.RequestService, ServiceRequestResponse, Commands.Vendors.RequestServiceHandler>(CommandDescriptor.For("clm.Service.request"));
+        services.AddScoped<IValidator<Commands.Vendors.UpdateService>, Commands.Vendors.UpdateServiceValidator>();
+        services.AddCommandAuditor<Commands.Vendors.UpdateService, ServiceUpdateResponse, Commands.Vendors.UpdateServiceAuditor>();
+        services.AddCommand<Commands.Vendors.UpdateService, ServiceUpdateResponse, Commands.Vendors.UpdateServiceHandler>(CommandDescriptor.For("clm.Service.update"));
+        services.AddScoped<IValidator<Commands.Vendors.CancelService>, Commands.Vendors.CancelServiceValidator>();
+        services.AddCommandAuditor<Commands.Vendors.CancelService, ServiceCancelResponse, Commands.Vendors.CancelServiceAuditor>();
+        services.AddCommand<Commands.Vendors.CancelService, ServiceCancelResponse, Commands.Vendors.CancelServiceHandler>(CommandDescriptor.For("clm.Service.cancel"));
         services.AddScoped<Commands.Certificates.CertificateSupport>();
         services.AddScoped<IValidator<Commands.Certificates.RequestCertificate>, Commands.Certificates.RequestCertificateValidator>();
         services.AddCommandAuditor<Commands.Certificates.RequestCertificate, CertificateRequestResponse, Commands.Certificates.RequestCertificateAuditor>();
@@ -348,6 +360,12 @@ public static class ClaimsModule
             .Describe("Η επίδοση δεν μπορεί να προηγείται της έκδοσης ούτε να είναι μελλοντική.", "The delivery cannot be before the issue or in the future."),
         ErrorDefinition.For(ModuleCode.CLM, "OFFER-STATE", 422, "Η νόμιμη προσφορά δεν μπορεί να προχωρήσει", "The statutory offer cannot proceed")
             .Describe("Η ενέργεια δεν επιτρέπεται στην τρέχουσα κατάσταση της προσφοράς ή της έκθεσης.", "The step is not allowed in the current state of the offer or exposure."),
+        ErrorDefinition.For(ModuleCode.CLM, "SERVICE-VENDOR", 422, "Μη έγκυρος προμηθευτής", "The vendor is not acceptable")
+            .Describe("Ο προμηθευτής πρέπει να είναι οργανισμός με ρόλο VENDOR στο μητρώο μερών.", "The vendor must be an organisation party holding the VENDOR role."),
+        ErrorDefinition.For(ModuleCode.CLM, "SERVICE-STATE", 422, "Το αίτημα υπηρεσίας δεν μπορεί να προχωρήσει", "The service request cannot proceed")
+            .Describe("Το αίτημα δεν επιτρέπει αυτό το βήμα στην τρέχουσα κατάστασή του (π.χ. ακύρωση μετά την ολοκλήρωση).", "The request does not allow that step in its state (for example cancel after completion)."),
+        ErrorDefinition.For(ModuleCode.CLM, "SERVICE-PAYEE", 422, "Μη έγκυρος λογαριασμός πληρωμής προμηθευτή", "The vendor payee account is not acceptable")
+            .Describe("Ο λογαριασμός πρέπει να ανήκει στον προμηθευτή και να είναι λογαριασμός πληρωμής αποζημιώσεων.", "The account must belong to the vendor and be a claim-payment account."),
         ErrorDefinition.For(ModuleCode.CLM, "MERGE-NOT-DUPLICATE", 422, "Οι ζημίες δεν μπορούν να συγχωνευθούν", "The claims cannot be merged")
             .Describe("Μόνο δύο ανοιχτές ζημίες του ίδιου ασφαλιστηρίου και της ίδιας ημερομηνίας ζημίας συγχωνεύονται.", "Only two open claims of the same policy and loss date can be merged."),
         ErrorDefinition.For(ModuleCode.CLM, "MERGE-FINANCIALS", 422, "Η διπλή ζημία έχει οικονομική κίνηση", "The duplicate claim has financial activity")

@@ -600,7 +600,29 @@
       "status": "unspecified"
     },
     "clm.Service.request": {
-      "status": "unspecified"
+      "service": {
+        "serviceId": "0192f440-5265-757c-8579-fb57ef58cc19",
+        "claimId": "0192d0c1-5e7c-7684-821e-77a4c2e17440",
+        "exposureId": "0192efc9-c2ee-7608-873e-2cbca35bf68a",
+        "serviceType": "REPAIRER",
+        "vendorPartyId": "0192ba33-8aaf-70cd-8269-08426b933032",
+        "vendorName": "sample",
+        "status": "REQUESTED",
+        "estimate": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "scheduledFor": "2026-10-07",
+        "payeeAccountId": "0192ade2-827d-7f9d-8dde-346a334f9368",
+        "maskedIban": "GR1601101250000000012300695",
+        "payeeVerification": "sample",
+        "cancelReason": "SAMPLE_CODE",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "acceptedAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "cancelledAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     },
     "clm.StatutoryOffer.recordAcceptance": {
       "offer": {
@@ -4054,25 +4076,157 @@
       "soldOn": "2026-10-07"
     },
     "ServiceCancelRequest": {
-      "serviceData": "unspecified",
-      "invoice": "unspecified"
+      "serviceId": "01921a02-c679-7135-8927-daee6aa01db0",
+      "reasonCode": "SAMPLE_CODE",
+      "expectedRecordVersion": 1
     },
     "ServiceCancelResponse": {
-      "status": "unspecified"
+      "service": {
+        "serviceId": "01928bcb-bd3e-7819-879f-a0d0975a9f2d",
+        "claimId": "019288d8-e805-7f62-88f2-115a7cc298aa",
+        "exposureId": "0192d1ca-0b26-7808-859b-afdda7ebe471",
+        "serviceType": "REPAIRER",
+        "vendorPartyId": "0192d309-a3fc-703d-827f-b3784af4553e",
+        "vendorName": "sample",
+        "status": "REQUESTED",
+        "estimate": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "scheduledFor": "2026-10-07",
+        "payeeAccountId": "0192d302-b445-7385-8247-7336a7e9089b",
+        "maskedIban": "GR1601101250000000012300695",
+        "payeeVerification": "sample",
+        "cancelReason": "SAMPLE_CODE",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "acceptedAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "cancelledAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
+    },
+    "ServiceListPage": {
+      "items": [
+        {
+          "serviceId": "0192c8f2-4b0e-7c42-8766-c17d6b28467f",
+          "claimId": "019285d4-a99f-73bc-8224-13d66b7c7df3",
+          "exposureId": "019216c0-bae1-7509-8363-5e6a51385d7f",
+          "serviceType": "REPAIRER",
+          "vendorPartyId": "01927f4e-af85-7c8f-83b4-db8587344cec",
+          "vendorName": "sample",
+          "status": "REQUESTED",
+          "estimate": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "scheduledFor": "2026-10-07",
+          "payeeAccountId": "01922cb6-30bc-7ef3-81de-1c9fb783690f",
+          "maskedIban": "GR1601101250000000012300695",
+          "payeeVerification": "sample",
+          "cancelReason": "SAMPLE_CODE",
+          "requestedAt": "2026-10-07T09:00:00Z",
+          "acceptedAt": "2026-10-07T09:00:00Z",
+          "completedAt": "2026-10-07T09:00:00Z",
+          "cancelledAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "ServiceRequestRequest": {
-      "serviceData": "unspecified",
-      "invoice": "unspecified"
+      "claimId": "0192f077-4dd6-7117-8b67-dd5f52cfc3f0",
+      "exposureId": "01922096-2d9f-7846-891d-a47ccf1cf808",
+      "serviceType": "REPAIRER",
+      "vendorPartyId": "019220cd-9d3d-74d8-866e-a471c52bedef",
+      "estimate": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "scheduledFor": "2026-10-07"
     },
     "ServiceRequestResponse": {
-      "status": "unspecified"
+      "service": {
+        "serviceId": "0192c035-404a-70d7-8104-0272ec5f6dbd",
+        "claimId": "019273af-88ec-7c50-8915-c952988d3d5f",
+        "exposureId": "0192d2fc-7bd2-798e-8408-88825e79a949",
+        "serviceType": "REPAIRER",
+        "vendorPartyId": "0192d9c8-418e-7cad-8143-4b30ec910220",
+        "vendorName": "sample",
+        "status": "REQUESTED",
+        "estimate": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "scheduledFor": "2026-10-07",
+        "payeeAccountId": "0192f5d3-6900-7494-8dea-125be1c6fe16",
+        "maskedIban": "GR1601101250000000012300695",
+        "payeeVerification": "sample",
+        "cancelReason": "SAMPLE_CODE",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "acceptedAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "cancelledAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     },
     "ServiceUpdateRequest": {
-      "serviceData": "unspecified",
-      "invoice": "unspecified"
+      "expectedRecordVersion": 1,
+      "status": "ACCEPTED",
+      "estimate": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "scheduledFor": "2026-10-07",
+      "payeeAccountId": "01926d03-f829-7861-8c85-477cc8148964"
     },
     "ServiceUpdateResponse": {
-      "status": "unspecified"
+      "service": {
+        "serviceId": "0192683e-f017-79e6-8e3f-bf6fb880bd90",
+        "claimId": "01923a25-280f-7c8d-81bb-14b5cd387464",
+        "exposureId": "0192afbd-9e10-7b84-8bce-a11e8fba8609",
+        "serviceType": "REPAIRER",
+        "vendorPartyId": "0192dc6e-f3d9-773c-858b-a8df03f6d9cd",
+        "vendorName": "sample",
+        "status": "REQUESTED",
+        "estimate": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "scheduledFor": "2026-10-07",
+        "payeeAccountId": "0192ac78-f3cd-7c94-8ad8-5f93ba5b99bb",
+        "maskedIban": "GR1601101250000000012300695",
+        "payeeVerification": "sample",
+        "cancelReason": "SAMPLE_CODE",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "acceptedAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "cancelledAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
+    },
+    "ServiceView": {
+      "serviceId": "01921cef-c825-7424-8643-3b39a66b027b",
+      "claimId": "0192abd7-0b66-714b-82b9-c33a76ec4f6d",
+      "exposureId": "0192e139-6a5c-7bfd-8953-db3e397098f8",
+      "serviceType": "REPAIRER",
+      "vendorPartyId": "01929461-5ff4-7698-84d6-2181a8b9ddeb",
+      "vendorName": "sample",
+      "status": "REQUESTED",
+      "estimate": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "scheduledFor": "2026-10-07",
+      "payeeAccountId": "01921455-3821-726a-8ed4-ed965050d182",
+      "maskedIban": "GR1601101250000000012300695",
+      "payeeVerification": "sample",
+      "cancelReason": "SAMPLE_CODE",
+      "requestedAt": "2026-10-07T09:00:00Z",
+      "acceptedAt": "2026-10-07T09:00:00Z",
+      "completedAt": "2026-10-07T09:00:00Z",
+      "cancelledAt": "2026-10-07T09:00:00Z",
+      "recordVersion": 1
     },
     "SetApprovalView": {
       "approvalRequestId": "0192e8dd-9056-7163-8f4b-c0feaec02f16",

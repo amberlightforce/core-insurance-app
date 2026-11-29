@@ -242,6 +242,24 @@ public static class ClaimsErrorCodes
     /// </remarks>
     public const string SearchCriteria = "CLM-ERR-SEARCH-CRITERIA";
 
+    /// <summary>CLM-ERR-SERVICE-PAYEE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): clm.Service.update.</para>
+    /// </remarks>
+    public const string ServicePayee = "CLM-ERR-SERVICE-PAYEE";
+
+    /// <summary>CLM-ERR-SERVICE-STATE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): clm.Service.cancel, clm.Service.request, clm.Service.update.</para>
+    /// </remarks>
+    public const string ServiceState = "CLM-ERR-SERVICE-STATE";
+
+    /// <summary>CLM-ERR-SERVICE-VENDOR (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): clm.Service.cancel, clm.Service.request, clm.Service.update.</para>
+    /// </remarks>
+    public const string ServiceVendor = "CLM-ERR-SERVICE-VENDOR";
+
     /// <summary>CLM-ERR-SET-STALE (HTTP 409).</summary>
     /// <remarks>
     /// <para>Declared by 5 operation(s): clm.TransactionSet.approve, clm.TransactionSet.build, clm.TransactionSet.reject, clm.TransactionSet.return, clm.TransactionSet.submit.</para>
@@ -282,7 +300,7 @@ public static class ClaimsErrorCodes
     public const string Prefix = "CLM-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, SetStale, SiuAccess, SnapshotMismatch, Sod, Stale, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SnapshotMismatch, Sod, Stale, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -326,6 +344,9 @@ public static class ClaimsErrorCodes
         [ReserveReason] = 422,
         [ReverseLiveActivity] = 422,
         [SearchCriteria] = 422,
+        [ServicePayee] = 422,
+        [ServiceState] = 422,
+        [ServiceVendor] = 422,
         [SetStale] = 409,
         [SiuAccess] = 403,
         [SnapshotMismatch] = 409,

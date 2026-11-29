@@ -6773,6 +6773,40 @@
       ]
     },
     {
+      "name": "ServiceRequested",
+      "version": "1.0",
+      "producer": "CLM",
+      "topic": "clm.events.v1",
+      "registryName": "clm.ServiceRequested",
+      "schema": "clm/ServiceRequested.v1.schema.json",
+      "orderingKey": "claim_id",
+      "aggregateType": [
+        "Claim"
+      ],
+      "trigger": "service requested",
+      "source": [
+        "PRD-07 §8.1",
+        "PRD-18 §8.2"
+      ],
+      "status": "full",
+      "dataClassification": "P1",
+      "personalDataFields": [
+        "vendorPartyId"
+      ],
+      "x-business-keys": [
+        "claimId",
+        "serviceId"
+      ],
+      "setCompleteness": false,
+      "consumers": [
+        {
+          "module": "DAT",
+          "handler": "PRD-15 §8.2",
+          "reaction": "Ingest into report store (REQ-DAT-001; rpt_raw per D-ARC-06)"
+        }
+      ]
+    },
+    {
       "name": "VendorInvoiceApproved",
       "version": "1.0",
       "producer": "CLM",
@@ -14100,6 +14134,11 @@
       },
       {
         "event": "VendorAssigned",
+        "module": "CHN",
+        "reason": "PRD-18 §8.2 lists it without a handler (R3-002 residue)"
+      },
+      {
+        "event": "ServiceRequested",
         "module": "CHN",
         "reason": "PRD-18 §8.2 lists it without a handler (R3-002 residue)"
       },
