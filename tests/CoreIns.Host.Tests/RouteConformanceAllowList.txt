@@ -13,7 +13,6 @@ CONTRACT_NOT_SERVED GET /api/chn/v1/api-products
 CONTRACT_NOT_SERVED GET /api/chn/v1/api-products/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/billing-accounts/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/book/changes
-CONTRACT_NOT_SERVED GET /api/chn/v1/claims/{}/tracking
 CONTRACT_NOT_SERVED GET /api/chn/v1/commission-statements
 CONTRACT_NOT_SERVED GET /api/chn/v1/languages/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/policies/{}
@@ -114,7 +113,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/api-products
 CONTRACT_NOT_SERVED POST /api/chn/v1/api-products/deprecate
 CONTRACT_NOT_SERVED POST /api/chn/v1/api-products/publish
 CONTRACT_NOT_SERVED POST /api/chn/v1/api-products/retire
-CONTRACT_NOT_SERVED POST /api/chn/v1/claims
 CONTRACT_NOT_SERVED POST /api/chn/v1/clients/approve
 CONTRACT_NOT_SERVED POST /api/chn/v1/clients/request
 CONTRACT_NOT_SERVED POST /api/chn/v1/clients/revoke

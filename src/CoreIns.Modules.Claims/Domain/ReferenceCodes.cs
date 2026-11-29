@@ -16,10 +16,14 @@ internal static class ReferenceCodes
     };
 
     /// <summary>
-    /// Channels the slice accepts at FNOL: the staff channel only (SL2-CLM-CORE scope). Partner/portal channels need the
-    /// consent and Draft-confirmation rules of REQ-CLM-038 (later work package).
+    /// Channels accepted at FNOL: the staff channels (SL2-CLM-CORE) and, since BO-CHN-07, the customer portal (WEB_DIRECT), the broker/agent portals and
+    /// the partner API, whose submissions come through CHN after it checked ownership and the permission matrix.
+    /// TODO(hardening): the Draft-confirmation rule of REQ-CLM-038 for partner/repairer FNOL (CHN sends the claim as submitted today).
     /// </summary>
-    public static IReadOnlySet<string> SliceChannels { get; } = new HashSet<string>(StringComparer.Ordinal) { "STAFF", "CONTACT_CENTRE" };
+    public static IReadOnlySet<string> SliceChannels { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "STAFF", "CONTACT_CENTRE", "WEB_DIRECT", "BROKER_PORTAL", "AGENT_PORTAL", "PARTNER_API",
+    };
 
     /// <summary>Lines of business the slice accepts (D-SL2-01: motor).</summary>
     public static IReadOnlySet<string> SliceLines { get; } = new HashSet<string>(StringComparer.Ordinal) { "MOTOR" };

@@ -31,6 +31,12 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
 
     public DbSet<PortalChangeRow> PortalChanges => Set<PortalChangeRow>();
 
+    /// <summary>Claims reported through a CHN channel (ids only).</summary>
+    public DbSet<ClaimReportRow> ClaimReports => Set<ClaimReportRow>();
+
+    /// <summary>Claimants' payee proposals (no bank data).</summary>
+    public DbSet<ClaimPayeeProposalRow> ClaimPayeeProposals => Set<ClaimPayeeProposalRow>();
+
     protected override string Schema => ChannelsModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -260,6 +266,47 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
             // One change per POL job: a job is never previewed twice for different customers.
             entity.HasIndex(e => new { e.LegalEntityId, e.JobId }).IsUnique().HasDatabaseName("ux_portal_change_job");
             entity.HasIndex(e => new { e.LegalEntityId, e.PartyId, e.CreatedAt }).HasDatabaseName("ix_portal_change_party");
+        });
+
+        modelBuilder.Entity<ClaimReportRow>(entity =>
+        {
+            entity.ToTable("claim_report", table => table.HasCheckConstraint("ck_claim_report_reporter", "party_id IS NOT NULL OR producer_code IS NOT NULL"));
+            entity.HasKey(e => e.ReportId).HasName("pk_claim_report");
+            entity.Property(e => e.ReportId).HasColumnName("report_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.ClaimNumber).HasColumnName("claim_number");
+            entity.Property(e => e.PolicyId).HasColumnName("policy_id");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.ProducerCode).HasColumnName("producer_code");
+            entity.Property(e => e.Channel).HasColumnName("channel");
+            entity.Property(e => e.ReportedBy).HasColumnName("reported_by");
+            entity.Property(e => e.ReportedAt).HasColumnName("reported_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).IsUnique().HasDatabaseName("ux_claim_report_claim");
+            entity.HasIndex(e => new { e.LegalEntityId, e.PartyId, e.ReportedAt }).HasDatabaseName("ix_claim_report_party");
+        });
+
+        modelBuilder.Entity<ClaimPayeeProposalRow>(entity =>
+        {
+            entity.ToTable("claim_payee_proposal", table =>
+            {
+                var states = string.Join(", ", ClaimPayeeProposalStatuses.All.Select(s => $"'{s}'"));
+                var relationships = string.Join(", ", ClaimPayeeRelationships.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_claim_payee_proposal_status", $"status IN ({states})");
+                table.HasCheckConstraint("ck_claim_payee_proposal_relationship", $"relationship IN ({relationships})");
+            });
+            entity.HasKey(e => e.ProposalId).HasName("pk_claim_payee_proposal");
+            entity.Property(e => e.ProposalId).HasColumnName("proposal_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.ClaimNumber).HasColumnName("claim_number");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.Relationship).HasColumnName("relationship");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.TicketId).HasColumnName("ticket_id");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.CreatedAt }).HasDatabaseName("ix_claim_payee_proposal_claim");
         });
 
         modelBuilder.Entity<PermissionMatrixEntryRow>(entity =>
