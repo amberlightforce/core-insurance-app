@@ -8,7 +8,7 @@ namespace CoreIns.Modules.Underwriting.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DisclosureFindingRecordResponse
 {
-    /// <summary>The finding (id, findingNumber, kind, termRef, claimRef, evidence, status Recorded, recordVersion)</summary>
+    /// <summary>The finding (id, kind, termRef, claimRef, evidence, status Recorded, recordVersion)</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
