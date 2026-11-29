@@ -74,6 +74,11 @@ internal sealed class ImportClaimHandler(IEnumerable<IMigrationImporter> importe
             return ImportJson.Invalid($"{outcome.ErrorCode}: {outcome.Message}");
         }
 
+        if (outcome.Status == ImportStatus.Excluded)
+        {
+            return new ImportClaimResponse { Claim = ImportJson.Of(new { legacyNumber = number, batchId, imported = false, excluded = true, tailClass = outcome.ErrorCode, message = outcome.Message }) };
+        }
+
         var view = outcome.CoreId is { } id
             ? await ViewAsync(new ClaimId(id), number, batchId, true, cancellationToken).ConfigureAwait(false)
             : ImportJson.Of(new { legacyNumber = number, batchId, imported = false, dryRun = true, message = outcome.Message });
