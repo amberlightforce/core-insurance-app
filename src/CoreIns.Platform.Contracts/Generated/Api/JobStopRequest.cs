@@ -4,15 +4,11 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Job.stop request. PRD inputs: "job code"</summary>
+/// <summary>plt.Job.stop request (BO-PLT-09): removes the recurring schedule of the job and cancels its queued runs. A run that already started is reported, not interrupted.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobStopRequest
 {
-    /// <summary>PRD: "job code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'jobCode'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("jobCode")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? JobCode { get; init; }
+    public required string JobCode { get; init; }
 }

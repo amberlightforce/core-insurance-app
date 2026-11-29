@@ -43,6 +43,13 @@
         "pty.Account.addMember": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
         "pty.Account.removeMember": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
         "pty.Account.withdraw": [ "Staff.Underwriter", "Platform.Admin" ],
+        // BO-PTY-13: restructuring accounts and life events.
+        "pty.Account.merge": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "pty.Account.split": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "pty.Account.requestPolicyMove": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "pty.LifeEvent.start": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
+        "pty.LifeEvent.complete": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "pty.LifeEvent.reverse": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "pty.Consent.query": [ "Staff.Underwriter", "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "pty.Consent.record": [ "Staff.Underwriter", "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "pty.Consent.withdraw": [ "Staff.Underwriter", "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],

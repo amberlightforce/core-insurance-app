@@ -4,42 +4,24 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Number.reserve request. PRD inputs: "scheme, context, range or legacy numbers"</summary>
+/// <summary>plt.Number.reserve request (BO-PLT-09): reserves a range of numbers of a series, or registers legacy numbers as used so the series never issues them. Exactly one of count and legacyNumbers. Legacy numbers must follow the series format, belong to one series and lie ahead of its counter.</summary>
 /// <remarks>
-/// <para>Exactly one of: rangeNumbers | legacyNumbers.</para>
+/// <para>Exactly one of: count | legacyNumbers.</para>
 /// </remarks>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record NumberReserveRequest
 {
-    /// <summary>PRD: "scheme"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("scheme")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Scheme { get; init; }
+    /// <summary>Contract member 'identifierType'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("identifierType")]
+    public required string IdentifierType { get; init; }
 
-    /// <summary>PRD: "context"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("context")]
+    /// <summary>Contract member 'count'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("count")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Context { get; init; }
+    public int? Count { get; init; }
 
-    /// <summary>PRD: "range or legacy numbers" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("rangeNumbers")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RangeNumbers { get; init; }
-
-    /// <summary>PRD: "range or legacy numbers" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'legacyNumbers'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("legacyNumbers")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? LegacyNumbers { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<string>? LegacyNumbers { get; init; }
 }

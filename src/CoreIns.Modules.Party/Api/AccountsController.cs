@@ -133,4 +133,25 @@ internal sealed class AccountsController : ControllerBase
     public async Task<IResult> WithdrawAsync(
         [FromBody] AccountWithdrawRequest request, [FromServices] ICommandHandler<WithdrawAccount, AccountWithdrawResponse> handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new WithdrawAccount(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>pty.Account.merge (BO-PTY-13).</summary>
+    [HttpPost("merge")]
+    [Authorize(Policy = "pty.Account.merge")]
+    public async Task<IResult> MergeAsync(
+        [FromBody] AccountMergeRequest request, [FromServices] ICommandHandler<MergeAccounts, AccountMergeResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new MergeAccounts(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>pty.Account.split (BO-PTY-13).</summary>
+    [HttpPost("split")]
+    [Authorize(Policy = "pty.Account.split")]
+    public async Task<IResult> SplitAsync(
+        [FromBody] AccountSplitRequest request, [FromServices] ICommandHandler<SplitAccount, AccountSplitResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new SplitAccount(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>pty.Account.requestPolicyMove (BO-PTY-13).</summary>
+    [HttpPost("request-policy-move")]
+    [Authorize(Policy = "pty.Account.requestPolicyMove")]
+    public async Task<IResult> RequestPolicyMoveAsync(
+        [FromBody] AccountRequestPolicyMoveRequest request, [FromServices] ICommandHandler<RequestPolicyMove, AccountRequestPolicyMoveResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new RequestPolicyMove(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 }

@@ -7121,64 +7121,204 @@ components:
       - account
     AccountMergeRequest:
       type: object
-      description: 'pty.Account.merge request. PRD inputs: "source, target, policies"'
+      description: 'pty.Account.merge request (BO-PTY-13): the members of the source move to the target now; the policies listed go to WRK as a policy-move task (executed by pol.PolicyMove.execute). Without policies the source is withdrawn at once. Refused while the source has an open request (PTY-ERR-OPEN-JOB).'
       properties:
-        source:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "source"'
-        target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        policies:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "policies"'
+        sourceAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        policyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Policies to re-point to the target (optional)
+      required:
+      - sourceAccountId
+      - targetAccountId
     AccountMergeResponse:
       type: object
-      description: 'pty.Account.merge result. PRD outputs: "request"'
+      description: 'pty.Account.merge result'
       properties:
         request:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "request"'
+          $ref: '#/components/schemas/AccountRestructureView'
+      required:
+      - request
     AccountRequestPolicyMoveRequest:
       type: object
-      description: 'pty.Account.requestPolicyMove request. PRD inputs: "source, target, policies"'
+      description: 'pty.Account.requestPolicyMove request (BO-PTY-13): asks for the policies to be re-pointed to another account. Raises a WRK task; the move itself is pol.PolicyMove.execute. Refused while the source has an open request (PTY-ERR-OPEN-JOB).'
       properties:
-        source:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "source"'
-        target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        policies:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "policies"'
+        sourceAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        policyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          minItems: 1
+          description: Policies to move
+      required:
+      - sourceAccountId
+      - targetAccountId
+      - policyIds
     AccountRequestPolicyMoveResponse:
       type: object
-      description: 'pty.Account.requestPolicyMove result. PRD outputs: "request"'
+      description: 'pty.Account.requestPolicyMove result'
       properties:
         request:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "request"'
+          $ref: '#/components/schemas/AccountRestructureView'
+      required:
+      - request
     AccountSplitRequest:
       type: object
-      description: 'pty.Account.split request. PRD inputs: "source, target, policies"'
+      description: 'pty.Account.split request (BO-PTY-13): only the chosen members move from the source to the (existing) target account; the policies listed go to WRK as a policy-move task. Refused while the source has an open request (PTY-ERR-OPEN-JOB).'
       properties:
-        source:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "source"'
-        target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        policies:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "policies"'
+        sourceAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        memberPartyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          minItems: 1
+          description: Current members of the source that move
+        policyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Policies to re-point to the target (optional)
+      required:
+      - sourceAccountId
+      - targetAccountId
+      - memberPartyIds
     AccountSplitResponse:
       type: object
-      description: 'pty.Account.split result. PRD outputs: "request"'
+      description: 'pty.Account.split result'
       properties:
         request:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "request"'
+          $ref: '#/components/schemas/AccountRestructureView'
+      required:
+      - request
+    AccountRestructureView:
+      type: object
+      description: 'A merge, split or policy-move request on accounts (BO-PTY-13). REQUESTED waits for the policy move in POL; COMPLETED has nothing left to do.'
+      properties:
+        requestId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum:
+          - MERGE
+          - SPLIT
+          - POLICY_MOVE
+        status:
+          type: string
+          enum:
+          - REQUESTED
+          - COMPLETED
+        sourceAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        policyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Policies to re-point
+        movedMemberPartyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Members moved from the source to the target when the request was made
+        workActivityRef:
+          oneOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: The WRK task that carries the policy move (null when there is no policy to move or WRK was unavailable)
+        requestedOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+      required:
+      - requestId
+      - kind
+      - status
+      - sourceAccountId
+      - targetAccountId
+      - policyIds
+      - movedMemberPartyIds
+      - requestedOn
+    LifeEventEffect:
+      type: object
+      description: 'What completing a life event changed (BO-PTY-13); reverse undoes exactly these.'
+      properties:
+        kind:
+          type: string
+          enum:
+          - MEMBER_ADDED
+          - MEMBER_REMOVED
+        accountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - kind
+      - accountId
+      - partyId
+    LifeEventView:
+      type: object
+      description: 'A life event of a party (BO-PTY-13, REQ-PTY-113): STARTED, then COMPLETED (effects applied) and possibly REVERSED.'
+      properties:
+        lifeEventId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        type:
+          type: string
+          enum:
+          - MARRIAGE
+          - DIVORCE
+          - BIRTH
+          - DEATH
+          - RELOCATION
+          - NAME_CHANGE
+          - OTHER
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        status:
+          type: string
+          enum:
+          - STARTED
+          - COMPLETED
+          - REVERSED
+        effectiveDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        accountId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+          description: Household account the event applies to (MARRIAGE and BIRTH join it; DIVORCE and DEATH leave it)
+        memberRole:
+          oneOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          description: Member role when the party joins the account
+        evidenceRef:
+          oneOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: Reference of the evidence (certificate, document id)
+        effects:
+          type: array
+          items:
+            $ref: '#/components/schemas/LifeEventEffect'
+      required:
+      - lifeEventId
+      - type
+      - partyId
+      - status
+      - effectiveDate
+      - effects
     LocationKind:
       type: string
       enum:
@@ -7320,73 +7460,111 @@ components:
       - recordVersion
     LifeEventStartRequest:
       type: object
-      description: 'pty.LifeEvent.start request. PRD inputs: "type, party, data"'
+      description: 'pty.LifeEvent.start request (BO-PTY-13). MARRIAGE, DIVORCE and DEATH need an evidence reference (PTY-ERR-EVIDENCE-REQUIRED). Dry-run previews the event without saving it.'
       properties:
         type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
-        data:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "data"'
+          type: string
+          enum:
+          - MARRIAGE
+          - DIVORCE
+          - BIRTH
+          - DEATH
+          - RELOCATION
+          - NAME_CHANGE
+          - OTHER
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        effectiveDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        accountId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        memberRole:
+          oneOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          description: Member role when the party joins the account (MARRIAGE, BIRTH); defaults to SPOUSE or CHILD
+        evidenceRef:
+          oneOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: Reference of the evidence
+        note:
+          oneOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          description: Free text for the follow-up task
+      required:
+      - type
+      - partyId
+      - effectiveDate
     LifeEventStartResponse:
       type: object
-      description: 'pty.LifeEvent.start result. PRD outputs: "life event, created activities"'
+      description: 'pty.LifeEvent.start result'
       properties:
         lifeEvent:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "life event"'
+          $ref: '#/components/schemas/LifeEventView'
         createdActivities:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "created activities"'
+          type: array
+          items:
+            type: string
+          description: WRK activities raised for the follow-up
+      required:
+      - lifeEvent
+      - createdActivities
     LifeEventCompleteRequest:
       type: object
-      description: 'pty.LifeEvent.complete request. PRD inputs: "type, party, data"'
+      description: 'pty.LifeEvent.complete request (BO-PTY-13): applies the effects of a STARTED event and publishes LifeEventRecorded.'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
-        data:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "data"'
+        lifeEventId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - lifeEventId
     LifeEventCompleteResponse:
       type: object
-      description: 'pty.LifeEvent.complete result. PRD outputs: "life event, created activities"'
+      description: 'pty.LifeEvent.complete result'
       properties:
         lifeEvent:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "life event"'
+          $ref: '#/components/schemas/LifeEventView'
         createdActivities:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "created activities"'
+          type: array
+          items:
+            type: string
+          description: WRK activities raised for the follow-up
+      required:
+      - lifeEvent
+      - createdActivities
     LifeEventReverseRequest:
       type: object
-      description: 'pty.LifeEvent.reverse request. PRD inputs: "type, party, data"'
+      description: 'pty.LifeEvent.reverse request (BO-PTY-13): restores what a COMPLETED event changed, or cancels a STARTED one.'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
-        data:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "data"'
+        lifeEventId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - lifeEventId
+      - reason
     LifeEventReverseResponse:
       type: object
-      description: 'pty.LifeEvent.reverse result. PRD outputs: "life event, created activities"'
+      description: 'pty.LifeEvent.reverse result'
       properties:
         lifeEvent:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "life event"'
+          $ref: '#/components/schemas/LifeEventView'
         createdActivities:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "created activities"'
+          type: array
+          items:
+            type: string
+          description: WRK activities raised for the follow-up
+      required:
+      - lifeEvent
+      - createdActivities
     ConsentQueryItem:
       type: object
       description: 'pty.Consent.query result (BO-PTY-06): one consent record. Without includeHistory the page holds the current state of each purpose and channel; with it, every record, newest first.'

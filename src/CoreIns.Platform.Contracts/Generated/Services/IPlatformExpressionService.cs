@@ -17,7 +17,7 @@ public interface IPlatformExpressionService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave unscheduled.</para>
     /// <para>Exposure: internal; consumers: .</para>
-    /// <para>Errors: PLT-ERR-EXPRESSION-TYPE (422), PLT-ERR-EXPRESSION-COST (422).</para>
+    /// <para>Errors: PLT-ERR-EXPRESSION-EVALUATION (422), PLT-ERR-EXPRESSION-TYPE (422), PLT-ERR-EXPRESSION-COST (422).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ExpressionCheckResponse> CheckAsync(global::CoreIns.Platform.Contracts.Api.ExpressionCheckRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -27,7 +27,7 @@ public interface IPlatformExpressionService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave unscheduled.</para>
     /// <para>Exposure: internal; consumers: .</para>
-    /// <para>Errors: PLT-ERR-EXPRESSION-TYPE (422), PLT-ERR-EXPRESSION-COST (422).</para>
+    /// <para>Errors: PLT-ERR-EXPRESSION-EVALUATION (422), PLT-ERR-EXPRESSION-TYPE (422), PLT-ERR-EXPRESSION-COST (422).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ExpressionEvaluateResponse> EvaluateAsync(global::CoreIns.Platform.Contracts.Api.ExpressionEvaluateRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }
