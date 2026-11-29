@@ -789,6 +789,179 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.GlExtractLineRow", b =>
+                {
+                    b.Property<Guid>("ExtractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extract_id");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_no");
+
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("account_code");
+
+                    b.Property<string>("Book")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("book");
+
+                    b.Property<decimal>("Credit")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("credit");
+
+                    b.Property<decimal>("Debit")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("debit");
+
+                    b.HasKey("ExtractId", "LineNo")
+                        .HasName("pk_gl_extract_line");
+
+                    b.ToTable("gl_extract_line", "fin");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.GlExtractRow", b =>
+                {
+                    b.Property<Guid>("ExtractId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("extract_id");
+
+                    b.Property<string>("AckMessage")
+                        .HasColumnType("text")
+                        .HasColumnName("ack_message");
+
+                    b.Property<string>("AckReference")
+                        .HasColumnType("text")
+                        .HasColumnName("ack_reference");
+
+                    b.Property<DateTime?>("AckedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("acked_at");
+
+                    b.Property<string>("AckedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("acked_by");
+
+                    b.Property<string>("Book")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("book");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("file_name");
+
+                    b.Property<DateTime>("GeneratedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("generated_at");
+
+                    b.Property<string>("GeneratedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("generated_by");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<int>("LineCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_count");
+
+                    b.Property<int>("LockCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("lock_count");
+
+                    b.Property<string>("PeriodCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("period_code");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<int>("SequenceNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence_no");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("sha256");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target");
+
+                    b.Property<decimal>("TotalCredit")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("total_credit");
+
+                    b.Property<decimal>("TotalDebit")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("total_debit");
+
+                    b.HasKey("ExtractId")
+                        .HasName("pk_gl_extract");
+
+                    b.HasIndex("LegalEntityId", "PeriodCode", "Target", "Book", "SequenceNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_gl_extract_sequence");
+
+                    b.ToTable("gl_extract", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_gl_extract_hash", "sha256 ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_gl_extract_kind", "kind IN ('INITIAL','CORRECTIVE')");
+
+                            t.HasCheckConstraint("ck_gl_extract_period", "period_code ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
+
+                            t.HasCheckConstraint("ck_gl_extract_status", "status IN ('GENERATED','ACKNOWLEDGED','REJECTED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.Ifrs17AssignmentRow", b =>
                 {
                     b.Property<Guid>("AssignmentId")
@@ -2567,6 +2740,16 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_earned_premium_run");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.GlExtractLineRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Finance.Persistence.GlExtractRow", null)
+                        .WithMany()
+                        .HasForeignKey("ExtractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_gl_extract_line_extract");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.Ifrs17AssignmentRow", b =>

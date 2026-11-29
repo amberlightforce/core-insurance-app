@@ -5009,6 +5009,25 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: period
+        in: query
+        required: false
+        description: Calendar month, yyyy-MM
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+      - name: target
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [SUMMARY_CSV, ERP_JOURNAL_V1]
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [GENERATED, ACKNOWLEDGED, REJECTED]
       responses:
         '200':
           description: Success
@@ -8889,125 +8908,209 @@ components:
             items:
               $ref: '#/components/schemas/FxRunsItem'
       description: Page of fin.Fx.runs results (cursor pagination, contract §3.5.5)
+    GroupPackFileView:
+      type: object
+      description: One file of the group pack (BO-FIN-13). The content is UTF-8 text; the hash is its SHA-256 (lower-case hex).
+      required: [name, contentType, sha256, content]
+      properties:
+        name:
+          type: string
+        contentType:
+          type: string
+        sha256:
+          type: string
+        content:
+          type: string
     GroupPackExportRequest:
       type: object
-      description: 'fin.GroupPack.export request. PRD inputs: "entity, period"'
+      description: 'fin.GroupPack.export request: the presentation-currency pack of one LOCKED period. The rate is units of presentation currency per one unit of functional currency.'
+      required: [period, rate]
       properties:
         entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
+          type: string
+          description: The legal entity code; when given it must be the callers legal entity.
         period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+          type: string
+        currency:
+          type: string
+          description: Presentation currency; USD when absent.
+        rate:
+          type: string
+          description: Positive decimal with at most 8 decimals.
+        book:
+          type: string
+          maxLength: 32
     GroupPackExportResponse:
       type: object
-      description: 'fin.GroupPack.export result. PRD outputs: "files"'
+      description: 'fin.GroupPack.export result: the files of the pack. Amounts are translated line by line; the difference between translated debit and credit is reported, never hidden.'
+      required: [period, functionalCurrency, presentationCurrency, rate, translationDifference, legalStatus, files]
       properties:
+        period:
+          type: string
+        functionalCurrency:
+          type: string
+        presentationCurrency:
+          type: string
+        rate:
+          type: string
+        translationDifference:
+          type: string
+        legalStatus:
+          type: string
+          enum: [Unverified]
         files:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "files"'
+          type: array
+          items:
+            $ref: '#/components/schemas/GroupPackFileView'
+    GLExtractView:
+      type: object
+      description: One GL extract (BO-FIN-13), a summarised GL file of a LOCKED period for a target. The content is present only when the file is returned (generate, replay, corrective).
+      required: [extractId, period, target, sequence, kind, status, currency, lineCount, totalDebit, totalCredit, fileName, contentType, sha256, legalStatus, generatedAt, generatedBy]
+      properties:
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        period:
+          type: string
+        target:
+          type: string
+          enum: [SUMMARY_CSV, ERP_JOURNAL_V1]
+        book:
+          type: string
+        sequence:
+          type: integer
+        kind:
+          type: string
+          enum: [INITIAL, CORRECTIVE]
+        status:
+          type: string
+          enum: [GENERATED, ACKNOWLEDGED, REJECTED]
+        currency:
+          type: string
+        lineCount:
+          type: integer
+        totalDebit:
+          type: string
+        totalCredit:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sha256:
+          type: string
+        legalStatus:
+          type: string
+          enum: [NotExternal, Unverified]
+        reason:
+          type: string
+        generatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        generatedBy:
+          type: string
+        ackReference:
+          type: string
+        ackMessage:
+          type: string
+        ackedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        ackedBy:
+          type: string
+        content:
+          type: string
     GLExtractGenerateRequest:
       type: object
-      description: 'fin.GLExtract.generate request. PRD inputs: "target, range / ack data"'
+      description: 'fin.GLExtract.generate request: the summarised GL file of one LOCKED period for a target (idempotent: the current extract of the period, target and book is returned again).'
+      required: [period, target]
       properties:
+        period:
+          type: string
         target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        range:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "range"'
-        ackData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "ack data"'
+          type: string
+          enum: [SUMMARY_CSV, ERP_JOURNAL_V1]
+        book:
+          type: string
+          maxLength: 32
     GLExtractGenerateResponse:
       type: object
-      description: 'fin.GLExtract.generate result. PRD outputs: "extract, status"'
+      description: 'fin.GLExtract.generate result: the extract and its status.'
+      required: [extract, status]
       properties:
         extract:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "extract"'
+          $ref: '#/components/schemas/GLExtractView'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [GENERATED, ACKNOWLEDGED, REJECTED]
     GLExtractReplayRequest:
       type: object
-      description: 'fin.GLExtract.replay request. PRD inputs: "target, range / ack data"'
+      description: 'fin.GLExtract.replay request: returns the stored file of an extract unchanged (the same bytes and hash).'
+      required: [extractId]
       properties:
-        target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        range:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "range"'
-        ackData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "ack data"'
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
     GLExtractReplayResponse:
       type: object
-      description: 'fin.GLExtract.replay result. PRD outputs: "extract, status"'
+      description: 'fin.GLExtract.replay result: the extract and its status.'
+      required: [extract, status]
       properties:
         extract:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "extract"'
+          $ref: '#/components/schemas/GLExtractView'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [GENERATED, ACKNOWLEDGED, REJECTED]
     GLExtractCorrectiveRequest:
       type: object
-      description: 'fin.GLExtract.corrective request. PRD inputs: "target, range / ack data"'
+      description: 'fin.GLExtract.corrective request: the difference between the ledger and what the earlier extracts of the period carried; allowed only after the period was reopened and locked again.'
+      required: [period, target, reason]
       properties:
+        period:
+          type: string
         target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        range:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "range"'
-        ackData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "ack data"'
+          type: string
+          enum: [SUMMARY_CSV, ERP_JOURNAL_V1]
+        book:
+          type: string
+          maxLength: 32
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
     GLExtractCorrectiveResponse:
       type: object
-      description: 'fin.GLExtract.corrective result. PRD outputs: "extract, status"'
+      description: 'fin.GLExtract.corrective result: the extract and its status.'
+      required: [extract, status]
       properties:
         extract:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "extract"'
+          $ref: '#/components/schemas/GLExtractView'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [GENERATED, ACKNOWLEDGED, REJECTED]
     GLExtractAcknowledgeRequest:
       type: object
-      description: 'fin.GLExtract.acknowledge request. PRD inputs: "target, range / ack data"'
+      description: 'fin.GLExtract.acknowledge request: the target system answers for an extract (ACCEPTED or REJECTED).'
+      required: [extractId, outcome]
       properties:
-        target:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target"'
-        range:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "range"'
-        ackData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "ack data"'
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        outcome:
+          type: string
+          enum: [ACCEPTED, REJECTED]
+        reference:
+          type: string
+          maxLength: 200
+          description: The target system reference; required for ACCEPTED.
+        message:
+          type: string
+          maxLength: 1000
     GLExtractAcknowledgeResponse:
       type: object
-      description: 'fin.GLExtract.acknowledge result. PRD outputs: "extract, status"'
+      description: 'fin.GLExtract.acknowledge result: the extract and its status.'
+      required: [extract, status]
       properties:
         extract:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "extract"'
+          $ref: '#/components/schemas/GLExtractView'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
-    GLExtractListItem:
-      type: object
-      description: 'fin.GLExtract.list result. PRD outputs: "extract, status"'
-      properties:
-        extract:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "extract"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [GENERATED, ACKNOWLEDGED, REJECTED]
     GLExtractListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -9016,8 +9119,8 @@ components:
           items:
             type: array
             items:
-              $ref: '#/components/schemas/GLExtractListItem'
-      description: Page of fin.GLExtract.list results (cursor pagination, contract §3.5.5)
+              $ref: '#/components/schemas/GLExtractView'
+      description: Page of fin.GLExtract.list results (cursor pagination, contract section 3.5.5); the content is left out.
     ActuarialResultsSubmitRequest:
       type: object
       description: 'fin.ActuarialResults.submit request. PRD inputs: "result set"'

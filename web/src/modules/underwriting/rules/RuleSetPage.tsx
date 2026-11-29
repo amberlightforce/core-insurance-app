@@ -28,8 +28,9 @@ import {
   type RuleSetEditPatch,
 } from './api';
 import { ChecksPanel, SimulatePanel } from './ChecksPanel';
-import { AddRuleDialog, DecisionTable, cellKey, patchesOf, type DirtyCells } from './DecisionTable';
-import { ruleSetPath } from './RuleSetListPage';
+import { AddRuleDialog, DecisionTable } from './DecisionTable';
+import { cellKey, patchesOf, type DirtyCells } from './decisionTableModel';
+import { ruleSetPath } from './ruleSetPath';
 import { RuleSetStatusPill } from './RuleSetStatusPill';
 import { DecideDialog, ScheduleDialog, SubmitDialog } from './ReleaseDialogs';
 import local from './rules.module.css';
@@ -126,7 +127,9 @@ function Body({ data }: { data: RuleSetAuthoringResponse }) {
           {
             id: 'checkpoint',
             label: t('rules.columns.checkpoint'),
-            value: t(`rules.checkpoint.${detail.checkpoint}`, { defaultValue: detail.checkpoint }),
+            value: t(`rules.checkpoint.${String(detail.checkpoint)}`, {
+              defaultValue: detail.checkpoint,
+            }),
           },
           { id: 'from', label: t('rules.columns.effectiveFrom'), value: detail.effectiveFrom },
           {

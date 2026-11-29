@@ -70,6 +70,10 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
 
     public DbSet<BankStatementLineRow> BankStatementLines => Set<BankStatementLineRow>();
 
+    public DbSet<IntermediaryCollectionRow> IntermediaryCollections => Set<IntermediaryCollectionRow>();
+
+    public DbSet<IntermediaryCollectionLineRow> IntermediaryCollectionLines => Set<IntermediaryCollectionLineRow>();
+
     public DbSet<DirectDebitCollectionRow> DirectDebitCollections => Set<DirectDebitCollectionRow>();
 
     public DbSet<DirectDebitItemRow> DirectDebitItems => Set<DirectDebitItemRow>();
@@ -103,6 +107,7 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
         LevyModel.Configure(modelBuilder);
         DisbursementBatchModel.Configure(modelBuilder);
         BankStatementModel.Configure(modelBuilder);
+        IntermediaryCollectionModel.Configure(modelBuilder);
         WriteOffModel.Configure(modelBuilder);
         DirectDebitModel.Configure(modelBuilder);
         MigrationImport.BillingMigrationModel.Configure(modelBuilder);

@@ -4,31 +4,29 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.IntermediaryCollection.reportFile request. PRD inputs: "producer code, items, receipt data"</summary>
+/// <summary>bil.IntermediaryCollection.reportFile request (BO-BIL-15a): the report as a CSV file with the header "invoiceNumber,amount,currency,collectedOn,insuredReference" (collectedOn and insuredReference may be empty). A bad line is rejected on its own; the good lines are applied. At most 2000 lines.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record IntermediaryCollectionReportFileRequest
 {
-    /// <summary>PRD: "producer code"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'producerCode'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("producerCode")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ProducerCode { get; init; }
+    public required string ProducerCode { get; init; }
 
-    /// <summary>PRD: "items"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("items")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Items { get; init; }
+    /// <summary>Contract member 'reportRef'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reportRef")]
+    public required string ReportRef { get; init; }
 
-    /// <summary>PRD: "receipt data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'reportDate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reportDate")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.BusinessDate? ReportDate { get; init; }
+
+    /// <summary>The CSV text.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("content")]
+    public required string Content { get; init; }
+
+    /// <summary>Contract member 'receiptData'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("receiptData")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ReceiptData { get; init; }
+    public global::CoreIns.Modules.Billing.Contracts.Api.IntermediaryCollectionReceiptData? ReceiptData { get; init; }
 }
