@@ -205,6 +205,28 @@ public static class UnderwritingModule
         services.AddScoped<IUnderwritingPolicyHoldService, UnderwritingPolicyHoldService>();
         services.AddScoped<IUnderwritingAccumulationService, UnderwritingAccumulationService>();
 
+        // BO-UW-13: renewal directions (renew, renew with conditions, non-renew) and disclosure findings.
+        services.AddScoped<RenewalDirectionStore>();
+        services.AddScoped<RenewalDirectionSupport>();
+        services.AddScoped<RenewalDirectionQueries>();
+        services.AddScoped<DisclosureFindingStore>();
+        services.AddScoped<DisclosureFindingSupport>();
+        services.AddScoped<DisclosureFindingQueries>();
+        services.AddScoped<IValidator<SetRenewalDirection>, SetRenewalDirectionValidator>();
+        services.AddScoped<IValidator<BulkSetRenewalDirection>, BulkSetRenewalDirectionValidator>();
+        services.AddScoped<IValidator<RecordDisclosureFinding>, RecordDisclosureFindingValidator>();
+        services.AddScoped<IValidator<DecideDisclosureFinding>, DecideDisclosureFindingValidator>();
+        services.AddCommandAuditor<SetRenewalDirection, RenewalDirectionSetResponse, RenewalDirectionAuditor<SetRenewalDirection, RenewalDirectionSetResponse>>();
+        services.AddCommandAuditor<BulkSetRenewalDirection, RenewalDirectionBulkSetResponse, RenewalDirectionAuditor<BulkSetRenewalDirection, RenewalDirectionBulkSetResponse>>();
+        services.AddCommandAuditor<RecordDisclosureFinding, DisclosureFindingRecordResponse, DisclosureFindingAuditor<RecordDisclosureFinding, DisclosureFindingRecordResponse>>();
+        services.AddCommandAuditor<DecideDisclosureFinding, DisclosureFindingDecideResponse, DisclosureFindingAuditor<DecideDisclosureFinding, DisclosureFindingDecideResponse>>();
+        services.AddCommand<SetRenewalDirection, RenewalDirectionSetResponse, SetRenewalDirectionHandler>(CommandDescriptor.For("uw.RenewalDirection.set") with { SupportsDryRun = true });
+        services.AddCommand<BulkSetRenewalDirection, RenewalDirectionBulkSetResponse, BulkSetRenewalDirectionHandler>(CommandDescriptor.For("uw.RenewalDirection.bulkSet") with { SupportsDryRun = true });
+        services.AddCommand<RecordDisclosureFinding, DisclosureFindingRecordResponse, RecordDisclosureFindingHandler>(CommandDescriptor.For("uw.DisclosureFinding.record"));
+        services.AddCommand<DecideDisclosureFinding, DisclosureFindingDecideResponse, DecideDisclosureFindingHandler>(CommandDescriptor.For("uw.DisclosureFinding.decide") with { SupportsDryRun = true });
+        services.AddScoped<IUnderwritingRenewalDirectionService, UnderwritingRenewalDirectionService>();
+        services.AddScoped<IUnderwritingDisclosureFindingService, UnderwritingDisclosureFindingService>();
+
         services.AddScoped<IUnderwritingRulesService, UnderwritingRulesService>();
         services.AddScoped<IUnderwritingIssueService, UnderwritingIssueService>();
 
@@ -274,6 +296,14 @@ public static class UnderwritingModule
             .Describe("Υπάρχει ήδη αναστολή με αυτόν τον κωδικό.", "A policy hold with this code exists already."),
         ErrorDefinition.For(ModuleCode.UW, "RI-UNAVAILABLE", 503, "Τα δεδομένα συσσώρευσης δεν είναι διαθέσιμα", "Accumulation data is unavailable", retryable: true)
             .Describe("Δεν έχει οριστεί χωρητικότητα συσσώρευσης για τον κίνδυνο.", "No accumulation capacity is configured for the peril."),
+        ErrorDefinition.For(ModuleCode.UW, "RENEWAL-DIRECTION-NOT-FOUND", 404, "Δεν βρέθηκε οδηγία ανανέωσης", "No renewal direction is set")
+            .Describe("Δεν έχει οριστεί οδηγία ανανέωσης για την ασφαλιστική περίοδο.", "No renewal direction has been set for the term."),
+        ErrorDefinition.For(ModuleCode.UW, "NOTICE-DEADLINE-PASSED", 422, "Η προθεσμία ειδοποίησης έχει παρέλθει", "The notice deadline has passed")
+            .Describe("Η μη ανανέωση απαιτεί προειδοποίηση πριν τη λήξη· επιβεβαιώστε την καθυστέρηση για να συνεχίσετε.", "A non-renewal needs notice before the term ends; acknowledge the late notice to go on."),
+        ErrorDefinition.For(ModuleCode.UW, "FINDING-NOT-FOUND", 404, "Δεν βρέθηκε το εύρημα", "The disclosure finding was not found")
+            .Describe("Δεν υπάρχει εύρημα γνωστοποίησης με αυτό το αναγνωριστικό στη νομική οντότητά σας.", "There is no disclosure finding with this id in your legal entity."),
+        ErrorDefinition.For(ModuleCode.UW, "FINDING-STATE", 422, "Το εύρημα έχει ήδη κριθεί", "The finding was decided already")
+            .Describe("Μόνο εύρημα που έχει καταγραφεί μπορεί να κριθεί.", "Only a Recorded finding can be decided."),
         ErrorDefinition.For(ModuleCode.UW, "STALE", 409, "Το ζήτημα άλλαξε στο μεταξύ", "The issue changed meanwhile")
             .Describe("Φορτώστε ξανά το ζήτημα και αποφασίστε πάλι.", "Reload the issue and decide again."),
     ];

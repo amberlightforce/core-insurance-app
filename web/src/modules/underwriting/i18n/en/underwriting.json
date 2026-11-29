@@ -80,7 +80,13 @@
       "FROM_30_TO_69": "30–69",
       "FROM_70": "70 and over"
     },
-    "back": "Back to the list"
+    "back": "Back to the list",
+    "tabs": {
+      "label": "Referral sections",
+      "overview": "Overview",
+      "history": "Issue history",
+      "contingencies": "Contingencies"
+    }
   },
   "issue": {
     "value": "Value",
@@ -138,7 +144,9 @@
       "NOT_HUMAN": "Only a person can decide.",
       "NO_AUTHORITY": "Your authority does not cover this issue.",
       "NEEDS_REEVALUATION": "The referral must be re-evaluated first.",
-      "NOT_OPEN": "No issue is waiting for a decision."
+      "NOT_OPEN": "No issue is waiting for a decision.",
+      "LOCKED_BY_OTHER": "Another underwriter is reviewing this referral.",
+      "REFERRED_UP": "The referral was sent to a higher authority than yours."
     }
   },
   "errors": {
@@ -167,5 +175,100 @@
   "noPermission": {
     "title": "You do not have permission",
     "body": "Your role does not allow viewing underwriting referrals."
+  },
+  "referral": {
+    "actions": "Other referral actions",
+    "commentRequired": "Enter the comment.",
+    "referUp": {
+      "button": "Refer up…",
+      "title": "Refer up",
+      "lead": "Send this referral to a higher authority. Only holders of that role can decide it afterwards.",
+      "submit": "Refer up",
+      "failed": "The referral was not sent up",
+      "comment": "Why does it go up?",
+      "done": "Referral sent to a higher authority"
+    },
+    "requestInfo": {
+      "button": "Request information…",
+      "title": "Request information",
+      "lead": "Ask the producer or customer for more information. The SLA clock pauses and a work task is raised.",
+      "submit": "Request information",
+      "failed": "The request was not sent",
+      "comment": "What information is needed?",
+      "done": "Information requested"
+    },
+    "breakLock": {
+      "title": "Take over the review",
+      "lead": "You take the review from the underwriter who holds it. The break is audited and needs a reason.",
+      "submit": "Take over",
+      "failed": "The review was not taken over",
+      "comment": "Reason",
+      "done": "Review taken over"
+    }
+  },
+  "decline": {
+    "button": "Decline…",
+    "title": "Decline the quote",
+    "lead": "The quote is declined in full and entered in the refusal register. The refusal letter is prepared from the reason and wording.",
+    "submit": "Decline",
+    "failed": "The decline was not recorded",
+    "reason": "Reason",
+    "reasonRequired": "Choose a reason.",
+    "wording": "Wording for the letter",
+    "wordingHelp": "Optional. Shown to the customer.",
+    "done": "Quote declined",
+    "doneBody": "Decline {number}",
+    "reasons": {
+      "CLAIMS_HISTORY": "Claims history",
+      "VEHICLE_AGE": "Vehicle age",
+      "VEHICLE_VALUE": "Vehicle value",
+      "DRIVER_AGE": "Driver age",
+      "RISK_NOT_ACCEPTABLE": "Risk not acceptable"
+    }
+  },
+  "lock": {
+    "none": "Nobody is reviewing this referral",
+    "noneBody": "Take the review so that a colleague does not decide the same referral. The lock expires by itself.",
+    "take": "Take the review",
+    "failed": "The review could not be taken.",
+    "mine": "You are reviewing this referral until {time}",
+    "release": "Release",
+    "other": "{name} is reviewing this referral until {time}",
+    "otherUnknown": "Another underwriter is reviewing this referral",
+    "otherBody": "You cannot decide until the review is released or expires.",
+    "break": "Take over…"
+  },
+  "history": {
+    "label": "Issue history",
+    "loading": "Loading the history…",
+    "error": "The history did not load",
+    "emptyTitle": "No decisions yet",
+    "emptyBody": "Decisions and invalidated approvals of this quote appear here.",
+    "decided": {
+      "APPROVE": "Approved by {name}",
+      "REJECT": "Rejected by {name}"
+    },
+    "invalidated": "Approval invalidated: the facts changed",
+    "reason": "Reason: {reason}",
+    "fingerprint": "Fingerprint of the facts the decision was taken on",
+    "unknownActor": "unknown"
+  },
+  "contingencies": {
+    "label": "Contingencies",
+    "loading": "Loading the contingencies…",
+    "error": "The contingencies did not load",
+    "emptyTitle": "No open contingencies",
+    "emptyBody": "Conditions that must be met before bind or issue appear here.",
+    "due": "Due {date}",
+    "blocks": {
+      "PRE_QUOTE": "blocks the quote",
+      "PRE_BIND": "blocks the bind",
+      "PRE_ISSUE": "blocks the issue",
+      "NON_BLOCKING": "does not block"
+    },
+    "types": {
+      "PROOF_OF_NCB": "Proof of no-claims bonus",
+      "INSPECTION": "Vehicle inspection"
+    }
   }
 }

@@ -1,0 +1,152 @@
+{
+  "file": {
+    "actions": {
+      "reinstate": "Reinstate",
+      "suspend": "Suspend cover",
+      "reactivate": "Reactivate cover",
+      "rescind": "Rescind cancellation"
+    }
+  },
+  "servicing": {
+    "cancel": {
+      "request": {
+        "when": "When",
+        "laterDate": "Cancellation date",
+        "laterHelp": "A future date inside the term. The refund is previewed for that date and calculated again when it falls due.",
+        "laterRequired": "Choose the date the cancellation takes effect.",
+        "laterNote": "The policy stays in force until that date. You can rescind the cancellation before then."
+      },
+      "when": { "NOW": "Now", "LATER": "On a future date" },
+      "scheduled": {
+        "title": "The cancellation is scheduled",
+        "body": "The policy will be cancelled on {date}. Until then it can be rescinded from the policy file."
+      }
+    }
+  },
+  "lifecycle": {
+    "loading": "Loading…",
+    "check": "Check",
+    "cancel": "Cancel",
+    "confirmRequired": "Tick the box to confirm.",
+    "reason": "Reason",
+    "reasonHelp": "Recorded in the audit trail. No personal data.",
+    "reasonRequired": "Give a reason.",
+    "reasonCode": "Reason",
+    "evidence": "Evidence reference (optional)",
+    "evidenceHelp": "Message or document id. No personal data.",
+    "effectiveOn": "Effective date",
+    "reinstate": {
+      "overline": "Reinstatement",
+      "title": "Reinstate the policy",
+      "facts": "Cancellation",
+      "cancelledOn": "Cancelled on",
+      "type": "Type",
+      "types": { "NO_LAPSE": "Without lapse", "WITH_LAPSE": "With lapse" },
+      "noLapseHelp": "Cover continues from the cancellation: the cancellation credits are reversed in full.",
+      "lapseHelp": "Cover restarts on the chosen date: the days in between stay uncovered and the credits are reversed pro rata.",
+      "coverFrom": "Cover restarts on",
+      "coverFromRequired": "Choose the date cover restarts.",
+      "checked": "The reinstatement is allowed",
+      "checkedBody": "Every rule passed in a trial run and nothing was changed. Confirm to reinstate.",
+      "commit": "Reinstate",
+      "dialog": {
+        "title": "Reinstate this policy?",
+        "body": "The cancelled term is re-opened and the cancellation charges are netted out. Billing and reinsurance are told once.",
+        "check": "The customer has asked for the reinstatement."
+      },
+      "done": "The policy is reinstated",
+      "doneBody": "The term is in force again.",
+      "failed": "The reinstatement did not go through",
+      "unavailable": {
+        "title": "This policy cannot be reinstated",
+        "body": "Only a cancelled term without a renewal can be reinstated, and only inside the reinstatement window."
+      }
+    },
+    "suspension": {
+      "overline": "Suspension",
+      "unavailable": {
+        "title": "Cover cannot be suspended or reactivated",
+        "body": "Only a term that is in force or scheduled can be suspended or reactivated."
+      }
+    },
+    "suspend": {
+      "title": "Suspend cover",
+      "help": "Cover and the earning of premium stop from the chosen date. Nothing is refunded. Changes are refused until the cover is reactivated.",
+      "checked": "The suspension is allowed",
+      "checkedBody": "Every rule passed in a trial run and nothing was changed. Confirm to suspend.",
+      "commit": "Suspend cover",
+      "dialog": {
+        "title": "Suspend the cover?",
+        "body": "The policy stays on the books but is not covered from the chosen date.",
+        "check": "I understand that claims after this date are not covered."
+      },
+      "done": "The cover is suspended",
+      "doneBody": "Premium stops being earned from the effective date.",
+      "failed": "The suspension did not go through"
+    },
+    "reactivate": {
+      "title": "Reactivate cover",
+      "help": "Cover and the earning of premium resume from the chosen date, after the suspension.",
+      "checked": "The reactivation is allowed",
+      "checkedBody": "Every rule passed in a trial run and nothing was changed. Confirm to reactivate.",
+      "commit": "Reactivate cover",
+      "dialog": {
+        "title": "Reactivate the cover?",
+        "body": "The policy is covered again from the chosen date.",
+        "check": "The reason for the suspension no longer applies."
+      },
+      "done": "The cover is reactivated",
+      "doneBody": "Premium is earned again from the effective date.",
+      "failed": "The reactivation did not go through"
+    },
+    "rescind": {
+      "title": "Rescind the scheduled cancellation",
+      "lead": "The policy stays in force and the cancellation will not run.",
+      "jobId": "Scheduled cancellation id",
+      "jobIdHelp": "Filled in when the cancellation was scheduled from this browser; otherwise paste the id.",
+      "jobIdRequired": "Enter the id of the scheduled cancellation.",
+      "reasons": {
+        "CUSTOMER_REQUEST": "Customer request",
+        "ENTERED_IN_ERROR": "Entered in error",
+        "OTHER": "Other"
+      },
+      "commit": "Rescind",
+      "done": "The scheduled cancellation is rescinded",
+      "failed": "The cancellation could not be rescinded"
+    },
+    "decline": {
+      "open": "Customer declines",
+      "title": "Record that the customer declined",
+      "lead": "The renewal job is closed and the term simply expires. Declining after acceptance is refused.",
+      "reasons": {
+        "PRICE": "Price",
+        "OTHER_INSURER": "Moved to another insurer",
+        "NO_LONGER_NEEDED": "No longer needed",
+        "OTHER": "Other"
+      },
+      "evidence": "Evidence reference (optional)",
+      "commit": "Record decline",
+      "done": "The renewal is declined",
+      "doneBody": "The renewal job is closed; the term expires at its end date.",
+      "failed": "The decline could not be recorded"
+    },
+    "nonRenew": {
+      "open": "Do not renew",
+      "managerOnly": "Only an underwriting manager can decide not to renew.",
+      "title": "Do not renew this term",
+      "lead": "The insurer does not renew. A statutory notice is requested and must go out in time; a vulnerable or unknown policyholder goes to review first.",
+      "reasons": {
+        "CLAIMS_HISTORY": "Claims history",
+        "RISK_APPETITE": "Outside risk appetite",
+        "NON_PAYMENT": "Non-payment",
+        "OTHER": "Other"
+      },
+      "text": "Note (optional)",
+      "textHelp": "No personal data.",
+      "commit": "Do not renew",
+      "done": "Non-renewal recorded",
+      "doneBody": "The notice has been requested. The term expires at its end date.",
+      "failed": "The non-renewal could not be recorded"
+    }
+  }
+}

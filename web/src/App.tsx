@@ -4,8 +4,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 
 import { AppShell } from './app-shell/AppShell';
 import {
+  currentNavItem,
   defaultNavItems,
-  isActivePath,
   visibleNavItems,
   type NavItem,
 } from './app-shell/navigation';
@@ -28,10 +28,7 @@ import { useWorkNotifications } from './modules/work/notifications';
 
 function useCurrentNavItem(): NavItem {
   const { pathname } = useLocation();
-  return (
-    [...defaultNavItems].reverse().find((item) => isActivePath(pathname, item.to)) ??
-    defaultNavItems[0] ?? { id: 'home', to: '/' }
-  );
+  return currentNavItem(pathname);
 }
 
 export function AppLayout() {

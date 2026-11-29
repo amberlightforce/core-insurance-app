@@ -4,39 +4,53 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.RenewalDirection.bulkSet request. PRD inputs: "term ref(s), direction, changes, reason"</summary>
+/// <summary>uw.RenewalDirection.bulkSet request (BO-UW-13): one direction for many terms (managers). Each term succeeds or fails on its own.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RenewalDirectionBulkSetRequest
 {
-    /// <summary>PRD: "term ref(s)"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("termRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TermRef { get; init; }
+    /// <summary>Contract member 'terms'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("terms")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Underwriting.Contracts.Api.RenewalTermTarget> Terms { get; init; }
 
-    /// <summary>PRD: "direction"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'direction'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("direction")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Direction { get; init; }
+    public required DirectionValue Direction { get; init; }
 
-    /// <summary>PRD: "changes"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'changes'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("changes")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Changes { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Underwriting.Contracts.Api.RenewalChange>? Changes { get; init; }
 
-    /// <summary>PRD: "reason"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'reasonCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reasonCode")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ReasonCode { get; init; }
+
+    /// <summary>Contract member 'reason'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Reason { get; init; }
+    public string? Reason { get; init; }
+
+    /// <summary>Contract member 'acknowledgeLateNotice'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("acknowledgeLateNotice")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? AcknowledgeLateNotice { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<DirectionValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum DirectionValue
+    {
+        /// <summary><c>RENEW</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RENEW")]
+        Renew,
+
+        /// <summary><c>RENEW_WITH_CONDITIONS</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RENEW_WITH_CONDITIONS")]
+        RenewWithConditions,
+
+        /// <summary><c>NON_RENEW</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NON_RENEW")]
+        NonRenew,
+    }
 }

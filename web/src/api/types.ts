@@ -17,6 +17,16 @@ export type PartySearchCriteria = Pty['schemas']['PartySearchCriteria'];
 export type PartySearchPage = Pty['schemas']['PartySearchPage'];
 export type PartySearchItem = Pty['schemas']['PartySearchItem'];
 export type PartyGetResponse = Pty['schemas']['PartyGetResponse'];
+export type PartyUpdateRequest = Pty['schemas']['PartyUpdateRequest'];
+export type PartyUpdateResponse = Pty['schemas']['PartyUpdateResponse'];
+export type PartyAddressView = Pty['schemas']['PartyAddressView'];
+export type ContactPointView = Pty['schemas']['ContactPointView'];
+export type AddressInput = Pty['schemas']['AddressInput'];
+export type ContactPointInput = Pty['schemas']['ContactPointInput'];
+export type LocationAddRequest = Pty['schemas']['LocationAddRequest'];
+export type LocationUpdateRequest = Pty['schemas']['LocationUpdateRequest'];
+export type LocationRemoveRequest = Pty['schemas']['LocationRemoveRequest'];
+export type LocationResponse = Pty['schemas']['LocationAddResponse'];
 
 // Product (pfc.yaml)
 export type ProductVersionResolveRequest = Pfc['schemas']['ProductVersionResolveRequest'];

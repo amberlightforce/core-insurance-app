@@ -40,6 +40,14 @@
         "uw.PolicyHold.copy": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.PolicyHold.activate": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.PolicyHold.release": [ "Staff.UnderwritingManager", "Platform.Admin" ],
+        // BO-UW-13: renewal directions (bulk and finding decisions are for managers) and disclosure findings.
+        "uw.RenewalDirection.get": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.RenewalDirection.set": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.RenewalDirection.bulkSet": [ "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.DisclosureFinding.record": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.DisclosureFinding.decide": [ "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.DisclosureFinding.get": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.DisclosureFinding.list": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.Accumulation.check": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.Referral.list": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.Referral.get": [ "Staff.UnderwritingManager", "Platform.Admin" ],
@@ -73,7 +81,7 @@
       "Grants": [
         {
           "Id": "uw-manager-issue-approval-illustrative", "Role": "Staff.UnderwritingManager", "Type": "UW.ISSUE_APPROVAL", "Illustrative": true,
-          "Limits": [ { "Dimension": "issueType", "Comparison": "InSet", "Codes": [ "DRIVER_AGE_REFERRAL", "VEHICLE_AGE_REFERRAL", "VEHICLE_VALUE_REFERRAL" ] } ]
+          "Limits": [ { "Dimension": "issueType", "Comparison": "InSet", "Codes": [ "DRIVER_AGE_REFERRAL", "VEHICLE_AGE_REFERRAL", "VEHICLE_VALUE_REFERRAL", "RENEWAL_CLAIMS_REFERRAL" ] } ]
         },
         // ILLUSTRATIVE TEST DATA (D-CON-17: four-eyes thresholds are configuration, no approved matrix): a manager may approve the release of any product's rule set.
         { "Id": "uw-manager-ruleset-approval-illustrative", "Role": "Staff.UnderwritingManager", "Type": "UW.RULESET_APPROVAL", "Illustrative": true }

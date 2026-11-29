@@ -1,8 +1,12 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { Button } from '../../../design-system';
 import { readSession } from '../../../dev-auth/devAuth';
+import { useStatusModel } from '../lifecycle/api';
+import { RescindDialog } from '../lifecycle/LifecycleDialogs';
+import { hasAnyRole, isSuspended, lifecycleOffers, lifecycleRoles } from '../lifecycle/model';
 import { actionAvailability, hasServicingRole, type ServicingAction } from './model';
 import styles from './PolicyFile.module.css';
 
@@ -25,21 +29,40 @@ export function ActionBar({
   policyId,
   termState,
   renewalExists,
+  transactions,
 }: {
   policyId: string;
   termState: string | undefined;
   renewalExists: boolean;
+  /** Transactions of the viewed term: the suspension flag is derived from them. */
+  transactions?: readonly { kind: string; sequence: number }[] | undefined;
 }) {
   const { t } = useTranslation('policy');
   const navigate = useNavigate();
-  const permitted = hasServicingRole(readSession()?.user.roles ?? []);
+  const roles = readSession()?.user.roles ?? [];
+  const permitted = hasServicingRole(roles);
+  const model = useStatusModel();
+  const [rescindOpen, setRescindOpen] = useState(false);
+  const offers = lifecycleOffers({
+    permitted: hasAnyRole(roles, lifecycleRoles),
+    model: model.data,
+    termState,
+    suspended: isSuspended(transactions),
+  });
+  const lifecycle = (
+    [
+      { id: 'reinstate', on: offers.reinstate, go: 'reinstate' },
+      { id: 'suspend', on: offers.suspend, go: 'suspend' },
+      { id: 'reactivate', on: offers.reactivate, go: 'suspend' },
+    ] as const
+  ).filter((x) => x.on);
   const visible = actions
     .map((a) => ({
       ...a,
       availability: actionAvailability(a.id, { permitted, termState, renewalExists }),
     }))
     .filter((a) => a.availability.status !== 'hidden');
-  if (visible.length === 0) return null;
+  if (visible.length === 0 && lifecycle.length === 0 && !offers.rescind) return null;
   return (
     <div className={styles.actionBar} role="group" aria-label={t('file.actions.label')}>
       {visible.map((a) => (
@@ -56,6 +79,35 @@ export function ActionBar({
           {t(`file.actions.${a.id}`)}
         </Button>
       ))}
+      {lifecycle.map((a) => (
+        <Button
+          key={a.id}
+          variant="secondary"
+          onPress={() => {
+            void navigate(`/policies/${encodeURIComponent(policyId)}/${a.go}`);
+          }}
+        >
+          {t(`file.actions.${a.id}`)}
+        </Button>
+      ))}
+      {offers.rescind ? (
+        <Button
+          variant="secondary"
+          onPress={() => {
+            setRescindOpen(true);
+          }}
+        >
+          {t('file.actions.rescind')}
+        </Button>
+      ) : null}
+      {rescindOpen ? (
+        <RescindDialog
+          policyId={policyId}
+          onClose={() => {
+            setRescindOpen(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
