@@ -38,7 +38,6 @@ CONTRACT_NOT_SERVED GET /api/doc/v1/signatures/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/actuarial-results/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
 CONTRACT_NOT_SERVED GET /api/fin/v1/fx/runs
-CONTRACT_NOT_SERVED GET /api/fin/v1/gl-extracts
 CONTRACT_NOT_SERVED GET /api/fin/v1/periods/status
 CONTRACT_NOT_SERVED GET /api/mkt/v1/capabilities/get
 CONTRACT_NOT_SERVED GET /api/mkt/v1/changeover/configuration
@@ -210,11 +209,6 @@ CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run
 CONTRACT_NOT_SERVED POST /api/fin/v1/fx/revalue
 CONTRACT_NOT_SERVED POST /api/fin/v1/fx/translate
-CONTRACT_NOT_SERVED POST /api/fin/v1/gl-extracts/acknowledge
-CONTRACT_NOT_SERVED POST /api/fin/v1/gl-extracts/corrective
-CONTRACT_NOT_SERVED POST /api/fin/v1/gl-extracts/generate
-CONTRACT_NOT_SERVED POST /api/fin/v1/gl-extracts/replay
-CONTRACT_NOT_SERVED POST /api/fin/v1/group-pack/export
 CONTRACT_NOT_SERVED POST /api/mkt/v1/cross-borders/check
 CONTRACT_NOT_SERVED POST /api/mkt/v1/currencies/convert-fixed
 CONTRACT_NOT_SERVED POST /api/mkt/v1/l10n-ui-languages/resolve

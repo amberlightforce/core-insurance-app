@@ -177,6 +177,7 @@ public static class FinanceModule
 
         // BO-FIN-10: levy returns per levy type (authority); payment through a BIL_LEVY disbursement.
         Commands.LevyReturnRegistration.AddLevyReturns(services);
+        Commands.GlExtractRegistration.AddGlExtracts(services);
 
         services.AddOptions<FinanceOptions>().Bind(configuration.GetSection(FinanceOptions.Section)).ValidateDataAnnotations().ValidateOnStart();
 

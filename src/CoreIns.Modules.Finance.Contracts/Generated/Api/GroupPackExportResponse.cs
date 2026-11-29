@@ -4,15 +4,45 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.GroupPack.export result. PRD outputs: "files"</summary>
+/// <summary>fin.GroupPack.export result: the files of the pack. Amounts are translated line by line; the difference between translated debit and credit is reported, never hidden.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record GroupPackExportResponse
 {
-    /// <summary>PRD: "files"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'period'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("period")]
+    public required string Period { get; init; }
+
+    /// <summary>Contract member 'functionalCurrency'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("functionalCurrency")]
+    public required string FunctionalCurrency { get; init; }
+
+    /// <summary>Contract member 'presentationCurrency'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("presentationCurrency")]
+    public required string PresentationCurrency { get; init; }
+
+    /// <summary>Contract member 'rate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rate")]
+    public required string Rate { get; init; }
+
+    /// <summary>Contract member 'translationDifference'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("translationDifference")]
+    public required string TranslationDifference { get; init; }
+
+    /// <summary>Contract member 'legalStatus'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
+    public required LegalStatusValue LegalStatus { get; init; }
+
+    /// <summary>Contract member 'files'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("files")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Files { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.GroupPackFileView> Files { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<LegalStatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum LegalStatusValue
+    {
+        /// <summary><c>Unverified</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Unverified")]
+        Unverified,
+    }
 }

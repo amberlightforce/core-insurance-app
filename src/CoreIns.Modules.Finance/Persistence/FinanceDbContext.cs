@@ -66,6 +66,10 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
 
     public DbSet<LevyReturnAdjustmentRow> LevyReturnAdjustments => Set<LevyReturnAdjustmentRow>();
 
+    public DbSet<GlExtractRow> GlExtracts => Set<GlExtractRow>();
+
+    public DbSet<GlExtractLineRow> GlExtractLines => Set<GlExtractLineRow>();
+
     public DbSet<MigrationImport.MigrationImportRow> MigrationImports => Set<MigrationImport.MigrationImportRow>();
 
     protected override string Schema => FinanceModule.Schema;
@@ -340,6 +344,7 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
         ReconModel.Configure(modelBuilder);
         TaxReturnModel.Configure(modelBuilder);
         LevyReturnModel.Configure(modelBuilder);
+        GlExtractModel.Configure(modelBuilder);
 
         modelBuilder.Entity<JournalEntryRow>(entity =>
         {
