@@ -4,15 +4,19 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.RenewalDirection.set result. PRD outputs: "direction(s)"</summary>
+/// <summary>uw.RenewalDirection.set result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RenewalDirectionSetResponse
 {
-    /// <summary>PRD: "direction(s)"</summary>
+    /// <summary>The direction as stored (or as it would be, on a dry-run)</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("direction")]
+    public required global::System.Text.Json.JsonElement Direction { get; init; }
+
+    /// <summary>UW-WARN-NOTICE-DEADLINE-PASSED when a late non-renewal was acknowledged</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("warnings")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Direction { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<string>? Warnings { get; init; }
 }

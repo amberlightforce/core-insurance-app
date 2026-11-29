@@ -173,6 +173,15 @@ internal sealed class IssueRow
     public string? DecisionMessage { get; set; }
 
     public Guid? AuthorityCheckId { get; set; }
+
+    /// <summary>
+    /// Hash of the risk facts and the rule that raised the issue, without the effective date and the rule-set version (BO-UW-13): a
+    /// renewal job carries an approval forward when this is unchanged. Null for manual and hold issues.
+    /// </summary>
+    public string? CarryFingerprint { get; set; }
+
+    /// <summary>The approved issue of the expiring term this issue's approval was carried forward from.</summary>
+    public Guid? CarriedFromIssueId { get; set; }
 }
 
 /// <summary>
@@ -383,6 +392,79 @@ internal sealed class HoldScopeRow
     public Instant? RetiredAt { get; set; }
 }
 
+/// <summary>
+/// <c>uw.renewal_direction</c>: what underwriting decided for a policy term at renewal (BO-UW-13, REQ-UW-260..267): renew, renew with
+/// conditions or non-renew. One row per term; setting again replaces it (the audit trail keeps the history). POL's renewal job reads it.
+/// </summary>
+internal sealed class RenewalDirectionRow
+{
+    public Guid DirectionId { get; set; }
+
+    public Guid LegalEntityId { get; set; }
+
+    public Guid TermId { get; set; }
+
+    public string Direction { get; set; } = string.Empty;
+
+    public string? ReasonCode { get; set; }
+
+    public string? Reason { get; set; }
+
+    /// <summary>The conditions of RENEW_WITH_CONDITIONS as JSON (array of code and text).</summary>
+    public string Changes { get; set; } = "[]";
+
+    public DateOnly? TermEndDate { get; set; }
+
+    public bool LateNoticeAcknowledged { get; set; }
+
+    public Instant SetAt { get; set; }
+
+    public string SetBy { get; set; } = string.Empty;
+
+    public int RecordVersion { get; set; } = 1;
+}
+
+/// <summary>
+/// <c>uw.disclosure_finding</c>: a non-disclosure or aggravation finding on a term or a claim (BO-UW-13, REQ-UW-270..274). Recorded, then
+/// decided by a manager with a consequence; a proportional reduction carries the factor CLM applies.
+/// </summary>
+internal sealed class DisclosureFindingRow
+{
+    public Guid FindingId { get; set; }
+
+    public Guid LegalEntityId { get; set; }
+
+    public string Kind { get; set; } = string.Empty;
+
+    public Guid? TermId { get; set; }
+
+    public Guid? ClaimId { get; set; }
+
+    public string Evidence { get; set; } = string.Empty;
+
+    public string Status { get; set; } = "Recorded";
+
+    public string? Decision { get; set; }
+
+    public string? DecisionReason { get; set; }
+
+    public decimal? PremiumCharged { get; set; }
+
+    public decimal? PremiumDue { get; set; }
+
+    public decimal? ReductionFactor { get; set; }
+
+    public Instant RecordedAt { get; set; }
+
+    public string RecordedBy { get; set; } = string.Empty;
+
+    public Instant? DecidedAt { get; set; }
+
+    public string? DecidedBy { get; set; }
+
+    public int RecordVersion { get; set; } = 1;
+}
+
 /// <summary>The Underwriting module's EF Core context (schema <c>uw</c>): tables and migrations; reads and writes use Dapper on the scope's connection.</summary>
 internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbContext> options) : ModuleDbContext(options)
 {
@@ -404,6 +486,10 @@ internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbConte
 
     public DbSet<HoldScopeRow> HoldScopes => Set<HoldScopeRow>();
 
+    public DbSet<RenewalDirectionRow> RenewalDirections => Set<RenewalDirectionRow>();
+
+    public DbSet<DisclosureFindingRow> DisclosureFindings => Set<DisclosureFindingRow>();
+
     protected override string Schema => UnderwritingModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -415,7 +501,7 @@ internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbConte
             entity.ToTable("rule_set_version", table =>
             {
                 table.HasCheckConstraint("ck_rule_set_version_status", "status IN ('Draft', 'Submitted', 'Approved', 'Active', 'Superseded', 'Retired')");
-                table.HasCheckConstraint("ck_rule_set_version_checkpoint", "checkpoint IN ('PRE_QUOTE', 'PRE_BIND')");
+                table.HasCheckConstraint("ck_rule_set_version_checkpoint", "checkpoint IN ('PRE_QUOTE', 'PRE_BIND', 'RENEWAL')");
                 table.HasCheckConstraint("ck_rule_set_version_data", "data_status IN ('ILLUSTRATIVE_TEST_DATA', 'APPROVED')");
             });
             entity.HasKey(e => new { e.RuleSetCode, e.VersionNo }).HasName("pk_rule_set_version");
@@ -531,6 +617,8 @@ internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbConte
             entity.Property(e => e.DecisionReason).HasColumnName("decision_reason");
             entity.Property(e => e.DecisionMessage).HasColumnName("decision_message");
             entity.Property(e => e.AuthorityCheckId).HasColumnName("authority_check_id");
+            entity.Property(e => e.CarryFingerprint).HasColumnName("carry_fingerprint").HasColumnType("char(64)");
+            entity.Property(e => e.CarriedFromIssueId).HasColumnName("carried_from_issue_id");
             // One non-terminal issue per key (PRD-04 §7.1: unique among non-terminal issues).
             entity.HasIndex(e => new { e.JobId, e.IssueKey }).IsUnique()
                 .HasFilter("status IN ('Open', 'Approved', 'ApprovedWithConditions', 'Rejected')").HasDatabaseName("ux_issue_open_key");
@@ -683,6 +771,58 @@ internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbConte
             entity.Property(e => e.RetiredAt).HasColumnName("retired_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.HoldId, e.Dimension, e.Value }).IsUnique().HasFilter("retired_at IS NULL").HasDatabaseName("ux_hold_scope_value");
             entity.HasOne<PolicyHoldRow>().WithMany().HasForeignKey(e => e.HoldId).HasConstraintName("fk_hold_scope_hold").OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<RenewalDirectionRow>(entity =>
+        {
+            entity.ToTable("renewal_direction", table =>
+            {
+                table.HasCheckConstraint("ck_renewal_direction_direction", "direction IN ('RENEW', 'RENEW_WITH_CONDITIONS', 'NON_RENEW')");
+            });
+            entity.HasKey(e => e.DirectionId).HasName("pk_renewal_direction");
+            entity.Property(e => e.DirectionId).HasColumnName("direction_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.TermId).HasColumnName("term_id");
+            entity.Property(e => e.Direction).HasColumnName("direction");
+            entity.Property(e => e.ReasonCode).HasColumnName("reason_code");
+            entity.Property(e => e.Reason).HasColumnName("reason");
+            entity.Property(e => e.Changes).HasColumnName("changes").HasColumnType("jsonb");
+            entity.Property(e => e.TermEndDate).HasColumnName("term_end_date").HasColumnType("date");
+            entity.Property(e => e.LateNoticeAcknowledged).HasColumnName("late_notice_acknowledged");
+            entity.Property(e => e.SetAt).HasColumnName("set_at").HasColumnType("timestamptz");
+            entity.Property(e => e.SetBy).HasColumnName("set_by");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.LegalEntityId, e.TermId }).IsUnique().HasDatabaseName("ux_renewal_direction_term");
+        });
+        modelBuilder.Entity<DisclosureFindingRow>(entity =>
+        {
+            entity.ToTable("disclosure_finding", table =>
+            {
+                table.HasCheckConstraint("ck_disclosure_finding_kind", "kind IN ('NON_DISCLOSURE', 'AGGRAVATION')");
+                table.HasCheckConstraint("ck_disclosure_finding_status", "status IN ('Recorded', 'Decided')");
+                table.HasCheckConstraint("ck_disclosure_finding_subject", "term_id IS NOT NULL OR claim_id IS NOT NULL");
+                table.HasCheckConstraint("ck_disclosure_finding_decision", "decision IS NULL OR decision IN ('NO_ACTION', 'PREMIUM_ADJUSTMENT', 'PROPORTIONAL_REDUCTION', 'RESCIND_COVER')");
+                table.HasCheckConstraint("ck_disclosure_finding_factor", "reduction_factor IS NULL OR (reduction_factor > 0 AND reduction_factor <= 1)");
+            });
+            entity.HasKey(e => e.FindingId).HasName("pk_disclosure_finding");
+            entity.Property(e => e.FindingId).HasColumnName("finding_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Kind).HasColumnName("kind");
+            entity.Property(e => e.TermId).HasColumnName("term_id");
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.Evidence).HasColumnName("evidence");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.Decision).HasColumnName("decision");
+            entity.Property(e => e.DecisionReason).HasColumnName("decision_reason");
+            entity.Property(e => e.PremiumCharged).HasColumnName("premium_charged").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.PremiumDue).HasColumnName("premium_due").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.ReductionFactor).HasColumnName("reduction_factor").HasColumnType("numeric(8,6)");
+            entity.Property(e => e.RecordedAt).HasColumnName("recorded_at").HasColumnType("timestamptz");
+            entity.Property(e => e.RecordedBy).HasColumnName("recorded_by");
+            entity.Property(e => e.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.LegalEntityId, e.TermId }).HasDatabaseName("ix_disclosure_finding_term");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).HasDatabaseName("ix_disclosure_finding_claim");
         });
     }
 }

@@ -283,6 +283,105 @@ namespace CoreIns.Modules.Underwriting.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.DisclosureFindingRow", b =>
+                {
+                    b.Property<Guid>("FindingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("finding_id");
+
+                    b.Property<Guid?>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("Decision")
+                        .HasColumnType("text")
+                        .HasColumnName("decision");
+
+                    b.Property<string>("DecisionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("decision_reason");
+
+                    b.Property<string>("Evidence")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("evidence");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<decimal?>("PremiumCharged")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("premium_charged");
+
+                    b.Property<decimal?>("PremiumDue")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("premium_due");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<string>("RecordedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<decimal?>("ReductionFactor")
+                        .HasColumnType("numeric(8,6)")
+                        .HasColumnName("reduction_factor");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TermId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("term_id");
+
+                    b.HasKey("FindingId")
+                        .HasName("pk_disclosure_finding");
+
+                    b.HasIndex("LegalEntityId", "ClaimId")
+                        .HasDatabaseName("ix_disclosure_finding_claim");
+
+                    b.HasIndex("LegalEntityId", "TermId")
+                        .HasDatabaseName("ix_disclosure_finding_term");
+
+                    b.ToTable("disclosure_finding", "uw", t =>
+                        {
+                            t.HasCheckConstraint("ck_disclosure_finding_decision", "decision IS NULL OR decision IN ('NO_ACTION', 'PREMIUM_ADJUSTMENT', 'PROPORTIONAL_REDUCTION', 'RESCIND_COVER')");
+
+                            t.HasCheckConstraint("ck_disclosure_finding_factor", "reduction_factor IS NULL OR (reduction_factor > 0 AND reduction_factor <= 1)");
+
+                            t.HasCheckConstraint("ck_disclosure_finding_kind", "kind IN ('NON_DISCLOSURE', 'AGGRAVATION')");
+
+                            t.HasCheckConstraint("ck_disclosure_finding_status", "status IN ('Recorded', 'Decided')");
+
+                            t.HasCheckConstraint("ck_disclosure_finding_subject", "term_id IS NOT NULL OR claim_id IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.EvaluationRow", b =>
                 {
                     b.Property<Guid>("EvaluationId")
@@ -436,6 +535,14 @@ namespace CoreIns.Modules.Underwriting.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("blocking_point");
+
+                    b.Property<Guid?>("CarriedFromIssueId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("carried_from_issue_id");
+
+                    b.Property<string>("CarryFingerprint")
+                        .HasColumnType("char(64)")
+                        .HasColumnName("carry_fingerprint");
 
                     b.Property<string>("CloseReason")
                         .HasColumnType("text")
@@ -824,6 +931,74 @@ namespace CoreIns.Modules.Underwriting.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.RenewalDirectionRow", b =>
+                {
+                    b.Property<Guid>("DirectionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("direction_id");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("changes");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("direction");
+
+                    b.Property<bool>("LateNoticeAcknowledged")
+                        .HasColumnType("boolean")
+                        .HasColumnName("late_notice_acknowledged");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("ReasonCode")
+                        .HasColumnType("text")
+                        .HasColumnName("reason_code");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("SetAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("set_at");
+
+                    b.Property<string>("SetBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("set_by");
+
+                    b.Property<DateOnly?>("TermEndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("term_end_date");
+
+                    b.Property<Guid>("TermId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("term_id");
+
+                    b.HasKey("DirectionId")
+                        .HasName("pk_renewal_direction");
+
+                    b.HasIndex("LegalEntityId", "TermId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_renewal_direction_term");
+
+                    b.ToTable("renewal_direction", "uw", t =>
+                        {
+                            t.HasCheckConstraint("ck_renewal_direction_direction", "direction IN ('RENEW', 'RENEW_WITH_CONDITIONS', 'NON_RENEW')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.RuleSetVersionRow", b =>
                 {
                     b.Property<string>("RuleSetCode")
@@ -915,7 +1090,7 @@ namespace CoreIns.Modules.Underwriting.Persistence.Migrations
 
                     b.ToTable("rule_set_version", "uw", t =>
                         {
-                            t.HasCheckConstraint("ck_rule_set_version_checkpoint", "checkpoint IN ('PRE_QUOTE', 'PRE_BIND')");
+                            t.HasCheckConstraint("ck_rule_set_version_checkpoint", "checkpoint IN ('PRE_QUOTE', 'PRE_BIND', 'RENEWAL')");
 
                             t.HasCheckConstraint("ck_rule_set_version_data", "data_status IN ('ILLUSTRATIVE_TEST_DATA', 'APPROVED')");
 

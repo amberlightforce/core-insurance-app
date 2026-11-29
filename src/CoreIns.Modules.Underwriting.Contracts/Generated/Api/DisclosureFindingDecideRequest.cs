@@ -4,66 +4,61 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.DisclosureFinding.decide request. PRD inputs: "term, kind, evidence, decision / finding id / term or claim ref"</summary>
-/// <remarks>
-/// <para>Exactly one of: termRef | claimRef.</para>
-/// </remarks>
+/// <summary>uw.DisclosureFinding.decide request (BO-UW-13): the decision on a Recorded finding and its consequence (managers, a person). Dry-run previews it.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DisclosureFindingDecideRequest
 {
-    /// <summary>PRD: "term"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("term")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Term { get; init; }
-
-    /// <summary>PRD: "kind"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("kind")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Kind { get; init; }
-
-    /// <summary>PRD: "evidence"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("evidence")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Evidence { get; init; }
-
-    /// <summary>PRD: "decision"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("decision")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Decision { get; init; }
-
-    /// <summary>PRD: "finding id"</summary>
+    /// <summary>Contract member 'findingId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'findingId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("findingId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? FindingId { get; init; }
+    public required global::System.Guid FindingId { get; init; }
 
-    /// <summary>PRD: "term or claim ref" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("termRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TermRef { get; init; }
+    /// <summary>NO_ACTION closes the finding, PREMIUM_ADJUSTMENT asks POL for a corrected premium, PROPORTIONAL_REDUCTION reduces claims by the factor, RESCIND_COVER avoids the cover</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("decision")]
+    public required DecisionValue Decision { get; init; }
 
-    /// <summary>PRD: "term or claim ref" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("claimRef")]
+    /// <summary>Contract member 'reason'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+    public required string Reason { get; init; }
+
+    /// <summary>PROPORTIONAL_REDUCTION only - premium actually charged</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("premiumCharged")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ClaimRef { get; init; }
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::CoreIns.Platform.Contracts.DecimalStringJsonConverter))]
+    public decimal? PremiumCharged { get; init; }
+
+    /// <summary>PROPORTIONAL_REDUCTION only - premium that would have been charged with the true facts (at least the premium charged)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("premiumDue")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::CoreIns.Platform.Contracts.DecimalStringJsonConverter))]
+    public decimal? PremiumDue { get; init; }
+
+    /// <summary>Version the caller read; a different current version is a 409</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("recordVersion")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RecordVersion { get; init; }
+
+    /// <summary>NO_ACTION closes the finding, PREMIUM_ADJUSTMENT asks POL for a corrected premium, PROPORTIONAL_REDUCTION reduces claims by the factor, RESCIND_COVER avoids the cover</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<DecisionValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum DecisionValue
+    {
+        /// <summary><c>NO_ACTION</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NO_ACTION")]
+        NoAction,
+
+        /// <summary><c>PREMIUM_ADJUSTMENT</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PREMIUM_ADJUSTMENT")]
+        PremiumAdjustment,
+
+        /// <summary><c>PROPORTIONAL_REDUCTION</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PROPORTIONAL_REDUCTION")]
+        ProportionalReduction,
+
+        /// <summary><c>RESCIND_COVER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RESCIND_COVER")]
+        RescindCover,
+    }
 }
