@@ -80,6 +80,12 @@ public static class RatingErrorCodes
     /// </remarks>
     public const string ForbiddenMode = "RAT-ERR-FORBIDDEN-MODE";
 
+    /// <summary>RAT-ERR-GOLDEN-NOTHING-TO-REBASELINE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): rat.GoldenSuite.requestRebaseline.</para>
+    /// </remarks>
+    public const string GoldenNothingToRebaseline = "RAT-ERR-GOLDEN-NOTHING-TO-REBASELINE";
+
     /// <summary>RAT-ERR-HIT-POLICY (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): rat.Rate.rate.</para>
@@ -190,7 +196,7 @@ public static class RatingErrorCodes
 
     /// <summary>RAT-ERR-UNKNOWN-ARTEFACT (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): rat.Rate.rate.</para>
+    /// <para>Declared by 3 operation(s): rat.GoldenSuite.requestRebaseline, rat.GoldenSuite.run, rat.Rate.rate.</para>
     /// </remarks>
     public const string UnknownArtefact = "RAT-ERR-UNKNOWN-ARTEFACT";
 
@@ -204,7 +210,7 @@ public static class RatingErrorCodes
     public const string Prefix = "RAT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, AuthorityDenied, BatchLimit, Convention, Currency, DataUnavailable, Domain, Envelope, EvidenceIncomplete, Floor, Forbidden, ForbiddenMode, HitPolicy, IdempotencyMismatch, ImportInvalid, IncompatibleArtefact, Input, InputSet, InputUndeclared, NoActiveArtefact, NoCompatibleSlot, Period, ProhibitedInput, ReasonRequired, RetentionExpired, Scale, Scheme, ShadowrunConflict, SodViolation, Tax, UnknownArtefact, WorksheetNotFound];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, AuthorityDenied, BatchLimit, Convention, Currency, DataUnavailable, Domain, Envelope, EvidenceIncomplete, Floor, Forbidden, ForbiddenMode, GoldenNothingToRebaseline, HitPolicy, IdempotencyMismatch, ImportInvalid, IncompatibleArtefact, Input, InputSet, InputUndeclared, NoActiveArtefact, NoCompatibleSlot, Period, ProhibitedInput, ReasonRequired, RetentionExpired, Scale, Scheme, ShadowrunConflict, SodViolation, Tax, UnknownArtefact, WorksheetNotFound];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -221,6 +227,7 @@ public static class RatingErrorCodes
         [Floor] = 422,
         [Forbidden] = 403,
         [ForbiddenMode] = 403,
+        [GoldenNothingToRebaseline] = 422,
         [HitPolicy] = 422,
         [IdempotencyMismatch] = 409,
         [ImportInvalid] = 422,

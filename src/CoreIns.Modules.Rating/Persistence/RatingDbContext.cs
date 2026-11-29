@@ -21,6 +21,12 @@ internal sealed class RatingDbContext(DbContextOptions<RatingDbContext> options)
 
     public DbSet<ArtifactReleaseRow> Releases => Set<ArtifactReleaseRow>();
 
+    public DbSet<GoldenCaseRow> GoldenCases => Set<GoldenCaseRow>();
+
+    public DbSet<GoldenRunRow> GoldenRuns => Set<GoldenRunRow>();
+
+    public DbSet<GoldenRebaselineRow> GoldenRebaselines => Set<GoldenRebaselineRow>();
+
     public DbSet<WorksheetRow> Worksheets => Set<WorksheetRow>();
 
     public DbSet<WorksheetIndexRow> WorksheetIndex => Set<WorksheetIndexRow>();
@@ -150,6 +156,65 @@ internal sealed class RatingDbContext(DbContextOptions<RatingDbContext> options)
                 .HasConstraintName("fk_artifact_release_artifact").OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<RatingChangeSetRow>().WithMany().HasForeignKey(e => e.ChangeSetId)
                 .HasConstraintName("fk_artifact_release_change_set").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<GoldenCaseRow>(entity =>
+        {
+            entity.ToTable("golden_case", table => table.HasCheckConstraint("ck_golden_case_premium", "expected_premium >= 0"));
+            entity.HasKey(e => e.CaseId).HasName("pk_golden_case");
+            entity.Property(e => e.CaseId).HasColumnName("case_id");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.Suite).HasColumnName("suite");
+            entity.Property(e => e.CaseCode).HasColumnName("case_code");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.RiskInput).HasColumnName("risk_input").HasColumnType("jsonb");
+            entity.Property(e => e.Coverage).HasColumnName("coverage");
+            entity.Property(e => e.BasisDate).HasColumnName("basis_date");
+            entity.Property(e => e.ExpectedPremium).HasColumnName("expected_premium").HasColumnType("numeric(18,2)");
+            entity.Property(e => e.BaselineVersion).HasColumnName("baseline_version");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedBy).HasColumnName("updated_by");
+            entity.HasIndex(e => new { e.Suite, e.CaseCode }).IsUnique().HasDatabaseName("ux_golden_case_suite_code");
+            entity.HasIndex(e => e.ProductCode).HasDatabaseName("ix_golden_case_product");
+        });
+
+        modelBuilder.Entity<GoldenRunRow>(entity =>
+        {
+            entity.ToTable("golden_run", table => table.HasCheckConstraint("ck_golden_run_outcome", "outcome IN ('PASSED', 'FAILED')"));
+            entity.HasKey(e => e.RunId).HasName("pk_golden_run");
+            entity.Property(e => e.RunId).HasColumnName("run_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.ArtefactHash).HasColumnName("artefact_hash").HasColumnType("char(64)");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.Outcome).HasColumnName("outcome");
+            entity.Property(e => e.Results).HasColumnName("results").HasColumnType("jsonb");
+            entity.Property(e => e.RunAt).HasColumnName("run_at").HasColumnType("timestamptz");
+            entity.Property(e => e.RunBy).HasColumnName("run_by");
+            entity.HasIndex(e => e.ArtefactHash).HasDatabaseName("ix_golden_run_artifact");
+            entity.HasOne<RatingArtifactRow>().WithMany().HasForeignKey(e => e.ArtefactHash)
+                .HasConstraintName("fk_golden_run_artifact").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<GoldenRebaselineRow>(entity =>
+        {
+            entity.ToTable("golden_rebaseline", table => table.HasCheckConstraint("ck_golden_rebaseline_status", "status IN ('PENDING', 'APPLIED', 'REJECTED')"));
+            entity.HasKey(e => e.RebaselineId).HasName("pk_golden_rebaseline");
+            entity.Property(e => e.RebaselineId).HasColumnName("rebaseline_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.RunId).HasColumnName("run_id");
+            entity.Property(e => e.ArtefactHash).HasColumnName("artefact_hash").HasColumnType("char(64)");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.Proposals).HasColumnName("proposals").HasColumnType("jsonb");
+            entity.Property(e => e.Reason).HasColumnName("reason");
+            entity.Property(e => e.PayloadHash).HasColumnName("payload_hash").HasColumnType("char(64)");
+            entity.Property(e => e.ApprovalRequestId).HasColumnName("approval_request_id");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.RequestedAt).HasColumnName("requested_at").HasColumnType("timestamptz");
+            entity.Property(e => e.RequestedBy).HasColumnName("requested_by");
+            entity.Property(e => e.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.ProductCode, e.Status }).HasDatabaseName("ix_golden_rebaseline_product_status");
+            entity.HasOne<GoldenRunRow>().WithMany().HasForeignKey(e => e.RunId)
+                .HasConstraintName("fk_golden_rebaseline_run").OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<WorksheetRow>(entity =>

@@ -118,6 +118,66 @@ internal sealed class RuntimeQueries(DbSession session, RequestContext context, 
         return new PolicyDraftValidateResponse { Valid = issues.All(i => i.Severity != PolicyDraftIssue.SeverityValue.Error), Errors = issues };
     }
 
+    /// <summary><c>pfc.RenewalConversion.convert</c> (BO-PFC-07): a term's selection on the source version converted to the target version by the target's renewal-conversion rules.</summary>
+    public async Task<Result<RenewalConversionConvertResponse>> ConvertRenewalAsync(RenewalConversionConvertRequest request, CancellationToken cancellationToken)
+    {
+        if (request.TargetHash is not { } targetHash || request.TermSelections is not { ValueKind: JsonValueKind.Object } selections)
+        {
+            return DomainError.Of(ModuleCode.PFC, "VALIDATION", "Give a targetHash and the term selections.");
+        }
+
+        if (request.SourceHash is not { } sourceHash)
+        {
+            return DomainError.Of(ModuleCode.PFC, "NO-CONVERSION-RULES", "Converting from a legacy product has no conversion rules yet; give a sourceHash.");
+        }
+
+        var source = await LoadLockedAsync(sourceHash.Value, cancellationToken).ConfigureAwait(false);
+        var target = await LoadLockedAsync(targetHash.Value, cancellationToken).ConfigureAwait(false);
+        if (source is null || target is null)
+        {
+            return DomainError.Of(ModuleCode.PFC, "UNKNOWN-HASH", "The source or target version is not a published version of this legal entity.");
+        }
+
+        if (source.Artefact.Product.Code != target.Artefact.Product.Code)
+        {
+            return DomainError.Of(ModuleCode.PFC, "VALIDATION", "Source and target must be versions of the same product.");
+        }
+
+        if (target.Artefact.References.RenewalConversion is not { } rules)
+        {
+            return DomainError.Of(ModuleCode.PFC, "NO-CONVERSION-RULES", $"Version {target.Artefact.Version} of '{target.Artefact.Product.Code}' has no renewal-conversion rules.");
+        }
+
+        PolicyDraft? draft;
+        try
+        {
+            draft = selections.Deserialize<PolicyDraft>(SharedKernelJson.Options);
+        }
+        catch (JsonException)
+        {
+            draft = null;
+        }
+
+        if (draft is null)
+        {
+            return DomainError.Of(ModuleCode.PFC, "VALIDATION", "The term selections do not have the policy-draft shape (elements and coverages).");
+        }
+
+        // TODO(hardening): renewalDate is not checked against the target's renewal window; grandfathered items are not produced yet.
+        var result = RenewalConversion.Convert(target.Artefact, rules, draft);
+        return new RenewalConversionConvertResponse
+        {
+            ConvertedSelections = JsonSerializer.SerializeToElement(result.Converted, SharedKernelJson.Options),
+            GrandfatheredItems = JsonSerializer.SerializeToElement(Array.Empty<string>(), SharedKernelJson.Options),
+            Referrals = JsonSerializer.SerializeToElement(result.Referrals, SharedKernelJson.Options),
+            NonRenewDecision = JsonSerializer.SerializeToElement(new { renew = true }, SharedKernelJson.Options),
+            Unmapped = JsonSerializer.SerializeToElement(result.Unmapped, SharedKernelJson.Options),
+        };
+    }
+
+    private async Task<CompiledArtefact?> LoadLockedAsync(string hash, CancellationToken cancellationToken) =>
+        await IsLockedAsync(hash, cancellationToken).ConfigureAwait(false) ? await reader.GetArtefactAsync(hash, cancellationToken).ConfigureAwait(false) : null;
+
     private static Result<ProductDescribeResponse> Describe(CompiledArtefact compiled, string? channel)
     {
         var a = compiled.Artefact;

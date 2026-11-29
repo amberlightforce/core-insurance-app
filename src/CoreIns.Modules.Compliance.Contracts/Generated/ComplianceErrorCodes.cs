@@ -28,7 +28,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-APPROVAL-SAME-USER (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): cmp.Submission.approve.</para>
+    /// <para>Declared by 2 operation(s): cmp.ClockDef.decide, cmp.Submission.approve.</para>
     /// </remarks>
     public const string ApprovalSameUser = "CMP-ERR-APPROVAL-SAME-USER";
 
@@ -100,7 +100,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 69 operation(s): cmp.AiSystem.approve, cmp.AiSystem.register, cmp.AiSystem.retire, cmp.AiSystem.submitForReview, cmp.AiSystem.suspend, cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.Bureau.handover, cmp.Bureau.retransmit, ….</para>
+    /// <para>Declared by 70 operation(s): cmp.AiSystem.approve, cmp.AiSystem.register, cmp.AiSystem.retire, cmp.AiSystem.submitForReview, cmp.AiSystem.suspend, cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.Bureau.handover, cmp.Bureau.retransmit, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "CMP-ERR-IDEMPOTENCY-MISMATCH";
 

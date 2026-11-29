@@ -791,6 +791,23 @@
                 "sample": [
                   "SAMPLE_CODE"
                 ]
+              },
+              "renewalConversion": {
+                "carryFields": [
+                  "sample"
+                ],
+                "fieldRenames": {
+                  "sample": "sample"
+                },
+                "fieldDefaults": {
+                  "sample": "sample"
+                },
+                "coverageMap": {
+                  "sample": "SAMPLE_CODE"
+                },
+                "answerDefaults": {
+                  "sample": "sample"
+                }
               }
             }
           },
@@ -937,7 +954,8 @@
       "convertedSelections": "unspecified",
       "grandfatheredItems": "unspecified",
       "referrals": "unspecified",
-      "nonRenewDecision": "unspecified"
+      "nonRenewDecision": "unspecified",
+      "unmapped": "unspecified"
     }
   },
   "schemas": {
@@ -1603,6 +1621,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -1910,6 +1945,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -2232,6 +2284,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -2551,6 +2620,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -2859,6 +2945,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -3161,6 +3264,23 @@
             "sample": [
               "SAMPLE_CODE"
             ]
+          },
+          "renewalConversion": {
+            "carryFields": [
+              "sample"
+            ],
+            "fieldRenames": {
+              "sample": "sample"
+            },
+            "fieldDefaults": {
+              "sample": "sample"
+            },
+            "coverageMap": {
+              "sample": "SAMPLE_CODE"
+            },
+            "answerDefaults": {
+              "sample": "sample"
+            }
           }
         }
       },
@@ -3738,6 +3858,23 @@
           "sample": [
             "SAMPLE_CODE"
           ]
+        },
+        "renewalConversion": {
+          "carryFields": [
+            "sample"
+          ],
+          "fieldRenames": {
+            "sample": "sample"
+          },
+          "fieldDefaults": {
+            "sample": "sample"
+          },
+          "coverageMap": {
+            "sample": "SAMPLE_CODE"
+          },
+          "answerDefaults": {
+            "sample": "sample"
+          }
         }
       }
     },
@@ -4259,6 +4396,23 @@
                 "sample": [
                   "SAMPLE_CODE"
                 ]
+              },
+              "renewalConversion": {
+                "carryFields": [
+                  "sample"
+                ],
+                "fieldRenames": {
+                  "sample": "sample"
+                },
+                "fieldDefaults": {
+                  "sample": "sample"
+                },
+                "coverageMap": {
+                  "sample": "SAMPLE_CODE"
+                },
+                "answerDefaults": {
+                  "sample": "sample"
+                }
               }
             }
           },
@@ -4405,6 +4559,23 @@
         "sample": [
           "SAMPLE_CODE"
         ]
+      },
+      "renewalConversion": {
+        "carryFields": [
+          "sample"
+        ],
+        "fieldRenames": {
+          "sample": "sample"
+        },
+        "fieldDefaults": {
+          "sample": "sample"
+        },
+        "coverageMap": {
+          "sample": "SAMPLE_CODE"
+        },
+        "answerDefaults": {
+          "sample": "sample"
+        }
       }
     },
     "ProductTerms": {
@@ -4772,6 +4943,23 @@
             "sample": [
               "SAMPLE_CODE"
             ]
+          },
+          "renewalConversion": {
+            "carryFields": [
+              "sample"
+            ],
+            "fieldRenames": {
+              "sample": "sample"
+            },
+            "fieldDefaults": {
+              "sample": "sample"
+            },
+            "coverageMap": {
+              "sample": "SAMPLE_CODE"
+            },
+            "answerDefaults": {
+              "sample": "sample"
+            }
           }
         }
       },
@@ -5118,6 +5306,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -5417,6 +5622,23 @@
               "sample": [
                 "SAMPLE_CODE"
               ]
+            },
+            "renewalConversion": {
+              "carryFields": [
+                "sample"
+              ],
+              "fieldRenames": {
+                "sample": "sample"
+              },
+              "fieldDefaults": {
+                "sample": "sample"
+              },
+              "coverageMap": {
+                "sample": "SAMPLE_CODE"
+              },
+              "answerDefaults": {
+                "sample": "sample"
+              }
             }
           }
         },
@@ -5691,7 +5913,25 @@
       "convertedSelections": "unspecified",
       "grandfatheredItems": "unspecified",
       "referrals": "unspecified",
-      "nonRenewDecision": "unspecified"
+      "nonRenewDecision": "unspecified",
+      "unmapped": "unspecified"
+    },
+    "RenewalConversionRules": {
+      "carryFields": [
+        "sample"
+      ],
+      "fieldRenames": {
+        "sample": "sample"
+      },
+      "fieldDefaults": {
+        "sample": "sample"
+      },
+      "coverageMap": {
+        "sample": "SAMPLE_CODE"
+      },
+      "answerDefaults": {
+        "sample": "sample"
+      }
     },
     "TermOption": {
       "code": "SAMPLE_CODE",

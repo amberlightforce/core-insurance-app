@@ -72,6 +72,14 @@ public static class RatingModule
         services.AddScoped<IValidator<RollbackRatingArtifact>, RollbackRatingArtifactValidator>();
         services.AddCommandAuditor<RollbackRatingArtifact, RatingArtifactRollbackResponse, RollbackRatingArtifactAuditor>();
         services.AddCommand<RollbackRatingArtifact, RatingArtifactRollbackResponse, RollbackRatingArtifactHandler>(CommandDescriptor.For("rat.RatingArtifact.rollback"));
+        // BO-RAT-07: golden test suites; a failing suite blocks submit, expected values change only through an approved rebaseline (PLT RAT.GoldenRebaseline).
+        services.AddScoped<GoldenSuiteService>();
+        services.AddScoped<IValidator<RunGoldenSuite>, RunGoldenSuiteValidator>();
+        services.AddCommandAuditor<RunGoldenSuite, GoldenSuiteRunResponse, RunGoldenSuiteAuditor>();
+        services.AddCommand<RunGoldenSuite, GoldenSuiteRunResponse, RunGoldenSuiteHandler>(CommandDescriptor.For("rat.GoldenSuite.run"));
+        services.AddScoped<IValidator<RequestGoldenRebaseline>, RequestGoldenRebaselineValidator>();
+        services.AddCommandAuditor<RequestGoldenRebaseline, GoldenSuiteRequestRebaselineResponse, RequestGoldenRebaselineAuditor>();
+        services.AddCommand<RequestGoldenRebaseline, GoldenSuiteRequestRebaselineResponse, RequestGoldenRebaselineHandler>(CommandDescriptor.For("rat.GoldenSuite.requestRebaseline"));
         services.AddEventHandler<ProductVersionPublishedV1, ProductVersionFallbackHandler>(
             EventDescriptor.From(ProductVersionPublishedV1.Descriptor), "RAT.ProductVersionPublished.Fallback", ModuleCode.RAT);
 
@@ -127,6 +135,8 @@ public static class RatingModule
             .Describe("Η έγκριση δεν δεσμεύεται σε αυτό το πακέτο ή δεν ανήκει στην αρμόδια εξουσιοδότηση.", "The approval is not bound to this artefact or not decided under the release authority."),
         ErrorDefinition.For(ModuleCode.RAT, "EVIDENCE-INCOMPLETE", 422, "Λείπουν τα στοιχεία για το πακέτο τιμολόγησης", "The evidence for the rating artefact is incomplete")
             .Describe("Ένας πίνακας ή το βασικό πακέτο δεν υπάρχει ή δεν ταιριάζει.", "A table or the base artefact is missing or does not match."),
+        ErrorDefinition.For(ModuleCode.RAT, "GOLDEN-NOTHING-TO-REBASELINE", 422, "Δεν υπάρχει τίποτα προς αναβάση", "Nothing to rebaseline")
+            .Describe("Όλες οι περιπτώσεις αναφοράς περνούν· οι αναμενόμενες τιμές δεν αλλάζουν.", "Every golden case passes; the expected values do not change."),
         ErrorDefinition.For(ModuleCode.RAT, "DATA-STATUS", 422, "Τα δεδομένα τιμολόγησης δεν είναι εγκεκριμένα", "The rating data is not approved")
             .Describe("Εκτός νομικής οντότητας δοκιμών απαιτούνται εγκεκριμένα δεδομένα.", "Approved rating data is required outside a test legal entity."),
         ErrorDefinition.For(ModuleCode.RAT, "WORKSHEET-NOT-FOUND", 404, "Δεν βρέθηκε το φύλλο τιμολόγησης", "Worksheet not found")

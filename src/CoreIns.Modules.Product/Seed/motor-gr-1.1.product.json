@@ -439,6 +439,12 @@
     "paymentPlans": {
       "WEB_DIRECT": ["ANNUAL", "INST-12-DD"],
       "AGENT_PORTAL": ["ANNUAL", "INST-4"]
+    },
+    "renewalConversion": {
+      "fieldRenames": {},
+      "fieldDefaults": {},
+      "coverageMap": {},
+      "answerDefaults": {}
     }
   }
 }

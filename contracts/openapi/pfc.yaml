@@ -3341,8 +3341,39 @@ components:
             items:
               $ref: ../events/common.schema.json#/$defs/Code
           description: Channel to the payment-plan codes offered (REQ-PFC-133)
+        renewalConversion:
+          $ref: '#/components/schemas/RenewalConversionRules'
       required:
       - rating
+    RenewalConversionRules:
+      type: object
+      description: 'How a term sold on an earlier version of the product converts to this version at renewal (BO-PFC-07, REQ-PFC-008). Element fields, coverages, terms and answers that exist under the same code in this version carry over unchanged; the maps and defaults below cover what changed.'
+      properties:
+        carryFields:
+          type: array
+          items:
+            type: string
+          description: 'Optional allow-list of "element.field" paths to carry; omit to carry every field that still exists.'
+        fieldRenames:
+          type: object
+          additionalProperties:
+            type: string
+          description: 'Old "element.field" to the new field code of the same element.'
+        fieldDefaults:
+          type: object
+          additionalProperties:
+            type: string
+          description: '"element.field" to the value given to a field that is new in this version and missing from the term.'
+        coverageMap:
+          type: object
+          additionalProperties:
+            $ref: ../events/common.schema.json#/$defs/Code
+          description: 'Old coverage code to the coverage of this version that replaces it (one to one).'
+        answerDefaults:
+          type: object
+          additionalProperties:
+            type: string
+          description: 'Question code to the answer given to a question that is new in this version.'
     ProductArtefact:
       type: object
       description: 'The compiled product version (PRD-02 §7.6): the canonical JSON whose SHA-256 is the artefact hash. The
@@ -3645,6 +3676,9 @@ components:
         nonRenewDecision:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "non-renew decision"'
+        unmapped:
+          $ref: common.yaml#/components/schemas/Unspecified
+          description: 'BO-PFC-07: array of {kind, path, code, reason} for source items with no counterpart in the target version (ELEMENT, FIELD, FIELD-VALUE, COVERAGE, TERM, TERM-VALUE, QUESTION-SET, ANSWER). They are not in convertedSelections.'
     AvailabilityCheckRequest:
       type: object
       description: 'pfc.Availability.check request (BO-PFC-05): which products can be sold on a channel for a transaction type. The decision date is the validAt query parameter (default today, Athens).'
