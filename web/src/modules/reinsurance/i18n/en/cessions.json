@@ -1,0 +1,138 @@
+{
+  "cessions": {
+    "title": "Cessions",
+    "lead": "What each policy ceded to the treaties: the shares, what is already booked and the delta a run writes. Preview the intake or replay a policy with a reason.",
+    "openExceptions": "Cession exceptions",
+    "reason": "Reason",
+    "reasonOptional": "Reason (optional)",
+    "policy": {
+      "section": "Policy",
+      "meta": "which policy's cessions",
+      "label": "Policy id",
+      "hint": "The policy's identifier (UUID).",
+      "show": "Show cessions",
+      "invalid": "Enter a valid policy id (UUID)."
+    },
+    "list": {
+      "section": "Cessions of the policy",
+      "meta": "per term and treaty",
+      "emptyTitle": "No cessions for this policy",
+      "emptyBody": "Nothing has been ceded for this policy yet. Preview the intake to see what would be.",
+      "notFound": "The policy was not found.",
+      "loadMore": "More"
+    },
+    "columns": {
+      "cession": "Cession",
+      "term": "Term",
+      "treaty": "Treaty",
+      "year": "Year",
+      "mode": "Mode",
+      "share": "Share",
+      "written": "Written premium",
+      "target": "Target",
+      "booked": "Booked",
+      "bookedBefore": "Booked before",
+      "delta": "Delta",
+      "recorded": "Recorded"
+    },
+    "preview": {
+      "run": "Preview intake",
+      "section": "Intake preview",
+      "meta": "dry run, nothing is written",
+      "ceded": "Ceded target",
+      "booked": "Already booked",
+      "toBook": "To book",
+      "treaties": "Treaties",
+      "noShares": "No treaty takes a share",
+      "noGaps": "No gaps: every premium line can be ceded.",
+      "gapsTitle": "{count, plural, one {# gap} other {# gaps}} in the intake",
+      "failed": "The preview failed"
+    },
+    "rerun": {
+      "open": "Rerun cession",
+      "title": "Rerun cession",
+      "lead": "Replays the policy against the treaties in force and writes only the differences between target and booked. Running it twice changes nothing the second time.",
+      "submit": "Rerun",
+      "failed": "The rerun failed",
+      "done": "Cession rerun completed",
+      "preview": "Rerun result"
+    },
+    "dryRun": {
+      "label": "Dry run",
+      "hint": "Computes the outcome and writes nothing. Untick to apply it.",
+      "submit": "Run dry run",
+      "title": "Dry run result",
+      "body": "Nothing was written. Untick Dry run to apply.",
+      "announce": "Dry run finished, nothing was written."
+    },
+    "errors": {
+      "reason": "Give a reason.",
+      "assignee": "Name who works the exception."
+    },
+    "detail": {
+      "title": "Cession",
+      "back": "Back to cessions",
+      "section": "Cession and delta",
+      "meta": "target against booked",
+      "notFound": "The cession was not found.",
+      "recorded": "{mode} cession recorded {at}."
+    },
+    "exceptionStatus": {
+      "OPEN": "Open",
+      "ASSIGNED": "Assigned",
+      "RESOLVED": "Resolved"
+    },
+    "resolution": {
+      "MANUAL": "Resolved by hand",
+      "RERUN": "Cleared by rerun"
+    },
+    "exceptions": {
+      "title": "Cession exceptions",
+      "lead": "Premium lines the intake could not cede. Assign them, rerun them, or resolve them by hand with a reason.",
+      "section": "Exceptions",
+      "meta": "in recorded order",
+      "emptyTitle": "No cession exceptions",
+      "emptyBody": "Every premium line has been ceded.",
+      "pick": "Open a row to see its deltas and actions.",
+      "detail": "Exception {code}",
+      "deltas": "Deltas written for this exception",
+      "noDeltas": "No deltas written yet",
+      "columns": {
+        "status": "Status",
+        "code": "Code",
+        "detail": "Detail",
+        "assignee": "Assignee",
+        "reruns": "Reruns"
+      },
+      "resolvedTitle": "Resolved",
+      "resolvedBody": "{resolution} on {at}. Reason: {reason}",
+      "outcomeTitle": "Last rerun failed",
+      "wouldBe": "The exception would become: {status}.",
+      "assignee": "Assignee",
+      "assign": {
+        "open": "Assign",
+        "title": "Assign exception",
+        "lead": "Name who works the {code} exception.",
+        "submit": "Assign",
+        "failed": "The assignment failed",
+        "done": "Exception assigned"
+      },
+      "rerun": {
+        "open": "Rerun",
+        "title": "Rerun exception",
+        "lead": "Replays the held premium line of {code}. A clean replay resolves the exception; a failing one leaves it as it was.",
+        "submit": "Rerun",
+        "failed": "The rerun failed",
+        "done": "Exception rerun"
+      },
+      "resolve": {
+        "open": "Resolve",
+        "title": "Resolve exception",
+        "lead": "Closes {code} by hand. The reason is kept on the exception and cannot be changed.",
+        "submit": "Resolve",
+        "failed": "The resolution failed",
+        "done": "Exception resolved"
+      }
+    }
+  }
+}
