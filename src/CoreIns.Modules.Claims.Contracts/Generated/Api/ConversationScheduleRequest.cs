@@ -4,31 +4,77 @@
 
 namespace CoreIns.Modules.Claims.Contracts.Api;
 
-/// <summary>clm.Conversation.schedule request. PRD inputs: "party, text, channel"</summary>
+/// <summary>clm.Conversation.schedule request: a message sent once when sendAt is due</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ConversationScheduleRequest
 {
-    /// <summary>PRD: "party"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("party")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Party { get; init; }
+    /// <summary>Contract member 'claimId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("claimId")]
+    public required global::CoreIns.SharedKernel.Identifiers.ClaimId ClaimId { get; init; }
 
-    /// <summary>PRD: "text"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("text")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Text { get; init; }
+    /// <summary>Contract member 'recipientPartyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("recipientPartyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId RecipientPartyId { get; init; }
 
-    /// <summary>PRD: "channel"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'channel'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("channel")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Channel { get; init; }
+    public required ChannelValue Channel { get; init; }
+
+    /// <summary>Contract member 'templateCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("templateCode")]
+    public TemplateCodeValue? TemplateCode { get; init; }
+
+    /// <summary>Contract member 'language'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("language")]
+    public required LanguageValue Language { get; init; }
+
+    /// <summary>Contract member 'text'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("text")]
+    public required string Text { get; init; }
+
+    /// <summary>Contract member 'sendAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("sendAt")]
+    public required global::CoreIns.SharedKernel.Instant SendAt { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<ChannelValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum ChannelValue
+    {
+        /// <summary><c>EMAIL</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("EMAIL")]
+        Email,
+
+        /// <summary><c>SMS</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SMS")]
+        Sms,
+
+        /// <summary><c>LETTER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LETTER")]
+        Letter,
+    }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<TemplateCodeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum TemplateCodeValue
+    {
+        /// <summary><c>DT-CLM-MESSAGE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DT-CLM-MESSAGE")]
+        DtClmMessage,
+    }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<LanguageValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum LanguageValue
+    {
+        /// <summary><c>el</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("el")]
+        El,
+
+        /// <summary><c>en</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("en")]
+        En,
+    }
 }

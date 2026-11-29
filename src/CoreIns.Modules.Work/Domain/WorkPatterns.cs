@@ -40,6 +40,7 @@ internal static class WorkCatalog
     public const string UwReferralQueue = "UW-REFERRAL";
     public const string ScreeningQueue = "SCREENING";
 
+    public const string ClmDiaryQueue = "CLM-DIARY";
     public const string CmpOpsQueue = "CMP-OPS";
     public const string DocOpsQueue = "DOC-OPS";
     public const string FinOpsQueue = "FIN-OPS";
@@ -54,6 +55,7 @@ internal static class WorkCatalog
     public const string PsrHold = "WRK-BIL-NONPAY-PSR-HOLD";
     public const string PsrNoticeReturned = "WRK-BIL-NONPAY-NOTICE-RETURNED";
 
+    public const string ClmDiary = "WRK-CLM-DIARY";
     public const string CmpMissingRule = "WRK-CMP-MISSING-RULE";
     public const string CmpComplaintEscalated = "WRK-CMP-COMPLAINT-ESCALATED";
     public const string DocDeliveryConflict = "WRK-DOC-DELIVERY-CONFLICT";
@@ -76,6 +78,8 @@ internal static class WorkCatalog
         new(CmpOpsQueue, "Compliance operations", ["Staff.ComplianceOfficer", "Platform.Admin"]),
         new(DocOpsQueue, "Document operations", ["Staff.ComplianceOfficer", "Staff.UnderwritingManager", "Platform.Admin"]),
         new(FinOpsQueue, "Finance operations", ["Staff.Finance", "Staff.ComplianceOfficer", "Platform.Admin"]),
+        // BO-CLM-12: claim diary follow-ups.
+        new(ClmDiaryQueue, "Claims diary", ["Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin"]),
     ];
 
     public static IReadOnlyList<ActivityPattern> SeedPatterns { get; } =
@@ -103,6 +107,9 @@ internal static class WorkCatalog
             TargetMinutes: 3 * 24 * 60, EscalationMinutes: 5 * 24 * 60, GateBlocking: false, [ModuleCode.DOC]),
         new(CmpFiscalRejected, "1", "Fiscal document rejected by the tax authority channel", "REVIEW", "HIGH", FinOpsQueue, "WRK-SLA-FIN-OPS",
             TargetMinutes: 24 * 60, EscalationMinutes: 2 * 24 * 60, GateBlocking: false, [ModuleCode.CMP]),
+        // BO-CLM-12: a claim diary entry; the due date overrides the SLA target at creation.
+        new(ClmDiary, "1", "Claim diary follow-up", "REVIEW", "NORMAL", ClmDiaryQueue, "WRK-SLA-CLM-DIARY",
+            TargetMinutes: 3 * 24 * 60, EscalationMinutes: 5 * 24 * 60, GateBlocking: false, [ModuleCode.CLM]),
         new(CmpDsarTaskFailed, "1", "A data subject request task failed in a module", "REVIEW", "HIGH", CmpOpsQueue, "WRK-SLA-CMP-OPS",
             TargetMinutes: 24 * 60, EscalationMinutes: 2 * 24 * 60, GateBlocking: false, [ModuleCode.CMP]),
     ];

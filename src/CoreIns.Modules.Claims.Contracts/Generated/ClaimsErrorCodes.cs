@@ -46,9 +46,15 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-CONTACT-PROHIBITED (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): clm.Conversation.list, clm.Conversation.schedule, clm.Conversation.send.</para>
+    /// <para>Declared by 2 operation(s): clm.Conversation.schedule, clm.Conversation.send.</para>
     /// </remarks>
     public const string ContactProhibited = "CLM-ERR-CONTACT-PROHIBITED";
+
+    /// <summary>CLM-ERR-CONVERSATION-RECIPIENT (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): clm.Conversation.schedule, clm.Conversation.send.</para>
+    /// </remarks>
+    public const string ConversationRecipient = "CLM-ERR-CONVERSATION-RECIPIENT";
 
     /// <summary>CLM-ERR-COVERAGE-DENIED (HTTP 422).</summary>
     /// <remarks>
@@ -67,6 +73,12 @@ public static class ClaimsErrorCodes
     /// <para>Declared by 5 operation(s): clm.Coverage.decide, clm.Fnol.submit, clm.Fnol.validate, clm.FriendlySettlement.approveNet, clm.Recovery.demand.</para>
     /// </remarks>
     public const string DependencyUnavailable = "CLM-ERR-DEPENDENCY-UNAVAILABLE";
+
+    /// <summary>CLM-ERR-DIARY-STATE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): clm.Diary.complete, clm.Diary.create.</para>
+    /// </remarks>
+    public const string DiaryState = "CLM-ERR-DIARY-STATE";
 
     /// <summary>CLM-ERR-DUPLICATE-CANDIDATES (HTTP 409).</summary>
     /// <remarks>
@@ -112,7 +124,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 57 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Conversation.schedule, clm.Conversation.send, clm.Coverage.decide, ….</para>
+    /// <para>Declared by 59 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Conversation.schedule, clm.Conversation.send, clm.Coverage.decide, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "CLM-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -160,7 +172,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-NO-CONSENT (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): clm.Conversation.list, clm.Conversation.schedule, clm.Conversation.send.</para>
+    /// <para>Declared by 2 operation(s): clm.Conversation.schedule, clm.Conversation.send.</para>
     /// </remarks>
     public const string NoConsent = "CLM-ERR-NO-CONSENT";
 
@@ -300,7 +312,7 @@ public static class ClaimsErrorCodes
     public const string Prefix = "CLM-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SnapshotMismatch, Sod, Stale, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, ConversationRecipient, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DiaryState, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SnapshotMismatch, Sod, Stale, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -312,9 +324,11 @@ public static class ClaimsErrorCodes
         [CertState] = 422,
         [CloseGuard] = 422,
         [ContactProhibited] = 422,
+        [ConversationRecipient] = 422,
         [CoverageDenied] = 422,
         [CoverageInQuestion] = 422,
         [DependencyUnavailable] = 503,
+        [DiaryState] = 422,
         [DuplicateCandidates] = 409,
         [DuplicatePayment] = 409,
         [ExposureDuplicate] = 409,
