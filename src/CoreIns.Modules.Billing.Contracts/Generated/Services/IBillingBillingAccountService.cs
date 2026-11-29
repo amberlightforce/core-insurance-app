@@ -18,9 +18,9 @@ public interface IBillingBillingAccountService
     /// <para>Status: full. Wave W5.</para>
     /// <para>Exposure: ui; consumers: POL.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: BIL-ERR-CURRENCY (422), BIL-ERR-ENTITY (422), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: BIL-ERR-NOT-FOUND (404), BIL-ERR-CURRENCY (422), BIL-ERR-ENTITY (422), BIL-ERR-NOT-ELIGIBLE (422), BIL-ERR-HAS-ALLOCATIONS (422), BIL-ERR-STALE (409), BIL-ERR-NO-RULE (422), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermResponse> AttachTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountTermMoveResult> AttachTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>Account lifecycle and query</summary>
     /// <remarks>
@@ -40,7 +40,7 @@ public interface IBillingBillingAccountService
     /// <para>Status: full. Wave W5.</para>
     /// <para>Exposure: ui; consumers: POL.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: BIL-ERR-CURRENCY (422), BIL-ERR-ENTITY (422), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: BIL-ERR-NOT-FOUND (404), BIL-ERR-CURRENCY (422), BIL-ERR-ENTITY (422), BIL-ERR-NOT-ELIGIBLE (422), BIL-ERR-HAS-ALLOCATIONS (422), BIL-ERR-STALE (409), BIL-ERR-NO-RULE (422), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermResponse> MoveTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountTermMoveResult> MoveTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }
