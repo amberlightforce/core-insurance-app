@@ -280,7 +280,7 @@ internal sealed class ActivityGlobalSearchSource(
 
 /// <summary><c>wrk.Desktop.get</c> (BO-WRK-14): my counters, what is due soon and the recent items; only the caller's own activities.</summary>
 internal sealed class DesktopService(
-    WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, WorkCatalogue catalogue, RecentItemService recent)
+    WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, WorkCatalogue catalogue, RecentItemService recent, SlaCalendars calendars)
 {
     public const int DueSoonSize = 5;
     public const int RecentSize = 5;
@@ -292,8 +292,7 @@ internal sealed class DesktopService(
         var le = legalEntities.Resolve(context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity."));
         var me = actor.UserId ?? "\u0000none";
         var now = clock.Now;
-        var dayStart = Instant.FromUtcDateTime(now.ToUtcDateTime().Date);
-        var dayEnd = Instant.FromUtcDateTime(now.ToUtcDateTime().Date.AddTicks(TimeSpan.TicksPerDay));
+        var (dayStart, dayEnd) = calendars.For(context.LegalEntity!.Value, context.Jurisdiction).LocalDayBounds(now);
         var horizon = Instant.FromUtcDateTime(now.ToUtcDateTime().Add(DueSoonWindow));
         var mine = db.Activities.AsNoTracking().Where(a => a.LegalEntityId == le && a.State == ActivityRow.Open && a.AssigneeType == ActivityRow.User && a.AssigneeId == me);
         var queues = actor.VisibleQueues;

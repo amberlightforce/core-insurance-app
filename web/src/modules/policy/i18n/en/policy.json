@@ -108,6 +108,7 @@
   "tabs": {
     "label": "Policy sections",
     "overview": "Overview",
-    "documents": "Documents"
+    "documents": "Documents",
+    "notes": "Notes"
   }
 }

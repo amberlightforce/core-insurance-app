@@ -24,6 +24,21 @@ internal sealed class WorkOptions
 
     /// <summary>Seconds between SLA sweeps. 0 turns the hosted sweep off (tests call the runner).</summary>
     public int SlaSweepIntervalSeconds { get; set; } = 60;
+
+    /// <summary><c>Wall</c> mode value of <see cref="SlaCalendarMode"/>.</summary>
+    public const string WallMode = "Wall";
+
+    /// <summary><c>Business</c> (default): SLA minutes count inside business hours; <c>Wall</c>: plain elapsed minutes (BO-WRK-05).</summary>
+    public string SlaCalendarMode { get; set; } = "Business";
+
+    /// <summary>Local opening time of the business day (HH:mm, legal entity time zone).</summary>
+    public string BusinessDayStart { get; set; } = "09:00";
+
+    /// <summary>Local closing time of the business day (HH:mm).</summary>
+    public string BusinessDayEnd { get; set; } = "17:00";
+
+    /// <summary>Greek public holidays are computed, not confirmed (UNVERIFIED); false counts every weekday as a business day.</summary>
+    public bool ApplyUnverifiedHolidays { get; set; } = true;
 }
 
 /// <summary>

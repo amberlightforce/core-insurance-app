@@ -1,0 +1,100 @@
+/* Inbound document intake: upload actions, viewer, link picker. Tokens only. */
+.muted {
+  margin: var(--space-0);
+  color: var(--color-text-secondary);
+}
+
+.errorText {
+  margin: var(--space-0);
+  color: var(--color-status-danger-fg, var(--color-text-primary));
+}
+
+.chosen {
+  margin: var(--space-0);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.uploadActions {
+  justify-items: start;
+  display: grid;
+  grid-template-columns: minmax(180px, 320px) auto;
+  gap: var(--space-3);
+  align-items: end;
+  margin-block-start: var(--space-3);
+}
+
+.loadMore {
+  display: flex;
+  justify-content: center;
+  margin-block-start: var(--space-3);
+}
+
+.viewer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.viewerHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.pickerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.partRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-2);
+}
+
+.fileChoice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 480px) {
+  .uploadActions,
+  .pickerRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.viewerAnchor {
+  scroll-margin-block-start: var(--space-4);
+}
