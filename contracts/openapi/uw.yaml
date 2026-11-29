@@ -4500,6 +4500,73 @@ paths:
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/uw/v1/rule-sets:
+    get:
+      operationId: uw.RuleSet.search
+      summary: Rule governance
+      description: |-
+        Rule governance
+
+        List of the stored rule-set versions with their status, newest first.
+      tags:
+      - RuleSet
+      x-requirement:
+      - REQ-UW-030..REQ-UW-054
+      x-wave: W3
+      x-work-packages:
+      - W3-UW-01
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 11
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: —; PRD idempotency: —'
+      x-exposure:
+      - ui
+      x-permission: uw.RuleSet.search
+      x-error-codes: []
+      x-source:
+      - PRD-04 §9.1 l.1593
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: q
+        in: query
+        required: false
+        description: Text in the rule set code or the product code (case insensitive).
+        schema:
+          type: string
+          maxLength: 100
+      - name: status
+        in: query
+        required: false
+        description: Only versions in this status.
+        schema:
+          type: string
+          enum:
+          - Draft
+          - Submitted
+          - Approved
+          - Active
+          - Superseded
+          - Retired
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleSetSearchPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
     post:
       operationId: uw.RuleSet.create
       summary: Rule governance
@@ -4568,6 +4635,66 @@ paths:
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/uw/v1/rule-sets/{ruleSetCode}/versions/{version}:
+    get:
+      operationId: uw.RuleSet.get
+      summary: Rule governance
+      description: |-
+        Rule governance
+
+        One stored rule-set version with its definition and a fresh validation report.
+      tags:
+      - RuleSet
+      x-requirement:
+      - REQ-UW-030..REQ-UW-054
+      x-wave: W3
+      x-work-packages:
+      - W3-UW-01
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 11
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: —; PRD idempotency: —'
+      x-exposure:
+      - ui
+      x-permission: uw.RuleSet.get
+      x-error-codes: []
+      x-source:
+      - PRD-04 §9.1 l.1593
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: ruleSetCode
+        in: path
+        required: true
+        description: Rule set code
+        schema:
+          type: string
+      - name: version
+        in: path
+        required: true
+        description: Version number
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleSetAuthoringResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/uw/v1/rule-sets/draft:
@@ -8669,6 +8796,36 @@ components:
       - version
       - status
       - definition
+    RuleSetVersionSummary:
+      description: One stored rule-set version in a list (no definition).
+      type: object
+      required: [ruleSetCode, version, productCode, checkpoint, status, effectiveFrom, dataStatus, ruleCount, testCaseCount, recordVersion, createdBy]
+      properties:
+        ruleSetCode: {type: string}
+        version: {type: string}
+        productCode: {type: string}
+        checkpoint: {type: string}
+        status:
+          type: string
+          enum: [Draft, Submitted, Approved, Active, Superseded, Retired]
+        effectiveFrom: {type: string}
+        dataStatus: {type: string}
+        ruleCount: {type: integer}
+        testCaseCount: {type: integer}
+        recordVersion: {type: integer}
+        createdBy: {type: string}
+        submittedBy: {type: [string, 'null']}
+        decidedBy: {type: [string, 'null']}
+    RuleSetSearchPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/RuleSetVersionSummary'
+      description: Page of uw.RuleSet.search results (cursor pagination, contract §3.5.5), ordered by code then newest version first.
     RuleSetValidationIssue:
       type: object
       description: One validation finding. code is UW-ERR-VALIDATION, UW-ERR-RULE-UNTESTED, UW-ERR-TRANSLATION-MISSING or UW-ERR-RULESET-COMPILE.

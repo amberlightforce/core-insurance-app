@@ -8,7 +8,8 @@
       "manualJournals": "Manual journals",
       "intake": "Intake exceptions",
       "close": "Period close",
-      "earning": "Earning run"
+      "earning": "Earning run",
+      "returns": "Tax and levy returns"
     },
     "trialBalance": {
       "lead": "Debit, credit and balance per account for one calendar month, in the functional currency.",
@@ -236,7 +237,12 @@
       "confirmTitle": "Run earning as of {date}?",
       "confirmBody": "Earned premium up to this date is posted to the books.",
       "started": "The earning run as of {date} was started.",
-      "failed": "The earning run did not start"
+      "failed": "The earning run did not start",
+      "simulate": "Simulate (no posting)",
+      "simulateFailed": "The simulation failed",
+      "simulation": "Simulation as of {date}",
+      "simulatedNote": "Simulated only. Nothing was posted to the books.",
+      "simulatedTerms": "{count, plural, one {# term calculated} other {# terms calculated}}{more, plural, =0 {} other { (list shortened)}}"
     }
   }
 }

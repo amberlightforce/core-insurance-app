@@ -1,14 +1,17 @@
 import {
   Blocks,
+  ListChecks,
   SlidersHorizontal,
   BookOpen,
   BrainCircuit,
+  ClipboardCheck,
   DatabaseZap,
   DoorOpen,
   FileSearch,
   MessageSquareWarning,
   History,
   ReceiptText,
+  ScrollText,
   FileBadge,
   FilePenLine,
   Boxes,
@@ -88,6 +91,7 @@ export const moduleIcons = {
   // Sub-destinations that share a module id get their own glyph, so no two rail entries look alike.
   quotes: FilePenLine,
   packRollback: History,
+  ruleSets: ListChecks,
   withdrawals: DoorOpen,
   fsStatements: ReceiptText,
   claimCertificates: FileBadge,
@@ -97,6 +101,8 @@ export const moduleIcons = {
   marketConfig: SlidersHorizontal,
   migration: DatabaseZap,
   aiControl: BrainCircuit,
+  approvals: ClipboardCheck,
+  audit: ScrollText,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ModuleIconName = keyof typeof moduleIcons;

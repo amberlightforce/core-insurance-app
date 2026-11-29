@@ -10,6 +10,12 @@ export const claimsRoles = ['Staff.ClaimsHandler', 'Staff.ClaimsManager'] as con
 /** Roles that work underwriting referrals (permission uw.Referral.list; dev users `uwsenior`, `superuser`). */
 export const underwritingRoles = ['Staff.UnderwritingManager', 'Platform.Admin'] as const;
 
+/**
+ * Roles that author and release underwriting rule sets and the issue-type catalogue (permissions uw.RuleSet.*,
+ * uw.IssueType.upsert). A sub-role of the underwriting roles: the managers, who are also the release checkers.
+ */
+export const ruleSetAuthorRoles = underwritingRoles;
+
 /** Roles that review pack-rollback exceptions (the same reviewers as the referral workbench). */
 export const packRollbackReviewerRoles = underwritingRoles;
 
@@ -98,3 +104,13 @@ export function isPortalCustomerOnly(userRoles: readonly string[]): boolean {
 export function landingPathFor(userRoles: readonly string[]): string {
   return isPortalCustomerOnly(userRoles) ? '/portal' : '/';
 }
+
+/** Roles that read the audit trail, verify its chain and export it (permissions plt.Audit.query / verify / export). */
+export const auditRoles = ['Platform.Admin', 'Staff.ComplianceOfficer'] as const;
+
+/** Roles that work the maker-checker inbox (permissions plt.Approval.list / get / decide / withdraw in Platform:Permissions). */
+export const approvalRoles = [
+  'Staff.ClaimsHandler',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;

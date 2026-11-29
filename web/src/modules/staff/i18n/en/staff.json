@@ -68,6 +68,11 @@
       "FIN-ERR-EVIDENCE-REQUIRED": "A manual journal needs an evidence reference.",
       "FIN-ERR-TEMPLATE-ACCOUNT": "An account is not allowed for this journal template.",
       "FIN-ERR-PERIOD-LOCKED": "The accounting period is locked and refuses postings.",
+      "FIN-ERR-SOD": "Separation of duties: the maker of a journal cannot also approve or decide it. A second finance user is required.",
+      "FIN-ERR-APPROVAL-REQUIRED": "A second person is required: this step cannot be done by the user who did the previous step.",
+      "FIN-ERR-GATES-FAILED": "The period cannot be closed yet: a checklist task is open or blocked.",
+      "FIN-ERR-STATE": "This is not possible in the current state. Refresh and review it again.",
+      "FIN-ERR-NOT-FOUND": "The finance record was not found.",
       "BIL-ERR-SUSPENSE-STATE": "This receipt is not in the OPEN state any more. Reload the list."
     }
   },

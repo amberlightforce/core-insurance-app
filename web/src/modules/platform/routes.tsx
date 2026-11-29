@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 import { RequireRole } from '../../auth/RequireRole';
-import { aiAdminRoles } from '../../auth/roles';
+import { aiAdminRoles, approvalRoles, auditRoles } from '../../auth/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -26,6 +26,38 @@ const routes: RouteObject[] = [
         index: true,
         lazy: async () => ({
           Component: (await import('../platform/ai/AiControlPage')).AiControlPage,
+        }),
+      },
+    ],
+  },
+  {
+    // Audit trail viewer (BO-PLT-13): administrators and compliance officers.
+    path: 'admin/audit',
+    element: <RequireRole roles={auditRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('./audit/AuditPage')).AuditPage,
+        }),
+      },
+    ],
+  },
+  {
+    // Approvals inbox (BO-PLT-14): maker-checker decisions for the caller's roles.
+    path: 'admin/approvals',
+    element: <RequireRole roles={approvalRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('./approvals/ApprovalsPage')).ApprovalsPage,
+        }),
+      },
+      {
+        path: ':id',
+        lazy: async () => ({
+          Component: (await import('./approvals/ApprovalDetailPage')).ApprovalDetailPage,
         }),
       },
     ],

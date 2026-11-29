@@ -21,6 +21,7 @@ describe('module registry', () => {
       '/policies',
       '/policies/quotes',
       '/underwriting',
+      '/underwriting/rules',
       '/policies/pack-rollback',
       '/channels/withdrawals',
       '/claims',
@@ -39,6 +40,8 @@ describe('module registry', () => {
       '/admin/config',
       '/admin/migration',
       '/admin/ai',
+      '/admin/approvals',
+      '/admin/audit',
     ]);
   });
 });

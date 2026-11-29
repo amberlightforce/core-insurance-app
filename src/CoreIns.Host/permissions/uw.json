@@ -58,6 +58,8 @@
         "uw.Referral.requestInformation": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.Review.lock": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.Review.release": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.RuleSet.search": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "uw.RuleSet.get": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.RuleSet.create": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.RuleSet.draft": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "uw.RuleSet.edit": [ "Staff.UnderwritingManager", "Platform.Admin" ],
