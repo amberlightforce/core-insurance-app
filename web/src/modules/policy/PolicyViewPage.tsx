@@ -13,6 +13,8 @@ import {
   type TabItem,
 } from '../../design-system';
 import { DocumentsTab } from '../documents/DocumentsTab';
+
+import { NotesPanel } from '../work/notes/NotesPanel';
 import { InvoiceTable } from '../billing/InvoiceTable';
 import { useInvoices } from '../billing/api';
 import { athensToday } from '../quote/time';
@@ -71,6 +73,7 @@ function PolicyDetails({
     () => [
       { id: 'overview', label: t('tabs.overview') },
       { id: 'documents', label: t('tabs.documents') },
+      { id: 'notes', label: t('tabs.notes') },
     ],
     [t],
   );
@@ -189,7 +192,9 @@ function PolicyDetails({
         onSelectionChange={setTab}
       >
         {(item) =>
-          item.id === 'documents' ? (
+          item.id === 'notes' ? (
+            <NotesPanel subjectModule="POL" subjectType="Policy" subjectId={policy.policyId} />
+          ) : item.id === 'documents' ? (
             <DocumentsTab
               subjectModule="POL"
               subjectType="Policy"

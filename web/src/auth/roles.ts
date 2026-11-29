@@ -136,3 +136,49 @@ export const migrationWaveRoles = [
 
 /** Roles that waive a data quality finding (mig.Dq.waive). */
 export const dataStewardRoles = ['Staff.DataSteward', 'Platform.Admin'] as const;
+
+/** Roles that read and write notes on a business object (permissions wrk.Note.create/list/get/search/edit/history/delete). */
+export const noteRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Staff.Billing',
+  'Staff.BillingManager',
+  'Staff.ClaimsHandler',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
+
+/** Roles that export an object's notes as CSV (permission wrk.Note.export): the managers. */
+export const noteExportRoles = [
+  'Staff.UnderwritingManager',
+  'Staff.BillingManager',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
+
+/** Roles that browse rating artefacts and worksheets (permissions rat.RatingArtifact.list/get, rat.Worksheet.*). */
+export const ratingRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Staff.Billing',
+  'Platform.ReleaseManager',
+  'Platform.DesignAuthority',
+  'Platform.Admin',
+] as const;
+
+/** Makers of a rating release: rate-table import, build, submit, golden suites (rat.RatingArtifact.build/submit, rat.RateTable.import). */
+export const ratingMakerRoles = [
+  'Staff.UnderwritingManager',
+  'Platform.ReleaseManager',
+  'Platform.Admin',
+] as const;
+
+/** Checkers of a rating release: return, schedule (rat.RatingArtifact.return/schedule). */
+export const ratingCheckerRoles = ['Platform.DesignAuthority', 'Platform.Admin'] as const;
+
+/** Who may cancel a schedule or roll back an activation (rat.RatingArtifact.cancelSchedule/rollback). */
+export const ratingRollbackRoles = [
+  'Platform.DesignAuthority',
+  'Platform.ReleaseManager',
+  'Platform.Admin',
+] as const;
