@@ -118,6 +118,25 @@ export const approvalRoles = [
   'Platform.Admin',
 ] as const;
 
+/** Roles that read and write notes on a business object (permissions wrk.Note.create/list/get/search/edit/history/delete). */
+export const noteRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Staff.Billing',
+  'Staff.BillingManager',
+  'Staff.ClaimsHandler',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
+
+/** Roles that export an object's notes as CSV (permission wrk.Note.export): the managers. */
+export const noteExportRoles = [
+  'Staff.UnderwritingManager',
+  'Staff.BillingManager',
+  'Staff.ClaimsManager',
+  'Platform.Admin',
+] as const;
+
 /** Roles that browse rating artefacts and worksheets (permissions rat.RatingArtifact.list/get, rat.Worksheet.*). */
 export const ratingRoles = [
   'Staff.Underwriter',

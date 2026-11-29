@@ -49,6 +49,8 @@ import { ExposureActions } from './ExposureActions';
 import { MergeDialog } from './MergeDialog';
 import { ReopenDialog } from './ReopenDialog';
 import { DocumentsTab } from '../documents/DocumentsTab';
+
+import { NotesPanel } from '../work/notes/NotesPanel';
 import { FinancialsTab } from './FinancialsTab';
 import { FsCasePanel, useFsHeaderFact } from './fs';
 import { LiabilityFactsEditor } from './recoveries/LiabilityFactsEditor';
@@ -317,6 +319,7 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
       { id: 'recoveries', label: t('recovery.tab') },
       { id: 'mtpl', label: t('mtpl.tab') },
       { id: 'documents', label: t('view.tabs.documents') },
+      { id: 'notes', label: t('view.tabs.notes') },
     ],
     [t],
   );
@@ -444,6 +447,8 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
             <RecoveriesTab claim={claim} />
           ) : item.id === 'mtpl' ? (
             <MtplTab claim={claim} />
+          ) : item.id === 'notes' ? (
+            <NotesPanel subjectModule="CLM" subjectType="Claim" subjectId={summary.claimId} />
           ) : item.id === 'documents' ? (
             <DocumentsTab subjectModule="CLM" subjectType="Claim" subjectId={summary.claimId} />
           ) : (
