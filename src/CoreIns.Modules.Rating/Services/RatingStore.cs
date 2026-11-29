@@ -284,6 +284,16 @@ internal sealed class RatingStore(DbSession session, IClock clock, RequestContex
         return true;
     }
 
+    /// <summary>The quote, job and transaction ids a worksheet was produced or attached for (every worksheet_index row).</summary>
+    public async Task<IReadOnlyList<Guid>> GetWorksheetLineageAsync(string worksheetId, Guid legalEntity, CancellationToken cancellationToken)
+    {
+        var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        var rows = await connection.QueryAsync<Guid>(new CommandDefinition(
+            "SELECT DISTINCT g FROM (SELECT unnest(ARRAY[quote_id, job_id, transaction_id]) AS g FROM rat.worksheet_index WHERE worksheet_id = @worksheetId AND legal_entity_id = @legalEntity) t WHERE g IS NOT NULL",
+            new { worksheetId, legalEntity }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        return rows.Where(r => r != Guid.Empty).ToList();
+    }
+
     /// <summary>The stored worksheet body of the caller's legal entity; null when unknown (another entity's worksheet is "not found").</summary>
     public async Task<string?> GetWorksheetAsync(string worksheetId, Guid legalEntity, CancellationToken cancellationToken)
     {
