@@ -1,0 +1,67 @@
+{
+  "writeOffs": {
+    "title": "Write-offs",
+    "subtitle": "Write-offs of open invoice balances: one person proposes, a billing manager decides, then the write-off is posted",
+    "open": "Write-offs",
+    "pendingTitle": "Awaiting a decision",
+    "allTitle": "All write-offs",
+    "emptyPendingTitle": "No write-offs awaiting a decision",
+    "emptyPendingBody": "A write-off proposed by billing staff appears here for a billing manager.",
+    "emptyAllTitle": "No write-offs yet",
+    "emptyAllBody": "Propose a write-off for an invoice with a balance that will not be collected.",
+    "ownProposal": "You proposed this",
+    "kind": {
+      "MANUAL": "Manual write-off",
+      "TOLERANCE": "Tolerance write-off"
+    },
+    "state": {
+      "PROPOSED": "Awaiting decision",
+      "APPROVED": "Approved, to post",
+      "REJECTED": "Rejected",
+      "POSTED": "Posted"
+    },
+    "columns": {
+      "writeOff": "Write-off",
+      "amount": "Amount",
+      "state": "Status",
+      "proposedAt": "Proposed",
+      "decidedBy": "Decided by",
+      "actions": "Actions"
+    },
+    "propose": {
+      "open": "Propose a write-off",
+      "title": "Propose a write-off",
+      "lead": "Write off part or all of the open balance of an invoice. A second person with authority must approve it. A residual within the tolerance is approved and posted at once.",
+      "invoiceId": "Invoice id",
+      "invoiceInvalid": "Enter a valid invoice id",
+      "amount": "Amount",
+      "amountRequired": "Enter the amount",
+      "reason": "Reason code",
+      "reasonHelp": "Capital letters, digits and underscores, for example SMALL_BALANCE",
+      "reasonInvalid": "Use 2 to 40 capital letters, digits or underscores",
+      "comment": "Comment",
+      "submit": "Propose",
+      "done": "Write-off proposed",
+      "failed": "The write-off could not be proposed"
+    },
+    "decide": {
+      "approveTitle": "Approve write-off",
+      "rejectTitle": "Reject write-off",
+      "lead": "Write-off of {amount} on invoice {invoice}. You must not be the person who proposed it, and you need write-off authority over the amount.",
+      "comment": "Comment",
+      "commentRequired": "A reason is required to reject",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Write-off approved",
+      "rejected": "Write-off rejected",
+      "failed": "The decision could not be recorded"
+    },
+    "post": {
+      "title": "Post write-off",
+      "lead": "Post the approved write-off of {amount} on invoice {invoice} to the ledger. The open balance of the invoice shrinks.",
+      "submit": "Post",
+      "done": "Write-off posted",
+      "failed": "The write-off could not be posted"
+    }
+  }
+}

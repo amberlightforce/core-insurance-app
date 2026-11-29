@@ -3194,6 +3194,62 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/cutover/{planId}:
+    get:
+      operationId: mig.Cutover.get
+      summary: Get a cut-over plan
+      description: |-
+        Get a cut-over plan
+
+        Inputs: plan id. Outputs: the plan with its ordered steps and timings, and the rollback preview time. The per-batch rollback outcomes are only in the response of the rollback command (rollback is empty here).
+      tags:
+      - Cutover
+      x-requirement:
+      - REQ-MIG-186..REQ-MIG-190
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-bounded: 'A plan has one go/no-go step and at most 50 batch steps'
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-18: a read'
+      x-exposure:
+      - ui
+      x-permission: mig.Cutover.get
+      x-error-codes:
+      - code: MIG-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - BO-MIG-18
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: planId
+        in: path
+        required: true
+        description: Identifier of the cut-over plan.
+        schema:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CutoverPlan'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
 x-operation-families:
 - family: mig.Cohort.*
   summary: Plan and run waves and cohorts
