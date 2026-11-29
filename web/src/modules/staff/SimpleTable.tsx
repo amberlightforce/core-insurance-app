@@ -10,6 +10,7 @@ export type SimpleTableProps<Row> = Pick<
   | 'footerTotal'
   | 'emptyState'
   | 'onOpen'
+  | 'openOnClick'
   | 'rowVariant'
 >;
 
