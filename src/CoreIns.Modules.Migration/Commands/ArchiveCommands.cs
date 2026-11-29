@@ -5,6 +5,7 @@ using CoreIns.Modules.Migration.Services.Dsar;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Errors;
+using CoreIns.Platform.Retention;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Dsar;
 using CoreIns.SharedKernel.Identifiers;
@@ -130,8 +131,10 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
         }
 
         // Fail closed: without the MIG participant nothing is reported as done.
-        var participant = participants.OfType<MigrationDsarParticipant>().SingleOrDefault();
-        if (participant is null)
+        var participant = participants.SingleOrDefault(p => string.Equals(p.Module, "MIG", StringComparison.Ordinal));
+        // The host wraps every participant (hold-aware decorator): erase/restrict/export go through the wrapper, the read-only dry run needs the inner type.
+        var preview = (participant as HoldAwareDsarParticipant)?.Inner as MigrationDsarParticipant ?? participant as MigrationDsarParticipant;
+        if (participant is null || preview is null)
         {
             return Invalid("The migration archive participant is not available.");
         }
@@ -153,17 +156,17 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
                     break;
                 case ArchiveDsarKind.RectificationNote:
                     // TODO(hardening): persist the note against the archive records; today it is held by the audit trail of this command only.
-                    result = await participant.PreviewAsync(subject, null, cancellationToken).ConfigureAwait(false);
+                    result = await preview.PreviewAsync(subject, null, cancellationToken).ConfigureAwait(false);
                     break;
                 case ArchiveDsarKind.Restrict:
                     result = context.DryRun
-                        ? await participant.PreviewAsync(subject, retention, cancellationToken).ConfigureAwait(false)
+                        ? await preview.PreviewAsync(subject, retention, cancellationToken).ConfigureAwait(false)
                         : await participant.RestrictAsync(subject, reason ?? "DSAR restrict request", MigrationDsarParticipant.Basis, retentionEnd, cancellationToken).ConfigureAwait(false);
                     break;
                 default:
                     // Retention holds win over erasure: the participant restricts and never deletes. A dry run writes nothing.
                     result = context.DryRun
-                        ? await participant.PreviewAsync(subject, null, cancellationToken).ConfigureAwait(false)
+                        ? await preview.PreviewAsync(subject, null, cancellationToken).ConfigureAwait(false)
                         : await participant.EraseAsync(subject, dsar, cancellationToken).ConfigureAwait(false);
                     break;
             }

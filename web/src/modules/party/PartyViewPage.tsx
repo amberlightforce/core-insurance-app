@@ -18,6 +18,8 @@ import {
   type TabItem,
 } from '../../design-system';
 import { DocumentsTab } from '../documents/DocumentsTab';
+
+import { NotesPanel } from '../work/notes/NotesPanel';
 import { formatAfm } from '../../format';
 import { PageHeader, Section } from '../staff/PageHeader';
 import { QueryView } from '../staff/QueryView';
@@ -73,6 +75,7 @@ function PartyDetails({
       { id: 'consent', label: t('view.tabs.consent') },
       { id: 'vulnerability', label: t('view.tabs.vulnerability') },
       { id: 'documents', label: t('view.tabs.documents') },
+      { id: 'notes', label: t('view.tabs.notes') },
     ],
     [t],
   );
@@ -179,7 +182,9 @@ function PartyDetails({
         onSelectionChange={setTab}
       >
         {(item) =>
-          item.id === 'documents' ? (
+          item.id === 'notes' ? (
+            <NotesPanel subjectModule="PTY" subjectType="Party" subjectId={party.partyId} />
+          ) : item.id === 'documents' ? (
             <DocumentsTab
               subjectModule="PTY"
               subjectType="Party"

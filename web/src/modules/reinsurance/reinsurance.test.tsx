@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { configure, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PartySearchItem } from '../../api/types';
 import * as fx from '../../test/fixtures';
@@ -13,6 +13,9 @@ import { treaty } from './fixtures';
 import { ClaimRecoveriesPage } from './ClaimRecoveriesPage';
 import { maxRecoveryPages, type ClaimRecoveryRow } from './api';
 import type { DevSession } from '../../dev-auth/devAuth';
+
+// Heavy jsdom screens (editor form, 25 sequential recovery pages) exceed the 1 s default findBy timeout when the machine is busy.
+configure({ asyncUtilTimeout: 10_000 });
 
 vi.setConfig({ testTimeout: 60_000 });
 function signIn(id: string, roles: string[], actorKey: string | undefined = `USER:dev:${id}`) {

@@ -602,6 +602,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cmp/v1/clock-defs/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Decide
+         *
+         *     Second-user decision on a clock-definition proposal (maker-checker).
+         */
+        post: operations["cmp.ClockDef.decide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cmp/v1/complaints": {
         parameters: {
             query?: never;
@@ -2706,15 +2728,68 @@ export interface components {
             /** @description ISO 8601 period before the deadline for ClockWarned */
             warnBefore?: string;
         };
-        /** @description cmp.ClockDef.propose request. PRD inputs: "jurisdiction, code" */
+        /** @description cmp.ClockDef.propose request: a maker-checker proposal for a clock definition that is not seeded (today CMP_COMPLAINT_ACK, OI-CMP-06). Nothing is active until a second user approves it (cmp.ClockDef.decide). */
         ClockDefProposeRequest: {
-            /** @description PRD: "jurisdiction" */
-            jurisdiction?: components["schemas"]["Unspecified"];
-            /** @description PRD: "code" */
-            code?: components["schemas"]["Unspecified"];
+            /** @description Clock code to define; only codes that are not seeded can be proposed (CMP_COMPLAINT_ACK) */
+            code: components["schemas"]["ClockCode"];
+            /** @description ISO 3166-1 alpha-2 country the value applies to */
+            jurisdiction: string;
+            name?: string;
+            /** @enum {string} */
+            kind: "WAITING_PERIOD" | "DEADLINE";
+            /** @description ISO 8601 calendar period (PnYnMnWnD). Business days are not modelled yet: give the calendar equivalent and say so in source */
+            duration: string;
+            /**
+             * @description Legal status tag. UNVERIFIED and ILLUSTRATIVE values are refused in Production
+             * @enum {string}
+             */
+            legalStatus: "VERIFIED" | "SECONDARY_SOURCE" | "ILLUSTRATIVE" | "UNVERIFIED";
+            /** @description Legal or PRD source of the value */
+            source: string;
+            /** @description ISO 8601 period before the deadline for ClockWarned */
+            warnBefore?: string;
+            /** @description Reason or open question for the approver */
+            note?: string;
         };
-        /** @description cmp.ClockDef.propose result. PRD outputs: "definitions" */
-        ClockDefProposeResponse: Record<string, never>;
+        /** @description A clock-definition proposal and its decision state */
+        ClockDefProposalView: {
+            proposalId: components["schemas"]["Uuid"];
+            code: components["schemas"]["ClockCode"];
+            jurisdiction: string;
+            name?: string;
+            /** @enum {string} */
+            kind?: "WAITING_PERIOD" | "DEADLINE";
+            duration: string;
+            legalStatus: string;
+            source?: string;
+            warnBefore?: string;
+            note?: string;
+            /**
+             * @description PROPOSED is inactive; APPROVED is the active definition; a newer approval supersedes the older one
+             * @enum {string}
+             */
+            status: "PROPOSED" | "APPROVED" | "REJECTED" | "SUPERSEDED";
+            proposedBy?: string;
+            proposedAt?: components["schemas"]["Instant"];
+            decidedBy?: string;
+            decidedAt?: components["schemas"]["Instant"];
+            decisionComment?: string;
+        };
+        /** @description cmp.ClockDef.propose result */
+        ClockDefProposeResponse: {
+            proposal: components["schemas"]["ClockDefProposalView"];
+        };
+        /** @description cmp.ClockDef.decide request: a user other than the proposer approves or rejects the proposal */
+        ClockDefDecideRequest: {
+            proposalId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            comment?: string;
+        };
+        /** @description cmp.ClockDef.decide result */
+        ClockDefDecideResponse: {
+            proposal: components["schemas"]["ClockDefProposalView"];
+        };
         /** @description cmp.Complaint.create request: a complaint received from a complainant */
         ComplaintCreateRequest: {
             /** @description Party that complains (optional until identified) */
@@ -5191,6 +5266,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClockDefProposeResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.ClockDef.decide": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClockDefDecideRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClockDefDecideResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];
