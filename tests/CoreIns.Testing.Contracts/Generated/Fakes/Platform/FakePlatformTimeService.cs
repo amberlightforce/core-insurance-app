@@ -14,5 +14,5 @@ public sealed class FakePlatformTimeService : global::CoreIns.Testing.Contracts.
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TimeNowResponse> NowAsync(string? context = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.TimeNowResponse>("plt.Time.now", [context], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TimeNowResponse> NowAsync(global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.TimeNowResponse>("plt.Time.now", [], cancellationToken);
 }

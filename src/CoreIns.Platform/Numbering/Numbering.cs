@@ -272,6 +272,95 @@ internal sealed class NumberingService(
         return new IssuedNumber(format.Format(request.IdentifierType, scheme, series, sequence), request.IdentifierType, series, sequence);
     }
 
+    /// <summary>The series definition of an identifier type; fails closed when it has none.</summary>
+    internal NumberingSchemeOptions SchemeOf(string identifierType) =>
+        options.Value.Schemes.TryGetValue(identifierType, out var scheme)
+            ? scheme
+            : throw new DomainException(DomainError.Of(ModuleCode.PLT, NumberingErrors.UnknownScheme, $"No numbering series is defined for '{identifierType}'."));
+
+    /// <summary>The series id a business date falls into (<c>default</c>, or the year of a yearly series).</summary>
+    internal string SeriesOf(string identifierType, NumberingSchemeOptions scheme, BusinessDate? validAt) =>
+        format.Series(identifierType, scheme, validAt ?? new BusinessDate(DateOnly.FromDateTime(clock.Now.ToUtcDateTime())));
+
+    /// <summary>Formats a sequence of a series (the pack format when one is bound).</summary>
+    internal string FormatOf(string identifierType, NumberingSchemeOptions scheme, string series, long sequence) =>
+        format.Format(identifierType, scheme, series, sequence);
+
+    /// <summary>The highest sequence of a scheme (10^Width - 1).</summary>
+    internal static long MaxSequence(NumberingSchemeOptions scheme) => MaxOf(scheme);
+
+    /// <summary>
+    /// Reserves <paramref name="count"/> consecutive numbers of a series inside the caller's transaction (REQ-PLT-215), whatever the
+    /// series' gap policy. Blocks already handed to a process are below the counter, so the range never overlaps them.
+    /// </summary>
+    internal async Task<(string Series, long First, long Last)> ReserveRangeAsync(
+        string identifierType, BusinessDate? validAt, int count, CancellationToken cancellationToken)
+    {
+        var scheme = SchemeOf(identifierType);
+        var legalEntity = context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity.");
+        var transaction = session.Transaction ?? throw new InvalidOperationException("Reservations are made inside the caller's transaction.");
+        var series = SeriesOf(identifierType, scheme, validAt);
+        var max = MaxOf(scheme);
+        var first = await AllocateAsync(session.Connection, transaction, legalEntity, identifierType, series, max, count, cancellationToken).ConfigureAwait(false);
+        var last = first + count - 1;
+        return last <= max
+            ? (series, first, last)
+            : throw new DomainException(DomainError.Of(ModuleCode.PLT, NumberingErrors.RangeExhausted, $"Series {identifierType}/{series} of {legalEntity} cannot hold {count} more numbers."));
+    }
+
+    /// <summary>
+    /// Moves the counter of a series to at least <paramref name="firstFree"/> (legacy numbers registered as used) under the row lock and
+    /// returns the counter before the move.
+    /// </summary>
+    internal async Task<long> AdvanceCounterAsync(string identifierType, string series, long firstFree, CancellationToken cancellationToken)
+    {
+        var scheme = SchemeOf(identifierType);
+        var legalEntity = context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity.");
+        var transaction = session.Transaction ?? throw new InvalidOperationException("Reservations are made inside the caller's transaction.");
+        var connection = session.Connection;
+        var now = clock.Now.ToUtcDateTime();
+        await using (var ensure = new NpgsqlCommand(
+            """
+            INSERT INTO plt.number_series (legal_entity, identifier_type, series_id, next_value, max_value, updated_at)
+            VALUES (@le, @type, @series, 1, @max, @now)
+            ON CONFLICT (legal_entity, identifier_type, series_id) DO NOTHING
+            """, connection, transaction))
+        {
+            AddKey(ensure, legalEntity, identifierType, series);
+            ensure.Parameters.Add(new NpgsqlParameter<long>("max", MaxOf(scheme)));
+            ensure.Parameters.Add(new NpgsqlParameter("now", NpgsqlDbType.TimestampTz) { Value = now });
+            await ensure.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        await using var move = new NpgsqlCommand(
+            """
+            WITH current_row AS (
+                SELECT next_value FROM plt.number_series
+                 WHERE legal_entity = @le AND identifier_type = @type AND series_id = @series
+                 FOR UPDATE)
+            UPDATE plt.number_series s
+               SET next_value = LEAST(GREATEST(s.next_value, @first_free), s.max_value + 1), updated_at = @now
+              FROM current_row c
+             WHERE s.legal_entity = @le AND s.identifier_type = @type AND s.series_id = @series
+            RETURNING c.next_value
+            """, connection, transaction);
+        AddKey(move, legalEntity, identifierType, series);
+        move.Parameters.Add(new NpgsqlParameter<long>("first_free", firstFree));
+        move.Parameters.Add(new NpgsqlParameter("now", NpgsqlDbType.TimestampTz) { Value = now });
+        return (long)(await move.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false))!;
+    }
+
+    /// <summary>The counter of a series (the next sequence it would issue), or null when the series has never been used.</summary>
+    internal async Task<long?> CounterAsync(string identifierType, string series, CancellationToken cancellationToken)
+    {
+        var legalEntity = context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity.");
+        await using var command = new NpgsqlCommand(
+            "SELECT next_value FROM plt.number_series WHERE legal_entity = @le AND identifier_type = @type AND series_id = @series",
+            session.Connection, session.Transaction);
+        AddKey(command, legalEntity, identifierType, series);
+        return await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false) as long?;
+    }
+
     private static long MaxOf(NumberingSchemeOptions scheme)
     {
         long max = 1;

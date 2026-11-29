@@ -1,9 +1,11 @@
 using Hangfire;
+using CoreIns.Platform.Expressions;
+using CoreIns.Platform.Jobs;
 using Hangfire.PostgreSql;
 
 namespace CoreIns.Host.Hosting;
 
-/// <summary>Hangfire with PostgreSQL storage (schema <c>hangfire</c>). No jobs are registered yet.</summary>
+/// <summary>Hangfire with PostgreSQL storage (schema <c>hangfire</c>). Jobs are the IPlatformJob services modules register; plt.Job.* runs and schedules them through Hangfire.</summary>
 internal static class JobsExtensions
 {
     /// <summary>PostgreSQL schema holding Hangfire's tables. Installed by the migrate job, never at start-up.</summary>
@@ -23,6 +25,9 @@ internal static class JobsExtensions
                     SchemaName = HangfireSchema,
                     PrepareSchemaIfNecessary = false,
                 }));
+
+        services.AddSingleton<IJobScheduler, HangfireJobScheduler>();
+        services.AddSingleton<IExpressionEngine, RulesExpressionEngine>();
 
         if (role == AppRole.Worker)
         {

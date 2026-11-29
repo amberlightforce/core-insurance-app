@@ -4,15 +4,19 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Time.now result. PRD outputs: "instant (offset applied in non-production)"</summary>
+/// <summary>plt.Time.now result: the platform clock. In non-production the dev clock offset is applied.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TimeNowResponse
 {
-    /// <summary>PRD: "instant (offset applied in non-production)"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'instant'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("instant")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Instant { get; init; }
+    public required string Instant { get; init; }
+
+    /// <summary>ISO 8601 duration the platform clock is ahead of the system clock (PT0S in production)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("offset")]
+    public required string Offset { get; init; }
+
+    /// <summary>Contract member 'shifted'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("shifted")]
+    public required bool Shifted { get; init; }
 }

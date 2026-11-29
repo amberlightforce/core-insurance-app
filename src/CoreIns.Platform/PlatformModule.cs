@@ -11,6 +11,7 @@ using CoreIns.Platform.Contracts;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Errors;
 using CoreIns.Platform.Events;
+using CoreIns.Platform.Jobs;
 using CoreIns.Platform.Identity;
 using CoreIns.Platform.Numbering;
 using CoreIns.Platform.Persistence;
@@ -106,7 +107,8 @@ public static class PlatformModule
             .ValidateOnStart();
         services.TryAddSingleton<INumberFormat, CoreNumberFormat>();
         services.TryAddSingleton<NumberBlockCache>();
-        services.TryAddScoped<INumberingService, NumberingService>();
+        services.TryAddScoped<NumberingService>();
+        services.TryAddScoped<INumberingService>(sp => sp.GetRequiredService<NumberingService>());
         services.AddErrorDefinitions(
             ErrorDefinition.For(ModuleCode.PLT, NumberingErrors.RangeExhausted, 422, "Η σειρά αρίθμησης εξαντλήθηκε", "The numbering series is exhausted")
                 .Describe("Δεν απομένουν αριθμοί στη σειρά· ο διαχειριστής πρέπει να ορίσει νέα σειρά.", "No number is left in the series; an administrator must define a new series."),
@@ -117,6 +119,8 @@ public static class PlatformModule
         services.AddRetention();
         services.AddDeadLetters(configuration);
         services.AddOperations();
+        services.AddNumberOperations();
+        services.AddJobs();
         services.AddAuditApi();
         services.AddAiControlPlane();
         services.AddSupportAuthorityTypes();
@@ -227,6 +231,60 @@ public static class PlatformModule
         return services;
     }
 
+    /// <summary>Reserve, void and next over REST (BO-PLT-09).</summary>
+    private static IServiceCollection AddNumberOperations(this IServiceCollection services)
+    {
+        services.AddScoped<IValidator<NextNumber>, NextNumberValidator>();
+        services.AddCommandAuditor<NextNumber, NumberNextResponse, NextNumberAuditor>();
+        services.AddCommand<NextNumber, NumberNextResponse, NextNumberHandler>(CommandDescriptor.For("plt.Number.next"));
+        services.AddScoped<IValidator<ReserveNumbers>, ReserveNumbersValidator>();
+        services.AddCommandAuditor<ReserveNumbers, NumberReserveResponse, ReserveNumbersAuditor>();
+        services.AddCommand<ReserveNumbers, NumberReserveResponse, ReserveNumbersHandler>(CommandDescriptor.For("plt.Number.reserve") with { SupportsDryRun = true });
+        services.AddScoped<IValidator<VoidNumber>, VoidNumberValidator>();
+        services.AddCommandAuditor<VoidNumber, NumberVoidResponse, VoidNumberAuditor>();
+        services.AddCommand<VoidNumber, NumberVoidResponse, VoidNumberHandler>(CommandDescriptor.For("plt.Number.void"));
+        services.AddErrorDefinitions(
+            ErrorDefinition.For(ModuleCode.PLT, NumberOperationErrors.Format, 422, "Ο αριθμός δεν ακολουθεί τη μορφή της σειράς", "The number does not follow the series format")
+                .Describe("Ο αριθμός πρέπει να έχει το πρόθεμα, το έτος (για ετήσιες σειρές) και το πλάτος της σειράς.", "The number must carry the prefix, the year (yearly series) and the width of the series."),
+            ErrorDefinition.For(ModuleCode.PLT, NumberOperationErrors.InUse, 422, "Ο αριθμός είναι πίσω από τον μετρητή της σειράς", "The number is behind the series counter")
+                .Describe("Ο αριθμός μπορεί να έχει ήδη εκδοθεί· δεν καταχωρείται ως χρησιμοποιημένος.", "The number may already be issued; it is not registered as used."),
+            ErrorDefinition.For(ModuleCode.PLT, NumberOperationErrors.NotIssued, 422, "Ο αριθμός δεν έχει εκδοθεί", "The number has not been issued")
+                .Describe("Μόνο εκδομένος αριθμός μπορεί να ακυρωθεί.", "Only an issued number can be voided."),
+            ErrorDefinition.For(ModuleCode.PLT, NumberOperationErrors.VoidNotAllowed, 422, "Η σειρά δεν επιτρέπει ακύρωση αριθμού", "The series cannot void a number")
+                .Describe("Μόνο σειρές χωρίς κενά (gapless) ακυρώνουν αριθμούς.", "Only gapless series void numbers."),
+            ErrorDefinition.For(ModuleCode.PLT, NumberOperationErrors.AlreadyVoided, 409, "Ο αριθμός έχει ήδη ακυρωθεί", "The number is already void")
+                .Describe("Ο αριθμός έχει ήδη σημειωθεί ως άκυρος.", "The number is already marked void."));
+        return services;
+    }
+
+    /// <summary>The job catalogue, runner, store and the <c>plt.Job.*</c> commands (BO-PLT-09). The Host supplies the <see cref="IJobScheduler"/>.</summary>
+    private static IServiceCollection AddJobs(this IServiceCollection services)
+    {
+        services.TryAddSingleton<JobStore>();
+        services.TryAddSingleton<JobCatalogue>();
+        services.TryAddScoped<JobRunner>();
+        services.AddSingleton<IPlatformJob, AuditVerifyJob>();
+        services.AddScoped<IValidator<RunJob>, RunJobValidator>();
+        services.AddCommandAuditor<RunJob, JobRunResponse, RunJobAuditor>();
+        services.AddCommand<RunJob, JobRunResponse, RunJobHandler>(CommandDescriptor.For("plt.Job.run"));
+        services.AddScoped<IValidator<StopJob>, StopJobValidator>();
+        services.AddCommandAuditor<StopJob, JobStopResponse, StopJobAuditor>();
+        services.AddCommand<StopJob, JobStopResponse, StopJobHandler>(CommandDescriptor.For("plt.Job.stop"));
+        services.AddScoped<IValidator<ScheduleJob>, ScheduleJobValidator>();
+        services.AddCommandAuditor<ScheduleJob, JobScheduleResponse, ScheduleJobAuditor>();
+        services.AddCommand<ScheduleJob, JobScheduleResponse, ScheduleJobHandler>(CommandDescriptor.For("plt.Job.schedule"));
+        services.AddErrorDefinitions(
+            ErrorDefinition.For(ModuleCode.PLT, JobErrors.NotRunnable, 422, "Η εργασία δεν μπορεί να εκτελεστεί", "The job cannot be run")
+                .Describe("Η εργασία δεν είναι καταχωρισμένη, εκτελείται ήδη ή ο χρονοπρογραμματιστής δεν είναι διαθέσιμος.", "The job is not registered, is already queued or running, or the scheduler is unavailable."),
+            ErrorDefinition.For(ModuleCode.PLT, "EXPRESSION-TYPE", 422, "Η έκφραση δεν ελέγχεται τύπων", "The expression does not type-check")
+                .Describe("Η έκφραση έχει συντακτικό ή τυπικό σφάλμα· οι διαγνώσεις δίνουν θέση και κωδικό.", "The expression has a syntax or type error; the diagnostics give position and code."),
+            ErrorDefinition.For(ModuleCode.PLT, "EXPRESSION-COST", 422, "Η έκφραση ξεπερνά τα όρια κόστους", "The expression exceeds its cost limits")
+                .Describe("Η έκφραση ξεπέρασε το όριο βημάτων, χρόνου, μεγέθους ή βάθους.", "The expression exceeded its step, time, size or depth limit."),
+            ErrorDefinition.For(ModuleCode.PLT, "EXPRESSION-EVALUATION", 422, "Η αποτίμηση της έκφρασης απέτυχε", "The expression could not be evaluated")
+                .Describe("Η αποτίμηση απέτυχε (π.χ. διαίρεση με μηδέν ή τιμή null)· δεν επιστρέφεται μερικό αποτέλεσμα.", "Evaluation failed (for example division by zero or a null value); no partial result is returned."));
+        return services;
+    }
+
     /// <summary>Runs the outbox dispatcher as a hosted service (worker role only).</summary>
     public static IServiceCollection AddOutboxDispatcher(this IServiceCollection services)
     {
@@ -287,6 +345,9 @@ public static class PlatformModule
         $"GRANT SELECT, UPDATE ON {Schema}.dev_clock TO {appRole}",
         // Platform operations (BO-PLT-04): the schema registry is append-only; the exchange log and file transfers are written by their adapters.
         $"GRANT SELECT, INSERT ON {Schema}.schema_registry TO {appRole}",
+        // Number reservations and voids (BO-PLT-09) are append-only; job runs and schedules are written by the api and the worker.
+        $"GRANT SELECT, INSERT ON {Schema}.number_reservation, {Schema}.number_void TO {appRole}",
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.job_run, {Schema}.job_schedule TO {appRole}",
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.message_exchange, {Schema}.file_transfer TO {appRole}",
         $"GRANT SELECT, INSERT ON {Schema}.audit_event TO {appRole}",
         $"GRANT SELECT ON {Schema}.audit_chain_head TO {appRole}",
