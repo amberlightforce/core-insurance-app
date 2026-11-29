@@ -1,0 +1,180 @@
+{
+  "inbound": {
+    "overline": "Work",
+    "title": "Inbound documents",
+    "lead": "Upload documents received from customers and partners. Every file is scanned before it is stored; clean files are keyed by hand and linked to a party, policy or claim.",
+    "forbidden": "Your role does not use the inbound document intake.",
+    "reason": "Reason",
+    "errors": {
+      "reason": "Enter a reason."
+    },
+    "states": {
+      "QUARANTINED": "Quarantined",
+      "CLEAN": "Clean",
+      "INFECTED": "Infected",
+      "VERIFIED": "Verified",
+      "REJECTED": "Rejected",
+      "SPLIT": "Split"
+    },
+    "classes": {
+      "CLAIM_FORM": "Claim form",
+      "POLICE_REPORT": "Police report",
+      "MEDICAL_REPORT": "Medical report",
+      "ID_DOCUMENT": "Identity document",
+      "POLICY_APPLICATION": "Policy application",
+      "INVOICE": "Invoice",
+      "BANK_PROOF": "Bank proof",
+      "CORRESPONDENCE": "Correspondence",
+      "OTHER": "Other"
+    },
+    "data": {
+      "referenceNumber": "Reference number",
+      "documentDate": "Document date",
+      "amount": "Amount",
+      "notes": "Notes"
+    },
+    "upload": {
+      "title": "Upload",
+      "lead": "PDF, images, Word, Excel, text or CSV; up to 20 files of at most {max} each. Files are scanned on receipt.",
+      "label": "Inbound documents",
+      "suggested": "Suggested document class",
+      "noSuggestion": "No suggestion",
+      "submit": "{count, plural, =0 {Upload} one {Upload # file} other {Upload # files}}",
+      "done": "{count, plural, one {# file} other {# files}} received",
+      "failed": "The upload failed",
+      "received": "{count, plural, one {# file} other {# files}} received and scanned",
+      "numbers": "Inbound numbers: {numbers}"
+    },
+    "queue": {
+      "title": "Queue",
+      "filter": "State",
+      "all": "All states",
+      "export": "Export CSV",
+      "exportFailed": "The export failed",
+      "loadMore": "Load more",
+      "emptyTitle": "No inbound documents",
+      "emptyBody": "Upload a document above and it appears here once it has been scanned."
+    },
+    "columns": {
+      "number": "Number",
+      "file": "File",
+      "state": "State",
+      "class": "Class",
+      "object": "Linked to",
+      "created": "Received"
+    },
+    "viewer": {
+      "title": "Document",
+      "pick": "Select a document in the queue to see its scan result and key it.",
+      "file": "File",
+      "size": "Size",
+      "hash": "SHA-256",
+      "scan": "Scan",
+      "channel": "Channel",
+      "class": "Document class",
+      "suggested": "{class} (suggested)",
+      "object": "Linked object",
+      "pages": "Page range",
+      "verifiedBy": "Verified by",
+      "hold": "Original on hold",
+      "redacted": "Redacted copy",
+      "infectedTitle": "Malware found",
+      "infectedBody": "This file was not stored. Signature: {signature}.",
+      "rejectedTitle": "Rejected",
+      "downloadFailed": "The file could not be downloaded"
+    },
+    "actions": {
+      "verify": "Key and verify",
+      "link": "Link",
+      "relink": "Relink",
+      "split": "Split",
+      "reject": "Reject",
+      "reprocess": "Rescan",
+      "redact": "Redact",
+      "download": "Download original",
+      "downloadRedacted": "Download redacted copy"
+    },
+    "reprocess": {
+      "done": "{number} rescanned",
+      "failed": "The rescan failed"
+    },
+    "verify": {
+      "title": "Key and verify",
+      "lead": "Key the data of {number} from the document and link it to the business object it is about.",
+      "documentClass": "Document class",
+      "reference": "Reference number",
+      "documentDate": "Document date",
+      "documentDateHelp": "As printed, for example 15/10/2026",
+      "amount": "Amount",
+      "notes": "Notes",
+      "submit": "Verify",
+      "done": "{number} verified",
+      "failed": "The document could not be verified",
+      "errors": {
+        "documentClass": "Choose a document class.",
+        "link": "Link the document to a party, policy or claim."
+      }
+    },
+    "link": {
+      "kind": "Link to",
+      "kinds": {
+        "policy": "Policy",
+        "party": "Customer",
+        "claim": "Claim"
+      },
+      "partySearch": "Search customers",
+      "policyNumber": "Policy number",
+      "search": "Search",
+      "noPolicy": "No policy found.",
+      "policyResults": "Policies found",
+      "claimId": "Claim id",
+      "claimIdHelp": "The identifier of the claim, from the claim file",
+      "use": "Use",
+      "none": "Nothing chosen yet.",
+      "chosen": "Chosen: {label} ({ref})",
+      "title": "Link document",
+      "lead": "Link {number} to a party, policy or claim.",
+      "submit": "Link",
+      "relinkTitle": "Relink document",
+      "relinkLead": "Move {number} from {current} to another object. A manager must give a reason.",
+      "relinkSubmit": "Relink",
+      "done": "{number} linked",
+      "failed": "The link could not be saved"
+    },
+    "reject": {
+      "title": "Reject document",
+      "lead": "Reject {number}. The file is kept but never processed.",
+      "submit": "Reject",
+      "done": "{number} rejected",
+      "failed": "The document could not be rejected"
+    },
+    "split": {
+      "title": "Split document",
+      "lead": "Split {number} into parts by page range. Each part becomes its own document.",
+      "pageRange": "Part {n}: pages",
+      "pageRangeHelp": "For example 1-3 or 4,6-7",
+      "documentClass": "Class of this part",
+      "add": "Add part",
+      "remove": "Remove last part",
+      "submit": "Split",
+      "done": "{number} split",
+      "failed": "The document could not be split",
+      "errors": {
+        "pageRange": "Enter pages like 1-3 or 4,6-7."
+      }
+    },
+    "redact": {
+      "title": "Redact document",
+      "lead": "Store a redacted copy of {number}. The original stays on legal hold.",
+      "choose": "Choose redacted file",
+      "noFile": "No file chosen",
+      "submit": "Store redacted copy",
+      "done": "Redacted copy of {number} stored",
+      "failed": "The redacted copy could not be stored",
+      "errors": {
+        "file": "Choose the redacted file.",
+        "size": "The file is larger than 5 MB."
+      }
+    }
+  }
+}

@@ -13,6 +13,7 @@ import {
   ReceiptText,
   ScrollText,
   FileBadge,
+  FileInput,
   FilePenLine,
   Boxes,
   Car,
@@ -105,6 +106,7 @@ export const moduleIcons = {
   aiControl: BrainCircuit,
   approvals: ClipboardCheck,
   audit: ScrollText,
+  inboundDocuments: FileInput,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ModuleIconName = keyof typeof moduleIcons;

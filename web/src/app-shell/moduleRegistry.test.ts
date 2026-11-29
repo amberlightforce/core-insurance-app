@@ -17,6 +17,7 @@ describe('module registry', () => {
     expect(defaultNavItems.map((item) => item.to)).toEqual([
       '/',
       '/work',
+      '/work/inbound',
       '/parties',
       '/intermediaries',
       '/policies',
