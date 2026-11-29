@@ -4,31 +4,20 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Account.merge request. PRD inputs: "source, target, policies"</summary>
+/// <summary>pty.Account.merge request (BO-PTY-13): the members of the source move to the target now; the policies listed go to WRK as a policy-move task (executed by pol.PolicyMove.execute). Without policies the source is withdrawn at once. Refused while the source has an open request (PTY-ERR-OPEN-JOB).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AccountMergeRequest
 {
-    /// <summary>PRD: "source"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("source")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Source { get; init; }
+    /// <summary>Contract member 'sourceAccountId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("sourceAccountId")]
+    public required global::CoreIns.SharedKernel.Identifiers.AccountId SourceAccountId { get; init; }
 
-    /// <summary>PRD: "target"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("target")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Target { get; init; }
+    /// <summary>Contract member 'targetAccountId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("targetAccountId")]
+    public required global::CoreIns.SharedKernel.Identifiers.AccountId TargetAccountId { get; init; }
 
-    /// <summary>PRD: "policies"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("policies")]
+    /// <summary>Policies to re-point to the target (optional)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("policyIds")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Policies { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.PolicyId>? PolicyIds { get; init; }
 }

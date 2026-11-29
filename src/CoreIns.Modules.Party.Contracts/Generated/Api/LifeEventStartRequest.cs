@@ -4,31 +4,69 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.LifeEvent.start request. PRD inputs: "type, party, data"</summary>
+/// <summary>pty.LifeEvent.start request (BO-PTY-13). MARRIAGE, DIVORCE and DEATH need an evidence reference (PTY-ERR-EVIDENCE-REQUIRED). Dry-run previews the event without saving it.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record LifeEventStartRequest
 {
-    /// <summary>PRD: "type"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'type'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("type")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Type { get; init; }
+    public required TypeValue Type { get; init; }
 
-    /// <summary>PRD: "party"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("party")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Party { get; init; }
+    /// <summary>Contract member 'partyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("partyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PartyId { get; init; }
 
-    /// <summary>PRD: "data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("data")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Data { get; init; }
+    /// <summary>Contract member 'effectiveDate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("effectiveDate")]
+    public required global::CoreIns.SharedKernel.BusinessDate EffectiveDate { get; init; }
+
+    /// <summary>Contract member 'accountId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("accountId")]
+    public global::CoreIns.SharedKernel.Identifiers.AccountId? AccountId { get; init; }
+
+    /// <summary>Member role when the party joins the account (MARRIAGE, BIRTH); defaults to SPOUSE or CHILD</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("memberRole")]
+    public string? MemberRole { get; init; }
+
+    /// <summary>Reference of the evidence</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("evidenceRef")]
+    public string? EvidenceRef { get; init; }
+
+    /// <summary>Free text for the follow-up task</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("note")]
+    public string? Note { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<TypeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum TypeValue
+    {
+        /// <summary><c>MARRIAGE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MARRIAGE")]
+        Marriage,
+
+        /// <summary><c>DIVORCE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DIVORCE")]
+        Divorce,
+
+        /// <summary><c>BIRTH</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BIRTH")]
+        Birth,
+
+        /// <summary><c>DEATH</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DEATH")]
+        Death,
+
+        /// <summary><c>RELOCATION</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RELOCATION")]
+        Relocation,
+
+        /// <summary><c>NAME_CHANGE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NAME_CHANGE")]
+        NameChange,
+
+        /// <summary><c>OTHER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("OTHER")]
+        Other,
+    }
 }
