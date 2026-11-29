@@ -117,3 +117,22 @@ export const approvalRoles = [
   'Staff.ClaimsManager',
   'Platform.Admin',
 ] as const;
+
+/** Roles that read migration data quality and mapping (mig.Dq.findings, mig.Mapping.*): the data steward joins. */
+export const migrationDataRoles = [
+  'Staff.MigrationManager',
+  'Staff.DataSteward',
+  'Platform.Admin',
+] as const;
+
+/** Roles that read renewal-conversion waves (mig.Wave.get); only the migration manager changes them. */
+export const migrationWaveRoles = [
+  'Staff.MigrationManager',
+  'Staff.DataSteward',
+  'Staff.Finance',
+  'Staff.ComplianceOfficer',
+  'Platform.Admin',
+] as const;
+
+/** Roles that waive a data quality finding (mig.Dq.waive). */
+export const dataStewardRoles = ['Staff.DataSteward', 'Platform.Admin'] as const;
