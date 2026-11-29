@@ -16,6 +16,7 @@ internal static class UserDirectoryModule
     {
         services.AddScoped<UserDirectoryQueries>();
         services.AddScoped<UserStatusChange>();
+        services.AddScoped<IUserDirectoryReader, UserDirectoryReader>();
 
         services.AddScoped<IValidator<CreateUser>, CreateUserValidator>();
         services.AddCommandAuditor<CreateUser, UserCreateResponse, CreateUserAuditor>();

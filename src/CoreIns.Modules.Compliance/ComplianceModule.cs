@@ -11,6 +11,7 @@ using CoreIns.Modules.Compliance.Contracts.Api;
 using CoreIns.Modules.Compliance.Dsar;
 using CoreIns.Modules.Compliance.Persistence;
 using CoreIns.Modules.Compliance.Reconciliation;
+using CoreIns.Modules.Compliance.Returns;
 using CoreIns.Modules.Compliance.Submissions;
 using CoreIns.Modules.Compliance.Queries;
 using CoreIns.Modules.Compliance.Services;
@@ -162,6 +163,7 @@ public static class ComplianceModule
         services.AddCommand<CloseComplaint, ComplaintCloseResponse, CloseComplaintHandler>(CommandDescriptor.For("cmp.Complaint.close"));
 
         services.AddSubmissions();
+        services.AddReturns();
         services.AddBureau(configuration);
 
         services.AddErrorDefinitions(Errors);
@@ -235,6 +237,18 @@ public static class ComplianceModule
             .Describe("Η υπηρεσία αρχείου εγγράφων δεν είναι διαθέσιμη για τη δημιουργία πακέτου.", "The document archive service is not available to build a pack."),
         ErrorDefinition.For(ModuleCode.CMP, "BUREAU-UNVERIFIED", 422, "Η μορφή αρχείου γραφείου δεν έχει επαληθευτεί νομικά", "The bureau file layout is not legally verified")
             .Describe("Σε Production δεν παράγεται ούτε καταγράφεται χειροκίνητο αρχείο προς το γραφείο μέχρι να επαληθευτεί η μορφή (OQ-017).", "In Production a manual bureau file is neither generated nor answered until the layout is verified (OQ-017)."),
+        ErrorDefinition.For(ModuleCode.CMP, "RETURN-STATE", 422, "Η ενέργεια δεν επιτρέπεται στην κατάσταση της δήλωσης", "The action is not allowed in the return's state")
+            .Describe("Η τρέχουσα κατάσταση της ετήσιας δήλωσης δεν επιτρέπει αυτή την ενέργεια.", "The annual return's current state does not allow this action."),
+        ErrorDefinition.For(ModuleCode.CMP, "RETURN-EXISTS", 422, "Υπάρχει ήδη ενεργή δήλωση", "An active return already exists")
+            .Describe("Υπάρχει ενεργή δήλωση του ίδιου τύπου και περιόδου· τροποποιήστε την για νέα έκδοση.", "An active return of this type and period exists; amend it for a new version."),
+        ErrorDefinition.For(ModuleCode.CMP, "RETURN-NOT-APPROVED", 422, "Η δήλωση δεν έχει εγκριθεί", "The return is not approved")
+            .Describe("Η δήλωση απαιτεί έγκριση του τρέχοντος περιεχομένου πριν την υποβολή.", "The return needs an approval of its current content before it is submitted."),
+        ErrorDefinition.For(ModuleCode.CMP, "RETURN-SOURCE-UNAVAILABLE", 422, "Η πηγή δεδομένων συμβολαίων δεν είναι διαθέσιμη", "The policy source is not available")
+            .Describe("Δεν υπάρχει πηγή συμβολαίων κατοικίας για τη δήλωση ή τη συμφωνία ENFIA.", "No residential policy source is bound for the return or the ENFIA matching."),
+        ErrorDefinition.For(ModuleCode.CMP, "RETURN-RULES-UNVERIFIED", 422, "Οι κανόνες δήλωσης δεν έχουν επαληθευτεί νομικά", "The return rules are not legally verified")
+            .Describe("Σε Production δεν εγκρίνεται, υποβάλλεται ή διαβιβάζεται δήλωση με μη επαληθευμένους κανόνες.", "In Production a return or ENFIA confirmation on unverified rules is neither approved, filed nor transmitted."),
+        ErrorDefinition.For(ModuleCode.CMP, "ENFIA-STATE", 422, "Η ενέργεια δεν επιτρέπεται στην κατάσταση της επιβεβαίωσης", "The action is not allowed in the confirmation's state")
+            .Describe("Η τρέχουσα κατάσταση της επιβεβαίωσης ENFIA δεν επιτρέπει αυτή την ενέργεια.", "The ENFIA confirmation's current state does not allow this action."),
         ErrorDefinition.For(ModuleCode.CMP, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];

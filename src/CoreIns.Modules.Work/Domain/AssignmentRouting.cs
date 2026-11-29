@@ -3,6 +3,7 @@ using System.Text;
 using CoreIns.Modules.Work.Persistence;
 using CoreIns.Modules.Work.Queries;
 using CoreIns.Platform.Context;
+using CoreIns.Platform.Identity;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using Microsoft.EntityFrameworkCore;
@@ -13,8 +14,10 @@ namespace CoreIns.Modules.Work.Domain;
 internal sealed record WorkUser(string UserId, string DisplayName, IReadOnlySet<string> Roles, IReadOnlySet<string> Skills, bool Active);
 
 /// <summary>
-/// The user directory port of the Work core (BO-WRK-02). Today it is served from <c>wrk.assignee_profile</c>.
-/// TODO(hardening): switch to the platform user directory when BO-PLT-05 lands (user_profile + role_assignment, token roles stay authoritative until then).
+/// The user directory port of the Work core (BO-WRK-02). Existence, status and roles come from the platform user directory (BO-PLT-05:
+/// <c>plt.user_profile</c> and the roles in force of <c>plt.role_assignment</c>); <c>wrk.assignee_profile</c> adds Work specific data (skills) and extra
+/// roles, and is the only source for a user the platform directory does not know (fallback). Fail closed: a suspended or disabled platform user, or an
+/// inactive profile, is never eligible. Users are keyed by their Entra object id (the token actor id).
 /// </summary>
 internal interface IWorkUserDirectory
 {
@@ -23,26 +26,41 @@ internal interface IWorkUserDirectory
     Task<IReadOnlyList<WorkUser>> AllAsync(CancellationToken cancellationToken);
 }
 
-internal sealed class LocalWorkUserDirectory(WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities) : IWorkUserDirectory
+internal sealed class PlatformWorkUserDirectory(WorkDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IUserDirectoryReader platform) : IWorkUserDirectory
 {
     public async Task<WorkUser?> FindAsync(string userId, CancellationToken cancellationToken)
     {
         var legalEntity = Current();
-        var row = await db.AssigneeProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.LegalEntityId == legalEntity && p.UserId == userId, cancellationToken).ConfigureAwait(false);
-        return row is null ? null : ToUser(row);
+        var profile = await db.AssigneeProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.LegalEntityId == legalEntity && p.UserId == userId, cancellationToken).ConfigureAwait(false);
+        var user = await platform.FindByOidAsync(userId, cancellationToken).ConfigureAwait(false);
+        return Merge(userId, user, profile);
     }
 
     public async Task<IReadOnlyList<WorkUser>> AllAsync(CancellationToken cancellationToken)
     {
         var legalEntity = Current();
-        var rows = await db.AssigneeProfiles.AsNoTracking().Where(p => p.LegalEntityId == legalEntity).OrderBy(p => p.UserId).ToListAsync(cancellationToken).ConfigureAwait(false);
-        return [.. rows.Select(ToUser)];
+        var profiles = await db.AssigneeProfiles.AsNoTracking().Where(p => p.LegalEntityId == legalEntity).ToDictionaryAsync(p => p.UserId, StringComparer.Ordinal, cancellationToken).ConfigureAwait(false);
+        var users = (await platform.AllAsync(cancellationToken).ConfigureAwait(false)).ToDictionary(u => u.EntraOid, StringComparer.Ordinal);
+        return [.. users.Keys.Union(profiles.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal)
+            .Select(id => Merge(id, users.GetValueOrDefault(id), profiles.GetValueOrDefault(id))!)];
     }
 
     private LegalEntityId Current() =>
         legalEntities.Resolve(context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity."));
 
-    private static WorkUser ToUser(AssigneeProfileRow row) => new(row.UserId, row.DisplayName, Split(row.Roles), Split(row.Skills), row.Active);
+    private static WorkUser? Merge(string id, DirectoryUser? user, AssigneeProfileRow? profile)
+    {
+        if (user is null && profile is null)
+        {
+            return null;
+        }
+
+        var roles = new HashSet<string>(user is null ? [] : user.Roles, StringComparer.Ordinal);
+        roles.UnionWith(Split(profile?.Roles ?? string.Empty));
+        var name = user?.DisplayName ?? profile!.DisplayName;
+        var active = (user?.IsActive ?? true) && (profile?.Active ?? true);
+        return new WorkUser(id, name, roles, Split(profile?.Skills ?? string.Empty), active);
+    }
 
     private static HashSet<string> Split(string value) =>
         value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.Ordinal);
