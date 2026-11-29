@@ -45,6 +45,31 @@ const routes: RouteObject[] = [
     ],
   },
   {
+    // BO-CMP-14: annual returns (A1004) and ENFIA confirmations (BO-CMP-10).
+    path: 'compliance/returns',
+    element: <RequireRole roles={complianceRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../compliance/returns/ReturnsListPage')).ReturnsListPage,
+        }),
+      },
+      {
+        path: 'enfia',
+        lazy: async () => ({
+          Component: (await import('../compliance/returns/EnfiaPage')).EnfiaPage,
+        }),
+      },
+      {
+        path: ':id',
+        lazy: async () => ({
+          Component: (await import('../compliance/returns/ReturnPage')).ReturnPage,
+        }),
+      },
+    ],
+  },
+  {
     // BO-CMP-14: regulatory submissions workbench (BO-CMP-09).
     path: 'compliance/submissions',
     element: <RequireRole roles={complianceRoles} />,
@@ -138,6 +163,8 @@ export default {
     '/compliance/fiscal/breaks',
     '/compliance/ai-systems',
     '/compliance/submissions',
+    '/compliance/returns',
+    '/compliance/returns/enfia',
     '/compliance/complaints',
     '/compliance/clocks',
   ],
