@@ -5,6 +5,7 @@ import { useParams } from 'react-router';
 import { isApiError } from '../../../api/client';
 import { useIdempotencyKey } from '../../../api/idempotency';
 import type { PolicyGetResponse } from '../../../api/types';
+import { readSession } from '../../../dev-auth/devAuth';
 import {
   Banner,
   Button,
@@ -16,6 +17,8 @@ import {
   TextField,
   announce,
 } from '../../../design-system';
+import { DeclineDialog, NonRenewDialog } from '../lifecycle/LifecycleDialogs';
+import { hasAnyRole, nonRenewRoles } from '../lifecycle/model';
 import { UnderwritingOutcome } from '../../quote/QuoteResult';
 import { athensToday } from '../../quote/time';
 import { LinkButton } from '../../staff/LinkButton';
@@ -69,6 +72,9 @@ function RenewalPanel({ data }: { data: PolicyGetResponse }) {
   const [acceptOpen, setAcceptOpen] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [evidence, setEvidence] = useState('');
+  const [exit, setExit] = useState<null | 'decline' | 'nonRenew'>(null);
+  const [exited, setExited] = useState<null | 'decline' | 'nonRenew'>(null);
+  const mayNonRenew = hasAnyRole(readSession()?.user.roles ?? [], nonRenewRoles);
 
   const createKey = useIdempotencyKey();
   const quoteKey = useIdempotencyKey();
@@ -265,12 +271,26 @@ function RenewalPanel({ data }: { data: PolicyGetResponse }) {
             {t('servicing.renew.window.outsideBody', { count: renewalLeadDays })}
           </Banner>
         ) : null}
-        {stage === 'none' ? (
+        {stage === 'none' && !exited ? (
           <div className={styles.actions}>
             <Button variant="primary" isLoading={busy === 'create'} onPress={() => void renewNow()}>
               {t('servicing.renew.create.commit')}
             </Button>
+            <Button
+              variant="danger"
+              {...(mayNonRenew ? {} : { disabledReason: t('lifecycle.nonRenew.managerOnly') })}
+              onPress={() => {
+                setExit('nonRenew');
+              }}
+            >
+              {t('lifecycle.nonRenew.open')}
+            </Button>
           </div>
+        ) : null}
+        {exited ? (
+          <Banner variant="success" live="status" title={t(`lifecycle.${exited}.done`)}>
+            {t(`lifecycle.${exited}.doneBody`)}
+          </Banner>
         ) : null}
       </Section>
       {accepted ? (
@@ -373,6 +393,16 @@ function RenewalPanel({ data }: { data: PolicyGetResponse }) {
                   >
                     {t('servicing.renew.accept.commit')}
                   </Button>
+                  {!exited ? (
+                    <Button
+                      variant="secondary"
+                      onPress={() => {
+                        setExit('decline');
+                      }}
+                    >
+                      {t('lifecycle.decline.open')}
+                    </Button>
+                  ) : null}
                 </div>
               </>
             ) : (
@@ -397,6 +427,31 @@ function RenewalPanel({ data }: { data: PolicyGetResponse }) {
       ) : null}
       {!quote && !accepted ? (
         <p className={styles.muted}>{t('servicing.renew.emptyBody')}</p>
+      ) : null}
+      {exit === 'decline' && job ? (
+        <DeclineDialog
+          jobId={job.jobId}
+          termId={term.termId}
+          onClose={() => {
+            setExit(null);
+          }}
+          onDone={() => {
+            setExit(null);
+            setExited('decline');
+          }}
+        />
+      ) : null}
+      {exit === 'nonRenew' ? (
+        <NonRenewDialog
+          termId={term.termId}
+          onClose={() => {
+            setExit(null);
+          }}
+          onDone={() => {
+            setExit(null);
+            setExited('nonRenew');
+          }}
+        />
       ) : null}
       <Dialog
         title={t('servicing.renew.accept.dialog.title')}
