@@ -55,6 +55,9 @@ internal static class EntryTypes
     /// <summary>Unapplied cash moved between two billing accounts of one payer (BO-BIL-13): LA-11 of the source through the inter-account clearing LA-20 to LA-11 of the target. FIN journalises nothing (memo).</summary>
     public const string MoneyTransferred = "MONEY_TRANSFERRED";
 
+    /// <summary>A policy term moved between billing accounts (BO-BIL-02): its balances leave the source and arrive on the target through the transfer clearing LA-20. FIN journalises nothing (memo).</summary>
+    public const string TermMoved = "TERM_MOVED";
+
     /// <summary>A disbursement released to the bank: source payable or clearing (LA-17 for claim payments) → disbursements in transit LA-13 (REQ-BIL-211).</summary>
     public const string DisbursementReleased = "DISBURSEMENT_RELEASED";
 
