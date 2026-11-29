@@ -55,3 +55,51 @@
 .hash {
   overflow-wrap: anywhere;
 }
+
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-0);
+  padding: var(--space-0);
+  list-style: none;
+}
+
+.equation li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1_5);
+}
+
+.op {
+  color: var(--color-text-secondary);
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+
+.scroll {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.pre {
+  margin: var(--space-0);
+  padding: var(--space-2);
+  overflow-x: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-caption, 12px);
+  background: var(--color-surface-sunken, transparent);
+  border-radius: var(--radius-sm, 4px);
+}

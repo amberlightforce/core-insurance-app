@@ -70,6 +70,9 @@ internal sealed class ActivityRow
 
     public Instant? TargetAt { get; set; }
 
+    /// <summary>Amount band the activity was raised with (scales the SLA, feeds the priority score); null when none.</summary>
+    public string? AmountBand { get; set; }
+
     public Instant? EscalationAt { get; set; }
 
     /// <summary>Set once by the SLA sweep (or at close) when the target passed; SLABreached is published exactly then.</summary>

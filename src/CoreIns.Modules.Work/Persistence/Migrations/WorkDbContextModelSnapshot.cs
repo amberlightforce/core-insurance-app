@@ -351,6 +351,11 @@ namespace CoreIns.Modules.Work.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("activity_id");
 
+                    b.Property<string>("AmountBand")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("amount_band");
+
                     b.Property<string>("AssigneeId")
                         .IsRequired()
                         .HasColumnType("text")

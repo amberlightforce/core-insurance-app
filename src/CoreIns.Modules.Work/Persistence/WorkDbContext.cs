@@ -238,6 +238,7 @@ internal sealed class WorkDbContext(DbContextOptions<WorkDbContext> options) : M
             entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by");
             entity.Property(e => e.TargetAt).HasColumnName("target_at").HasColumnType("timestamptz");
+            entity.Property(e => e.AmountBand).HasColumnName("amount_band").HasMaxLength(32);
             entity.Property(e => e.EscalationAt).HasColumnName("escalation_at").HasColumnType("timestamptz");
             entity.Property(e => e.BreachedAt).HasColumnName("breached_at").HasColumnType("timestamptz");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");

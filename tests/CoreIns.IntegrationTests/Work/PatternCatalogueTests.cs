@@ -20,7 +20,7 @@ public sealed class PatternCatalogueTests(PostgresFixture database) : IClassFixt
     private static readonly string[] Uw = ["UW"];
     private static readonly string[] Candidates = ["sg-ann", "sg-ben"];
 
-    private readonly ApiHostFactory _factory = new(database.AppConnectionString);
+    private readonly ApiHostFactory _factory = new(database.AppConnectionString, settings: new Dictionary<string, string?> { ["Work:SlaCalendarMode"] = "Wall" }); // minutes are compared as elapsed time here
     private HttpClient? _client;
     private Guid? _legalEntity;
 

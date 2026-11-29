@@ -10,6 +10,7 @@ import { LinkButton } from '../staff/LinkButton';
 import { createBatch, readRecent, remember } from './api';
 import { parseItems } from './parseItems';
 import styles from './Migration.module.css';
+import { MigrationSubnav } from './MigrationSubnav';
 import { ProblemBanner } from './ProblemBanner';
 import { RoutingPanel } from './RoutingPanel';
 import { useMutation } from '@tanstack/react-query';
@@ -58,6 +59,7 @@ export function MigrationHomePage() {
         title={t('home.title')}
         description={t('home.lead')}
       />
+      <MigrationSubnav current="batches" />
       <Section title={t('home.openTitle')}>
         <form
           className={styles.inline}
