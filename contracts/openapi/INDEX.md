@@ -14,7 +14,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
 | [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
-| [CLM](#clm) | 80 | 80 | 0 | 55 | 25 | 10 | 9 | 5 |
+| [CLM](#clm) | 81 | 81 | 0 | 55 | 26 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1248 | 1031 | 217 | 792 | 456 | 126 | 69 | 63 |
+| **Total** | 1249 | 1032 | 217 | 792 | 457 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -563,6 +563,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.Recovery.writeOff` | POST `/api/clm/v1/recoveries/write-off` | C | yes | ui |  | W7 | full | REQ-CLM-143..REQ-CLM-151 |
 | `clm.Redress.request` | POST `/api/clm/v1/redresses/request` | C | yes | ui | CMP | unscheduled | full | REQ-CLM-265 |
 | `clm.Service.cancel` | POST `/api/clm/v1/services/cancel` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
+| `clm.Service.list` | GET `/api/clm/v1/claims/{id}/services` | Q |  | ui |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.request` | POST `/api/clm/v1/services/request` | C | yes | ui, partner | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.update` | PATCH `/api/clm/v1/services/{id}` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.StatutoryOffer.issue` | POST `/api/clm/v1/statutory-offers/issue` | C | yes | ui |  | W7 | full | REQ-CLM-007, REQ-CLM-166, REQ-CLM-167 … |

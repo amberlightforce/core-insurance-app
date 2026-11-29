@@ -25,6 +25,9 @@ public static class ClaimsAuthorityTypes
     /// <summary>Coverage decision (amount: the open reserve of the exposure; BO-CLM-03).</summary>
     public static AuthorityTypeCode CoverageDecision { get; } = AuthorityTypeCode.Parse("CLM.COVERAGE_DECISION");
 
+    /// <summary>Vendor service request (amount: the estimate; BO-CLM-09).</summary>
+    public static AuthorityTypeCode Service { get; } = AuthorityTypeCode.Parse("CLM.SERVICE");
+
     /// <summary>The money dimension.</summary>
     public const string AmountDimension = "amount";
 
@@ -48,6 +51,9 @@ public static class ClaimsAuthorityTypes
             [new AuthorityDimensionDefinition(AmountDimension, DimensionKind.Money), new AuthorityDimensionDefinition(CostTypeDimension, DimensionKind.Code)]),
         new AuthorityTypeDefinition(
             CoverageDecision, ModuleCode.CLM, new LocalizedText("Απόφαση κάλυψης", "Coverage decision"),
+            [new AuthorityDimensionDefinition(AmountDimension, DimensionKind.Money)]),
+        new AuthorityTypeDefinition(
+            Service, ModuleCode.CLM, new LocalizedText("Αίτημα υπηρεσίας προμηθευτή", "Vendor service request"),
             [new AuthorityDimensionDefinition(AmountDimension, DimensionKind.Money)]),
     ];
 

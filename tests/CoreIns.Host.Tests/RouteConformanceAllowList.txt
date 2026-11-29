@@ -90,7 +90,6 @@ CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
 CONTRACT_NOT_SERVED GET /api/wrk/v1/requests
 CONTRACT_NOT_SERVED GET /api/wrk/v1/requests/{}
-CONTRACT_NOT_SERVED PATCH /api/clm/v1/services/{}
 CONTRACT_NOT_SERVED PATCH /api/pfc/v1/pogs/{}
 CONTRACT_NOT_SERVED POST /api/bil/v1/account-currents/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
@@ -155,8 +154,6 @@ CONTRACT_NOT_SERVED POST /api/clm/v1/conversations/schedule
 CONTRACT_NOT_SERVED POST /api/clm/v1/conversations/send
 CONTRACT_NOT_SERVED POST /api/clm/v1/fraud/score
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
-CONTRACT_NOT_SERVED POST /api/clm/v1/services/cancel
-CONTRACT_NOT_SERVED POST /api/clm/v1/services/request
 CONTRACT_NOT_SERVED POST /api/clm/v1/vendor-invoices/decide
 CONTRACT_NOT_SERVED POST /api/clm/v1/vendor-invoices/submit
 CONTRACT_NOT_SERVED POST /api/cmp/v1/clocks/import

@@ -11,14 +11,14 @@ namespace CoreIns.Modules.Claims.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public interface IClaimsServiceService
 {
-    /// <summary>Vendor services and invoices (partner API through CHN)</summary>
+    /// <summary>Request a vendor service</summary>
     /// <remarks>
     /// <para>Operation clm.Service.request (command; HTTP POST /api/clm/v1/services/request).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W7.</para>
     /// <para>Exposure: ui, partner; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: CLM-ERR-INVOICE-DUPLICATE (409), CLM-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: CLM-ERR-SERVICE-VENDOR (422), CLM-ERR-SERVICE-STATE (422), CLM-ERR-INVOICE-DUPLICATE (409), CLM-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Claims.Contracts.Api.ServiceRequestResponse> RequestAsync(global::CoreIns.Modules.Claims.Contracts.Api.ServiceRequestRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

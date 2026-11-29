@@ -70,6 +70,10 @@
         "clm.Certificate.request": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Certificate.assemble": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Certificate.issue": [ "Staff.ClaimsManager" ],
+        "clm.Service.request": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Service.update": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Service.cancel": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Service.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.StatutoryOffer.issue": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.StatutoryOffer.recordAcceptance": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.StatutoryOffer.recordRepairAgreement": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ]
@@ -84,6 +88,8 @@
         { "Id": "clm-manager-writeoff-illustrative", "Role": "Staff.ClaimsManager", "Type": "CLM.RECOVERY_WRITEOFF", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "50000.00", "Currency": "EUR" } ] },
         { "Id": "clm-handler-coverage-illustrative", "Role": "Staff.ClaimsHandler", "Type": "CLM.COVERAGE_DECISION", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "10000.00", "Currency": "EUR" } ] },
         { "Id": "clm-manager-coverage-illustrative", "Role": "Staff.ClaimsManager", "Type": "CLM.COVERAGE_DECISION", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "1000000.00", "Currency": "EUR" } ] },
+        { "Id": "clm-handler-service-illustrative", "Role": "Staff.ClaimsHandler", "Type": "CLM.SERVICE", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "10000.00", "Currency": "EUR" } ] },
+        { "Id": "clm-manager-service-illustrative", "Role": "Staff.ClaimsManager", "Type": "CLM.SERVICE", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "1000000.00", "Currency": "EUR" } ] },
         { "Id": "clm-recovery-fsnet-illustrative", "Role": "Staff.RecoverySpecialist", "Type": "CLM.FS_NET_SETTLEMENT", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "50000.00", "Currency": "EUR" } ] },
         { "Id": "clm-manager-fsnet-illustrative", "Role": "Staff.ClaimsManager", "Type": "CLM.FS_NET_SETTLEMENT", "Illustrative": true, "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "1000000.00", "Currency": "EUR" } ] },
         {
