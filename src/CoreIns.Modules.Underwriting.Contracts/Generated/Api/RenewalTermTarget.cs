@@ -15,7 +15,7 @@ public sealed record RenewalTermTarget
     [global::System.Text.Json.Serialization.JsonPropertyName("termRef")]
     public required global::System.Guid TermRef { get; init; }
 
-    /// <summary>Last day of the expiring term; with it a non-renewal is checked against the notice period (config Underwriting:Renewal:NonRenewalNoticeDays)</summary>
+    /// <summary>Last day of the expiring term; with it a non-renewal is checked against the notice period (config Underwriting:NonRenewalNoticeDays)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("termEndDate")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::CoreIns.SharedKernel.BusinessDate? TermEndDate { get; init; }
