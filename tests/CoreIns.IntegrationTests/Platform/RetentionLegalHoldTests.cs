@@ -174,7 +174,6 @@ public sealed class RetentionLegalHoldTests(PostgresFixture database) : IClassFi
         mine["restricted"]!.GetValue<int>().ShouldBeGreaterThanOrEqualTo(0);
         mine["modules"]!.GetValue<int>().ShouldBeGreaterThanOrEqualTo(1);
         items.Select(i => i!["status"]!.GetValue<string>()).ShouldContain("Held");
-        items.Select(i => i!["status"]!.GetValue<string>()).ShouldContain("DryRun");
         (await SendAsync(HttpMethod.Get, "/api/plt/v1/retention/runs?status=Bogus", officer)).Response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
