@@ -4,6 +4,7 @@ using CoreIns.Modules.Finance.Contracts.Api;
 using CoreIns.Modules.Finance.Domain;
 using CoreIns.Modules.Finance.Persistence;
 using CoreIns.Modules.Finance.Posting;
+using CoreIns.Modules.Finance.Services;
 using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Context;
@@ -23,7 +24,7 @@ internal sealed record ImportOpeningBalances(JsonElement Request) : ICommand<Imp
 /// <summary><c>fin.Import.earningBaseline</c>: <c>{batchId, asOf, control?, terms: [...]}</c>, the premium the legacy system had earned per term.</summary>
 internal sealed record ImportEarningBaseline(JsonElement Request) : ICommand<ImportEarningBaselineResponse>;
 
-/// <summary><c>fin.Import.ifrs17Groups</c>: not available until the IFRS 17 group tables exist (BO-FIN-14a).</summary>
+/// <summary><c>fin.Import.ifrs17Groups</c>: <c>{batchId, assignments: [...]}</c>, the legacy IFRS 17 group assignment per term.</summary>
 internal sealed record ImportIfrs17Groups(JsonElement Request) : ICommand<ImportIfrs17GroupsResponse>;
 
 /// <summary><c>fin.Import.lic</c>: not available until the IFRS 17 group tables exist (BO-FIN-14a).</summary>
@@ -314,12 +315,104 @@ internal sealed class ImportEarningBaselineHandler(FinanceDbContext db, Referenc
     }
 }
 
-/// <summary>IFRS 17 groups need the group tables of BO-FIN-14a; until then the route answers FIN-ERR-NOT-AVAILABLE (fail closed, nothing is stored).</summary>
-internal sealed class ImportIfrs17GroupsHandler : ICommandHandler<ImportIfrs17Groups, ImportIfrs17GroupsResponse>
+/// <summary>
+/// Imports the legacy IFRS 17 group assignments of migrated terms (BO-FIN-14a): <c>{batchId, assignments: [{termId, portfolio, cohort?, profitabilityGroup?, model?,
+/// recognitionDate}]}</c>. A term that already has an assignment is left alone (reported SKIPPED_EXISTING); the batch is idempotent and reversed by
+/// <c>fin.Import.reverseBatch</c> (a REVERSAL version per imported assignment). Imported groups keep the Unverified legal status.
+/// </summary>
+internal sealed class ImportIfrs17GroupsHandler(Ifrs17Assigner assigner, FinanceDbContext db, ReferenceData reference, RequestContext context, ILegalEntityDirectory legalEntities)
+    : ICommandHandler<ImportIfrs17Groups, ImportIfrs17GroupsResponse>
 {
-    // TODO(hardening): import the legacy group assignments once the IFRS 17 group tables exist (BO-FIN-14a).
-    public Task<Result<ImportIfrs17GroupsResponse>> HandleAsync(ImportIfrs17Groups command, CancellationToken cancellationToken) =>
-        Task.FromResult<Result<ImportIfrs17GroupsResponse>>(DomainError.Of(ModuleCode.FIN, "NOT-AVAILABLE", "IFRS 17 group import needs the group tables of BO-FIN-14a."));
+    public async Task<Result<ImportIfrs17GroupsResponse>> HandleAsync(ImportIfrs17Groups command, CancellationToken cancellationToken)
+    {
+        var request = command.Request;
+        if (FinanceImportJson.BatchId(request) is not { } batchId
+            || request.ValueKind != JsonValueKind.Object || !request.TryGetProperty("assignments", out var list) || list.ValueKind != JsonValueKind.Array || list.GetArrayLength() == 0)
+        {
+            return FinanceImportJson.Invalid("batchId and a non-empty assignments array are required.");
+        }
+
+        var legalEntity = legalEntities.Resolve(context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity."));
+        var code = context.LegalEntity!.Value.Value;
+        var profile = await reference.BookProfileAsync(code, cancellationToken).ConfigureAwait(false);
+        if (profile is null || !profile.ActiveBooks.Contains(Ifrs17.Book, StringComparer.Ordinal))
+        {
+            return FinanceImportJson.Invalid($"Legal entity {code} has no active IFRS17 book.");
+        }
+
+        var parsed = new List<(Guid TermId, string Portfolio, string Cohort, string Profitability, string Model, DateOnly Recognition)>();
+        var seen = new HashSet<Guid>();
+        var index = 0;
+        foreach (var item in list.EnumerateArray())
+        {
+            var prefix = $"assignments[{index++}]: ";
+            var portfolio = FinanceImportJson.Text(item, "portfolio")?.Trim();
+            if (!Guid.TryParse(FinanceImportJson.Text(item, "termId"), out var termId) || termId == Guid.Empty || string.IsNullOrEmpty(portfolio)
+                || !DateOnly.TryParseExact(FinanceImportJson.Text(item, "recognitionDate"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var recognition))
+            {
+                return FinanceImportJson.Invalid(prefix + "termId, portfolio and recognitionDate (yyyy-MM-dd) are required.");
+            }
+
+            var profitability = (FinanceImportJson.Text(item, "profitabilityGroup") ?? Ifrs17.NoSignificantPossibility).ToUpperInvariant();
+            var model = (FinanceImportJson.Text(item, "model") ?? Ifrs17.Paa).ToUpperInvariant();
+            if (!Ifrs17.IsProfitabilityGroup(profitability) || model is not (Ifrs17.Paa or Ifrs17.GmmRequired))
+            {
+                return FinanceImportJson.Invalid(prefix + "profitabilityGroup must be ONEROUS, NO_SIGNIFICANT_POSSIBILITY or REMAINING and model PAA or GMM_REQUIRED.");
+            }
+
+            if (!seen.Add(termId))
+            {
+                return FinanceImportJson.Invalid(prefix + "the term appears twice.");
+            }
+
+            var cohort = FinanceImportJson.Text(item, "cohort")?.Trim();
+            parsed.Add((termId, portfolio, string.IsNullOrEmpty(cohort) ? Ifrs17.Cohort(recognition) : cohort, profitability, model, recognition));
+        }
+
+        if (await db.Ifrs17Assignments.AsNoTracking().AnyAsync(a => a.LegalEntityId == legalEntity.Value && a.ImportBatchId == batchId, cancellationToken).ConfigureAwait(false))
+        {
+            return new ImportIfrs17GroupsResponse
+            {
+                Outcomes = FinanceImportJson.Of(new { batchId, imported = 0, dryRun = false }),
+                Reconciliation = FinanceImportJson.Of(new { status = "ALREADY_IMPORTED", assignments = parsed.Count }),
+            };
+        }
+
+        var termIds = parsed.Select(p => p.TermId).ToList();
+        var existing = (await db.Ifrs17Assignments.AsNoTracking().Where(a => a.LegalEntityId == legalEntity.Value && a.SubjectKind == Ifrs17.SubjectTerm && termIds.Contains(a.SubjectId))
+            .Select(a => a.SubjectId).Distinct().ToListAsync(cancellationToken).ConfigureAwait(false)).ToHashSet();
+        var outcomes = new List<object>();
+        var imported = 0;
+        foreach (var p in parsed)
+        {
+            if (existing.Contains(p.TermId))
+            {
+                outcomes.Add(new { termId = p.TermId, status = "SKIPPED_EXISTING" });
+                continue;
+            }
+
+            if (!context.DryRun)
+            {
+                var paa = p.Model == Ifrs17.Paa;
+                var group = await assigner.GroupAsync(
+                    legalEntity.Value, Ifrs17.Issued, p.Portfolio, p.Cohort, p.Profitability, p.Model, profile.FunctionalCurrency.Code, paa, p.Recognition, null, cancellationToken).ConfigureAwait(false);
+                var row = assigner.NewRow(legalEntity.Value, Ifrs17.SubjectTerm, p.TermId, 1, Ifrs17.AssignmentEntry, group.GroupId, p.Recognition, Ifrs17.ImportRuleId, Ifrs17.DefaultDecisionTable);
+                row.ImportBatchId = batchId;
+                db.Ifrs17Assignments.Add(row);
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                assigner.Publish(row, group);
+            }
+
+            imported++;
+            outcomes.Add(new { termId = p.TermId, status = context.DryRun ? "WOULD_IMPORT" : "IMPORTED" });
+        }
+
+        return new ImportIfrs17GroupsResponse
+        {
+            Outcomes = FinanceImportJson.Of(new { batchId, imported, dryRun = context.DryRun, items = outcomes }),
+            Reconciliation = FinanceImportJson.Of(new { status = context.DryRun ? "WOULD_IMPORT" : "IMPORTED", assignments = parsed.Count, skipped = parsed.Count - imported }),
+        };
+    }
 }
 
 /// <summary>LIC needs the group tables of BO-FIN-14a (same as the groups).</summary>
@@ -330,7 +423,7 @@ internal sealed class ImportLicHandler : ICommandHandler<ImportLic, ImportLicRes
         Task.FromResult<Result<ImportLicResponse>>(DomainError.Of(ModuleCode.FIN, "NOT-AVAILABLE", "LIC import needs the IFRS 17 group tables of BO-FIN-14a."));
 }
 
-internal sealed class ImportReverseBatchHandler(IEnumerable<IMigrationReverser> reversers, FinanceDbContext db, RequestContext context, ILegalEntityDirectory legalEntities)
+internal sealed class ImportReverseBatchHandler(IEnumerable<IMigrationReverser> reversers, FinanceDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, Ifrs17Assigner assigner)
     : ICommandHandler<ImportReverseBatch, ImportReverseBatchResponse>
 {
     public async Task<Result<ImportReverseBatchResponse>> HandleAsync(ImportReverseBatch command, CancellationToken cancellationToken)
@@ -379,11 +472,30 @@ internal sealed class ImportReverseBatchHandler(IEnumerable<IMigrationReverser> 
             };
         }).ToList();
 
-        // TODO(hardening): supersede the IFRS 17 group assignments of the batch once BO-FIN-14a stores them; today there are none.
+        // The IFRS 17 assignments the batch imported are superseded by a REVERSAL version (versions are never deleted); a repeat finds them already superseded.
+        var batchAssignments = await db.Ifrs17Assignments.Where(a => a.LegalEntityId == legalEntity.Value && a.ImportBatchId == command.BatchId && a.EntryKind == Ifrs17.AssignmentEntry)
+            .OrderBy(a => a.SubjectId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var superseded = new List<object>();
+        foreach (var batchRow in batchAssignments)
+        {
+            var latest = await db.Ifrs17Assignments.AsNoTracking().Where(a => a.LegalEntityId == legalEntity.Value && a.SubjectKind == batchRow.SubjectKind && a.SubjectId == batchRow.SubjectId)
+                .OrderByDescending(a => a.Version).FirstAsync(cancellationToken).ConfigureAwait(false);
+            var done = latest.EntryKind == Ifrs17.ReversalEntry;
+            if (!done && !context.DryRun)
+            {
+                var reversal = assigner.NewRow(legalEntity.Value, batchRow.SubjectKind, batchRow.SubjectId, latest.Version + 1, Ifrs17.ReversalEntry, latest.GroupId, latest.RecognitionDate.Value, Ifrs17.ImportRuleId, Ifrs17.DefaultDecisionTable);
+                reversal.CorrectionReason = $"Import batch {command.BatchId:D} reversed.";
+                db.Ifrs17Assignments.Add(reversal);
+                await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            superseded.Add(new { subjectId = batchRow.SubjectId, groupId = latest.GroupId, status = done || !context.DryRun ? "SUPERSEDED" : "WOULD_SUPERSEDE" });
+        }
+
         return new ImportReverseBatchResponse
         {
             ReversalJournals = FinanceImportJson.Of(new { batchId = command.BatchId, dryRun = context.DryRun, journals = reversalJournals }),
-            SupersededAssignments = FinanceImportJson.Of(Array.Empty<object>()),
+            SupersededAssignments = FinanceImportJson.Of(superseded),
         };
     }
 }
