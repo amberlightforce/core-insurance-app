@@ -273,3 +273,55 @@ internal sealed class ReleaseRequestRow
 
     public int RecordVersion { get; set; }
 }
+
+/// <summary>
+/// <c>pfc.reference_table</c>: one version of a lookup table (vehicle make/model groups, postcode zones; REQ-PFC-063). Write-once:
+/// a new version is a new row, effective-dated (<see cref="EffectiveFrom"/> inclusive, <see cref="EffectiveTo"/> exclusive).
+/// <see cref="RowsJson"/> is the canonical JSON array of rows and <see cref="ContentHash"/> its SHA-256.
+/// </summary>
+internal sealed class ReferenceTableVersionRow
+{
+    public Guid ReferenceTableId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public string Jurisdiction { get; set; } = string.Empty;
+
+    public string TableCode { get; set; } = string.Empty;
+
+    public string VersionLabel { get; set; } = string.Empty;
+
+    public BusinessDate EffectiveFrom { get; set; }
+
+    public BusinessDate? EffectiveTo { get; set; }
+
+    public string ContentHash { get; set; } = string.Empty;
+
+    public string RowsJson { get; set; } = "[]";
+
+    public Instant CreatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
+}
+
+/// <summary><c>pfc.legacy_xref</c>: a legacy-system code mapped to a core product (and optionally coverage) code (REQ-PFC-241).</summary>
+internal sealed class LegacyXrefRow
+{
+    public Guid XrefId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public string Jurisdiction { get; set; } = string.Empty;
+
+    public string LegacyScheme { get; set; } = string.Empty;
+
+    public string LegacyCode { get; set; } = string.Empty;
+
+    public string ProductCode { get; set; } = string.Empty;
+
+    public string? CoverageCode { get; set; }
+
+    public Instant CreatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
+}

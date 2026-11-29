@@ -26,6 +26,10 @@ internal sealed class ProductDbContext(DbContextOptions<ProductDbContext> option
 
     public DbSet<ReleaseRequestRow> Releases => Set<ReleaseRequestRow>();
 
+    public DbSet<ReferenceTableVersionRow> ReferenceTables => Set<ReferenceTableVersionRow>();
+
+    public DbSet<LegacyXrefRow> LegacyXrefs => Set<LegacyXrefRow>();
+
     protected override string Schema => ProductModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -174,6 +178,49 @@ internal sealed class ProductDbContext(DbContextOptions<ProductDbContext> option
             entity.HasIndex(e => new { e.LegalEntityId, e.ProductId, e.Status }).HasDatabaseName("ix_change_set_product");
             entity.HasOne<ProductRow>().WithMany().HasForeignKey(e => e.ProductId).HasConstraintName("fk_change_set_product").OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<ProductVersionRow>().WithMany().HasForeignKey(e => e.BaseVersionId).HasConstraintName("fk_change_set_base_version").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ReferenceTableVersionRow>(entity =>
+        {
+            entity.ToTable("reference_table", table =>
+            {
+                table.HasCheckConstraint("ck_reference_table_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+                table.HasCheckConstraint("ck_reference_table_hash", "content_hash ~ '^[0-9a-f]{64}$'");
+                table.HasCheckConstraint("ck_reference_table_window", "effective_to IS NULL OR effective_to > effective_from");
+            });
+            entity.HasKey(e => e.ReferenceTableId).HasName("pk_reference_table");
+            entity.Property(e => e.ReferenceTableId).HasColumnName("reference_table_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Jurisdiction).HasColumnName("jurisdiction").HasColumnType("char(2)");
+            entity.Property(e => e.TableCode).HasColumnName("table_code");
+            entity.Property(e => e.VersionLabel).HasColumnName("version_label");
+            entity.Property(e => e.EffectiveFrom).HasColumnName("effective_from");
+            entity.Property(e => e.EffectiveTo).HasColumnName("effective_to");
+            entity.Property(e => e.ContentHash).HasColumnName("content_hash").HasColumnType("char(64)");
+            entity.Property(e => e.RowsJson).HasColumnName("rows_json").HasColumnType("jsonb");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.HasIndex(e => new { e.LegalEntityId, e.TableCode, e.VersionLabel }).IsUnique().HasDatabaseName("ux_reference_table_version");
+            entity.HasIndex(e => new { e.LegalEntityId, e.TableCode, e.EffectiveFrom }).HasDatabaseName("ix_reference_table_effective");
+        });
+
+        modelBuilder.Entity<LegacyXrefRow>(entity =>
+        {
+            entity.ToTable("legacy_xref", table =>
+            {
+                table.HasCheckConstraint("ck_legacy_xref_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+            });
+            entity.HasKey(e => e.XrefId).HasName("pk_legacy_xref");
+            entity.Property(e => e.XrefId).HasColumnName("xref_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Jurisdiction).HasColumnName("jurisdiction").HasColumnType("char(2)");
+            entity.Property(e => e.LegacyScheme).HasColumnName("legacy_scheme");
+            entity.Property(e => e.LegacyCode).HasColumnName("legacy_code");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.CoverageCode).HasColumnName("coverage_code");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.HasIndex(e => new { e.LegalEntityId, e.LegacyScheme, e.LegacyCode }).IsUnique().HasDatabaseName("ux_legacy_xref_code");
         });
 
         modelBuilder.Entity<ReleaseRequestRow>(entity =>
