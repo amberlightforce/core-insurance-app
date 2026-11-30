@@ -4,31 +4,28 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Partner.register request. PRD inputs: "organisation, checklist, keys"</summary>
+/// <summary>chn.Partner.register request</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PartnerRegisterRequest
 {
-    /// <summary>PRD: "organisation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("organisation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Organisation { get; init; }
+    /// <summary>Contract member 'partnerCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("partnerCode")]
+    public required string PartnerCode { get; init; }
 
-    /// <summary>PRD: "checklist"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("checklist")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Checklist { get; init; }
+    /// <summary>Contract member 'legalName'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalName")]
+    public required string LegalName { get; init; }
 
-    /// <summary>PRD: "keys"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("keys")]
+    /// <summary>Contract member 'countryCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("countryCode")]
+    public required string CountryCode { get; init; }
+
+    /// <summary>Contract member 'producerCodes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("producerCodes")]
+    public required global::System.Collections.Generic.IReadOnlyList<string> ProducerCodes { get; init; }
+
+    /// <summary>Contract member 'contactEmail'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("contactEmail")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Keys { get; init; }
+    public string? ContactEmail { get; init; }
 }

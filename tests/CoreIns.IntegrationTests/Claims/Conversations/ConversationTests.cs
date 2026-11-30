@@ -2,7 +2,12 @@ using System.Globalization;
 using System.Net;
 using System.Text.Json.Nodes;
 using CoreIns.Modules.Claims.Services;
+using CoreIns.Modules.Party.Contracts;
+using CoreIns.Platform.Errors;
+using CoreIns.SharedKernel.Identifiers;
+using CoreIns.SharedKernel.Results;
 using CoreIns.Platform.Time;
+using CoreIns.Testing.Contracts.Fakes.Party;
 using Microsoft.Extensions.DependencyInjection;
 using static CoreIns.IntegrationTests.Claims.ClaimsMoney;
 
@@ -93,6 +98,43 @@ public sealed class ConversationTests(PostgresFixture database) : IClassFixture<
         var (_, list) = await _money.SendAsync(HttpMethod.Get, $"/api/clm/v1/conversations?claimId={claim.ClaimId}");
         list!["items"]!.AsArray().Count.ShouldBe(1);
         list["items"]![0]!["text"].ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_send_fails_closed_when_the_consent_service_is_down_and_a_scheduled_message_waits()
+    {
+        var consents = new FakePartyConsentService();
+        var down = true;
+        consents.Setup<Modules.Party.Contracts.Api.ConsentQueryPage>("pty.Consent.query", _ =>
+            down ? throw new DomainException(DomainError.Of(ModuleCode.PTY, "UNAVAILABLE", "down")) : new Modules.Party.Contracts.Api.ConsentQueryPage { Items = [], NextCursor = null, Limit = 50 });
+        await using var slice = new ClaimsSlice(
+            database.AppConnectionString, s => s.AddSingleton<IPartyConsentService>(consents), new Dictionary<string, string?> { ["Platform:Time:Mode"] = "Shiftable" });
+        var money = new ClaimsMoney(slice.Factory, slice.Client, database.SuperuserConnectionString);
+        var claim = await money.OpenClaimAsync(ClaimsSlice.Fnol(slice.Policy(), ClaimsSlice.DaysAgo(5)));
+
+        var (response, body) = await money.SendAsync(
+            HttpMethod.Post, "/api/clm/v1/conversations/send",
+            new { claimId = claim.ClaimId, recipientPartyId = claim.InsuredPartyId, channel = "EMAIL", language = "en", text = "Hello" });
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, body?.ToJsonString());
+        body.Text("code").ShouldBe("CLM-ERR-DEPENDENCY-UNAVAILABLE");
+        (await money.ScalarAsync<long>($"SELECT count(*) FROM clm.conversation WHERE claim_id = '{claim.ClaimId}'")).ShouldBe(0);
+
+        // A due scheduled message is not cancelled by the outage: it stays SCHEDULED for the next sweep.
+        down = false;
+        var clock = (ShiftableClock)slice.Factory.Services.GetRequiredService<IClock>();
+        var (scheduled, scheduledBody) = await money.SendAsync(
+            HttpMethod.Post, "/api/clm/v1/conversations/schedule",
+            new { claimId = claim.ClaimId, recipientPartyId = claim.InsuredPartyId, channel = "SMS", language = "el", text = "Υπενθύμιση", sendAt = clock.Now.Plus(TimeSpan.FromHours(2)).ToString() });
+        scheduled.StatusCode.ShouldBe(HttpStatusCode.OK, scheduledBody?.ToJsonString());
+        down = true;
+        clock.Advance(TimeSpan.FromHours(3));
+        var runner = slice.Factory.Services.GetRequiredService<ConversationSweepRunner>();
+        await runner.RunAsync(Ct);
+        (await money.ScalarAsync<long>($"SELECT count(*) FROM clm.conversation WHERE claim_id = '{claim.ClaimId}' AND status = 'SCHEDULED'")).ShouldBe(1);
+
+        // Back up: the next sweep sends it (and leaves nothing due for the other tests of this class).
+        down = false;
+        (await runner.RunAsync(Ct)).ShouldBe(1);
     }
 
     [Fact]

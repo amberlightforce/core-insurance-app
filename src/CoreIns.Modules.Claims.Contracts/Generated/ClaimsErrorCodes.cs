@@ -16,7 +16,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-AUTHORITY (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 8 operation(s): clm.Coverage.decide, clm.Coverage.reverify, clm.FriendlySettlement.approveNet, clm.Payment.reissue, clm.Recovery.create, clm.Recovery.writeOff, clm.Redress.request, clm.TransactionSet.submit.</para>
+    /// <para>Declared by 9 operation(s): clm.Coverage.decide, clm.Coverage.reverify, clm.FriendlySettlement.approveNet, clm.Payment.reissue, clm.Recovery.create, clm.Recovery.writeOff, clm.Redress.request, clm.TransactionSet.submit, clm.VendorInvoice.decide.</para>
     /// </remarks>
     public const string Authority = "CLM-ERR-AUTHORITY";
 
@@ -256,13 +256,13 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-SERVICE-PAYEE (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): clm.Service.update.</para>
+    /// <para>Declared by 2 operation(s): clm.Service.update, clm.VendorInvoice.decide.</para>
     /// </remarks>
     public const string ServicePayee = "CLM-ERR-SERVICE-PAYEE";
 
     /// <summary>CLM-ERR-SERVICE-STATE (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): clm.Service.cancel, clm.Service.request, clm.Service.update.</para>
+    /// <para>Declared by 5 operation(s): clm.Service.cancel, clm.Service.request, clm.Service.update, clm.VendorInvoice.decide, clm.VendorInvoice.submit.</para>
     /// </remarks>
     public const string ServiceState = "CLM-ERR-SERVICE-STATE";
 

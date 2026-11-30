@@ -62,4 +62,18 @@ internal sealed class ServicesController : ControllerBase
             .OrderBy(s => s.RequestedAt).ThenBy(s => s.ServiceId).ToListAsync(cancellationToken).ConfigureAwait(false);
         return Results.Ok(new ServiceListPage { Items = await support.ViewsAsync(rows, claim.InsuredPartyId, cancellationToken).ConfigureAwait(false), NextCursor = null, Limit = 200 });
     }
+
+    /// <summary>clm.VendorInvoice.submit.</summary>
+    [HttpPost("vendor-invoices/submit")]
+    [Authorize(Policy = "clm.VendorInvoice.submit")]
+    public async Task<IResult> SubmitInvoiceAsync(
+        [FromBody] VendorInvoiceSubmitRequest request, [FromServices] ICommandHandler<SubmitVendorInvoice, VendorInvoiceSubmitResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new SubmitVendorInvoice(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>clm.VendorInvoice.decide.</summary>
+    [HttpPost("vendor-invoices/decide")]
+    [Authorize(Policy = "clm.VendorInvoice.decide")]
+    public async Task<IResult> DecideInvoiceAsync(
+        [FromBody] VendorInvoiceDecideRequest request, [FromServices] ICommandHandler<DecideVendorInvoice, VendorInvoiceDecideResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new DecideVendorInvoice(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 }

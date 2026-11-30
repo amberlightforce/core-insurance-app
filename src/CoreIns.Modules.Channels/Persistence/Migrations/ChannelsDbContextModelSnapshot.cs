@@ -93,6 +93,78 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ApiProductRow", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int>("RateLimitPerMinute")
+                        .HasColumnType("integer")
+                        .HasColumnName("rate_limit_per_minute");
+
+                    b.PrimitiveCollection<string[]>("Scopes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("scopes");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("version");
+
+                    b.HasKey("ProductId")
+                        .HasName("pk_api_product");
+
+                    b.HasIndex("LegalEntityId", "Code", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ux_api_product_code");
+
+                    b.ToTable("api_product", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_api_product_rate", "rate_limit_per_minute >= 1");
+
+                            t.HasCheckConstraint("ck_api_product_state", "state IN ('DRAFT', 'PUBLISHED', 'DEPRECATED', 'RETIRED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ClaimPayeeProposalRow", b =>
                 {
                     b.Property<Guid>("ProposalId")
@@ -213,6 +285,84 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                     b.ToTable("claim_report", "chn", t =>
                         {
                             t.HasCheckConstraint("ck_claim_report_reporter", "party_id IS NOT NULL OR producer_code IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ClientRow", b =>
+                {
+                    b.Property<Guid>("ClientId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<string>("ActorSubject")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("actor_subject");
+
+                    b.Property<string>("CertificateThumbprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("certificate_thumbprint");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("PartnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("partner_id");
+
+                    b.PrimitiveCollection<Guid[]>("ProductIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("product_ids");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("requested_by");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("StateReason")
+                        .HasColumnType("text")
+                        .HasColumnName("state_reason");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("ClientId")
+                        .HasName("pk_client");
+
+                    b.HasIndex("LegalEntityId", "ActorSubject")
+                        .IsUnique()
+                        .HasDatabaseName("ux_client_subject")
+                        .HasFilter("state <> 'REVOKED'");
+
+                    b.HasIndex("LegalEntityId", "PartnerId")
+                        .HasDatabaseName("ix_client_partner");
+
+                    b.ToTable("client", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_client_state", "state IN ('REQUESTED', 'APPROVED', 'SUSPENDED', 'REVOKED')");
                         });
                 });
 
@@ -429,6 +579,68 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.PartnerRow", b =>
+                {
+                    b.Property<Guid>("PartnerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("partner_id");
+
+                    b.Property<string>("ContactEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("contact_email");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_name");
+
+                    b.Property<string>("PartnerCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("partner_code");
+
+                    b.PrimitiveCollection<string[]>("ProducerCodes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("producer_codes");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("PartnerId")
+                        .HasName("pk_partner");
+
+                    b.HasIndex("LegalEntityId", "PartnerCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_partner_code");
+
+                    b.ToTable("partner", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_partner_state", "state IN ('ACTIVE', 'SUSPENDED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Channels.Domain.PortalChangeRow", b =>
                 {
                     b.Property<Guid>("ChangeId")
@@ -594,6 +806,135 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                             t.HasCheckConstraint("ck_portal_identity_status", "status IN ('LINKED', 'UNLINKED')");
 
                             t.HasCheckConstraint("ck_portal_identity_unlinked", "status = 'LINKED' OR (unlinked_at IS NOT NULL AND unlinked_by IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.WebhookDeliveryRow", b =>
+                {
+                    b.Property<Guid>("DeliveryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("text")
+                        .HasColumnName("last_error");
+
+                    b.Property<int?>("LastStatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_status_code");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("SubscriptionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subscription_id");
+
+                    b.HasKey("DeliveryId")
+                        .HasName("pk_webhook_delivery");
+
+                    b.HasIndex("State", "NextAttemptAt")
+                        .HasDatabaseName("ix_webhook_delivery_due");
+
+                    b.HasIndex("SubscriptionId", "EventId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_webhook_delivery_event");
+
+                    b.ToTable("webhook_delivery", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_webhook_delivery_state", "state IN ('PENDING', 'DELIVERED', 'FAILED', 'DEAD')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.WebhookSubscriptionRow", b =>
+                {
+                    b.Property<Guid>("SubscriptionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("subscription_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("endpoint");
+
+                    b.PrimitiveCollection<string[]>("EventTypes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("event_types");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Secret")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("secret");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("SubscriptionId")
+                        .HasName("pk_webhook_subscription");
+
+                    b.HasIndex("LegalEntityId", "ClientId")
+                        .HasDatabaseName("ix_webhook_subscription_client");
+
+                    b.ToTable("webhook_subscription", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_webhook_subscription_state", "state IN ('PENDING_VERIFICATION', 'ACTIVE', 'PAUSED')");
                         });
                 });
 

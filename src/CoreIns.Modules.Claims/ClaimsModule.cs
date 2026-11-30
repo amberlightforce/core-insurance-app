@@ -69,6 +69,7 @@ public static class ClaimsModule
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.certificate_request TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.service_request TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.vendor_ref TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.vendor_invoice TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.statutory_offer TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.conversation, {Schema}.diary_entry TO {appRole}",
 
@@ -245,6 +246,12 @@ public static class ClaimsModule
         services.AddScoped<IValidator<Commands.Vendors.CancelService>, Commands.Vendors.CancelServiceValidator>();
         services.AddCommandAuditor<Commands.Vendors.CancelService, ServiceCancelResponse, Commands.Vendors.CancelServiceAuditor>();
         services.AddCommand<Commands.Vendors.CancelService, ServiceCancelResponse, Commands.Vendors.CancelServiceHandler>(CommandDescriptor.For("clm.Service.cancel"));
+        services.AddScoped<IValidator<Commands.Vendors.SubmitVendorInvoice>, Commands.Vendors.SubmitVendorInvoiceValidator>();
+        services.AddCommandAuditor<Commands.Vendors.SubmitVendorInvoice, VendorInvoiceSubmitResponse, Commands.Vendors.SubmitVendorInvoiceAuditor>();
+        services.AddCommand<Commands.Vendors.SubmitVendorInvoice, VendorInvoiceSubmitResponse, Commands.Vendors.SubmitVendorInvoiceHandler>(CommandDescriptor.For("clm.VendorInvoice.submit"));
+        services.AddScoped<IValidator<Commands.Vendors.DecideVendorInvoice>, Commands.Vendors.DecideVendorInvoiceValidator>();
+        services.AddCommandAuditor<Commands.Vendors.DecideVendorInvoice, VendorInvoiceDecideResponse, Commands.Vendors.DecideVendorInvoiceAuditor>();
+        services.AddCommand<Commands.Vendors.DecideVendorInvoice, VendorInvoiceDecideResponse, Commands.Vendors.DecideVendorInvoiceHandler>(CommandDescriptor.For("clm.VendorInvoice.decide"));
         services.AddScoped<Commands.Certificates.CertificateSupport>();
         services.AddScoped<IValidator<Commands.Certificates.RequestCertificate>, Commands.Certificates.RequestCertificateValidator>();
         services.AddCommandAuditor<Commands.Certificates.RequestCertificate, CertificateRequestResponse, Commands.Certificates.RequestCertificateAuditor>();
@@ -396,6 +403,8 @@ public static class ClaimsModule
             .Describe("Ο παραλήπτης πρέπει να είναι μέρος της ζημίας και ο χρόνος αποστολής μελλοντικός.", "The recipient must be a party of the claim and the send time in the future."),
         ErrorDefinition.For(ModuleCode.CLM, "DIARY-STATE", 422, "Η εγγραφή ημερολογίου δεν μπορεί να προχωρήσει", "The diary entry cannot proceed")
             .Describe("Η ημερομηνία λήξης δεν μπορεί να είναι παρελθοντική ή η εγγραφή άλλαξε στο μεταξύ.", "The due date cannot be in the past, or the entry changed meanwhile."),
+        ErrorDefinition.For(ModuleCode.CLM, "INVOICE-DUPLICATE", 409, "Το τιμολόγιο έχει ήδη υποβληθεί", "The invoice was already submitted")
+            .Describe("Ο προμηθευτής έχει ήδη υποβάλει τιμολόγιο με αυτόν τον αριθμό.", "The vendor already invoiced that invoice number."),
         ErrorDefinition.For(ModuleCode.CLM, "SERVICE-PAYEE", 422, "Μη έγκυρος λογαριασμός πληρωμής προμηθευτή", "The vendor payee account is not acceptable")
             .Describe("Ο λογαριασμός πρέπει να ανήκει στον προμηθευτή και να είναι λογαριασμός πληρωμής αποζημιώσεων.", "The account must belong to the vendor and be a claim-payment account."),
         ErrorDefinition.For(ModuleCode.CLM, "MERGE-NOT-DUPLICATE", 422, "Οι ζημίες δεν μπορούν να συγχωνευθούν", "The claims cannot be merged")
