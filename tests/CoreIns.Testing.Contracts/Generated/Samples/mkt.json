@@ -95,14 +95,37 @@
       "legalStatus": "sample",
       "provisional": true
     },
-    "mkt.Spi.bind": {
-      "implementationHandle": "unspecified",
-      "packVersion": "unspecified",
-      "bindingId": "01921a3e-8771-74cb-8db4-a2177456a3c2"
-    },
     "mkt.Spi.catalogue": {
-      "sPIs": "unspecified",
-      "status": "unspecified"
+      "spis": [
+        {
+          "spi": "IdValidator",
+          "axis": "sample",
+          "implementation": "sample",
+          "packVersion": "sample",
+          "alternatives": [
+            "sample"
+          ],
+          "status": "BOUND",
+          "suspension": {
+            "bindingId": "0192801a-7f37-7a0a-8ade-6530e8827c92",
+            "kind": "BIND",
+            "status": "PENDING_APPROVAL",
+            "implementation": "sample",
+            "reason": "sample",
+            "expiry": "2026-10-07T09:00:00Z"
+          },
+          "pending": [
+            {
+              "bindingId": "01924d42-256b-79a6-8707-7d305d691515",
+              "kind": "BIND",
+              "status": "PENDING_APPROVAL",
+              "implementation": "sample",
+              "reason": "sample",
+              "expiry": "2026-10-07T09:00:00Z"
+            }
+          ]
+        }
+      ]
     },
     "mkt.StatutoryClockSet.get": {
       "values": "unspecified"
@@ -1306,29 +1329,97 @@
       "provisional": true
     },
     "SpiBindRequest": {
-      "entity": "unspecified",
-      "spi": "unspecified",
-      "axisValue": "unspecified",
-      "qualifier": "unspecified",
-      "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      "spi": "IdValidator",
+      "implementation": "sample",
+      "reason": "samplexxxxxxxxxxxxxx",
+      "bindingId": "0192b1b3-0151-7e30-887a-34aea50b68e5"
     },
     "SpiBindResponse": {
-      "implementationHandle": "unspecified",
-      "packVersion": "unspecified",
-      "bindingId": "0192bd33-2d50-7dd9-82a1-3348f40c1866"
+      "bindingId": "0192bd33-2d50-7dd9-82a1-3348f40c1866",
+      "spi": "IdValidator",
+      "implementationHandle": "sample",
+      "packVersion": "sample",
+      "status": "PENDING_APPROVAL"
+    },
+    "SpiCatalogueItem": {
+      "spi": "IdValidator",
+      "axis": "sample",
+      "implementation": "sample",
+      "packVersion": "sample",
+      "alternatives": [
+        "sample"
+      ],
+      "status": "BOUND",
+      "suspension": {
+        "bindingId": "0192b66f-9404-75c9-8ba3-fcf3651b7524",
+        "kind": "BIND",
+        "status": "PENDING_APPROVAL",
+        "implementation": "sample",
+        "reason": "sample",
+        "expiry": "2026-10-07T09:00:00Z"
+      },
+      "pending": [
+        {
+          "bindingId": "01929a17-49b2-7811-855f-36b8489d0b6c",
+          "kind": "BIND",
+          "status": "PENDING_APPROVAL",
+          "implementation": "sample",
+          "reason": "sample",
+          "expiry": "2026-10-07T09:00:00Z"
+        }
+      ]
     },
     "SpiCatalogueResponse": {
-      "sPIs": "unspecified",
-      "status": "unspecified"
+      "spis": [
+        {
+          "spi": "IdValidator",
+          "axis": "sample",
+          "implementation": "sample",
+          "packVersion": "sample",
+          "alternatives": [
+            "sample"
+          ],
+          "status": "BOUND",
+          "suspension": {
+            "bindingId": "0192bf18-af14-7d0b-8994-fec56ad5f512",
+            "kind": "BIND",
+            "status": "PENDING_APPROVAL",
+            "implementation": "sample",
+            "reason": "sample",
+            "expiry": "2026-10-07T09:00:00Z"
+          },
+          "pending": [
+            {
+              "bindingId": "01922915-3239-702a-8d78-a0ee9dbadfcc",
+              "kind": "BIND",
+              "status": "PENDING_APPROVAL",
+              "implementation": "sample",
+              "reason": "sample",
+              "expiry": "2026-10-07T09:00:00Z"
+            }
+          ]
+        }
+      ]
+    },
+    "SpiChangeView": {
+      "bindingId": "0192fc00-98d7-7f59-85e4-c4cf0f79fc50",
+      "kind": "BIND",
+      "status": "PENDING_APPROVAL",
+      "implementation": "sample",
+      "reason": "sample",
+      "expiry": "2026-10-07T09:00:00Z"
     },
     "SpiSuspendRequest": {
-      "entity": "unspecified",
-      "spi": "unspecified",
-      "reason": "unspecified",
-      "expiry": "unspecified"
+      "spi": "IdValidator",
+      "reason": "samplexxxxxxxxxxxxxx",
+      "expiry": "2026-10-07T09:00:00Z",
+      "bindingId": "01927265-42d3-77ea-8f7b-56556a337cce"
     },
     "SpiSuspendResponse": {
-      "binding": "unspecified"
+      "bindingId": "01929d00-41d3-7a97-81cb-e81aaa4c20c6",
+      "spi": "IdValidator",
+      "status": "PENDING_APPROVAL",
+      "expiry": "2026-10-07T09:00:00Z"
     },
     "StatutoryClockSetGetResponse": {
       "values": "unspecified"
