@@ -83,6 +83,26 @@ internal sealed partial class ReleaseSweepRunner(
             }
         }
 
+        // BO-PFC-06a: the same tick raises the overdue POG review alerts (once per due date).
+        try
+        {
+            var alertScope = scopes.CreateAsyncScope();
+            await using (alertScope.ConfigureAwait(false))
+            {
+                await PrepareAsync(alertScope.ServiceProvider, legalEntity, jurisdiction, cancellationToken).ConfigureAwait(false);
+                var alerts = alertScope.ServiceProvider.GetRequiredService<ICommandHandler<RaisePogReviewAlerts, int>>();
+                var raised = await alerts.HandleAsync(new RaisePogReviewAlerts(), cancellationToken).ConfigureAwait(false);
+                if (raised.IsFailure)
+                {
+                    LogAlertsFailed(logger, raised.Error!.ToString());
+                }
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogAlertsFailed(logger, ex.GetType().Name);
+        }
+
         return published;
     }
 
@@ -98,6 +118,9 @@ internal sealed partial class ReleaseSweepRunner(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Publishing the scheduled release {ReleaseId} failed: {Reason}")]
     private static partial void LogFailed(ILogger logger, Guid releaseId, string reason);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Raising the overdue POG review alerts failed: {Reason}")]
+    private static partial void LogAlertsFailed(ILogger logger, string reason);
 }
 
 /// <summary>The hosted job: runs <see cref="ReleaseSweepRunner"/> once a minute (worker role only).</summary>

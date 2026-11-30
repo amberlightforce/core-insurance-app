@@ -8,11 +8,14 @@ namespace CoreIns.Modules.Product.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PogRecordReviewResponse
 {
-    /// <summary>PRD: "record"</summary>
+    /// <summary>Contract member 'reviewId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'reviewId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reviewId")]
+    public required global::System.Guid ReviewId { get; init; }
+
+    /// <summary>Contract member 'record'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("record")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Record { get; init; }
+    public required global::CoreIns.Modules.Product.Contracts.Api.PogRecord Record { get; init; }
 }

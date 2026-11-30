@@ -27,6 +27,12 @@
         // BO-PFC-06b (roles illustrative): reference tables and legacy code cross-references.
         "pfc.ReferenceTable.get": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
         "pfc.LegacyXref.get": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
+        // BO-PFC-06a (roles illustrative): POG and regulatory mappings are read by staff; the release manager and design authority maintain the POG.
+        "pfc.Pog.get": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
+        "pfc.Pog.update": [ "Platform.ReleaseManager", "Platform.DesignAuthority", "Platform.Admin" ],
+        "pfc.Pog.recordReview": [ "Platform.ReleaseManager", "Platform.DesignAuthority", "Platform.Admin" ],
+        "pfc.Pog.recordTest": [ "Platform.ReleaseManager", "Platform.DesignAuthority", "Platform.Admin" ],
+        "pfc.RegulatoryMapping.get": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority", "Staff.ReinsuranceAccountant" ],
         "pfc.ChargeType.list": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
         "pfc.QuestionSet.get": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
         "pfc.QuestionSet.evaluate": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],

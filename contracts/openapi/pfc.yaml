@@ -527,7 +527,11 @@ paths:
       - RAT
       - RI
       x-permission: pfc.RegulatoryMapping.get
-      x-error-codes: []
+      x-error-codes:
+      - code: PFC-ERR-UNKNOWN-HASH
+        status: 404
+      - code: PFC-ERR-REGULATORY-UNSETTLED
+        status: 422
       x-source:
       - PRD-02 §9.1 l.1464
       parameters:
@@ -572,6 +576,8 @@ paths:
           $ref: common.yaml#/components/responses/Forbidden
         '404':
           $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pfc/v1/question-sets/{id}:
@@ -734,7 +740,11 @@ paths:
       x-consumers:
       - CHN
       x-permission: pfc.Pog.get
-      x-error-codes: []
+      x-error-codes:
+      - code: PFC-ERR-UNKNOWN-PRODUCT
+        status: 422
+      - code: PFC-ERR-UNKNOWN-POG
+        status: 404
       x-source:
       - PRD-02 §9.1 l.1466
       parameters:
@@ -743,19 +753,19 @@ paths:
       - name: product
         in: query
         required: false
-        description: 'PRD: "product"'
+        description: Product code (the POG is held per product)
         schema:
           type: string
       - name: version
         in: query
         required: false
-        description: 'PRD: "version"'
+        description: 'Optional product version label; the POG is per product, so it is only echoed (TODO(hardening): per-version POG)'
         schema:
           type: string
       - name: includeDistributorPack
         in: query
         required: false
-        description: 'PRD: "includeDistributorPack"'
+        description: 'true adds the distributor pack (target market, negative target market, strategy, review status; no test detail)'
         schema:
           type: string
       responses:
@@ -771,6 +781,10 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pfc/v1/renewal-conversions/convert:
@@ -1967,6 +1981,12 @@ paths:
       - ui
       x-permission: pfc.Pog.update
       x-error-codes:
+      - code: PFC-ERR-UNKNOWN-POG
+        status: 404
+      - code: PFC-ERR-POG-STATE
+        status: 409
+      - code: PFC-ERR-STALE
+        status: 409
       - code: PFC-ERR-FORBIDDEN
         status: 403
       - code: PFC-ERR-IDEMPOTENCY-MISMATCH
@@ -2038,6 +2058,12 @@ paths:
       - ui
       x-permission: pfc.Pog.recordReview
       x-error-codes:
+      - code: PFC-ERR-UNKNOWN-POG
+        status: 404
+      - code: PFC-ERR-POG-STATE
+        status: 409
+      - code: PFC-ERR-STALE
+        status: 409
       - code: PFC-ERR-FORBIDDEN
         status: 403
       - code: PFC-ERR-IDEMPOTENCY-MISMATCH
@@ -2068,6 +2094,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -2101,6 +2129,10 @@ paths:
       - ui
       x-permission: pfc.Pog.recordTest
       x-error-codes:
+      - code: PFC-ERR-UNKNOWN-POG
+        status: 404
+      - code: PFC-ERR-POG-STATE
+        status: 409
       - code: PFC-ERR-FORBIDDEN
         status: 403
       - code: PFC-ERR-IDEMPOTENCY-MISMATCH
@@ -2131,6 +2163,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -3666,32 +3700,173 @@ components:
             items:
               $ref: '#/components/schemas/ChargeTypeListItem'
       description: Page of pfc.ChargeType.list results (cursor pagination, contract §3.5.5)
+    RegulatoryMappingItem:
+      type: object
+      description: One regulatory code of a coverage under a regime, with its code list version and legal status (D-USR-19).
+      properties:
+        coverage:
+          $ref: ../events/common.schema.json#/$defs/Code
+        regime:
+          type: string
+          minLength: 1
+          maxLength: 64
+        codeList:
+          type: string
+          minLength: 1
+          maxLength: 64
+        taxonomyVersion:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: Version of the code list
+        code:
+          type: string
+          minLength: 1
+          maxLength: 64
+        legalStatus:
+          type: string
+          enum: [Settled, PendingOpinion, Unverified]
+          description: Only Settled is accepted in Production
+      required:
+      - coverage
+      - regime
+      - codeList
+      - taxonomyVersion
+      - code
+      - legalStatus
     RegulatoryMappingGetResponse:
       type: object
       description: 'pfc.RegulatoryMapping.get result. PRD outputs: "codes with list versions"'
       properties:
+        productCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        hash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
         codesListVersions:
-          $ref: common.yaml#/components/schemas/Unspecified
+          type: array
+          items:
+            $ref: '#/components/schemas/RegulatoryMappingItem'
           description: 'PRD: "codes with list versions"'
+      required:
+      - productCode
+      - hash
+      - codesListVersions
+    PogMarket:
+      type: object
+      description: A target (or negative target) market description.
+      properties:
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        customerTypes:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
+      required:
+      - summary
+      - customerTypes
+    PogRecord:
+      type: object
+      description: The product-governance (POG) record of a product.
+      properties:
+        pogId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        productCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        status:
+          type: string
+          enum: [DRAFT, ACTIVE, RETIRED]
+        targetMarket:
+          $ref: '#/components/schemas/PogMarket'
+        negativeTargetMarket:
+          $ref: '#/components/schemas/PogMarket'
+        distributionStrategy:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        reviewCadenceMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+        lastReviewedOn:
+          type: [string, 'null']
+          format: date
+        nextReviewDue:
+          type: string
+          format: date
+        reviewStatus:
+          type: string
+          enum: [CURRENT, OVERDUE]
+          description: OVERDUE when the next review date has passed (Athens business date)
+        recordVersion:
+          type: integer
+          minimum: 1
+      required:
+      - pogId
+      - productCode
+      - status
+      - targetMarket
+      - negativeTargetMarket
+      - distributionStrategy
+      - reviewCadenceMonths
+      - nextReviewDue
+      - reviewStatus
+      - recordVersion
+    PogTestingSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        passed:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        lastTestedOn:
+          type: [string, 'null']
+          format: date
+      required:
+      - total
+      - passed
+      - failed
+    PogDistributorPack:
+      type: object
+      description: What a distributor needs; no test or review detail.
+      properties:
+        targetMarket:
+          $ref: '#/components/schemas/PogMarket'
+        negativeTargetMarket:
+          $ref: '#/components/schemas/PogMarket'
+        distributionStrategy:
+          type: string
+        reviewStatus:
+          type: string
+          enum: [CURRENT, OVERDUE]
+      required:
+      - targetMarket
+      - negativeTargetMarket
+      - distributionStrategy
+      - reviewStatus
     PogGetResponse:
       type: object
       description: 'pfc.Pog.get result. PRD outputs: "target market, negative, strategy, testing summary, review status"'
       properties:
-        targetMarket:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target market"'
-        negative:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "negative"'
-        strategy:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "strategy"'
+        pog:
+          $ref: '#/components/schemas/PogRecord'
         testingSummary:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "testing summary"'
-        reviewStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "review status"'
+          $ref: '#/components/schemas/PogTestingSummary'
+        distributorPack:
+          $ref: '#/components/schemas/PogDistributorPack'
+          description: Present only when includeDistributorPack is true
+      required:
+      - pog
+      - testingSummary
     RenewalConversionConvertRequest:
       type: object
       description: 'pfc.RenewalConversion.convert request. PRD inputs: "sourceHash or `LEGACY:<code>`, targetHash, term selections,
@@ -4559,37 +4734,109 @@ components:
           description: 'PRD: "async result"'
     PogUpdateRequest:
       type: object
-      description: 'pfc.Pog.update request. PRD inputs: "record data"'
-      x-status: minimal
+      description: pfc.Pog.update request (BO-PFC-06a). Merge patch of the maintained fields; absent fields are unchanged.
+      properties:
+        recordVersion:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [DRAFT, ACTIVE, RETIRED]
+        targetMarket:
+          $ref: '#/components/schemas/PogMarket'
+        negativeTargetMarket:
+          $ref: '#/components/schemas/PogMarket'
+        distributionStrategy:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        reviewCadenceMonths:
+          type: integer
+          minimum: 1
+          maximum: 60
+      required:
+      - recordVersion
     PogUpdateResponse:
       type: object
       description: 'pfc.Pog.update result. PRD outputs: "record"'
       properties:
         record:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "record"'
+          $ref: '#/components/schemas/PogRecord'
+      required:
+      - record
     PogRecordReviewRequest:
       type: object
-      description: 'pfc.Pog.recordReview request. PRD inputs: "record data"'
-      x-status: minimal
+      description: pfc.Pog.recordReview request (BO-PFC-06a). CONFIRMED sets the next review date from the cadence; CHANGES_REQUIRED sends the POG back to DRAFT.
+      properties:
+        pogId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        recordVersion:
+          type: integer
+          minimum: 1
+        reviewedOn:
+          type: string
+          format: date
+          description: Not after today (Athens business date)
+        outcome:
+          type: string
+          enum: [CONFIRMED, CHANGES_REQUIRED]
+        notes:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - pogId
+      - recordVersion
+      - reviewedOn
+      - outcome
+      - notes
     PogRecordReviewResponse:
       type: object
       description: 'pfc.Pog.recordReview result. PRD outputs: "record"'
       properties:
+        reviewId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         record:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "record"'
+          $ref: '#/components/schemas/PogRecord'
+      required:
+      - reviewId
+      - record
     PogRecordTestRequest:
       type: object
-      description: 'pfc.Pog.recordTest request. PRD inputs: "record data"'
-      x-status: minimal
+      description: pfc.Pog.recordTest request (BO-PFC-06a). Appends one product test result.
+      properties:
+        pogId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        testedOn:
+          type: string
+          format: date
+          description: Not after today (Athens business date)
+        scenario:
+          type: string
+          minLength: 1
+          maxLength: 500
+        result:
+          type: string
+          enum: [PASS, FAIL]
+        notes:
+          type: [string, 'null']
+          maxLength: 2000
+      required:
+      - pogId
+      - testedOn
+      - scenario
+      - result
     PogRecordTestResponse:
       type: object
       description: 'pfc.Pog.recordTest result. PRD outputs: "record"'
       properties:
-        record:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "record"'
+        testId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        testingSummary:
+          $ref: '#/components/schemas/PogTestingSummary'
+      required:
+      - testId
+      - testingSummary
     ProductImportImportRequest:
       type: object
       description: pfc.ProductImport.import request (BO-PFC-03). The source is a complete product definition as YAML or JSON text.
