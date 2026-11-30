@@ -33,6 +33,8 @@
     "catEvents": "CAT events",
     "bankReconciliation": "Bank reconciliation",
     "writeOffs": "Write-offs",
+    "accountCurrents": "Account-currents",
+    "commission": "Commission",
     "withdrawals": "Withdrawals",
     "packRollback": "Pack-rollback exceptions",
     "ruleSets": "Rule sets",

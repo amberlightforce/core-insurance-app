@@ -1,4 +1,5 @@
 import { billingRoles } from '../../auth/roles';
+import { agencyViewRoles } from './agency/roles';
 import type { ModuleNav } from '../../app-shell/moduleRegistry';
 
 export default {
@@ -18,6 +19,20 @@ export default {
       label: 'writeOffs',
       icon: 'writeOffs',
       roles: billingRoles,
+    },
+    {
+      id: 'billing',
+      to: '/billing/account-currents',
+      label: 'accountCurrents',
+      icon: 'accountCurrents',
+      roles: agencyViewRoles,
+    },
+    {
+      id: 'billing',
+      to: '/billing/commission',
+      label: 'commission',
+      icon: 'commission',
+      roles: agencyViewRoles,
     },
   ],
 } satisfies ModuleNav;
