@@ -5983,6 +5983,8 @@ paths:
       x-error-codes:
       - code: CMP-ERR-REQ-UNKNOWN
         status: 422
+      - code: CMP-ERR-CONTROL-UNKNOWN
+        status: 422
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -6940,6 +6942,591 @@ paths:
           $ref: common.yaml#/components/responses/Forbidden
         '409':
           $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/obligations/create:
+    post:
+      operationId: cmp.Obligation.create
+      summary: Create an obligation in the register
+      description: Create an obligation in the register
+      tags:
+      - Obligation
+      x-requirement:
+      - REQ-CMP-006
+      - REQ-CMP-208..REQ-CMP-225
+      x-anchor:
+      - REQ-CMP-006
+      x-anchor-mapped:
+      - REQ-CMP-006
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: Required'
+      x-exposure:
+      - ui
+      x-permission: cmp.Obligation.create
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      - code: CMP-ERR-OBLIGATION-EXISTS
+        status: 422
+      - code: CMP-ERR-REQ-UNKNOWN
+        status: 422
+      - code: CMP-ERR-CONTROL-UNKNOWN
+        status: 422
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObligationCreateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObligationView'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/obligations/update:
+    post:
+      operationId: cmp.Obligation.update
+      summary: Update an obligation (text, owner, status, requirement links)
+      description: Update an obligation (text, owner, status, requirement links)
+      tags:
+      - Obligation
+      x-requirement:
+      - REQ-CMP-006
+      - REQ-CMP-208..REQ-CMP-225
+      x-anchor:
+      - REQ-CMP-006
+      x-anchor-mapped:
+      - REQ-CMP-006
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: Required'
+      x-exposure:
+      - ui
+      x-permission: cmp.Obligation.update
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      - code: CMP-ERR-REQ-UNKNOWN
+        status: 422
+      - code: CMP-ERR-CONTROL-UNKNOWN
+        status: 422
+      - code: CMP-ERR-STALE-VERSION
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObligationUpdateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObligationView'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/obligations/{code}:
+    get:
+      operationId: cmp.Obligation.get
+      summary: Get one obligation with its links
+      description: Get one obligation with its links
+      tags:
+      - Obligation
+      x-requirement:
+      - REQ-CMP-006
+      - REQ-CMP-208..REQ-CMP-225
+      x-anchor:
+      - REQ-CMP-006
+      x-anchor-mapped:
+      - REQ-CMP-006
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.Obligation.get
+      x-error-codes:
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: code
+        in: path
+        required: true
+        description: 'Obligation code, e.g. OBL-GDPR'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObligationView'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/obligations:
+    get:
+      operationId: cmp.Obligation.list
+      summary: List obligations
+      description: List obligations
+      tags:
+      - Obligation
+      x-requirement:
+      - REQ-CMP-006
+      - REQ-CMP-208..REQ-CMP-225
+      x-anchor:
+      - REQ-CMP-006
+      x-anchor-mapped:
+      - REQ-CMP-006
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.Obligation.list
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: status
+        in: query
+        required: false
+        description: 'Filter: ACTIVE, DRAFT or RETIRED'
+        schema:
+          type: string
+      - name: targetId
+        in: query
+        required: false
+        description: 'Filter: obligations linked to this requirement, control or other target id'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObligationListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/controls/create:
+    post:
+      operationId: cmp.Control.create
+      summary: Register a control
+      description: Register a control
+      tags:
+      - Control
+      x-requirement:
+      - REQ-CMP-006
+      - REQ-CMP-208..REQ-CMP-225
+      x-anchor:
+      - REQ-CMP-006
+      x-anchor-mapped:
+      - REQ-CMP-006
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: Required'
+      x-exposure:
+      - ui
+      x-permission: cmp.Control.create
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      - code: CMP-ERR-CONTROL-EXISTS
+        status: 422
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ControlCreateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControlView'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/controls:
+    get:
+      operationId: cmp.Control.list
+      summary: List controls
+      description: List controls
+      tags:
+      - Control
+      x-requirement:
+      - REQ-CMP-006
+      - REQ-CMP-208..REQ-CMP-225
+      x-anchor:
+      - REQ-CMP-006
+      x-anchor-mapped:
+      - REQ-CMP-006
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.Control.list
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ControlListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/regulatory-changes/intake:
+    post:
+      operationId: cmp.RegulatoryChange.intake
+      summary: Log a regulatory change item
+      description: Log a regulatory change item
+      tags:
+      - RegulatoryChange
+      x-requirement:
+      - REQ-CMP-226..REQ-CMP-236
+      x-anchor:
+      - REQ-CMP-226
+      x-anchor-mapped:
+      - REQ-CMP-226
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: Required'
+      x-exposure:
+      - ui
+      x-permission: cmp.RegulatoryChange.intake
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      - code: CMP-ERR-OBLIGATION-UNKNOWN
+        status: 422
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegulatoryChangeIntakeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegulatoryChangeView'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/regulatory-changes/triage:
+    post:
+      operationId: cmp.RegulatoryChange.triage
+      summary: Triage a regulatory change item (assess, mark not applicable)
+      description: Triage a regulatory change item (assess, mark not applicable)
+      tags:
+      - RegulatoryChange
+      x-requirement:
+      - REQ-CMP-226..REQ-CMP-236
+      x-anchor:
+      - REQ-CMP-226
+      x-anchor-mapped:
+      - REQ-CMP-226
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: Required'
+      x-exposure:
+      - ui
+      x-permission: cmp.RegulatoryChange.triage
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      - code: CMP-ERR-CHANGE-STATE
+        status: 422
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
+      - code: CMP-ERR-OBLIGATION-UNKNOWN
+        status: 422
+      - code: CMP-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegulatoryChangeTriageRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegulatoryChangeView'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/cmp/v1/regulatory-changes:
+    get:
+      operationId: cmp.RegulatoryChange.list
+      summary: List regulatory change items
+      description: List regulatory change items
+      tags:
+      - RegulatoryChange
+      x-requirement:
+      - REQ-CMP-226..REQ-CMP-236
+      x-anchor:
+      - REQ-CMP-226
+      x-anchor-mapped:
+      - REQ-CMP-226
+      x-wave: W8
+      x-work-packages:
+      - W8-CMP-03
+      x-status: minimal
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: none; PRD idempotency: none'
+      x-exposure:
+      - ui
+      x-permission: cmp.RegulatoryChange.list
+      x-error-codes:
+      - code: CMP-ERR-VALIDATION
+        status: 422
+      x-source:
+      - PRD-11 §9.1 l.1246
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: status
+        in: query
+        required: false
+        description: 'Filter: NEW, IN_ASSESSMENT, ASSESSED or NOT_APPLICABLE'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegulatoryChangeListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -10982,3 +11569,311 @@ components:
       type: object
       description: 'cmp.Bureau.handover result. PRD outputs: "outcomes"'
       x-status: minimal
+    ObligationLink:
+      type: object
+      description: 'Trace link from an obligation to a target'
+      properties:
+        targetType:
+          type: string
+          description: 'REQ, BR, NFR, CLOCK, PACK_RULE or CONTROL'
+        targetId:
+          type: string
+          description: 'Id of the target, e.g. REQ-CMP-006 or a control id'
+        targetMoscow:
+          type: string
+          description: 'Optional MoSCoW priority of the target: MUST, SHOULD, COULD or WONT'
+        targetPhase:
+          type: string
+          description: 'Optional delivery phase of the target'
+      required:
+      - targetType
+      - targetId
+    ObligationCreateRequest:
+      type: object
+      description: 'cmp.Obligation.create request'
+      properties:
+        code:
+          type: string
+          description: 'Obligation code, OBL-<NAME> (e.g. OBL-GDPR)'
+        title:
+          type: string
+        source:
+          type: string
+          description: 'Legal source, e.g. Reg. (EU) 2016/679'
+        description:
+          type: string
+        ownerRole:
+          type: string
+          description: 'Role accountable for the obligation'
+        status:
+          type: string
+          description: 'DRAFT or ACTIVE (default ACTIVE)'
+        jurisdiction:
+          type: string
+        links:
+          type: array
+          maxItems: 200
+          description: 'Requirements, controls and other targets this obligation is traced to'
+          items:
+            $ref: '#/components/schemas/ObligationLink'
+      required:
+      - code
+      - title
+      - source
+    ObligationUpdateRequest:
+      type: object
+      description: 'cmp.Obligation.update request: only the fields sent change; links, when sent, replace the whole set. Needs the record version read last (optimistic lock).'
+      properties:
+        code:
+          type: string
+        expectedVersion:
+          type: integer
+        title:
+          type: string
+        source:
+          type: string
+        description:
+          type: string
+        ownerRole:
+          type: string
+        status:
+          type: string
+          description: 'DRAFT, ACTIVE or RETIRED'
+        jurisdiction:
+          type: string
+        links:
+          type: array
+          maxItems: 200
+          description: 'Requirements, controls and other targets this obligation is traced to'
+          items:
+            $ref: '#/components/schemas/ObligationLink'
+        reason:
+          type: string
+          description: 'Why the obligation changed (audit)'
+      required:
+      - code
+      - expectedVersion
+    ObligationView:
+      type: object
+      description: 'An obligation with its trace links'
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        source:
+          type: string
+        description:
+          type: string
+        ownerRole:
+          type: string
+        status:
+          type: string
+        jurisdiction:
+          type: string
+        links:
+          type: array
+          maxItems: 200
+          description: 'Requirements, controls and other targets this obligation is traced to'
+          items:
+            $ref: '#/components/schemas/ObligationLink'
+        recordVersion:
+          type: integer
+        createdBy:
+          type: string
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        updatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - code
+      - title
+      - source
+      - status
+      - links
+      - recordVersion
+    ObligationListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/ObligationView'
+      description: Page of cmp.Obligation.list results (cursor pagination, contract §3.5.5)
+    ControlCreateRequest:
+      type: object
+      description: 'cmp.Control.create request'
+      properties:
+        controlId:
+          type: string
+          description: 'Control id, a code such as CTL-CMP-001'
+        title:
+          type: string
+        description:
+          type: string
+        ownerRole:
+          type: string
+        frequency:
+          type: string
+          description: 'Test frequency: CONTINUOUS, MONTHLY, QUARTERLY, ANNUAL or ON_EVENT'
+        requirementIds:
+          type: array
+          description: 'Requirements the control addresses, REQ-<MODULE>-<number>'
+          items:
+            type: string
+          maxItems: 200
+      required:
+      - controlId
+      - title
+      - frequency
+    ControlView:
+      type: object
+      description: 'A registered control'
+      properties:
+        controlId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        ownerRole:
+          type: string
+        frequency:
+          type: string
+        status:
+          type: string
+        requirementIds:
+          type: array
+          items:
+            type: string
+        createdBy:
+          type: string
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - controlId
+      - title
+      - frequency
+      - status
+      - requirementIds
+    ControlListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/ControlView'
+      description: Page of cmp.Control.list results (cursor pagination, contract §3.5.5)
+    RegulatoryChangeIntakeRequest:
+      type: object
+      description: 'cmp.RegulatoryChange.intake request: logs a change item (new law, circular, amendment) for assessment'
+      properties:
+        title:
+          type: string
+        source:
+          type: string
+          description: 'Issuing authority or publication'
+        reference:
+          type: string
+          description: 'Citation, e.g. an official gazette number'
+        summary:
+          type: string
+        effectiveDate:
+          type: string
+          description: 'Date the change takes effect, YYYY-MM-DD, if known'
+        jurisdiction:
+          type: string
+        obligationCodes:
+          type: array
+          description: 'Obligations the change is believed to touch'
+          items:
+            type: string
+          maxItems: 50
+      required:
+      - title
+      - source
+    RegulatoryChangeTriageRequest:
+      type: object
+      description: 'cmp.RegulatoryChange.triage request. Moves NEW to IN_ASSESSMENT, IN_ASSESSMENT to ASSESSED or NOT_APPLICABLE (an assessment text is required for both closing decisions).'
+      properties:
+        changeId:
+          type: string
+        decision:
+          type: string
+          description: 'START_ASSESSMENT, ASSESSED or NOT_APPLICABLE'
+        assessment:
+          type: string
+          description: 'Assessment text: impact on obligations, controls and systems'
+        impactLevel:
+          type: string
+          description: 'LOW, MEDIUM or HIGH'
+        obligationCodes:
+          type: array
+          description: 'Obligations affected; replaces the earlier list when sent'
+          items:
+            type: string
+          maxItems: 50
+      required:
+      - changeId
+      - decision
+    RegulatoryChangeView:
+      type: object
+      description: 'A regulatory change item'
+      properties:
+        changeId:
+          type: string
+        title:
+          type: string
+        source:
+          type: string
+        reference:
+          type: string
+        summary:
+          type: string
+        effectiveDate:
+          type: string
+        jurisdiction:
+          type: string
+        status:
+          type: string
+        impactLevel:
+          type: string
+        assessment:
+          type: string
+        obligationCodes:
+          type: array
+          items:
+            type: string
+        raisedBy:
+          type: string
+        raisedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        assessedBy:
+          type: string
+        assessedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        recordVersion:
+          type: integer
+      required:
+      - changeId
+      - title
+      - source
+      - status
+      - obligationCodes
+      - raisedBy
+      - raisedAt
+      - recordVersion
+    RegulatoryChangeListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/RegulatoryChangeView'
+      description: Page of cmp.RegulatoryChange.list results (cursor pagination, contract §3.5.5)

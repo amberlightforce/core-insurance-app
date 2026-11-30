@@ -102,7 +102,17 @@
         "cmp.Complaint.import": [ "Staff.MigrationManager", "Platform.Admin" ],
         "cmp.Dsar.import": [ "Staff.MigrationManager", "Platform.Admin" ],
         "cmp.Clock.import": [ "Staff.MigrationManager", "Platform.Admin" ],
-        "cmp.FiscalDocument.import": [ "Staff.MigrationManager", "Platform.Admin" ]
+        "cmp.FiscalDocument.import": [ "Staff.MigrationManager", "Platform.Admin" ],
+        // Obligations register, controls and regulatory change (BO-CMP-13).
+        "cmp.Obligation.create": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Obligation.update": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Obligation.get": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Obligation.list": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Control.create": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Control.list": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.RegulatoryChange.intake": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.RegulatoryChange.triage": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.RegulatoryChange.list": [ "Staff.ComplianceOfficer", "Platform.Admin" ]
       }
     },
     "Authority": {
