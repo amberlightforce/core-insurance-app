@@ -19,9 +19,9 @@ public sealed record EarningComputeResponse
     public global::CoreIns.SharedKernel.Identifiers.PolicyId? PolicyId { get; init; }
 
     /// <summary>Business day the earned amount is cumulated to (inclusive)</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("asOf")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("validAt")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? AsOf { get; init; }
+    public global::CoreIns.SharedKernel.BusinessDate? ValidAt { get; init; }
 
     /// <summary>Contract member 'currency'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("currency")]

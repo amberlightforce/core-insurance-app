@@ -121,7 +121,7 @@
     "pol.Earning.compute": {
       "termId": "0192ed63-5530-7d8c-8ec5-971fe8ab220f",
       "policyId": "0192bad7-bff6-72e2-8a0c-2ae00d4d3570",
-      "asOf": "2026-10-07",
+      "validAt": "2026-10-07",
       "currency": "EUR",
       "termPremium": {
         "amount": "120.50",
@@ -2151,7 +2151,7 @@
     "EarningComputeResponse": {
       "termId": "01925c9d-a296-7e1d-8152-e87ee762325d",
       "policyId": "01925201-b32f-796a-87af-3c1bf53e3c11",
-      "asOf": "2026-10-07",
+      "validAt": "2026-10-07",
       "currency": "EUR",
       "termPremium": {
         "amount": "120.50",

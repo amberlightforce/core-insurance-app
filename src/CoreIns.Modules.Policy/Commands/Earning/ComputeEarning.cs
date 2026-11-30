@@ -54,7 +54,7 @@ internal sealed class ComputeEarning(PolicyDbContext db, RequestContext context,
         Money M(decimal amount) => new(amount, currency);
         return new EarningComputeResponse
         {
-            TermId = termId, PolicyId = term.PolicyId, AsOf = asOf, Currency = currency, TermPremium = M(result.Written), Earned = M(result.Earned),
+            TermId = termId, PolicyId = term.PolicyId, ValidAt = asOf, Currency = currency, TermPremium = M(result.Written), Earned = M(result.Earned),
             Unearned = M(result.Unearned), SuspendedPremium = M(result.Suspended), CoveredDays = result.CoveredDays, SuspendedDays = result.SuspendedDays,
             Lines = [.. result.Groups.Select(g => new EarningLine
             {

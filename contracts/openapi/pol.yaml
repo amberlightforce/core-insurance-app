@@ -6937,7 +6937,7 @@ components:
           $ref: ../events/common.schema.json#/$defs/Uuid
         policyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-        asOf:
+        validAt:
           $ref: ../events/common.schema.json#/$defs/LocalDate
           description: Business day the earned amount is cumulated to (inclusive)
         currency:
