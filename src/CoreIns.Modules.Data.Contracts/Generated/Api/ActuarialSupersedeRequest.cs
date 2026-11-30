@@ -4,28 +4,18 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.Actuarial.supersede request. PRD inputs: "valuation date, model version, attestation"</summary>
+/// <summary>dat.Actuarial.supersede request (BO-DAT-09): closes an open run so that a new run can be opened for the valuation date. Refused while FIN holds a VALIDATED result set (decide it in FIN first) and after FIN posted it.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialSupersedeRequest
 {
-    /// <summary>PRD: "valuation date"</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? ValuationDate { get; init; }
-
-    /// <summary>PRD: "model version"</summary>
+    /// <summary>The run to supersede.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("modelVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ModelVersion { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "attestation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("attestation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Attestation { get; init; }
+    /// <summary>Why the run is replaced.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+    public required string Reason { get; init; }
 }

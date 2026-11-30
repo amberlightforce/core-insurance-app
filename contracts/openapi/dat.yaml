@@ -1342,6 +1342,8 @@ paths:
       - code: DAT-ERR-026
         note: acceptor is preparer
         status: 422
+      - code: DAT-ERR-LAYOUT-UNVERIFIED
+        status: 422
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -2599,6 +2601,8 @@ paths:
       - code: DAT-ERR-051
         note: model not approved
         status: 422
+      - code: DAT-ERR-STALE
+        status: 409
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -2672,6 +2676,8 @@ paths:
       - code: DAT-ERR-051
         note: model not approved
         status: 422
+      - code: DAT-ERR-STALE
+        status: 409
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -2746,6 +2752,8 @@ paths:
       - code: DAT-ERR-051
         note: model not approved
         status: 422
+      - code: DAT-ERR-STALE
+        status: 409
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3722,75 +3730,146 @@ components:
           description: 'The mart legal status; Unverified layouts are refused in Production.'
     ScrResultsSubmitRequest:
       type: object
-      description: 'dat.ScrResults.submit request. PRD inputs: "entity, period, result file, preparer attestation"'
+      description: 'dat.ScrResults.submit request (BO-DAT-09). The result file is the risk function''s CSV: one "dataPoint,value" line per SCR/MCR data point. The layout is Unverified (D-REG); the file is checked for completeness only.'
+      required: [entity, period, resultFile, preparerAttestation]
       properties:
         entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
+          type: string
+          maxLength: 32
+          description: 'The legal entity the results are for; must be the caller''s legal entity.'
         period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+          type: string
+          description: 'Reporting period: a year (2026) or a quarter (2026-Q3).'
         resultFile:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result file"'
+          type: string
+          maxLength: 200000
+          description: 'CSV text, header "dataPoint,value", then one line per data point; values are decimals with at most 2 decimals.'
         preparerAttestation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "preparer attestation"'
+          type: string
+          maxLength: 1000
+          description: 'The preparer''s attestation that the figures are the risk function''s approved results.'
+    ScrCompletenessFinding:
+      type: object
+      description: 'One completeness finding of an SCR/MCR result file.'
+      required: [dataPoint, code, severity, message]
+      properties:
+        dataPoint:
+          type: string
+          description: 'The data point the finding is about (empty for a file-level finding).'
+        code:
+          type: string
+          enum: [MISSING, INVALID_VALUE, DUPLICATE, UNKNOWN_DATA_POINT, BAD_LINE]
+          description: 'What is wrong.'
+        severity:
+          type: string
+          enum: [ERROR, WARNING]
+          description: 'An ERROR makes the result set INCOMPLETE and blocks acceptance.'
+        message:
+          type: string
+          description: 'Plain-language explanation.'
     ScrResultsSubmitResponse:
       type: object
-      description: 'dat.ScrResults.submit result. PRD outputs: "result set id, completeness findings, status"'
+      description: 'dat.ScrResults.submit result: the stored result set (not stored on a dry run), the completeness findings and the status.'
+      required: [resultSetId, completenessFindings, status]
       properties:
         resultSetId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "result set id"'
+          description: 'The result set (a dry run returns a fresh id that is not stored).'
         completenessFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "completeness findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ScrCompletenessFinding'
+          description: 'Findings of the completeness check.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [SUBMITTED, INCOMPLETE]
+          description: 'SUBMITTED when no finding is an ERROR; otherwise INCOMPLETE.'
+        legalStatus:
+          type: string
+          description: 'Unverified: the SCR layout is not confirmed (D-REG); a result set cannot be accepted in Production.'
     ScrResultsAcceptRequest:
       type: object
-      description: 'dat.ScrResults.accept request. PRD inputs: "entity, period, result file, preparer attestation"'
+      description: 'dat.ScrResults.accept request (BO-DAT-09). A second person accepts a complete result set: not the preparer.'
+      required: [resultSetId]
       properties:
-        entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
-        period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
-        resultFile:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result file"'
-        preparerAttestation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "preparer attestation"'
+        resultSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The result set to accept.'
+        comment:
+          type: string
+          maxLength: 1000
+          description: 'Optional comment.'
     ScrResultsAcceptResponse:
       type: object
-      description: 'dat.ScrResults.accept result. PRD outputs: "result set id, completeness findings, status"'
+      description: 'dat.ScrResults.accept result.'
+      required: [resultSetId, completenessFindings, status]
       properties:
         resultSetId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "result set id"'
+          description: 'The accepted result set.'
         completenessFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "completeness findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ScrCompletenessFinding'
+          description: 'Findings recorded at submission.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [ACCEPTED]
+          description: 'ACCEPTED.'
+        acceptedBy:
+          type: string
+          description: 'The acceptor (actor kind:id).'
     ScrResultsGetResponse:
       type: object
-      description: 'dat.ScrResults.get result. PRD outputs: "result set id, completeness findings, status"'
+      description: 'dat.ScrResults.get result: a stored SCR/MCR result set.'
+      required: [resultSetId, entity, period, completenessFindings, status, dataPoints]
       properties:
         resultSetId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "result set id"'
+          description: 'The result set.'
+        entity:
+          type: string
+          description: 'Legal entity.'
+        period:
+          type: string
+          description: 'Reporting period.'
         completenessFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "completeness findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ScrCompletenessFinding'
+          description: 'Findings of the completeness check.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [SUBMITTED, INCOMPLETE, ACCEPTED]
+          description: 'Status.'
+        dataPoints:
+          type: array
+          items:
+            type: object
+            required: [dataPoint, value]
+            properties:
+              dataPoint:
+                type: string
+                description: 'Data point name.'
+              value:
+                type: string
+                description: 'Decimal value.'
+          description: 'The data points read from the file.'
+        legalStatus:
+          type: string
+          description: 'Unverified.'
+        preparedBy:
+          type: string
+          description: 'The submitter (actor kind:id).'
+        submittedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+          description: 'When it was submitted.'
+        acceptedBy:
+          type: string
+          description: 'The acceptor, once accepted.'
+        acceptedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+          description: 'When it was accepted.'
     LineageTraceResponse:
       type: object
       description: 'dat.Lineage.trace result. PRD outputs: "graph, source records ref"'
@@ -4195,96 +4274,201 @@ components:
           description: 'PRD: "data set ref"'
     ActuarialInputSetRequest:
       type: object
-      description: 'dat.Actuarial.inputSet request. PRD inputs: "valuation date, model version, attestation"'
+      description: 'dat.Actuarial.inputSet request (BO-DAT-09): extracts the policy and claim files from FIN up to the valuation date and reconciles them to FIN''s control totals.'
+      required: [valuationDate, modelVersion, attestation]
       properties:
         valuationDate:
           $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "valuation date"'
+          description: 'Valuation date of the extract.'
         modelVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "model version"'
+          type: string
+          maxLength: 200
+          description: 'The registered actuarial model, as "featureKey@version"; it must be ACTIVE in the model registry.'
         attestation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "attestation"'
+          type: string
+          maxLength: 1000
+          description: 'The preparer''s attestation that the inputs are complete for the valuation.'
+    ActuarialFinAck:
+      type: object
+      description: 'FIN''s acknowledgement of an actuarial step: the extract it produced (input set) or the result set it stored (result set).'
+      properties:
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The fin.ActuarialInputs.extract the step used.'
+        policyRowCount:
+          type: integer
+          description: 'Rows of the policy file.'
+        claimRowCount:
+          type: integer
+          description: 'Rows of the claim file.'
+        lrcBalance:
+          type: string
+          description: 'LRC balance (excluding loss component) at the valuation date, credit positive.'
+        licBalance:
+          type: string
+          description: 'LIC case-reserve balance at the valuation date, credit positive.'
+        resultSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'FIN''s actuarial result set.'
+        resultStatus:
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
+          description: 'FIN''s status of the result set.'
+        validationFindings:
+          type: array
+          items:
+            type: object
+            required: [code, severity, message]
+            properties:
+              code:
+                type: string
+                description: 'Finding code.'
+              severity:
+                type: string
+                description: 'ERROR or WARNING.'
+              message:
+                type: string
+                description: 'Explanation.'
+              lineNo:
+                type: integer
+                description: 'Line the finding is about.'
+          description: 'FIN''s validation findings of the result set.'
     ActuarialInputSetResponse:
       type: object
-      description: 'dat.Actuarial.inputSet result. PRD outputs: "status, FIN ack"'
+      description: 'dat.Actuarial.inputSet result.'
+      required: [inputSetId, status, finAck]
       properties:
+        inputSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The stored input set.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [READY]
+          description: 'READY: the files reconcile to FIN''s control totals.'
         finAck:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "FIN ack"'
+          $ref: '#/components/schemas/ActuarialFinAck'
+          description: 'What FIN answered (extract ids and control totals, or the result-set validation).'
     ActuarialRunRequest:
       type: object
-      description: 'dat.Actuarial.run request. PRD inputs: "valuation date, model version, attestation"'
+      description: 'dat.Actuarial.run request (BO-DAT-09): opens a valuation run on a reconciled input set. The model must still be ACTIVE and the ledger unchanged since the extract; one open run exists per valuation date until it is superseded. A dry run checks all of this and stores nothing.'
+      required: [inputSetId, attestation]
       properties:
-        valuationDate:
-          $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "valuation date"'
-        modelVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "model version"'
+        inputSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The input set to value.'
         attestation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "attestation"'
+          type: string
+          maxLength: 1000
+          description: 'The actuary''s attestation that the run uses the input set as extracted.'
     ActuarialRunResponse:
       type: object
-      description: 'dat.Actuarial.run result. PRD outputs: "status, FIN ack"'
+      description: 'dat.Actuarial.run result.'
+      required: [runId, status, valuationDate, modelVersion, finAck]
       properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The run; the id FIN stores on the result set.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [OPEN]
+          description: 'OPEN: waiting for the result set.'
+        valuationDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: 'Valuation date.'
+        modelVersion:
+          type: string
+          description: 'The model, featureKey@version.'
         finAck:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "FIN ack"'
+          $ref: '#/components/schemas/ActuarialFinAck'
+          description: 'What FIN answered (extract ids and control totals, or the result-set validation).'
+    ActuarialResultSetLine:
+      type: object
+      description: 'One adjustment line of an actuarial result set: the change to post (positive increases the provision), in the functional currency, at most 2 decimals.'
+      required: [measure, amount]
+      properties:
+        measure:
+          type: string
+          enum: [IBNR, LIC_ADJUSTMENT]
+          description: 'The measure the line adjusts.'
+        groupCode:
+          type: string
+          maxLength: 64
+          description: 'The IFRS 17 group the line belongs to.'
+        amount:
+          type: string
+          description: 'Decimal amount as a string.'
     ActuarialResultSetSubmitRequest:
       type: object
-      description: 'dat.ActuarialResultSet.submit request. PRD inputs: "valuation date, model version, attestation"'
+      description: 'dat.ActuarialResultSet.submit request (BO-DAT-09): the actuary''s result set for an open run. DAT passes it to fin.ActuarialResults.submit; FIN checks it against the ledger and holds it for maker-checker approval. DAT posts no journals.'
+      required: [runId, ibnrTotal, licAdjustmentTotal, lrcBalance, licBalance, lines, attestation]
       properties:
-        valuationDate:
-          $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "valuation date"'
-        modelVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "model version"'
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The open run.'
+        ibnrTotal:
+          type: string
+          description: 'Declared sum of the IBNR lines.'
+        licAdjustmentTotal:
+          type: string
+          description: 'Declared sum of the LIC adjustment lines.'
+        lrcBalance:
+          type: string
+          description: 'The LRC balance the actuary valued against (credit positive).'
+        licBalance:
+          type: string
+          description: 'The LIC balance the actuary valued against (credit positive).'
+        lines:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/ActuarialResultSetLine'
+          description: 'The adjustment lines.'
         attestation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "attestation"'
+          type: string
+          maxLength: 1000
+          description: 'The actuary''s sign-off statement for the result set.'
     ActuarialResultSetSubmitResponse:
       type: object
-      description: 'dat.ActuarialResultSet.submit result. PRD outputs: "status, FIN ack"'
+      description: 'dat.ActuarialResultSet.submit result.'
+      required: [runId, status, finAck]
       properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The run.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [RESULT_INVALID, RESULT_SUBMITTED]
+          description: 'RESULT_SUBMITTED when FIN validated the set and requested its approval; RESULT_INVALID when FIN found errors (resubmit).'
         finAck:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "FIN ack"'
+          $ref: '#/components/schemas/ActuarialFinAck'
+          description: 'What FIN answered (extract ids and control totals, or the result-set validation).'
     ActuarialSupersedeRequest:
       type: object
-      description: 'dat.Actuarial.supersede request. PRD inputs: "valuation date, model version, attestation"'
+      description: 'dat.Actuarial.supersede request (BO-DAT-09): closes an open run so that a new run can be opened for the valuation date. Refused while FIN holds a VALIDATED result set (decide it in FIN first) and after FIN posted it.'
+      required: [runId, reason]
       properties:
-        valuationDate:
-          $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "valuation date"'
-        modelVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "model version"'
-        attestation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "attestation"'
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The run to supersede.'
+        reason:
+          type: string
+          maxLength: 1000
+          description: 'Why the run is replaced.'
     ActuarialSupersedeResponse:
       type: object
-      description: 'dat.Actuarial.supersede result. PRD outputs: "status, FIN ack"'
+      description: 'dat.Actuarial.supersede result.'
+      required: [runId, status, finAck]
       properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The superseded run.'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [SUPERSEDED]
+          description: 'SUPERSEDED.'
         finAck:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "FIN ack"'
+          $ref: '#/components/schemas/ActuarialFinAck'
+          description: 'What FIN answered (extract ids and control totals, or the result-set validation).'
     SubjectExportRequest:
       type: object
       description: 'dat.Subject.export request'

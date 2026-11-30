@@ -4,31 +4,90 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.ScrResults.get result. PRD outputs: "result set id, completeness findings, status"</summary>
+/// <summary>dat.ScrResults.get result: a stored SCR/MCR result set.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ScrResultsGetResponse
 {
-    /// <summary>PRD: "result set id"</summary>
+    /// <summary>The result set.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'resultSetId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("resultSetId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? ResultSetId { get; init; }
+    public required global::System.Guid ResultSetId { get; init; }
 
-    /// <summary>PRD: "completeness findings"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Legal entity.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("entity")]
+    public required string Entity { get; init; }
+
+    /// <summary>Reporting period.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("period")]
+    public required string Period { get; init; }
+
+    /// <summary>Findings of the completeness check.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("completenessFindings")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? CompletenessFindings { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Data.Contracts.Api.ScrCompletenessFinding> CompletenessFindings { get; init; }
 
-    /// <summary>PRD: "status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Status.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>The data points read from the file.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dataPoints")]
+    public required global::System.Collections.Generic.IReadOnlyList<DataPointItem> DataPoints { get; init; }
+
+    /// <summary>Unverified.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    public string? LegalStatus { get; init; }
+
+    /// <summary>The submitter (actor kind:id).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("preparedBy")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PreparedBy { get; init; }
+
+    /// <summary>When it was submitted.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("submittedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Instant? SubmittedAt { get; init; }
+
+    /// <summary>The acceptor, once accepted.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("acceptedBy")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? AcceptedBy { get; init; }
+
+    /// <summary>When it was accepted.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("acceptedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Instant? AcceptedAt { get; init; }
+
+    /// <summary>Status.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>SUBMITTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SUBMITTED")]
+        Submitted,
+
+        /// <summary><c>INCOMPLETE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("INCOMPLETE")]
+        Incomplete,
+
+        /// <summary><c>ACCEPTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ACCEPTED")]
+        Accepted,
+    }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record DataPointItem
+    {
+        /// <summary>Data point name.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("dataPoint")]
+        public required string DataPoint { get; init; }
+
+        /// <summary>Decimal value.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("value")]
+        public required string Value { get; init; }
+    }
 }

@@ -47,6 +47,12 @@ internal sealed class DataDbContext(DbContextOptions<DataDbContext> options) : M
 
     public DbSet<MartSignOffRow> MartSignOffs => Set<MartSignOffRow>();
 
+    public DbSet<ActuarialInputSetRow> ActuarialInputSets => Set<ActuarialInputSetRow>();
+
+    public DbSet<ActuarialRunRow> ActuarialRuns => Set<ActuarialRunRow>();
+
+    public DbSet<ScrResultSetRow> ScrResultSets => Set<ScrResultSetRow>();
+
     protected override string Schema => DataModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -339,6 +345,74 @@ internal sealed class DataDbContext(DbContextOptions<DataDbContext> options) : M
             e.Property(x => x.SignedAt).HasColumnName("signed_at").HasColumnType("timestamptz");
             e.HasIndex(x => new { x.RunId, x.SignedAt }).HasDatabaseName("ix_mart_signoff_run");
             e.HasOne<MartRunRow>().WithMany().HasForeignKey(x => x.RunId).HasConstraintName("fk_mart_signoff_run");
+        });
+
+        modelBuilder.Entity<ActuarialInputSetRow>(e =>
+        {
+            e.ToTable("actuarial_input_set");
+            e.HasKey(x => x.InputSetId).HasName("pk_actuarial_input_set");
+            e.Property(x => x.InputSetId).HasColumnName("input_set_id");
+            e.Property(x => x.LegalEntity).HasColumnName("legal_entity");
+            e.Property(x => x.ValuationDate).HasColumnName("valuation_date").HasColumnType("date");
+            e.Property(x => x.ModelVersion).HasColumnName("model_version");
+            e.Property(x => x.ModelId).HasColumnName("model_id");
+            e.Property(x => x.ExtractId).HasColumnName("extract_id");
+            e.Property(x => x.PolicyRowCount).HasColumnName("policy_row_count");
+            e.Property(x => x.ClaimRowCount).HasColumnName("claim_row_count");
+            e.Property(x => x.PolicySha256).HasColumnName("policy_sha256");
+            e.Property(x => x.ClaimSha256).HasColumnName("claim_sha256");
+            e.Property(x => x.LrcBalance).HasColumnName("lrc_balance").HasColumnType("numeric(20,2)");
+            e.Property(x => x.LicBalance).HasColumnName("lic_balance").HasColumnType("numeric(20,2)");
+            e.Property(x => x.Attestation).HasColumnName("attestation");
+            e.Property(x => x.CreatedBy).HasColumnName("created_by");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            e.HasIndex(x => new { x.LegalEntity, x.ValuationDate }).HasDatabaseName("ix_actuarial_input_set_entity_date");
+        });
+
+        modelBuilder.Entity<ActuarialRunRow>(e =>
+        {
+            e.ToTable("actuarial_run", t => t.HasCheckConstraint("ck_actuarial_run_status", "status IN ('OPEN','RESULT_INVALID','RESULT_SUBMITTED','SUPERSEDED')"));
+            e.HasKey(x => x.RunId).HasName("pk_actuarial_run");
+            e.Property(x => x.RunId).HasColumnName("run_id");
+            e.Property(x => x.InputSetId).HasColumnName("input_set_id");
+            e.Property(x => x.LegalEntity).HasColumnName("legal_entity");
+            e.Property(x => x.ValuationDate).HasColumnName("valuation_date").HasColumnType("date");
+            e.Property(x => x.ModelVersion).HasColumnName("model_version");
+            e.Property(x => x.ExtractId).HasColumnName("extract_id");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.FinResultSetId).HasColumnName("fin_result_set_id");
+            e.Property(x => x.RunAttestation).HasColumnName("run_attestation");
+            e.Property(x => x.ResultAttestation).HasColumnName("result_attestation");
+            e.Property(x => x.SupersedeReason).HasColumnName("supersede_reason");
+            e.Property(x => x.CreatedBy).HasColumnName("created_by");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            e.Property(x => x.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            e.HasIndex(x => new { x.LegalEntity, x.ValuationDate }).IsUnique().HasFilter("status <> 'SUPERSEDED'").HasDatabaseName("ux_actuarial_run_open_date");
+            e.HasOne<ActuarialInputSetRow>().WithMany().HasForeignKey(x => x.InputSetId).HasConstraintName("fk_actuarial_run_input_set");
+        });
+
+        modelBuilder.Entity<ScrResultSetRow>(e =>
+        {
+            e.ToTable("scr_result_set", t => t.HasCheckConstraint("ck_scr_result_set_status", "status IN ('SUBMITTED','INCOMPLETE','ACCEPTED')"));
+            e.HasKey(x => x.ResultSetId).HasName("pk_scr_result_set");
+            e.Property(x => x.ResultSetId).HasColumnName("result_set_id");
+            e.Property(x => x.LegalEntity).HasColumnName("legal_entity");
+            e.Property(x => x.Period).HasColumnName("period");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.DataPoints).HasColumnName("data_points").HasColumnType("jsonb");
+            e.Property(x => x.Findings).HasColumnName("findings").HasColumnType("jsonb");
+            e.Property(x => x.FileSha256).HasColumnName("file_sha256");
+            e.Property(x => x.LegalStatus).HasColumnName("legal_status");
+            e.Property(x => x.PreparerAttestation).HasColumnName("preparer_attestation");
+            e.Property(x => x.PreparedBy).HasColumnName("prepared_by");
+            e.Property(x => x.PreparedOnBehalfOf).HasColumnName("prepared_on_behalf_of");
+            e.Property(x => x.SubmittedAt).HasColumnName("submitted_at").HasColumnType("timestamptz");
+            e.Property(x => x.AcceptedBy).HasColumnName("accepted_by");
+            e.Property(x => x.AcceptedAt).HasColumnName("accepted_at").HasColumnType("timestamptz");
+            e.Property(x => x.AcceptComment).HasColumnName("accept_comment");
+            e.Property(x => x.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            e.HasIndex(x => new { x.LegalEntity, x.Period, x.SubmittedAt }).HasDatabaseName("ix_scr_result_set_entity_period");
         });
     }
 
