@@ -386,7 +386,7 @@ public sealed class RatingApiTests(PostgresFixture database) : IClassFixture<Pos
         var request = what switch
         {
             "currency" => RateRequest(currency: "USD"),
-            "period" => RateRequest(periodEnd: "2027-05-01"),
+            "period" => RateRequest(periodEnd: "2028-11-01"),
             "artefact" => RateRequest(ratingArtefactHash: new string('d', 64)),
             "undeclared" => RateRequest(Undeclared()),
             "input" => RateRequest(RiskTree(value: "0")),

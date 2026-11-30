@@ -17,6 +17,7 @@ public interface IProductRegulatoryMappingService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: ui; consumers: DAT, POL, RAT, RI.</para>
+    /// <para>Errors: PFC-ERR-UNKNOWN-HASH (404), PFC-ERR-REGULATORY-UNSETTLED (422).</para>
     /// </remarks>
     /// <param name="id">Identifier of the RegulatoryMapping (PRD input: "hash")</param>
     /// <param name="coverage">PRD: "coverage"</param>

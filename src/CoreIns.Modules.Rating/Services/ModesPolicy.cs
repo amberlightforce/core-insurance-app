@@ -12,7 +12,7 @@ namespace CoreIns.Modules.Rating.Services;
 /// <summary>
 /// The rating modes of <c>rat.Rate.rate</c> and what each one changes (REQ-RAT-038..041, REQ-POL-093, REQ-POL-249 subset):
 /// <list type="bullet">
-/// <item><b>FULL / QUICK / DRY_RUN</b> (new business): unchanged. The artefact is the one the caller names, else the one active on the rating basis date.</item>
+/// <item><b>FULL / QUICK / DRY_RUN</b> (new business): the artefact is the one the caller names, else the one active on the rating basis date. Segments may be short-term (BO-RAT-10).</item>
 /// <item><b>ENDORSEMENT</b>: rates under the term's pinned artefact, never the currently active one (REQ-POL-093). The pin is the envelope's <c>pinnedRatingArtefactHash</c>; it is mandatory, and an unknown hash or one that belongs to another product or version is <c>RAT-ERR-INPUT</c>. Segments are the changed part of one annual term (up to a year), not full years.</item>
 /// <item><b>RENEWAL</b>: rates under the artefact active at the new term start, as the caller resolved it (<c>ratingArtefactHash</c>), which RAT verifies against the artefact active on the rating basis date (a stale or forged hash is <c>RAT-ERR-INPUT</c>); when none is named it is resolved on that date, which the caller sets to the new term start. Segments are full years like new business. No cap and no change explanation in this slice.</item>
 /// </list>
@@ -43,20 +43,21 @@ internal static class RatingModes
     };
 
     /// <summary>
-    /// A segment must be one year (new business, renewal). In an endorsement it is the changed part of the term: it starts on the
-    /// effective date and may end up to a year later (a term bound on 29 Feb ends on 28 Feb, so the test is the date arithmetic, not 365 days).
+    /// A renewal segment must be one full year. Every other mode (BO-RAT-10) accepts a short-term segment: it starts on the effective date and
+    /// may end up to a year later (a term bound on 29 Feb ends on 28 Feb, so the test is the date arithmetic, not 365 days). The rates returned
+    /// are always annual; a short term or a changed part of one is prorated by <c>rat.Proration.prorate</c> (BO-RAT-08).
     /// </summary>
     public static bool SegmentPeriodAllowed(Mode mode, DateRange period)
     {
         var end = period.End;
-        return mode == Mode.Endorsement
-            ? end is { } e && e > period.Start && e <= period.Start.AddYears(1)
-            : end == period.Start.AddYears(1);
+        return mode == Mode.Renewal
+            ? end == period.Start.AddYears(1)
+            : end is { } e && e > period.Start && e <= period.Start.AddYears(1);
     }
 
-    public static string PeriodMessage(Mode mode, string segmentId) => mode == Mode.Endorsement
-        ? $"Segment {segmentId} must end after it starts and no later than one year after it starts."
-        : $"Segment {segmentId} must be one year: the slice rates annual terms only (D6).";
+    public static string PeriodMessage(Mode mode, string segmentId) => mode == Mode.Renewal
+        ? $"Segment {segmentId} must be one year: a renewal is rated for a full annual term."
+        : $"Segment {segmentId} must end after it starts and no later than one year after it starts.";
 
     /// <summary>
     /// The artefact an ENDORSEMENT rates under: the term's pinned one. Nothing is resolved by date, so a newer activation never

@@ -207,7 +207,7 @@ public sealed record RateRateRequest
         [global::System.Text.Json.Serialization.JsonPropertyName("validPeriod")]
         public required global::CoreIns.SharedKernel.DateRange ValidPeriod { get; init; }
 
-        /// <summary>Risk tree snapshot; validated against the artefact's input schema (REQ-RAT-031)</summary>
+        /// <summary>Risk tree snapshot; validated against the artefact's input schema (REQ-RAT-031). Either vehicle + driver (one vehicle), or vehicles[] + drivers[] (BO-RAT-10): each vehicle is rated with its own drivers (a driver's vehicleElementId assigns it to one vehicle, none means every vehicle), optional per-vehicle coverages, else the shared coverages list</summary>
         /// <remarks>
         /// <para>Open structure (OpenObject): consumers must not rely on its members until the producer defines them in a minor version.</para>
         /// </remarks>

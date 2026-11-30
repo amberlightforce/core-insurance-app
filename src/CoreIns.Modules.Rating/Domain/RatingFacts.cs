@@ -8,10 +8,22 @@ using CoreIns.SharedKernel;
 namespace CoreIns.Modules.Rating.Domain;
 
 /// <summary>
+/// One driver of a vehicle: the facts pricing uses (REQ-RAT-031). The driver's element id is only used to assign the driver to a
+/// vehicle and never reaches the worksheet.
+/// </summary>
+internal sealed record DriverRisk(DateOnly BirthDate, int ClaimsLast5Years);
+
+/// <summary>
 /// The motor private car risk tree RAT rates (the artefact's input schema, REQ-RAT-031). It follows the PFC product MOTOR-GR
 /// elements and field codes (<c>vehicle</c> and <c>driver</c>); the coverage codes are the product's (MTPL, OWN-DAMAGE, WINDSCREEN).
 /// Fields the product declares but pricing does not use are accepted and ignored (and never reach the worksheet or its hash);
 /// anything else is rejected.
+/// <para>
+/// A <see cref="MotorRisk"/> is the rating unit of one vehicle with the drivers that drive it. A risk tree is either the single form
+/// (<c>vehicle</c> + <c>driver</c>, one unit) or the repeated form (<c>vehicles[]</c> + <c>drivers[]</c>, one unit per vehicle, BO-RAT-10).
+/// In the repeated form each driver names the vehicle it drives in <c>vehicleElementId</c>; a driver without it drives every vehicle.
+/// The rate tables read all the unit's drivers: the age factor is the youngest driver's, the claims factor is the largest claim count.
+/// </para>
 /// </summary>
 internal sealed record MotorRisk(
     string VehicleElementId,
@@ -19,10 +31,12 @@ internal sealed record MotorRisk(
     int EngineCc,
     decimal? VehicleValue,
     string Usage,
-    DateOnly DriverBirthDate,
-    int ClaimsLast5Years,
+    IReadOnlyList<DriverRisk> Drivers,
     IReadOnlyList<string> Coverages)
 {
+    /// <summary>Upper bound on vehicles (and on drivers) in one segment.</summary>
+    public const int MaxElements = 100;
+
     private static readonly string[] VehicleFields =
     [
         "elementId", "registrationNumber", "make", "model", "firstRegistrationYear", "engineCapacityCc", "powerKw", "fuelType", "vehicleValue",
@@ -31,24 +45,140 @@ internal sealed record MotorRisk(
 
     private static readonly string[] DriverFields = ["elementId", "dateOfBirth", "licenceIssueDate", "bonusMalusClass", "claimsLast5Years"];
 
+    /// <summary>The birth dates of the drivers; the youngest (latest date) sets the age factor.</summary>
+    public IEnumerable<DateOnly> DriverBirthDates => Drivers.Select(d => d.BirthDate);
+
+    /// <summary>The largest claim count among the drivers (one driver: that driver's).</summary>
+    public int ClaimsLast5Years => Drivers.Max(d => d.ClaimsLast5Years);
+
     /// <summary>
-    /// Parses and validates a risk tree. Attributes the schema does not declare are rejected (REQ-RAT-033, RAT-ERR-INPUT-UNDECLARED);
-    /// missing or malformed values are RAT-ERR-INPUT. The result is the normalised input.
+    /// Parses a risk tree that holds exactly one vehicle (the single form, or <c>vehicles</c> with one entry). Several vehicles are
+    /// <see cref="ParseAll"/>'s.
     /// </summary>
     public static MotorRisk Parse(JsonElement tree, string segmentId)
     {
+        var all = ParseAll(tree, segmentId);
+        return all.Count == 1
+            ? all[0]
+            : throw Input($"segments[{segmentId}].riskTree", "Exactly one vehicle is expected here.");
+    }
+
+    /// <summary>
+    /// Parses and validates a risk tree into one rating unit per vehicle, ordered as sent. Attributes the schema does not declare are
+    /// rejected (REQ-RAT-033, RAT-ERR-INPUT-UNDECLARED); missing or malformed values are RAT-ERR-INPUT. The result is the normalised input.
+    /// </summary>
+    public static IReadOnlyList<MotorRisk> ParseAll(JsonElement tree, string segmentId)
+    {
         var path = $"segments[{segmentId}].riskTree";
         var root = Object(tree, path);
-        Declared(root, path, "vehicle", "driver", "coverages");
-        var vehicle = Object(Required(root, "vehicle", path), path + ".vehicle");
-        Declared(vehicle, path + ".vehicle", VehicleFields);
-        var driver = Object(Required(root, "driver", path), path + ".driver");
-        Declared(driver, path + ".driver", DriverFields);
+        Declared(root, path, "vehicle", "driver", "vehicles", "drivers", "coverages");
+        var single = root.TryGetProperty("vehicle", out _) || root.TryGetProperty("driver", out _);
+        var repeated = root.TryGetProperty("vehicles", out _) || root.TryGetProperty("drivers", out _);
+        if (single && repeated)
+        {
+            throw Input(path, "Send either vehicle and driver, or vehicles and drivers, not both.");
+        }
 
-        var coverageArray = Required(root, "coverages", path);
+        var vehicles = new List<(JsonElement Element, string Path)>();
+        var drivers = new List<(JsonElement Element, string Path)>();
+        if (repeated)
+        {
+            var vehicleArray = Required(root, "vehicles", path);
+            var driverArray = Required(root, "drivers", path);
+            foreach (var (array, name, list) in new[] { (vehicleArray, "vehicles", vehicles), (driverArray, "drivers", drivers) })
+            {
+                if (array.ValueKind != JsonValueKind.Array || array.GetArrayLength() is 0 or > MaxElements)
+                {
+                    throw Input($"{path}.{name}", $"Send 1 to {MaxElements} entries.");
+                }
+
+                var i = 0;
+                foreach (var entry in array.EnumerateArray())
+                {
+                    list.Add((Object(entry, $"{path}.{name}[{i}]"), $"{path}.{name}[{i}]"));
+                    i++;
+                }
+            }
+        }
+        else
+        {
+            vehicles.Add((Object(Required(root, "vehicle", path), path + ".vehicle"), path + ".vehicle"));
+            drivers.Add((Object(Required(root, "driver", path), path + ".driver"), path + ".driver"));
+        }
+
+        var vehicleFields = repeated ? [.. VehicleFields, "coverages"] : VehicleFields;
+        var driverFields = repeated ? [.. DriverFields, "vehicleElementId"] : DriverFields;
+        foreach (var (element, elementPath) in vehicles)
+        {
+            Declared(element, elementPath, vehicleFields);
+        }
+
+        foreach (var (element, elementPath) in drivers)
+        {
+            Declared(element, elementPath, driverFields);
+        }
+
+        var shared = root.TryGetProperty("coverages", out var sharedArray) && sharedArray.ValueKind != JsonValueKind.Null
+            ? ParseCoverages(sharedArray, path + ".coverages")
+            : null;
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var parsedDrivers = new List<(string? Vehicle, DriverRisk Driver)>();
+        foreach (var (element, elementPath) in drivers)
+        {
+            var claims = element.TryGetProperty("claimsLast5Years", out var count) && count.ValueKind != JsonValueKind.Null
+                ? Integer(count, elementPath + ".claimsLast5Years", 0, 50)
+                : 0;
+            parsedDrivers.Add((OptionalString(element, "vehicleElementId"), new DriverRisk(Date(Required(element, "dateOfBirth", elementPath), elementPath + ".dateOfBirth"), claims)));
+        }
+
+        var risks = new List<MotorRisk>();
+        for (var i = 0; i < vehicles.Count; i++)
+        {
+            var (vehicle, vehiclePath) = vehicles[i];
+            var elementId = OptionalString(vehicle, "elementId") ?? (repeated ? $"vehicle-{i + 1}" : "vehicle-1");
+            if (!ids.Add(elementId))
+            {
+                throw Input(vehiclePath + ".elementId", "Vehicle element ids must be unique within the segment.");
+            }
+
+            var own = vehicle.TryGetProperty("coverages", out var ownArray) && ownArray.ValueKind != JsonValueKind.Null
+                ? ParseCoverages(ownArray, vehiclePath + ".coverages")
+                : shared ?? throw Input(path + ".coverages", "The value is required.");
+            var assigned = parsedDrivers.Where(d => d.Vehicle is null || d.Vehicle == elementId).Select(d => d.Driver)
+                .OrderBy(d => d.BirthDate).ThenBy(d => d.ClaimsLast5Years).ToList();
+            if (assigned.Count == 0)
+            {
+                throw Input(vehiclePath, "Every vehicle needs at least one driver.");
+            }
+
+            var year = Integer(Required(vehicle, "firstRegistrationYear", vehiclePath), vehiclePath + ".firstRegistrationYear", 1950, 2100);
+            risks.Add(new MotorRisk(
+                elementId,
+                new DateOnly(year, 1, 1),
+                Integer(Required(vehicle, "engineCapacityCc", vehiclePath), vehiclePath + ".engineCapacityCc", 1, 20000),
+                vehicle.TryGetProperty("vehicleValue", out var value) && value.ValueKind != JsonValueKind.Null ? Money(value, vehiclePath + ".vehicleValue") : null,
+                OptionalString(vehicle, "usage") ?? "PRIVATE",
+                assigned,
+                own));
+        }
+
+        foreach (var (vehicleId, _) in parsedDrivers.Where(d => d.Vehicle is not null))
+        {
+            if (!ids.Contains(vehicleId!))
+            {
+                throw Input(path + ".drivers", $"A driver names vehicle {vehicleId}, which is not in the segment.");
+            }
+        }
+
+        return risks;
+    }
+
+    private static IReadOnlyList<string> ParseCoverages(JsonElement coverageArray, string path)
+    {
         if (coverageArray.ValueKind != JsonValueKind.Array || coverageArray.GetArrayLength() == 0)
         {
-            throw Input(path + ".coverages", "Select at least one coverage.");
+            throw Input(path, "Select at least one coverage.");
         }
 
         var coverages = new List<string>();
@@ -57,24 +187,13 @@ internal sealed record MotorRisk(
             var code = c.ValueKind == JsonValueKind.String ? c.GetString() : null;
             if (string.IsNullOrWhiteSpace(code) || coverages.Contains(code, StringComparer.Ordinal))
             {
-                throw Input(path + ".coverages", "Coverage codes must be non-empty and listed once.");
+                throw Input(path, "Coverage codes must be non-empty and listed once.");
             }
 
             coverages.Add(code);
         }
 
-        var year = Integer(Required(vehicle, "firstRegistrationYear", path + ".vehicle"), path + ".vehicle.firstRegistrationYear", 1950, 2100);
-        return new MotorRisk(
-            OptionalString(vehicle, "elementId") ?? "vehicle-1",
-            new DateOnly(year, 1, 1),
-            Integer(Required(vehicle, "engineCapacityCc", path + ".vehicle"), path + ".vehicle.engineCapacityCc", 1, 20000),
-            vehicle.TryGetProperty("vehicleValue", out var value) && value.ValueKind != JsonValueKind.Null ? Money(value, path + ".vehicle.vehicleValue") : null,
-            OptionalString(vehicle, "usage") ?? "PRIVATE",
-            Date(Required(driver, "dateOfBirth", path + ".driver"), path + ".driver.dateOfBirth"),
-            driver.TryGetProperty("claimsLast5Years", out var claims) && claims.ValueKind != JsonValueKind.Null
-                ? Integer(claims, path + ".driver.claimsLast5Years", 0, 50)
-                : 0,
-            [.. coverages.Order(StringComparer.Ordinal)]);
+        return [.. coverages.Order(StringComparer.Ordinal)];
     }
 
     /// <summary>
@@ -84,7 +203,9 @@ internal sealed record MotorRisk(
     public static MotorRisk FromNormalised(System.Text.Json.Nodes.JsonNode risk, DateOnly basis)
     {
         var vehicle = risk["vehicle"] ?? throw new DomainException(DomainError.Of(ModuleCode.RAT, "DOMAIN", "A stored input has no vehicle."));
-        var driver = risk["driver"] ?? throw new DomainException(DomainError.Of(ModuleCode.RAT, "DOMAIN", "A stored input has no driver."));
+        var driverNodes = risk["drivers"] is JsonArray many
+            ? many.OfType<JsonNode>().ToList()
+            : [risk["driver"] ?? throw new DomainException(DomainError.Of(ModuleCode.RAT, "DOMAIN", "A stored input has no driver."))];
         var valueText = vehicle["vehicleValue"]?.GetValue<string>();
         return new MotorRisk(
             vehicle["elementId"]?.GetValue<string>() ?? "vehicle-1",
@@ -92,32 +213,41 @@ internal sealed record MotorRisk(
             vehicle["engineCapacityCc"]!.GetValue<int>(),
             valueText is null ? null : decimal.Parse(valueText, CultureInfo.InvariantCulture),
             vehicle["usage"]?.GetValue<string>() ?? "PRIVATE",
-            basis.AddYears(-driver["ageYears"]!.GetValue<int>()),
-            driver["claimsLast5Years"]!.GetValue<int>(),
+            [.. driverNodes.Select(d => new DriverRisk(basis.AddYears(-d["ageYears"]!.GetValue<int>()), d["claimsLast5Years"]!.GetValue<int>()))],
             [.. risk["coverages"]!.AsArray().Select(c => c!.GetValue<string>())]);
     }
 
     /// <summary>
     /// The normalised input as canonical-JSON friendly nodes, for the input hash (REQ-RAT-032): only what pricing uses, decimals at a canonical
     /// scale, and the derived ages on <paramref name="basis"/> instead of birth date and registration year (the price depends on the age, not the date).
+    /// One driver keeps the single-driver form (<c>driver</c>, so existing worksheet hashes do not change); several drivers are <c>drivers</c>.
     /// </summary>
-    public JsonObject ToNormalised(DateOnly basis) => new()
+    public JsonObject ToNormalised(DateOnly basis)
     {
-        ["vehicle"] = new JsonObject
+        JsonObject Driver(DriverRisk d) => new() { ["ageYears"] = WholeYears(d.BirthDate, basis), ["claimsLast5Years"] = d.ClaimsLast5Years };
+        var result = new JsonObject
         {
-            ["elementId"] = VehicleElementId,
-            ["ageYears"] = WholeYears(FirstRegistrationDate, basis),
-            ["engineCapacityCc"] = EngineCc,
-            ["vehicleValue"] = VehicleValue?.ToString("F2", CultureInfo.InvariantCulture),
-            ["usage"] = Usage,
-        },
-        ["driver"] = new JsonObject
+            ["vehicle"] = new JsonObject
+            {
+                ["elementId"] = VehicleElementId,
+                ["ageYears"] = WholeYears(FirstRegistrationDate, basis),
+                ["engineCapacityCc"] = EngineCc,
+                ["vehicleValue"] = VehicleValue?.ToString("F2", CultureInfo.InvariantCulture),
+                ["usage"] = Usage,
+            },
+        };
+        if (Drivers.Count == 1)
         {
-            ["ageYears"] = WholeYears(DriverBirthDate, basis),
-            ["claimsLast5Years"] = ClaimsLast5Years,
-        },
-        ["coverages"] = new JsonArray(Coverages.Select(c => (JsonNode)c).ToArray()),
-    };
+            result["driver"] = Driver(Drivers[0]);
+        }
+        else
+        {
+            result["drivers"] = new JsonArray(Drivers.Select(d => (JsonNode)Driver(d)).ToArray());
+        }
+
+        result["coverages"] = new JsonArray(Coverages.Select(c => (JsonNode)c).ToArray());
+        return result;
+    }
 
     private static int WholeYears(DateOnly from, DateOnly to)
     {
@@ -238,7 +368,7 @@ internal static class RatingFacts
         .Set("vehicleValue", risk.VehicleValue ?? 0m)
         .Set("engineCc", risk.EngineCc)
         .Set("usage", risk.Usage)
-        .Set("driverBirthDates", RuleValue.List((RuleValue)risk.DriverBirthDate))
+        .Set("driverBirthDates", RuleValue.List(risk.DriverBirthDates.Select(d => (RuleValue)d)))
         .Set("claimsLast5Years", risk.ClaimsLast5Years)
         .Build();
 }

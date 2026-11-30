@@ -118,7 +118,7 @@ public static class PartyErrorCodes
 
     /// <summary>PTY-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 24 operation(s): pty.AgencyUser.changeRole, pty.AgencyUser.create, pty.AgencyUser.grantAccess, pty.AgencyUser.list, pty.AgencyUser.reactivate, pty.AgencyUser.removeProducer, pty.AgencyUser.revokeAccess, pty.AgencyUser.suspend, pty.CommissionAgreement.approve, pty.CommissionAgreement.compare, pty.CommissionAgreement.createVersion, pty.CommissionAgreement.get, ….</para>
+    /// <para>Declared by 27 operation(s): pty.AgencyUser.changeRole, pty.AgencyUser.create, pty.AgencyUser.grantAccess, pty.AgencyUser.list, pty.AgencyUser.reactivate, pty.AgencyUser.removeProducer, pty.AgencyUser.revokeAccess, pty.AgencyUser.suspend, pty.CommissionAgreement.approve, pty.CommissionAgreement.compare, pty.CommissionAgreement.createVersion, pty.CommissionAgreement.get, ….</para>
     /// </remarks>
     public const string NotFound = "PTY-ERR-NOT-FOUND";
 
