@@ -54,6 +54,9 @@ public sealed class DocumentsOptions
     /// </summary>
     public string? GotenbergUrl { get; set; }
 
+    /// <summary>Most items one <c>doc.Document.requestBatch</c> call may carry (BO-DOC-09).</summary>
+    public int BatchMaxItems { get; set; } = 100;
+
     /// <summary>Seconds before a Gotenberg call is abandoned.</summary>
     public int GotenbergTimeoutSeconds { get; set; } = 30;
 

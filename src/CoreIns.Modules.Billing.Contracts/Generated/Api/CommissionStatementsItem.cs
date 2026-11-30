@@ -4,15 +4,15 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Commission.statements result. PRD outputs: "statements with lines"</summary>
+/// <summary>bil.Commission.statements result: a statement with its lines</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CommissionStatementsItem
 {
-    /// <summary>PRD: "statements with lines"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("statementsLines")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? StatementsLines { get; init; }
+    /// <summary>Contract member 'statement'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("statement")]
+    public required global::CoreIns.Modules.Billing.Contracts.Api.CommissionStatement Statement { get; init; }
+
+    /// <summary>Contract member 'lines'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("lines")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Billing.Contracts.Api.CommissionLine> Lines { get; init; }
 }

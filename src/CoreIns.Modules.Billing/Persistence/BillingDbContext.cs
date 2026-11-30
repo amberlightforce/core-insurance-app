@@ -82,6 +82,14 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
 
     public DbSet<AccountCurrentDisputeItemRow> AccountCurrentDisputeItems => Set<AccountCurrentDisputeItemRow>();
 
+    public DbSet<CommissionLineRow> CommissionLines => Set<CommissionLineRow>();
+
+    public DbSet<CommissionStatementRow> CommissionStatements => Set<CommissionStatementRow>();
+
+    public DbSet<CommissionDisputeRow> CommissionDisputes => Set<CommissionDisputeRow>();
+
+    public DbSet<CommissionDisputeLineRow> CommissionDisputeLines => Set<CommissionDisputeLineRow>();
+
     public DbSet<DirectDebitCollectionRow> DirectDebitCollections => Set<DirectDebitCollectionRow>();
 
     public DbSet<DirectDebitItemRow> DirectDebitItems => Set<DirectDebitItemRow>();
@@ -119,6 +127,7 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
         BankStatementModel.Configure(modelBuilder);
         IntermediaryCollectionModel.Configure(modelBuilder);
         AccountCurrentModel.Configure(modelBuilder);
+        CommissionModel.Configure(modelBuilder);
         WriteOffModel.Configure(modelBuilder);
         InvoiceDisputeModel.Configure(modelBuilder);
         DirectDebitModel.Configure(modelBuilder);

@@ -1,4 +1,6 @@
 import {
+  CloudLightning,
+  Radar,
   Eraser,
   Landmark,
   Blocks,
@@ -106,6 +108,8 @@ export const moduleIcons = {
   withdrawals: DoorOpen,
   fsStatements: ReceiptText,
   claimCertificates: FileBadge,
+  claimTracking: Radar,
+  catEvents: CloudLightning,
   bankReconciliation: Landmark,
   writeOffs: Eraser,
   complaints: MessageSquareWarning,

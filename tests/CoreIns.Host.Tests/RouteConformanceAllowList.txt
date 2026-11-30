@@ -3,8 +3,6 @@
 # TODO(hardening): this file is the HD-08 backlog. Fix an item, delete its line; the test fails on stale lines and on any NEW drift.
 # SERVED_NOT_IN_CONTRACT: implemented but missing from the contract (dev-only /dev/ routes may stay here permanently).
 # CONTRACT_NOT_SERVED: specified but not implemented yet.
-CONTRACT_NOT_SERVED GET /api/bil/v1/commission/calculations
-CONTRACT_NOT_SERVED GET /api/bil/v1/commission/statements
 CONTRACT_NOT_SERVED GET /api/chn/v1/account-current
 CONTRACT_NOT_SERVED GET /api/chn/v1/billing-accounts/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/book/changes
@@ -69,9 +67,7 @@ CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
 CONTRACT_NOT_SERVED PATCH /api/pfc/v1/pogs/{}
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
-CONTRACT_NOT_SERVED POST /api/bil/v1/commission/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/run-payments
-CONTRACT_NOT_SERVED POST /api/bil/v1/commission/simulate
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
 CONTRACT_NOT_SERVED POST /api/chn/v1/collections
 CONTRACT_NOT_SERVED POST /api/chn/v1/deep-links/open
@@ -110,9 +106,6 @@ CONTRACT_NOT_SERVED POST /api/dat/v1/scr-results/accept
 CONTRACT_NOT_SERVED POST /api/dat/v1/scr-results/submit
 CONTRACT_NOT_SERVED POST /api/dat/v1/synthetic/generate
 CONTRACT_NOT_SERVED POST /api/doc/v1/documents/delete-draft
-CONTRACT_NOT_SERVED POST /api/doc/v1/documents/import
-CONTRACT_NOT_SERVED POST /api/doc/v1/documents/render-as-of
-CONTRACT_NOT_SERVED POST /api/doc/v1/documents/request-batch
 CONTRACT_NOT_SERVED POST /api/doc/v1/form-patterns/validate-references
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/add-manual
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/infer

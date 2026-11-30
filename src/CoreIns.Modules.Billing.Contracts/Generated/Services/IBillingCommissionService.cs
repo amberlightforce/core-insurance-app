@@ -18,7 +18,7 @@ public interface IBillingCommissionService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: BIL-ERR-COMMISSION-LINE-NOT-FOUND (422), BIL-ERR-COMMISSION-ALREADY-DISPUTED (409), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.CommissionDisputeResponse> DisputeAsync(global::CoreIns.Modules.Billing.Contracts.Api.CommissionDisputeRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -28,10 +28,11 @@ public interface IBillingCommissionService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: ui; consumers: CHN, DOC.</para>
+    /// <para>Errors: BIL-ERR-COMMISSION-INPUT (400).</para>
     /// </remarks>
     /// <param name="cursor">Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5).</param>
     /// <param name="limit">Page size, at most 200 (contract §3.5.5).</param>
-    /// <param name="intermediary">PRD: "intermediary"</param>
-    /// <param name="period">PRD: "period"</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.CommissionStatementsPage> StatementsAsync(string? cursor = null, int? limit = null, string? intermediary = null, string? period = null, global::System.Threading.CancellationToken cancellationToken = default);
+    /// <param name="producerCode">Only this producer code (the intermediary)</param>
+    /// <param name="period">Only this month (yyyy-MM)</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.CommissionStatementsPage> StatementsAsync(string? cursor = null, int? limit = null, string? producerCode = null, string? period = null, global::System.Threading.CancellationToken cancellationToken = default);
 }

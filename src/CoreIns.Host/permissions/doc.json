@@ -33,7 +33,10 @@
         "doc.Archive.download": [ "Staff.Billing", "Platform.Admin" ],
         "doc.EvidencePack.export": [ "Platform.Admin" ],
         "doc.ProofOfCover.issue": [ "Staff.Billing", "Platform.Admin" ],
-        "doc.Ipid.get": [ "Staff.Billing", "Platform.Admin" ]
+        "doc.Ipid.get": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Document.requestBatch": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Document.renderAsOf": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Document.import": [ "Platform.Admin" ]
       }
     },
     "Authority": {
