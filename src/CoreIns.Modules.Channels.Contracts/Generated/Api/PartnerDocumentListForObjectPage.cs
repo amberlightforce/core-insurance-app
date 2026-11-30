@@ -9,11 +9,8 @@ namespace CoreIns.Modules.Channels.Contracts.Api;
 public sealed record PartnerDocumentListForObjectPage
 {
     /// <summary>Contract member 'items'.</summary>
-    /// <remarks>
-    /// <para>Open object: members not defined by the contract yet.</para>
-    /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("items")]
-    public required global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement> Items { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Channels.Contracts.Api.PartnerDocumentListForObjectResponse> Items { get; init; }
 
     /// <summary>Cursor of the next page, or null on the last page.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("nextCursor")]

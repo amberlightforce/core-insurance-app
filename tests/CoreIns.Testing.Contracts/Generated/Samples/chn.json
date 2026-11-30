@@ -758,6 +758,12 @@
       "state": "ACTIVE",
       "createdAt": "2026-10-07T09:00:00Z"
     },
+    "PartnerBindGate": {
+      "gate": "sample",
+      "passed": true,
+      "severity": "sample",
+      "reason": "sample"
+    },
     "PartnerBookChangesPage": {
       "items": [
         {
@@ -818,14 +824,361 @@
       "nextCursor": "sample",
       "limit": 1
     },
+    "PartnerDocumentFile": {
+      "fileName": "sample",
+      "contentType": "sample",
+      "content": "sample"
+    },
     "PartnerDocumentListForObjectPage": {
       "items": [
         {
-          "key": "value"
+          "documentId": "0192fdc1-c43c-7913-83aa-6c634b2dea77",
+          "documentNumber": "sample",
+          "documentType": "sample",
+          "language": "sample",
+          "createdAt": "2026-10-07T09:00:00Z"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
+    },
+    "PartnerDocumentListForObjectResponse": {
+      "documentId": "01923449-0af9-7dc3-8f67-627d8c482685",
+      "documentNumber": "sample",
+      "documentType": "sample",
+      "language": "sample",
+      "createdAt": "2026-10-07T09:00:00Z"
+    },
+    "PartnerDocumentUploadRequest": {
+      "policyNumber": "SAMPLE-000001",
+      "documentClass": "SAMPLE_CODE",
+      "files": [
+        {
+          "fileName": "sample",
+          "contentType": "sample",
+          "content": "sample"
+        }
+      ]
+    },
+    "PartnerDocumentUploadResponse": {
+      "envelopeId": "01923a52-0717-7e44-809b-cb1f5de21c53",
+      "documentIds": [
+        "0192ab98-8eee-7a50-8c22-90d6d3bf7098"
+      ],
+      "status": "RECEIVED"
+    },
+    "PartnerPolicyChangeRequest": {
+      "effectiveDate": "2026-10-07",
+      "instructions": [
+        {
+          "op": "SET_VEHICLE",
+          "locator": "sample",
+          "vehicle": "unspecified",
+          "driver": "unspecified",
+          "coverages": "unspecified",
+          "questionSet": "unspecified"
+        }
+      ]
+    },
+    "PartnerPolicyChangeResponse": {
+      "outcome": "APPLIED",
+      "policyNumber": "SAMPLE-000001",
+      "jobId": "0192d224-0225-731c-89d8-ff317e3da82c",
+      "versionNo": 1,
+      "effectiveAt": "2026-10-07T09:00:00Z",
+      "premiumChange": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxChange": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "totalChange": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "additionalDue": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "refundDue": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "reasons": [
+        "sample"
+      ],
+      "ticketId": "0192204d-21ee-7944-8686-360996410453",
+      "dryRun": true
+    },
+    "PartnerPolicyGetCoverNoteResponse": {
+      "policyNumber": "SAMPLE-000001",
+      "documentId": "01923460-769d-7de0-8a08-a6cabd292dfa",
+      "documentNumber": "sample"
+    },
+    "PartnerPolicyGetResponse": {
+      "policyNumber": "SAMPLE-000001",
+      "productCode": "sample",
+      "status": "sample",
+      "producerCode": "sample",
+      "currency": "sample",
+      "termNumber": 1,
+      "termStart": "2026-10-07T09:00:00Z",
+      "termEnd": "2026-10-07T09:00:00Z",
+      "paymentPlan": "sample",
+      "latestTransaction": {
+        "kind": "sample",
+        "effectiveAt": "2026-10-07T09:00:00Z",
+        "premium": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "taxes": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "total": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      }
+    },
+    "PartnerPolicyRequestCancellationRequest": {
+      "reasonCode": "SAMPLE_CODE",
+      "effectiveDate": "2026-10-07"
+    },
+    "PartnerPolicyRequestCancellationResponse": {
+      "policyNumber": "SAMPLE-000001",
+      "outcome": "REQUESTED",
+      "ticketId": "01923cb0-c5d9-7dde-8deb-7294226d63db",
+      "dryRun": true
+    },
+    "PartnerPolicyTransaction": {
+      "kind": "sample",
+      "effectiveAt": "2026-10-07T09:00:00Z",
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "PartnerProductCoverage": {
+      "code": "sample",
+      "name": "sample"
+    },
+    "PartnerProductDescribeResponse": {
+      "product": "sample",
+      "version": "sample",
+      "name": "sample",
+      "productType": "sample",
+      "customerType": "sample",
+      "currency": "sample",
+      "languages": [
+        "sample"
+      ],
+      "paymentPlans": [
+        "sample"
+      ],
+      "coverages": [
+        {
+          "code": "sample",
+          "name": "sample"
+        }
+      ]
+    },
+    "PartnerProductGetIpidResponse": {
+      "product": "sample",
+      "version": "sample",
+      "language": "sample",
+      "documentId": "019262d1-d919-7426-8d7b-bc82e2c0310b",
+      "link": "sample"
+    },
+    "PartnerQuoteBindRequest": {
+      "versionNo": 1,
+      "acknowledgedTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "paymentPlanOption": "sample",
+      "paymentMethod": "sample",
+      "confirmation": true
+    },
+    "PartnerQuoteBindResponse": {
+      "outcome": "PURCHASED",
+      "quoteId": "0192f315-73a1-7d0a-855c-8d3e2522d3b1",
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "policyNumber": "SAMPLE-000001",
+      "coverNoteDocumentId": "0192a6f1-f72a-770a-8efe-7d3bf44b3ba9",
+      "paymentLink": "sample",
+      "paymentReference": "sample",
+      "ticketId": "01927790-2d17-7fb0-8213-b98120c03f72",
+      "gates": [
+        {
+          "gate": "sample",
+          "passed": true,
+          "severity": "sample",
+          "reason": "sample"
+        }
+      ],
+      "dryRun": true
+    },
+    "PartnerQuoteCompareVersionsResponse": {
+      "quoteId": "0192a07e-8ba1-7074-8bc5-8beea5805ebc",
+      "versions": [
+        {
+          "versionNo": 1,
+          "state": "sample",
+          "premium": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "taxes": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "validUntil": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "totalChange": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "PartnerQuoteCreateRequest": {
+      "product": "sample",
+      "effectiveDate": "2026-10-07",
+      "policyholderPartyId": "0192ea78-0fd2-741c-87e4-003a288c9082",
+      "producerCode": "sample",
+      "instructions": [
+        {
+          "op": "SET_VEHICLE",
+          "locator": "sample",
+          "vehicle": "unspecified",
+          "driver": "unspecified",
+          "coverages": "unspecified",
+          "questionSet": "unspecified"
+        }
+      ]
+    },
+    "PartnerQuoteCreateResponse": {
+      "quoteId": "01920064-e0fe-71e5-829f-1f4954731071",
+      "quoteNumber": "sample",
+      "producerCode": "sample",
+      "versionNo": 1,
+      "state": "sample",
+      "referred": true,
+      "bindable": true,
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "validUntil": "2026-10-07T09:00:00Z",
+      "dryRun": true
+    },
+    "PartnerQuoteIssue": {
+      "issueId": "01929793-b083-72c9-845c-25745f2afd4c",
+      "issueType": "sample",
+      "blockingPoint": "sample",
+      "channelStatus": "sample",
+      "message": "sample",
+      "raisedAt": "2026-10-07T09:00:00Z"
+    },
+    "PartnerQuoteListIssuesResponse": {
+      "quoteId": "01923112-d685-7864-815f-06f855f1b86f",
+      "items": [
+        {
+          "issueId": "019212ba-fac2-77ca-8462-c8d2c07e5d00",
+          "issueType": "sample",
+          "blockingPoint": "sample",
+          "channelStatus": "sample",
+          "message": "sample",
+          "raisedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
+    "PartnerQuoteNewVersionRequest": {
+      "sourceVersion": 1,
+      "instructions": [
+        {
+          "op": "SET_VEHICLE",
+          "locator": "sample",
+          "vehicle": "unspecified",
+          "driver": "unspecified",
+          "coverages": "unspecified",
+          "questionSet": "unspecified"
+        }
+      ]
+    },
+    "PartnerQuoteNewVersionResponse": {
+      "quoteId": "0192b293-836e-703a-8d37-a670f544ac43",
+      "quoteNumber": "sample",
+      "producerCode": "sample",
+      "versionNo": 1,
+      "state": "sample",
+      "referred": true,
+      "bindable": true,
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "validUntil": "2026-10-07T09:00:00Z",
+      "dryRun": true
+    },
+    "PartnerQuoteRequestReferralRequest": {
+      "comment": "sample"
+    },
+    "PartnerQuoteRequestReferralResponse": {
+      "quoteId": "01928433-b76f-7055-8775-0ff93ee07f81",
+      "outcome": "REQUESTED",
+      "ticketId": "0192efb6-cda0-773f-8822-fe5493c5f450"
+    },
+    "PartnerQuoteVersion": {
+      "versionNo": 1,
+      "state": "sample",
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "validUntil": "2026-10-07T09:00:00Z"
     },
     "PartnerRegisterRequest": {
       "partnerCode": "sample",

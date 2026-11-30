@@ -40,7 +40,7 @@ public static class PolicyErrorCodes
 
     /// <summary>POL-ERR-GATE-FAILED (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): chn.Purchase.confirm, pol.Job.bind, pol.Renewal.accept.</para>
+    /// <para>Declared by 4 operation(s): chn.PartnerQuote.bind, chn.Purchase.confirm, pol.Job.bind, pol.Renewal.accept.</para>
     /// </remarks>
     public const string GateFailed = "POL-ERR-GATE-FAILED";
 
