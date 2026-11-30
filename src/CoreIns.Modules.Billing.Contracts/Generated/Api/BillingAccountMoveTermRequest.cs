@@ -4,31 +4,42 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.BillingAccount.moveTerm request. PRD inputs: "term ref, target account, billed-items choice"</summary>
+/// <summary>bil.BillingAccount.moveTerm request (BO-BIL-02). Moves the term, its invoices and its ledger balances to another account of the same legal entity and currency. Refused while the term has allocated receipts (unallocate first), credit applications, write-offs or a pending direct debit. Moving a term to the account it is already on is a no-op success.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record BillingAccountMoveTermRequest
 {
-    /// <summary>PRD: "term ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("termRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TermRef { get; init; }
+    /// <summary>Contract member 'termId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("termId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PolicyTermId TermId { get; init; }
 
-    /// <summary>PRD: "target account"</summary>
+    /// <summary>Contract member 'targetBillingAccountId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'targetBillingAccountId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("targetAccount")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TargetAccount { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("targetBillingAccountId")]
+    public required global::System.Guid TargetBillingAccountId { get; init; }
 
-    /// <summary>PRD: "billed-items choice"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("billedItemsChoice")]
+    /// <summary>MOVE (default) takes the invoices and the ledger balances of the term along; LEAVE_ON_SOURCE moves only the plan instance, for a term that has nothing unbilled on the source</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("billedItems")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? BilledItemsChoice { get; init; }
+    public BilledItemsValue? BilledItems { get; init; }
+
+    /// <summary>Why; kept in the audit record</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Reason { get; init; }
+
+    /// <summary>MOVE (default) takes the invoices and the ledger balances of the term along; LEAVE_ON_SOURCE moves only the plan instance, for a term that has nothing unbilled on the source</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<BilledItemsValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum BilledItemsValue
+    {
+        /// <summary><c>MOVE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MOVE")]
+        Move,
+
+        /// <summary><c>LEAVE_ON_SOURCE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LEAVE_ON_SOURCE")]
+        LeaveOnSource,
+    }
 }

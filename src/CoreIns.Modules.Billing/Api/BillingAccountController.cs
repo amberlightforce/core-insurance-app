@@ -22,6 +22,8 @@ internal static class AccountPermissions
     public const string Close = "bil.BillingAccount.close";
     public const string Reopen = "bil.BillingAccount.reopen";
     public const string ChangePayer = "bil.BillingAccount.changePayer";
+    public const string AttachTerm = "bil.BillingAccount.attachTerm";
+    public const string MoveTerm = "bil.BillingAccount.moveTerm";
 }
 
 /// <summary>REST facade of the billing account lifecycle (BO-BIL-01, contracts/openapi/bil.yaml). <c>get</c> stays on <see cref="BillingController"/>.</summary>
@@ -90,6 +92,20 @@ internal sealed class BillingAccountController : ControllerBase
     public async Task<IResult> ChangePayerAsync(
         [FromBody] BillingAccountChangePayerRequest request, [FromServices] ICommandHandler<ChangeBillingAccountPayer, BillingAccountChangePayerResponse> handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new ChangeBillingAccountPayer(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>bil.BillingAccount.attachTerm (BO-BIL-02).</summary>
+    [HttpPost("billing-accounts/attach-term")]
+    [Authorize(Policy = AccountPermissions.AttachTerm)]
+    public async Task<IResult> AttachTermAsync(
+        [FromBody] BillingAccountAttachTermRequest request, [FromServices] ICommandHandler<AttachTermToAccount, BillingAccountTermMoveResult> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new AttachTermToAccount(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>bil.BillingAccount.moveTerm (BO-BIL-02).</summary>
+    [HttpPost("billing-accounts/move-term")]
+    [Authorize(Policy = AccountPermissions.MoveTerm)]
+    public async Task<IResult> MoveTermAsync(
+        [FromBody] BillingAccountMoveTermRequest request, [FromServices] ICommandHandler<MoveTerm, BillingAccountTermMoveResult> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new MoveTerm(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     private IResult Invalid(string message) => HttpResults.Problem(DomainError.Of(ModuleCode.BIL, "VALIDATION", message), HttpContext);
 
