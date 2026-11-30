@@ -18,7 +18,7 @@ public interface IComplianceTaxonomyService
     /// <para>Status: full. Wave unscheduled.</para>
     /// <para>Exposure: internal; consumers: .</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: CMP-ERR-APPROVAL-REQUIRED (422), CMP-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: CMP-ERR-VALIDATION-BLOCKING (422), CMP-ERR-TAXONOMY-EXISTS (409), CMP-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Compliance.Contracts.Api.TaxonomyImportResponse> ImportAsync(global::CoreIns.Modules.Compliance.Contracts.Api.TaxonomyImportRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

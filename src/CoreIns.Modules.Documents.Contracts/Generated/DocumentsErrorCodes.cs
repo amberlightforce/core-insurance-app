@@ -152,6 +152,12 @@ public static class DocumentsErrorCodes
     /// </remarks>
     public const string SignatoryIdentifierMissing = "DOC-ERR-SIGNATORY-IDENTIFIER-MISSING";
 
+    /// <summary>DOC-ERR-SUBJECT-INVALID (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): doc.Subject.erase, doc.Subject.export, doc.Subject.restrict.</para>
+    /// </remarks>
+    public const string SubjectInvalid = "DOC-ERR-SUBJECT-INVALID";
+
     /// <summary>DOC-ERR-TYPE-UNKNOWN (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): doc.Document.request.</para>
@@ -162,7 +168,7 @@ public static class DocumentsErrorCodes
     public const string Prefix = "DOC-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiTextUnaccepted, AlreadyDelivered, AsofUnsupported, BatchInvalid, BindingMissing, ChannelNotPermitted, CoexistenceLegacy, ContextMissing, Forbidden, HashMismatch, HumanSignatureRequired, IdempotencyMismatch, Immutable, ImportInvalid, LanguageNotApproved, NoConsent, NotBound, NotFound, Overlap, PayloadInvalid, ProviderUnavailable, RenderFailed, ScanRequired, SignatoryIdentifierMissing, TypeUnknown];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiTextUnaccepted, AlreadyDelivered, AsofUnsupported, BatchInvalid, BindingMissing, ChannelNotPermitted, CoexistenceLegacy, ContextMissing, Forbidden, HashMismatch, HumanSignatureRequired, IdempotencyMismatch, Immutable, ImportInvalid, LanguageNotApproved, NoConsent, NotBound, NotFound, Overlap, PayloadInvalid, ProviderUnavailable, RenderFailed, ScanRequired, SignatoryIdentifierMissing, SubjectInvalid, TypeUnknown];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -191,6 +197,7 @@ public static class DocumentsErrorCodes
         [RenderFailed] = 502,
         [ScanRequired] = 422,
         [SignatoryIdentifierMissing] = 422,
+        [SubjectInvalid] = 422,
         [TypeUnknown] = 422,
     };
 }

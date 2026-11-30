@@ -4,15 +4,20 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Subject.export result. PRD outputs: "per-item outcomes"</summary>
+/// <summary>doc.Subject.export result: one outcome per record class.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SubjectExportResponse
 {
-    /// <summary>PRD: "per-item outcomes"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("perItemOutcomes")]
+    /// <summary>Contract member 'module'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
+    public required string Module { get; init; }
+
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Documents.Contracts.Api.SubjectOutcome> Outcomes { get; init; }
+
+    /// <summary>Portable export of the DOC records (JSON text).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("exportPayload")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PerItemOutcomes { get; init; }
+    public string? ExportPayload { get; init; }
 }

@@ -28,6 +28,7 @@
         "plt.Ai.invoke": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "plt.Ai.recordOutcome": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "plt.FeatureFlag.evaluate": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
+        "plt.FeatureFlag.set": [ "Platform.Admin" ],
         // SL3-PLT-SUPPORT (D-SL3-12): the Development dev clock; the routes exist only in Development with Platform:Time:Mode=Shiftable.
         // NX-OT-14: dead-letter triage and replay is privileged (no ops role exists yet).
         "plt.DeadLetter.list": [ "Platform.Admin" ],

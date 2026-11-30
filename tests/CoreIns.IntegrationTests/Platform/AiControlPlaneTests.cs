@@ -25,7 +25,12 @@ public sealed class AiControlPlaneTests(PostgresFixture database) : IClassFixtur
 
     public ValueTask InitializeAsync()
     {
-        _factory = new ApiHostFactory(database.AppConnectionString, settings: new Dictionary<string, string?> { ["Platform:Ai:CacheSeconds"] = "1" });
+        _factory = new ApiHostFactory(database.AppConnectionString, settings: new Dictionary<string, string?>
+        {
+            ["Platform:Ai:CacheSeconds"] = "1",
+            ["Platform:Ai:AllowedInputs:AI-TST-9001:0"] = "text",
+            ["Platform:Ai:AllowedInputs:AI-TST-9002:0"] = "text",
+        });
         var configured = _factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
             services.AddScoped<IAiRegisterLookup, TestRegister>();
@@ -180,7 +185,7 @@ public sealed class AiControlPlaneTests(PostgresFixture database) : IClassFixtur
     [Fact]
     public async Task Invoke_returns_a_deterministic_suggestion_and_records_the_human_outcome()
     {
-        var feature = NewFeature();
+        var feature = "AI-TST-9001";
         await EnableAsync(feature);
         (await WaitForGateAsync(feature, true, TimeSpan.FromSeconds(8))).ShouldBeTrue();
 
@@ -200,7 +205,7 @@ public sealed class AiControlPlaneTests(PostgresFixture database) : IClassFixtur
     [Fact]
     public async Task A_gate_that_closes_during_the_provider_call_discards_the_output_and_returns_503_with_the_inputs_kept()
     {
-        var feature = NewFeature();
+        var feature = "AI-TST-9002";
         await EnableAsync(feature);
         (await WaitForGateAsync(feature, true, TimeSpan.FromSeconds(8))).ShouldBeTrue();
         KillingProvider.KillSwitchSql = $"UPDATE plt.ai_toggle SET enabled = false WHERE feature_id = '{feature}'";

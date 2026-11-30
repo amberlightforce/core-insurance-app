@@ -59,6 +59,9 @@ public static class DocumentsModule
         services.AddCommand<RequestBatch, DocumentRequestBatchResponse, RequestBatchHandler>(CommandDescriptor.For("doc.Document.requestBatch"));
         services.AddCommand<RenderAsOf, DocumentRenderAsOfResponse, RenderAsOfHandler>(CommandDescriptor.For("doc.Document.renderAsOf"));
         services.AddCommand<ImportDocument, DocumentImportResponse, ImportDocumentHandler>(CommandDescriptor.For("doc.Document.import") with { SupportsDryRun = true });
+        services.AddCommand<ExportSubject, SubjectExportResponse, ExportSubjectHandler>(CommandDescriptor.For("doc.Subject.export") with { RequiresIdempotencyKey = false, Idempotent = false });
+        services.AddCommand<RestrictSubject, SubjectRestrictResponse, RestrictSubjectHandler>(CommandDescriptor.For("doc.Subject.restrict"));
+        services.AddCommand<EraseSubject, SubjectEraseResponse, EraseSubjectHandler>(CommandDescriptor.For("doc.Subject.erase"));
         services.AddScoped<IpidReader>();
         services.AddCommand<IssueProofOfCover, DocumentRequestOutcome, IssueProofOfCoverHandler>(CommandDescriptor.For("doc.ProofOfCover.issue"));
         services.AddCommand<PublishIpid, IpidGetResponse, PublishIpidHandler>(CommandDescriptor.For("doc.Ipid.get") with { RequiresIdempotencyKey = false });
@@ -139,6 +142,8 @@ public static class DocumentsModule
             .Describe("Τα δεδομένα του παραλήπτη είναι περιορισμένα (DSAR)· δεν γίνεται νέα αποστολή.", "The recipient data is restricted (DSAR); no new delivery is made."),
         ErrorDefinition.For(ModuleCode.DOC, "RENDER-FAILED", 502, "Η απόδοση PDF απέτυχε", "PDF rendering failed")
             .Describe("Η υπηρεσία απόδοσης PDF δεν ανταποκρίθηκε ή απέρριψε το έγγραφο· δοκιμάστε ξανά.", "The PDF rendering service did not respond or refused the document; try again."),
+        ErrorDefinition.For(ModuleCode.DOC, "SUBJECT-INVALID", 422, "Μη έγκυρο υποκείμενο δεδομένων", "The data subject is not valid")
+            .Describe("Λείπει το αναγνωριστικό του μέρους ή η ημερομηνία διατήρησης δεν είναι έγκυρη.", "The party id is missing or the retention end is not a valid date."),
         ErrorDefinition.For(ModuleCode.DOC, "BATCH-INVALID", 422, "Μη έγκυρη δέσμη αιτημάτων", "The batch is not valid")
             .Describe("Η δέσμη είναι κενή, υπερβαίνει το όριο ή έχει διπλό κλειδί στοιχείου.", "The batch is empty, over the limit or repeats an item key."),
         ErrorDefinition.For(ModuleCode.DOC, "ASOF-UNSUPPORTED", 422, "Η απόδοση ως προς ημερομηνία δεν υποστηρίζεται", "As-of rendering not supported")

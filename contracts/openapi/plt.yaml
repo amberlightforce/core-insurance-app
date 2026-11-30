@@ -4209,6 +4209,73 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/plt/v1/feature-flags/set:
+    post:
+      operationId: plt.FeatureFlag.set
+      summary: Set a feature flag
+      description: |-
+        Sets a feature flag value for a legal entity and/or role (BO-PLT-10). Omitting both sets the global value.
+        Evaluation uses the most specific row: legal entity and role, then legal entity, then role, then global.
+        AI features (AI-XXX-NN) are not flaggable here; use plt.AiToggle.set.
+      tags:
+      - FeatureFlag
+      x-requirement:
+      - REQ-PLT-008
+      - REQ-PLT-186..REQ-PLT-192
+      x-anchor:
+      - REQ-PLT-008
+      x-anchor-mapped:
+      - REQ-PLT-008
+      x-wave: W1
+      x-work-packages:
+      - W1-PLT-04
+      x-status: full
+      x-maturity: pre-release
+      x-io-shared: 1
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
+      x-exposure:
+      - ui
+      x-permission: plt.FeatureFlag.set
+      x-error-codes:
+      - code: PLT-ERR-CONTROL-NOT-FLAGGABLE
+        status: 422
+      - code: PLT-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-14 §9.1 l.1978
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureFlagSetRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlagSetResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
   /api/plt/v1/calendars/is-business-day:
     get:
       operationId: plt.Calendar.isBusinessDay
@@ -9170,7 +9237,7 @@ components:
           description: 'PRD: "evaluation id"'
     FeatureFlagEvaluateRequest:
       type: object
-      description: 'plt.FeatureFlag.evaluate request (SL6-PLT-AI). AI features (AI-XXX-NN) answer with the AI gate; other flags come from Platform:FeatureFlags configuration.'
+      description: 'plt.FeatureFlag.evaluate request (SL6-PLT-AI). AI features (AI-XXX-NN) answer with the AI gate; other flags come from the plt.feature_flag table (most specific of legal entity, role, global), then Platform:FeatureFlags configuration.'
       properties:
         flag:
           type: string
@@ -9189,6 +9256,53 @@ components:
           type: string
       required:
       - state
+    FeatureFlagSetRequest:
+      type: object
+      description: 'plt.FeatureFlag.set request (BO-PLT-10). legalEntity and role are optional scopes; both omitted sets the global value.'
+      properties:
+        flag:
+          type: string
+          minLength: 1
+          maxLength: 128
+        legalEntity:
+          type: string
+          maxLength: 64
+        role:
+          type: string
+          maxLength: 128
+        value:
+          type: boolean
+        reason:
+          type: string
+          maxLength: 256
+      required:
+      - flag
+      - value
+    FeatureFlagSetResponse:
+      type: object
+      description: 'plt.FeatureFlag.set result.'
+      properties:
+        flag:
+          type: string
+          maxLength: 128
+        legalEntity:
+          type: string
+          maxLength: 64
+        role:
+          type: string
+          maxLength: 128
+        value:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        changed:
+          type: boolean
+      required:
+      - flag
+      - value
+      - version
+      - changed
     CalendarIsBusinessDayResponse:
       type: object
       description: 'plt.Calendar.isBusinessDay result. PRD outputs: "date or count, calendar versions"'
