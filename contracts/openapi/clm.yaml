@@ -1472,6 +1472,9 @@ paths:
       - code: CLM-ERR-COVERAGE-DENIED
         note: a coverage decision denied the exposure; no new payments (BO-CLM-03)
         status: 422
+      - code: CLM-ERR-SIU-HOLD
+        note: an open SIU case holds the claim; no new payment sets (BO-CLM-11)
+        status: 422
       - code: CLM-ERR-DUPLICATE-PAYMENT
         status: 409
       - code: CLM-ERR-SET-STALE
@@ -4055,6 +4058,11 @@ paths:
       x-error-codes:
       - code: CLM-ERR-SIU-ACCESS
         status: 403
+      - code: CLM-ERR-NOT-FOUND
+        status: 404
+      - code: CLM-ERR-ILLEGAL-TRANSITION
+        note: the claim is not open (Draft or Closed)
+        status: 422
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -9715,24 +9723,93 @@ components:
       - invoice
     FraudScoreRequest:
       type: object
-      description: 'clm.Fraud.score request. PRD inputs: "claim"'
+      description: 'clm.Fraud.score request (BO-CLM-11). Scores one claim with the active versioned rule set. PRD inputs: "claim"'
       properties:
-        claim:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "claim"'
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - claimId
+    FraudIndicator:
+      type: object
+      description: One rule of the rule set that fired. Codes and weights only, no claimant data.
+      properties:
+        code:
+          $ref: ../events/common.schema.json#/$defs/Code
+        weight:
+          type: integer
+          minimum: 0
+      required:
+      - code
+      - weight
+    FraudCaseData:
+      type: object
+      description: The SIU hand-over of a score. No claimant data.
+      properties:
+        siuHold:
+          type: boolean
+          description: True while an open SIU case holds the claim (no new payment sets)
+        siuCaseId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        siuActivityId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+          description: The WRK task of the SIU queue
+        caseOpened:
+          type: boolean
+          description: True when this score opened the case (false when a case was already open)
+      required:
+      - siuHold
+      - caseOpened
     FraudScoreResponse:
       type: object
       description: 'clm.Fraud.score result. PRD outputs: "indicators, band; case data"'
       properties:
-        indicators:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "indicators"'
+        scoreId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        ruleVersion:
+          type: string
+          description: Version of the rule set that produced the score
+        score:
+          type: integer
+          minimum: 0
+        threshold:
+          type: integer
+          minimum: 0
+        thresholdExceeded:
+          type: boolean
         band:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "band"'
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+        indicators:
+          type: array
+          items:
+            $ref: '#/components/schemas/FraudIndicator'
         caseData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "case data"'
+          $ref: '#/components/schemas/FraudCaseData'
+        claimSubStatus:
+          type: string
+          description: UNDER_INVESTIGATION after a score above the threshold, otherwise unchanged
+        scoredAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - scoreId
+      - claimId
+      - ruleVersion
+      - score
+      - threshold
+      - thresholdExceeded
+      - band
+      - indicators
+      - caseData
+      - scoredAt
     ConversationSendRequest:
       type: object
       description: 'clm.Conversation.send request: one message to a party of the claim'

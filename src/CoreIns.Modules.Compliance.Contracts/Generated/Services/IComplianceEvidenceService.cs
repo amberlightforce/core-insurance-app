@@ -18,7 +18,7 @@ public interface IComplianceEvidenceService
     /// <para>Status: minimal. Wave W8.</para>
     /// <para>Exposure: ui; consumers: PFC.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: CMP-ERR-REQ-UNKNOWN (422), CMP-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: CMP-ERR-REQ-UNKNOWN (422), CMP-ERR-CONTROL-UNKNOWN (422), CMP-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse> SubmitAsync(global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

@@ -154,7 +154,7 @@ internal sealed partial class PolicyReader(DbSession session)
         return await connection.QuerySingleOrDefaultAsync<PolicyRecord>(new CommandDefinition(
             """
             SELECT p.policy_id AS PolicyId, p.policy_number AS PolicyNumber, p.product_code AS ProductCode,
-                   p.policyholder_party_id AS PolicyholderPartyId, p.account_id AS AccountId, p.jurisdiction AS Jurisdiction,
+                   p.policyholder_party_id AS PolicyholderPartyId, COALESCE((SELECT m.to_account_id FROM pol.policy_account_move m WHERE m.policy_id = p.policy_id ORDER BY m.moved_at DESC, m.move_id DESC LIMIT 1), p.account_id) AS AccountId, p.jurisdiction AS Jurisdiction,
                    p.recorded_at AS RecordedAt
               FROM pol.policy p
              WHERE p.policy_id = @policyId AND p.legal_entity_id = @le AND p.recorded_at <= @knownAt

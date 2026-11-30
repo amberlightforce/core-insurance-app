@@ -882,6 +882,55 @@ namespace CoreIns.Modules.Policy.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Policy.Persistence.PolicyAccountMoveRow", b =>
+                {
+                    b.Property<Guid>("MoveId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("move_id");
+
+                    b.Property<Guid?>("FromAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_account_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("MovedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("moved_at");
+
+                    b.Property<string>("MovedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("moved_by");
+
+                    b.Property<Guid>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("RequestRef")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_ref");
+
+                    b.Property<Guid>("ToAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_account_id");
+
+                    b.HasKey("MoveId")
+                        .HasName("pk_policy_account_move");
+
+                    b.HasIndex("PolicyId", "MovedAt")
+                        .HasDatabaseName("ix_policy_account_move_policy");
+
+                    b.ToTable("policy_account_move", "pol");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Policy.Persistence.PolicyRow", b =>
                 {
                     b.Property<Guid>("PolicyId")

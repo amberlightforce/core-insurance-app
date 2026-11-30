@@ -803,3 +803,30 @@ internal sealed class RenewalRunItemRow
 
     public int RecordVersion { get; set; } = 1;
 }
+
+/// <summary>
+/// <c>pol.policy_account_move</c>: the history of <c>pol.PolicyMove.execute</c> (BO-POL-15): one row per policy and move, with the old and the new
+/// account and the PTY request that asked for it. Append-only.
+/// </summary>
+internal sealed class PolicyAccountMoveRow
+{
+    public Guid MoveId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public PolicyId PolicyId { get; set; }
+
+    /// <summary>The account before the move; null for a policy that had none.</summary>
+    public AccountId? FromAccountId { get; set; }
+
+    public AccountId ToAccountId { get; set; }
+
+    /// <summary>The PTY restructure request, when the move came from one.</summary>
+    public Guid? RequestRef { get; set; }
+
+    public string? Reason { get; set; }
+
+    public Instant MovedAt { get; set; }
+
+    public string MovedBy { get; set; } = string.Empty;
+}

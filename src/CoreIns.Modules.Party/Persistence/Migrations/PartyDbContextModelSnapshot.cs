@@ -102,6 +102,11 @@ namespace CoreIns.Modules.Party.Persistence.Migrations
                         .HasColumnType("uuid[]")
                         .HasColumnName("moved_party_ids");
 
+                    b.PrimitiveCollection<Guid[]>("MovedPolicyIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("moved_policy_ids");
+
                     b.PrimitiveCollection<Guid[]>("PolicyIds")
                         .IsRequired()
                         .HasColumnType("uuid[]")

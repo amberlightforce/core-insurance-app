@@ -130,7 +130,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-ILLEGAL-TRANSITION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 18 operation(s): clm.Claim.close, clm.Claim.get, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Coverage.decide, clm.Coverage.reverify, clm.Exposure.close, clm.Exposure.create, clm.Exposure.reopen, clm.Exposure.update, clm.FriendlySettlement.approveNet, ….</para>
+    /// <para>Declared by 19 operation(s): clm.Claim.close, clm.Claim.get, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Coverage.decide, clm.Coverage.reverify, clm.Exposure.close, clm.Exposure.create, clm.Exposure.reopen, clm.Exposure.update, clm.Fraud.score, ….</para>
     /// </remarks>
     public const string IllegalTransition = "CLM-ERR-ILLEGAL-TRANSITION";
 
@@ -178,7 +178,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 45 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.CatEvent.list, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.get, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Coverage.decide, ….</para>
+    /// <para>Declared by 46 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.CatEvent.list, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.get, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Coverage.decide, ….</para>
     /// </remarks>
     public const string NotFound = "CLM-ERR-NOT-FOUND";
 
@@ -284,6 +284,12 @@ public static class ClaimsErrorCodes
     /// </remarks>
     public const string SiuAccess = "CLM-ERR-SIU-ACCESS";
 
+    /// <summary>CLM-ERR-SIU-HOLD (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): clm.TransactionSet.build.</para>
+    /// </remarks>
+    public const string SiuHold = "CLM-ERR-SIU-HOLD";
+
     /// <summary>CLM-ERR-SNAPSHOT-MISMATCH (HTTP 409).</summary>
     /// <remarks>
     /// <para>Declared by 2 operation(s): clm.Coverage.decide, clm.Coverage.reverify.</para>
@@ -312,7 +318,7 @@ public static class ClaimsErrorCodes
     public const string Prefix = "CLM-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, ConversationRecipient, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DiaryState, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SnapshotMismatch, Sod, Stale, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, ConversationRecipient, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DiaryState, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SiuHold, SnapshotMismatch, Sod, Stale, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -363,6 +369,7 @@ public static class ClaimsErrorCodes
         [ServiceVendor] = 422,
         [SetStale] = 409,
         [SiuAccess] = 403,
+        [SiuHold] = 422,
         [SnapshotMismatch] = 409,
         [Sod] = 403,
         [Stale] = 409,

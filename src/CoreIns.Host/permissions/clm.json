@@ -38,6 +38,7 @@
         "clm.PayeeAccount.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Coverage.reverify": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Coverage.decide": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Fraud.score": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.FriendlySettlement.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist" ],
         "clm.FriendlySettlement.get": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist" ],
         "clm.FriendlySettlement.evaluate": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist" ],

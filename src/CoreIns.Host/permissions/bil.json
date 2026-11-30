@@ -40,6 +40,12 @@
         "bil.Mandate.sign": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Mandate.amend": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Mandate.cancel": [ "Staff.Billing", "Staff.BillingManager" ],
+        // BO-BIL-18: migration reversal/changeover for the migration service actor; DSAR routes are admin only (CMP fans out in-process).
+        "bil.Import.reverse": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "bil.Import.convertCurrency": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "bil.Dsar.export": [ "Platform.Admin" ],
+        "bil.Dsar.restrict": [ "Platform.Admin" ],
+        "bil.Dsar.erase": [ "Platform.Admin" ],
         "bil.Mandate.get": [ "Staff.Billing", "Staff.BillingManager", "Platform.Admin" ],
         "bil.Mandate.list": [ "Staff.Billing", "Staff.BillingManager", "Platform.Admin" ],
         // BO-BIL-07: receipt list for billing staff; unallocate/reallocate need BIL.ALLOCATION_REVERSE authority over the amount (checked again by the handler).

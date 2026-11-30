@@ -12,4 +12,28 @@ public sealed record ImportConvertCurrencyRequest
     [global::System.Text.Json.Serialization.JsonPropertyName("planId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::CoreIns.SharedKernel.Identifiers.PaymentPlanId? PlanId { get; init; }
+
+    /// <summary>Slice addition (BO-BIL-18): the currency being left (ISO 4217)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("fromCurrency")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? FromCurrency { get; init; }
+
+    /// <summary>Slice addition (BO-BIL-18): the currency being adopted (ISO 4217)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("toCurrency")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ToCurrency { get; init; }
+
+    /// <summary>Slice addition (BO-BIL-18): the migration (changeover) rate, units of toCurrency per unit of fromCurrency</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rate")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::CoreIns.Platform.Contracts.DecimalStringJsonConverter))]
+    public decimal? Rate { get; init; }
+
+    /// <summary>Slice addition (BO-BIL-18): restrict the plan to one migration batch (optional)</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Guid? BatchId { get; init; }
 }

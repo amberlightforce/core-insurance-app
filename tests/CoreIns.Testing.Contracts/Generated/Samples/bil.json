@@ -2511,7 +2511,11 @@
       }
     },
     "ImportConvertCurrencyRequest": {
-      "planId": "0192d346-ba78-752d-830e-777ae4046aeb"
+      "planId": "0192d346-ba78-752d-830e-777ae4046aeb",
+      "fromCurrency": "EUR",
+      "toCurrency": "EUR",
+      "rate": "12.50",
+      "batchId": "019243d2-5d2b-734c-8f88-2c4d8e51b813"
     },
     "ImportConvertCurrencyResponse": {
       "conversionReport": "unspecified",

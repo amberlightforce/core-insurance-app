@@ -3325,10 +3325,29 @@
         "0192bb29-2a86-7e69-8164-af0bad7200f2"
       ],
       "targetAccountId": "0192338c-b212-7ab8-83ad-6cfed339bcbe",
-      "requestRef": "unspecified"
+      "requestRef": "0192dab7-7b6e-7e18-813b-5da0f2230f30",
+      "targetBillingAccountId": "019273d3-c064-7053-8079-2db5b4842df3",
+      "reason": "sample"
     },
     "PolicyMoveExecuteResponse": {
-      "rePointMap": "unspecified"
+      "rePointMap": [
+        {
+          "reference": {
+            "module": "POL",
+            "type": "Policy",
+            "id": "0192a18b-de7a-7dc0-8a4a-ca03f342bee4"
+          },
+          "from": "sample",
+          "to": "sample"
+        }
+      ],
+      "movedPolicyIds": [
+        "019222c8-45ea-71b5-8cee-7f674d645026"
+      ],
+      "unchangedPolicyIds": [
+        "019202f0-c4c0-7917-83c3-ebc398fef605"
+      ],
+      "billingTermsMoved": 1
     },
     "PolicySearchCriteria": {
       "policyNumber": "SAMPLE-000001",
