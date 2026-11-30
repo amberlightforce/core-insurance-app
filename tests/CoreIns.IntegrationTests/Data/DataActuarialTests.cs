@@ -44,7 +44,7 @@ public sealed class DataActuarialTests(PostgresFixture database) : IClassFixture
     private const string Complete = "SCR,1000.00\nMCR,250.00\nBSCR,900.00\nOPERATIONAL_RISK,100.00\nELIGIBLE_OWN_FUNDS_SCR,1500.00\nELIGIBLE_OWN_FUNDS_MCR,1400.00";
 
     private static object ScrBody(string file, string period = "2026-Q3") =>
-        new { entity = "GR-TEST", period, resultFile = file, preparerAttestation = "Approved by the risk function" };
+        new { entity = "GR-TEST", period, resultFile = file.StartsWith("dataPoint", StringComparison.Ordinal) ? file : Csv(file), preparerAttestation = "Approved by the risk function" };
 
     [Fact]
     public void Completeness_check_finds_missing_invalid_duplicate_and_unknown_points()
@@ -89,8 +89,8 @@ public sealed class DataActuarialTests(PostgresFixture database) : IClassFixture
     [Fact]
     public async Task Scr_submit_refuses_a_foreign_entity_and_a_bad_period()
     {
-        await SendAsync("/api/dat/v1/scr-results/submit", new { entity = "OTHER", period = "2026", resultFile = Complete, preparerAttestation = "x" }, "preparer", HttpStatusCode.UnprocessableEntity);
-        await SendAsync("/api/dat/v1/scr-results/submit", ScrBody(Complete, "Q3-2026"), "preparer", HttpStatusCode.UnprocessableEntity);
+        await SendAsync("/api/dat/v1/scr-results/submit", new { entity = "OTHER", period = "2026", resultFile = Csv(Complete), preparerAttestation = "x" }, "preparer", HttpStatusCode.BadRequest);
+        await SendAsync("/api/dat/v1/scr-results/submit", ScrBody(Complete, "Q3-2026"), "preparer", HttpStatusCode.BadRequest);
         await SendAsync($"/api/dat/v1/scr-results/{Guid.NewGuid()}", null, "preparer", HttpStatusCode.NotFound, HttpMethod.Get);
     }
 
@@ -109,7 +109,7 @@ public sealed class DataActuarialTests(PostgresFixture database) : IClassFixture
     {
         var draft = await ActivateModelAsync("DRAFT");
         await SendAsync("/api/dat/v1/actuarial/input-set", new { valuationDate = "2026-09-30", modelVersion = draft, attestation = "complete" }, "actuary", HttpStatusCode.UnprocessableEntity);
-        await SendAsync("/api/dat/v1/actuarial/input-set", new { valuationDate = "2026-09-30", modelVersion = "nonsense", attestation = "complete" }, "actuary", HttpStatusCode.UnprocessableEntity);
+        await SendAsync("/api/dat/v1/actuarial/input-set", new { valuationDate = "2026-09-30", modelVersion = "nonsense", attestation = "complete" }, "actuary", HttpStatusCode.BadRequest);
 
         var model = await ActivateModelAsync();
         var set = await SendAsync("/api/dat/v1/actuarial/input-set", new { valuationDate = "2026-09-30", modelVersion = model, attestation = "complete" }, "actuary", HttpStatusCode.OK);
