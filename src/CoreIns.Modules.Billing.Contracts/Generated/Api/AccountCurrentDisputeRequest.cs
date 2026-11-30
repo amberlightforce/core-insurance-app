@@ -8,27 +8,18 @@ namespace CoreIns.Modules.Billing.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AccountCurrentDisputeRequest
 {
-    /// <summary>PRD: "statement id"</summary>
-    /// <remarks>
-    /// <para>Untyped id: no SharedKernel id type is mapped for 'statementId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
-    /// </remarks>
+    /// <summary>A frozen statement id, or &lt;producerCode&gt;~&lt;yyyy-MM&gt;~&lt;currency&gt; for an open period.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("statementId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? StatementId { get; init; }
+    public required string StatementId { get; init; }
 
-    /// <summary>PRD: "item ids"</summary>
+    /// <summary>Contract member 'itemIds'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'itemId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("itemIds")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Guid>? ItemIds { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> ItemIds { get; init; }
 
-    /// <summary>PRD: "reason"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'reason'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Reason { get; init; }
+    public required string Reason { get; init; }
 }

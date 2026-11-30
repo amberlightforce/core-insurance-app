@@ -43,6 +43,21 @@ public static class ProductSeeds
         new("FERRARI", new Dictionary<string, string> { ["group"] = "E", ["origin"] = "IT" }),
     ];
 
+    /// <summary>Code of the reference table of base values per make group, read by UW valuation (BO-UW-10).</summary>
+    public const string MotorGroupValuesTableCode = "MOTOR-GR.VEHICLE-GROUP-VALUES";
+
+    /// <summary>
+    /// Rows of <see cref="MotorGroupValuesTableCode"/> version 2026.1: per make group, the new-vehicle value (<c>baseValue</c>), the yearly
+    /// depreciation rate and the residual floor as a share of the base value. TODO(hardening): illustrative figures, real ones from the actuarial team.
+    /// </summary>
+    public static IReadOnlyList<ReferenceTableRowInput> MotorGroupValueRows() =>
+    [
+        new("A", new Dictionary<string, string> { ["baseValue"] = "20000.00", ["annualDepreciation"] = "0.12", ["residualFloor"] = "0.15" }),
+        new("B", new Dictionary<string, string> { ["baseValue"] = "28000.00", ["annualDepreciation"] = "0.13", ["residualFloor"] = "0.15" }),
+        new("C", new Dictionary<string, string> { ["baseValue"] = "45000.00", ["annualDepreciation"] = "0.15", ["residualFloor"] = "0.12" }),
+        new("E", new Dictionary<string, string> { ["baseValue"] = "220000.00", ["annualDepreciation"] = "0.08", ["residualFloor"] = "0.30" }),
+    ];
+
     /// <summary>Legacy (scheme, code) to core code mappings for MOTOR-GR (REQ-PFC-241).</summary>
     public static IReadOnlyList<LegacyXrefInput> MotorLegacyXrefs() =>
     [

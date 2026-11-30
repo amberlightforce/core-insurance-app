@@ -366,7 +366,9 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
             {
                 CommonChecks(table, "fraud_score");
                 table.HasCheckConstraint("ck_fraud_score_band", "band IN ('LOW', 'MEDIUM', 'HIGH')");
-                table.HasCheckConstraint("ck_fraud_score_siu_status", "siu_status IS NULL OR siu_status IN ('OPEN', 'RELEASED')");
+                table.HasCheckConstraint("ck_fraud_score_siu_status", "siu_status IS NULL OR siu_status IN ('OPEN', 'RELEASED', 'CONFIRMED')");
+                table.HasCheckConstraint("ck_fraud_score_siu_outcome", "siu_outcome IS NULL OR siu_outcome IN ('NO_FRAUD', 'INCONCLUSIVE', 'FRAUD_CONFIRMED')");
+                table.HasCheckConstraint("ck_fraud_score_siu_concluded", "(siu_status IN ('RELEASED', 'CONFIRMED')) = (siu_outcome IS NOT NULL AND concluded_at IS NOT NULL)");
                 table.HasCheckConstraint("ck_fraud_score_siu_case", "(siu_status IS NULL) = (siu_case_id IS NULL)");
             });
             entity.HasKey(e => e.ScoreId).HasName("pk_fraud_score");
@@ -383,6 +385,10 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
             entity.Property(e => e.SiuCaseId).HasColumnName("siu_case_id");
             entity.Property(e => e.SiuActivityId).HasColumnName("siu_activity_id");
             entity.Property(e => e.SiuStatus).HasColumnName("siu_status");
+            entity.Property(e => e.SiuOutcome).HasColumnName("siu_outcome");
+            entity.Property(e => e.ConcludedAt).HasColumnName("concluded_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ConcludedBy).HasColumnName("concluded_by");
+            entity.Property(e => e.ConclusionReasonEncrypted).HasColumnName("conclusion_reason_encrypted");
             entity.Property(e => e.ScoredAt).HasColumnName("scored_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.ScoredAt }).HasDatabaseName("ix_fraud_score_claim");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).IsUnique().HasFilter("siu_status = 'OPEN'").HasDatabaseName("ux_fraud_score_siu_open");

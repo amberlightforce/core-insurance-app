@@ -374,16 +374,17 @@ internal sealed class GlExtractService(FinanceDbContext db, FinanceOpsReader tri
 /// <c>fin.GroupPack.export</c> (BO-FIN-13, REQ-FIN-006, -210): the trial balance of a LOCKED period translated line by line into a presentation currency (USD by default) at a
 /// rate the caller states, with a summary that reports the translation difference. Nothing is stored; the same period and rate give the same bytes.
 /// </summary>
-internal sealed class GroupPackService(FinanceDbContext db, FinanceOpsReader trialBalance, RequestContext context, ILegalEntityDirectory legalEntities, IHostEnvironment environment)
+internal sealed class GroupPackService(FinanceDbContext db, FinanceOpsReader trialBalance, FxRateSource fxRates, RequestContext context, ILegalEntityDirectory legalEntities, IHostEnvironment environment)
 {
     public async Task<Result<GroupPackExportResponse>> ExportAsync(GroupPackExportRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         var currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency.Trim().ToUpperInvariant();
+        var rate = 0m;
         if (!PeriodClose.IsPeriodCode(request.Period) || currency.Length != 3 || !currency.All(char.IsAsciiLetterUpper) || (request.Book is not null && request.Book.Length is 0 or > 32)
-            || !TryRate(request.Rate, out var rate))
+            || (request.Rate is not null && !TryRate(request.Rate, out rate)))
         {
-            return DomainError.Of(ModuleCode.FIN, "VALIDATION", "period must be yyyy-MM, currency three capital letters, rate a positive decimal with at most 8 places and book at most 32 characters.");
+            return DomainError.Of(ModuleCode.FIN, "VALIDATION", "period must be yyyy-MM, currency three capital letters, rate (when given) a positive decimal with at most 8 places and book at most 32 characters.");
         }
 
         if (context.LegalEntity is not { } code)
@@ -412,15 +413,30 @@ internal sealed class GroupPackService(FinanceDbContext db, FinanceOpsReader tri
             return DomainError.Of(ModuleCode.FIN, "EXTRACT-STATE", $"Period {request.Period} is {status ?? PeriodClose.Open}; the group pack is made from a locked period only.");
         }
 
-        // The rate is the caller's, not a published period-end rate, so the pack is Unverified and Production refuses it (fail closed).
-        // TODO(hardening): take the period-end rate from the MKT FX rate service (BO-MKT-08 / BO-FIN-12) and make the pack Settled.
-        if (environment.IsProduction())
+        var tb = await trialBalance.TrialBalanceAsync(legalEntity, request.Period, request.Book, cancellationToken).ConfigureAwait(false);
+        var functional = tb.Currency.Trim();
+
+        // A rate the caller states is not a published period-end rate, so the pack is Unverified; without one the stored group month-end rate of the period end is used (BO-FIN-12).
+        var legalStatus = GroupPackExportResponse.LegalStatusValue.Unverified;
+        if (request.Rate is null)
+        {
+            var policy = await fxRates.PolicyAsync("group-reporting", cancellationToken).ConfigureAwait(false);
+            var end = DateOnly.ParseExact(request.Period + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture).AddMonths(1).AddDays(-1);
+            var stored = functional == currency ? null : await fxRates.FindAsync(legalEntity, functional, currency, policy.RateType, end, policy.MaxAgeDays, cancellationToken).ConfigureAwait(false);
+            if (stored is null)
+            {
+                return DomainError.Of(ModuleCode.FIN, "RATE-MISSING", $"No {policy.RateType} rate {functional}/{currency} within {policy.MaxAgeDays} days up to {end:yyyy-MM-dd}; record one with fin.Fx.recordRate or state the rate.");
+            }
+
+            rate = stored.Rate;
+            legalStatus = stored.LegalStatus == "Settled" ? GroupPackExportResponse.LegalStatusValue.Settled : GroupPackExportResponse.LegalStatusValue.Unverified;
+        }
+
+        if (legalStatus == GroupPackExportResponse.LegalStatusValue.Unverified && environment.IsProduction())
         {
             return DomainError.Of(ModuleCode.FIN, "SPI-UNBOUND", "The translation rate is not from a verified FX source (legal status Unverified); Production refuses the group pack until it is.");
         }
 
-        var tb = await trialBalance.TrialBalanceAsync(legalEntity, request.Period, request.Book, cancellationToken).ConfigureAwait(false);
-        var functional = tb.Currency.Trim();
         var rateText = rate.ToString("0.########", CultureInfo.InvariantCulture);
         var csv = new StringBuilder();
         csv.Append("book,account,name,debit_").Append(functional).Append(",credit_").Append(functional).Append(",debit_").Append(currency).Append(",credit_").Append(currency).Append('\n');
@@ -459,7 +475,7 @@ internal sealed class GroupPackService(FinanceDbContext db, FinanceOpsReader tri
             PresentationCurrency = currency,
             Rate = rateText,
             TranslationDifference = Reconciliation.Text(difference),
-            LegalStatus = GroupPackExportResponse.LegalStatusValue.Unverified,
+            LegalStatus = legalStatus,
             Files =
             [
                 File($"trial-balance-{request.Period}-{currency}.csv", csv.ToString()),

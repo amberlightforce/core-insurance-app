@@ -41,6 +41,10 @@ public sealed record GroupPackExportResponse
     [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
     public enum LegalStatusValue
     {
+        /// <summary><c>Settled</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Settled")]
+        Settled,
+
         /// <summary><c>Unverified</c></summary>
         [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Unverified")]
         Unverified,

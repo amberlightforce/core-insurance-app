@@ -22,9 +22,10 @@ public sealed record GroupPackExportRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Currency { get; init; }
 
-    /// <summary>Positive decimal with at most 8 decimals.</summary>
+    /// <summary>Positive decimal with at most 8 decimals. When absent the stored group month-end rate at the period end is used (BO-FIN-12); a caller rate makes the pack Unverified.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("rate")]
-    public required string Rate { get; init; }
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Rate { get; init; }
 
     /// <summary>Contract member 'book'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("book")]

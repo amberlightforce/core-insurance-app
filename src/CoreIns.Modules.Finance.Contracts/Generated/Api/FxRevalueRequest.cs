@@ -4,31 +4,21 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Fx.revalue request. PRD inputs: "entity, books, period end"</summary>
+/// <summary>fin.Fx.revalue request. The period end is a calendar month; the journals are dated its last day and posted into an open period only.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record FxRevalueRequest
 {
-    /// <summary>PRD: "entity"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The legal entity code; when given it must be the callers legal entity.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("entity")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Entity { get; init; }
+    public string? Entity { get; init; }
 
-    /// <summary>PRD: "books"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Books to revalue; all active books when absent.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("books")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Books { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<string>? Books { get; init; }
 
-    /// <summary>PRD: "period end"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Period code yyyy-MM.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("periodEnd")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PeriodEnd { get; init; }
+    public required string PeriodEnd { get; init; }
 }

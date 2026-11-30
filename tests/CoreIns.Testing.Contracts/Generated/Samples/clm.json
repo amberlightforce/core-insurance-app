@@ -639,6 +639,15 @@
         "recordVersion": 1
       }
     },
+    "clm.Siu.conclude": {
+      "claimId": "0192f8db-0e7c-7958-87cb-a4bf9281ebaf",
+      "siuCaseId": "0192d8a7-e9ed-7046-8405-f52581365484",
+      "outcome": "NO_FRAUD",
+      "siuHold": true,
+      "claimSubStatus": "sample",
+      "recordVersion": 1,
+      "concludedAt": "2026-10-07T09:00:00Z"
+    },
     "clm.StatutoryOffer.recordAcceptance": {
       "offer": {
         "offerId": "019284b6-cd03-7f99-8c28-820b6b5709e1",
@@ -4435,6 +4444,22 @@
       },
       "status": "PENDING",
       "decidedAt": "2026-10-07T09:00:00Z"
+    },
+    "SiuConcludeRequest": {
+      "claimId": "019220b0-ac23-7d90-8a18-265a38182d38",
+      "siuCaseId": "0192f119-7478-7f68-8cf8-4703b5cf0fb6",
+      "expectedRecordVersion": 1,
+      "outcome": "NO_FRAUD",
+      "reason": "sample"
+    },
+    "SiuConcludeResponse": {
+      "claimId": "01928cf5-5089-79d2-86d5-97951ea56f11",
+      "siuCaseId": "019254a9-e565-7440-8845-9c157d1c2cbd",
+      "outcome": "NO_FRAUD",
+      "siuHold": true,
+      "claimSubStatus": "sample",
+      "recordVersion": 1,
+      "concludedAt": "2026-10-07T09:00:00Z"
     },
     "StatutoryOfferIssueRequest": {
       "exposureId": "0192e80c-e417-7e47-888c-d5a00dbf2c59",
