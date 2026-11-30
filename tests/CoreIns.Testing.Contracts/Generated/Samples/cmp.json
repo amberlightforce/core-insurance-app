@@ -1022,8 +1022,22 @@
       }
     },
     "cmp.Evidence.submit": {
-      "records": "unspecified",
-      "file": "unspecified"
+      "records": [
+        {
+          "evidenceId": "0192090c-cced-79d8-83b4-d74597d2b7ab",
+          "requirementId": "sample",
+          "controlId": "sample",
+          "title": "sample",
+          "evidenceType": "sample",
+          "contentRef": "sample",
+          "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "collectedAt": "2026-10-07T09:00:00Z",
+          "note": "sample",
+          "submittedBy": "sample",
+          "submittedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "createdCount": 1
     },
     "cmp.FiscalDocument.get": {
       "document": {
@@ -4393,9 +4407,60 @@
       "createdAt": "2026-10-07T09:00:00Z",
       "recordVersion": 1
     },
+    "EvidenceInput": {
+      "requirementId": "sample",
+      "controlId": "sample",
+      "title": "sample",
+      "evidenceType": "sample",
+      "contentRef": "sample",
+      "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "collectedAt": "2026-10-07T09:00:00Z",
+      "note": "sample"
+    },
+    "EvidenceRecord": {
+      "evidenceId": "01924d7c-86e8-7747-841b-c3fe8db05735",
+      "requirementId": "sample",
+      "controlId": "sample",
+      "title": "sample",
+      "evidenceType": "sample",
+      "contentRef": "sample",
+      "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "collectedAt": "2026-10-07T09:00:00Z",
+      "note": "sample",
+      "submittedBy": "sample",
+      "submittedAt": "2026-10-07T09:00:00Z"
+    },
+    "EvidenceSubmitRequest": {
+      "records": [
+        {
+          "requirementId": "sample",
+          "controlId": "sample",
+          "title": "sample",
+          "evidenceType": "sample",
+          "contentRef": "sample",
+          "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "collectedAt": "2026-10-07T09:00:00Z",
+          "note": "sample"
+        }
+      ]
+    },
     "EvidenceSubmitResponse": {
-      "records": "unspecified",
-      "file": "unspecified"
+      "records": [
+        {
+          "evidenceId": "019291b4-c037-7d57-841d-cc2e6c31d7eb",
+          "requirementId": "sample",
+          "controlId": "sample",
+          "title": "sample",
+          "evidenceType": "sample",
+          "contentRef": "sample",
+          "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "collectedAt": "2026-10-07T09:00:00Z",
+          "note": "sample",
+          "submittedBy": "sample",
+          "submittedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "createdCount": 1
     },
     "FiscalDocumentBulkResubmitRequest": {
       "ids": [
@@ -5341,9 +5406,51 @@
       "nextCursor": "sample",
       "limit": 1
     },
+    "TraceabilityExportRequest": {
+      "requirementIds": [
+        "sample"
+      ],
+      "controlIds": [
+        "sample"
+      ]
+    },
     "TraceabilityExportResponse": {
-      "records": "unspecified",
-      "file": "unspecified"
+      "records": [
+        {
+          "requirementId": "sample",
+          "controlId": "sample",
+          "evidenceId": "019243bb-a27d-784c-8f44-017c18b5cc95",
+          "title": "sample",
+          "evidenceType": "sample",
+          "contentRef": "sample",
+          "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "collectedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "file": {
+        "fileName": "sample",
+        "mediaType": "sample",
+        "content": "sample",
+        "rowCount": 1,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      }
+    },
+    "TraceabilityFile": {
+      "fileName": "sample",
+      "mediaType": "sample",
+      "content": "sample",
+      "rowCount": 1,
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    },
+    "TraceabilityRow": {
+      "requirementId": "sample",
+      "controlId": "sample",
+      "evidenceId": "0192d472-3bbd-74ba-8bb1-ee6218dcd372",
+      "title": "sample",
+      "evidenceType": "sample",
+      "contentRef": "sample",
+      "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "collectedAt": "2026-10-07T09:00:00Z"
     }
   }
 }

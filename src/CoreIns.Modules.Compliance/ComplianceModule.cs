@@ -2,6 +2,8 @@ using CoreIns.Modules.Compliance.Services.Dsar;
 using CoreIns.SharedKernel.Dsar;
 using CoreIns.Modules.Compliance.AiRegister;
 using CoreIns.Modules.Compliance.Bureau;
+using CoreIns.Modules.Compliance.Evidence;
+using CoreIns.Modules.Compliance.MigrationImport;
 using CoreIns.Modules.Compliance.Clocks;
 using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Modules.Compliance.Commands;
@@ -165,6 +167,8 @@ public static class ComplianceModule
         services.AddSubmissions();
         services.AddReturns();
         services.AddBureau(configuration);
+        services.AddEvidence();
+        services.AddImports();
 
         services.AddErrorDefinitions(Errors);
         return services;
@@ -223,6 +227,8 @@ public static class ComplianceModule
             .Describe("Ακύρωση επιτρέπεται σε καταχωρημένο παραστατικό έκδοσης ή σε απορριφθέν/εκκρεμές που δεν έχει πιστωθεί, διορθωθεί ή ακυρωθεί.", "Only a Registered ISSUE or a Rejected or Pending document that was not credited, corrected or cancelled can be cancelled."),
         ErrorDefinition.For(ModuleCode.CMP, "NOT-CORRECTABLE", 422, "Το παραστατικό δεν μπορεί να διορθωθεί", "The fiscal document cannot be corrected")
             .Describe("Διόρθωση επιτρέπεται μόνο σε καταχωρημένο παραστατικό έκδοσης που δεν έχει πιστωθεί, διορθωθεί ή ακυρωθεί.", "Only a Registered ISSUE document that was not credited, corrected or cancelled can be corrected."),
+        ErrorDefinition.For(ModuleCode.CMP, "REQ-UNKNOWN", 422, "Άγνωστη απαίτηση", "The requirement is not known")
+            .Describe("Το αναγνωριστικό απαίτησης δεν έχει τη μορφή REQ-<ΕΝΟΤΗΤΑ>-<αριθμός>.", "The requirement id does not have the form REQ-<MODULE>-<number>."),
         ErrorDefinition.For(ModuleCode.CMP, "BULK-LIMIT", 422, "Υπέρβαση ορίου μαζικής επανυποβολής", "The bulk resubmit limit is exceeded")
             .Describe("Μία μαζική επανυποβολή δέχεται έως 50 παραστατικά.", "One bulk resubmit accepts at most 50 documents."),
         ErrorDefinition.For(ModuleCode.CMP, "VALIDATION-BLOCKING", 422, "Μη έγκυρο αίτημα", "The request is not valid")
