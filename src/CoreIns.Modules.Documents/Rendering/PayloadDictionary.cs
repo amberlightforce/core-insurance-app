@@ -53,6 +53,12 @@ internal static partial class PayloadDictionary
             new("claimNumber", PayloadFieldType.Text, true), new("exposureNumber", PayloadFieldType.Text, true), new("kind", PayloadFieldType.Text, true),
             new("amount", PayloadFieldType.Text, true), new("issuedOn", PayloadFieldType.Date, true), new("content", PayloadFieldType.Text, true),
         ],
+        ["DT-INVOICE-COPY"] =
+        [
+            new("customerName", PayloadFieldType.Text, true), new("policyNo", PayloadFieldType.Text, false), new("invoiceNumber", PayloadFieldType.Text, true),
+            new("issueDate", PayloadFieldType.Date, true), new("dueDate", PayloadFieldType.Date, true), new("total", PayloadFieldType.Money, true),
+            new("currency", PayloadFieldType.Text, true),
+        ],
         ["DT-CLM-MESSAGE"] =
         [
             new("claimNumber", PayloadFieldType.Text, true), new("content", PayloadFieldType.Text, true), new("subject", PayloadFieldType.Text, false),

@@ -418,6 +418,51 @@ internal sealed class VendorRefRow : ClaimsRow
 }
 
 /// <summary>
+/// <c>clm.vendor_invoice</c>: an invoice of a vendor on a service request (BO-CLM-10). Unique per vendor and invoice number. REFERRED invoices wait for a
+/// manager; an APPROVED invoice carries the payment transaction set that pays it (set_id, at most once).
+/// </summary>
+internal sealed class VendorInvoiceRow : ClaimsRow
+{
+    public const string Submitted = "SUBMITTED";
+    public const string Referred = "REFERRED";
+    public const string Approved = "APPROVED";
+    public const string Rejected = "REJECTED";
+
+    public Guid InvoiceId { get; set; }
+
+    public Guid ServiceId { get; set; }
+
+    public ClaimId ClaimId { get; set; }
+
+    public PartyId VendorPartyId { get; set; }
+
+    public string InvoiceNumber { get; set; } = string.Empty;
+
+    public BusinessDate InvoiceDate { get; set; }
+
+    public decimal Amount { get; set; }
+
+    public string Currency { get; set; } = "EUR";
+
+    public string Status { get; set; } = Submitted;
+
+    /// <summary>OVER_ESTIMATE or NO_ESTIMATE while (and after) the invoice was referred.</summary>
+    public string? ReferralReason { get; set; }
+
+    public string? RejectReason { get; set; }
+
+    public Guid? SetId { get; set; }
+
+    public Instant SubmittedAt { get; set; }
+
+    public Instant? DecidedAt { get; set; }
+
+    public string? DecidedBy { get; set; }
+
+    public Instant UpdatedAt { get; set; }
+}
+
+/// <summary>
 /// <c>clm.conversation</c>: a message on a claim to one of its parties (BO-CLM-12, REQ-CLM-181..184). The text is a P2 envelope bound to message_id
 /// (D-SL2-11); it never appears in events, audit or logs. SCHEDULED rows are sent once by the sweeper when scheduled_for is due.
 /// </summary>

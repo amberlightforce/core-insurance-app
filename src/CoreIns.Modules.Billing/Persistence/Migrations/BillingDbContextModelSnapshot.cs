@@ -1923,6 +1923,89 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.InvoiceDisputeRow", b =>
+                {
+                    b.Property<Guid>("DisputeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("dispute_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("comment");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<Guid?>("InvoiceItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_item_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("opened_at");
+
+                    b.Property<string>("OpenedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("opened_by");
+
+                    b.Property<string>("ReasonCode")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("reason_code");
+
+                    b.Property<DateTime?>("ReleasedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("released_at");
+
+                    b.Property<string>("ReleasedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("released_by");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TermId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("term_id");
+
+                    b.HasKey("DisputeId")
+                        .HasName("pk_invoice_dispute");
+
+                    b.HasIndex("InvoiceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_invoice_dispute_open_invoice")
+                        .HasFilter("state = 'OPEN' AND invoice_item_id IS NULL");
+
+                    b.HasIndex("InvoiceId", "InvoiceItemId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_invoice_dispute_open_item")
+                        .HasFilter("state = 'OPEN' AND invoice_item_id IS NOT NULL");
+
+                    b.HasIndex("InvoiceId", "State")
+                        .HasDatabaseName("ix_invoice_dispute_invoice");
+
+                    b.HasIndex("TermId", "State")
+                        .HasDatabaseName("ix_invoice_dispute_term");
+
+                    b.ToTable("invoice_dispute", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_invoice_dispute_released", "(state = 'RELEASED') = (released_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_invoice_dispute_state", "state IN ('OPEN', 'RELEASED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.InvoiceItemRow", b =>
                 {
                     b.Property<Guid>("InvoiceItemId")
@@ -4281,6 +4364,16 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         .HasForeignKey("ReceiptId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_intermediary_collection_line_receipt");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.InvoiceDisputeRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.InvoiceRow", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_invoice_dispute_invoice");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.InvoiceItemRow", b =>

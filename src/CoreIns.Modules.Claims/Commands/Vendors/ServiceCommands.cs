@@ -1,4 +1,5 @@
 using CoreIns.Modules.Billing.Contracts;
+using CoreIns.Modules.Billing.Contracts.Api;
 using CoreIns.Modules.Claims.Authority;
 using CoreIns.Modules.Claims.Contracts.Api;
 using CoreIns.Modules.Claims.Contracts.Events;
@@ -35,6 +36,10 @@ internal sealed class ServiceSupport(
     public static DomainError State(string message) => DomainError.Of(ModuleCode.CLM, "SERVICE-STATE", message);
 
     public static DomainError Payee(string message) => DomainError.Of(ModuleCode.CLM, "SERVICE-PAYEE", message);
+
+    /// <summary>True when the BIL verification status of a payee account lets a claim payment go out (VoP matched or confirmed).</summary>
+    public static bool IsPayable(string? verification) =>
+        verification is not null && (verification == Codes.Of(PayeeVerificationStatus.Confirmed) || verification == Codes.Of(PayeeVerificationStatus.VoPMatched));
 
     public static string TypeCode(ServiceRequestRequest.ServiceTypeValue type) => Codes.Of(type);
 

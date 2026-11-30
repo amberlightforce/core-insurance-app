@@ -90,8 +90,6 @@ CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/reverse
-CONTRACT_NOT_SERVED POST /api/bil/v1/invoices/dispute
-CONTRACT_NOT_SERVED POST /api/bil/v1/invoices/send-copy
 CONTRACT_NOT_SERVED POST /api/chn/v1/agent-logs/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
 CONTRACT_NOT_SERVED POST /api/chn/v1/api-products
@@ -136,8 +134,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/subscribe
 CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/verify
 CONTRACT_NOT_SERVED POST /api/clm/v1/fraud/score
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
-CONTRACT_NOT_SERVED POST /api/clm/v1/vendor-invoices/decide
-CONTRACT_NOT_SERVED POST /api/clm/v1/vendor-invoices/submit
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
 CONTRACT_NOT_SERVED POST /api/cmp/v1/taxonomies/activate
