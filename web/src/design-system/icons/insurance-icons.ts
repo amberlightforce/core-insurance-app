@@ -20,6 +20,7 @@ import {
   ScrollText,
   FileBadge,
   FileInput,
+  MessageSquareText,
   FilePenLine,
   Boxes,
   Car,
@@ -119,6 +120,7 @@ export const moduleIcons = {
   approvals: ClipboardCheck,
   audit: ScrollText,
   inboundDocuments: FileInput,
+  workRequests: MessageSquareText,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ModuleIconName = keyof typeof moduleIcons;

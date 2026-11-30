@@ -82,6 +82,8 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
 
     public DbSet<WriteOffLineRow> WriteOffLines => Set<WriteOffLineRow>();
 
+    public DbSet<InvoiceDisputeRow> InvoiceDisputes => Set<InvoiceDisputeRow>();
+
     public DbSet<ReceivableRow> Receivables => Set<ReceivableRow>();
 
     public DbSet<ReceivableAllocationRow> ReceivableAllocations => Set<ReceivableAllocationRow>();
@@ -109,6 +111,7 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
         BankStatementModel.Configure(modelBuilder);
         IntermediaryCollectionModel.Configure(modelBuilder);
         WriteOffModel.Configure(modelBuilder);
+        InvoiceDisputeModel.Configure(modelBuilder);
         DirectDebitModel.Configure(modelBuilder);
         MigrationImport.BillingMigrationModel.Configure(modelBuilder);
 

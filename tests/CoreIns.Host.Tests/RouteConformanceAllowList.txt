@@ -31,7 +31,6 @@ CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/trend
 CONTRACT_NOT_SERVED GET /api/dat/v1/feature-store/get-online
 CONTRACT_NOT_SERVED GET /api/dat/v1/scr-results/{}
 CONTRACT_NOT_SERVED GET /api/doc/v1/forms/{}
-CONTRACT_NOT_SERVED GET /api/doc/v1/ipids/get
 CONTRACT_NOT_SERVED GET /api/doc/v1/signatures/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/actuarial-results/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
@@ -91,8 +90,6 @@ CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/reverse
-CONTRACT_NOT_SERVED POST /api/bil/v1/invoices/dispute
-CONTRACT_NOT_SERVED POST /api/bil/v1/invoices/send-copy
 CONTRACT_NOT_SERVED POST /api/chn/v1/agent-logs/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
 CONTRACT_NOT_SERVED POST /api/chn/v1/api-products
@@ -146,7 +143,6 @@ CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
 CONTRACT_NOT_SERVED POST /api/cmp/v1/taxonomies/activate
 CONTRACT_NOT_SERVED POST /api/cmp/v1/taxonomies/import
-CONTRACT_NOT_SERVED POST /api/cmp/v1/traceability/export
 CONTRACT_NOT_SERVED POST /api/dat/v1/actuarial-result-sets/submit
 CONTRACT_NOT_SERVED POST /api/dat/v1/actuarial/input-set
 CONTRACT_NOT_SERVED POST /api/dat/v1/actuarial/run
@@ -168,7 +164,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/form-patterns/validate-references
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/add-manual
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/infer
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/remove-manual
-CONTRACT_NOT_SERVED POST /api/doc/v1/proof-of-covers/issue
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/create-envelope
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/remind
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/send

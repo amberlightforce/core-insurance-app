@@ -52,6 +52,8 @@ internal static class DocumentsPermissions
     public const string ArchiveCompleteness = "doc.Archive.completeness";
     public const string ArchiveDownload = "doc.Archive.download";
     public const string EvidencePackExport = "doc.EvidencePack.export";
+    public const string ProofOfCoverIssue = "doc.ProofOfCover.issue";
+    public const string IpidGet = "doc.Ipid.get";
 }
 
 /// <summary>REST facade of the SL6-DOC-CORE operations (contracts/openapi/doc.yaml).</summary>
@@ -101,6 +103,36 @@ internal sealed class DocumentsController : ControllerBase
                 Status = result.Value.Status,
                 Channels = [result.Value.Medium],
             });
+    }
+
+    /// <summary>doc.ProofOfCover.issue: the cover note of a bound transaction, idempotent per policy and term.</summary>
+    [HttpPost("proof-of-covers/issue")]
+    [Authorize(Policy = DocumentsPermissions.ProofOfCoverIssue)]
+    public async Task<IResult> IssueProofOfCoverAsync(
+        [FromBody] ProofOfCoverIssueRequest request,
+        [FromServices] ICommandHandler<IssueProofOfCover, DocumentRequestOutcome> handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(new IssueProofOfCover(request.TransactionId), cancellationToken).ConfigureAwait(false);
+        return result.IsFailure
+            ? Problem(result.Error!)
+            : Results.Ok(new ProofOfCoverIssueResponse { DocumentId = result.Value.DocumentId, DocumentNumber = result.Value.DocumentNumber });
+    }
+
+    /// <summary>doc.Ipid.get: the current IPID of a product version as an archive link.</summary>
+    [HttpGet("ipids/get")]
+    [Authorize(Policy = DocumentsPermissions.IpidGet)]
+    public async Task<IResult> GetIpidAsync(
+        [FromQuery] string productVersion, [FromQuery] string product, [FromQuery] string offering, [FromQuery] string language,
+        [FromServices] ICommandHandler<PublishIpid, IpidGetResponse> handler,
+        CancellationToken cancellationToken)
+    {
+        if (!ProductVersionNumber.TryParse(productVersion, out var version))
+        {
+            return Problem(DomainError.Of(ModuleCode.DOC, "PAYLOAD-INVALID", "productVersion must be major.minor."));
+        }
+
+        return (await handler.HandleAsync(new PublishIpid(version, product ?? string.Empty, offering ?? string.Empty, language ?? string.Empty), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
     }
 
     /// <summary>doc.Document.get.</summary>

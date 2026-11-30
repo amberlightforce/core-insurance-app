@@ -4,23 +4,49 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Invoice.sendCopy request. PRD inputs: "ids, filters"</summary>
+/// <summary>bil.Invoice.sendCopy request (BO-BIL-05). Asks DOC for a copy of an issued invoice to the payer of its billing account; the invoice does not change. Every call asks for one more copy.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record InvoiceSendCopyRequest
 {
-    /// <summary>PRD: "ids"</summary>
-    /// <remarks>
-    /// <para>Untyped id: no SharedKernel id type is mapped for 'id' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("ids")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Guid>? Ids { get; init; }
+    /// <summary>Contract member 'invoiceId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("invoiceId")]
+    public required global::CoreIns.SharedKernel.Identifiers.InvoiceId InvoiceId { get; init; }
 
-    /// <summary>PRD: "filters"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("filters")]
+    /// <summary>Language of the copy; el when absent</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("language")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Filters { get; init; }
+    public LanguageValue? Language { get; init; }
+
+    /// <summary>Delivery medium; the template default when absent</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("medium")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MediumValue? Medium { get; init; }
+
+    /// <summary>Language of the copy; el when absent</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<LanguageValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum LanguageValue
+    {
+        /// <summary><c>el</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("el")]
+        El,
+
+        /// <summary><c>en</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("en")]
+        En,
+    }
+
+    /// <summary>Delivery medium; the template default when absent</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<MediumValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum MediumValue
+    {
+        /// <summary><c>EMAIL</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("EMAIL")]
+        Email,
+
+        /// <summary><c>REGISTERED_POST</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REGISTERED_POST")]
+        RegisteredPost,
+    }
 }

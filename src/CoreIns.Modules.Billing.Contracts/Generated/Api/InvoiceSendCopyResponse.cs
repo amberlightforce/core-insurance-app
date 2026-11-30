@@ -4,39 +4,27 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Invoice.sendCopy result. PRD outputs: "invoice with items, allocations, fiscal and delivery status"</summary>
+/// <summary>bil.Invoice.sendCopy result (BO-BIL-05): the document DOC rendered</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record InvoiceSendCopyResponse
 {
-    /// <summary>PRD: "invoice with items"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("invoiceItems")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? InvoiceItems { get; init; }
+    /// <summary>Contract member 'invoiceId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("invoiceId")]
+    public required global::CoreIns.SharedKernel.Identifiers.InvoiceId InvoiceId { get; init; }
 
-    /// <summary>PRD: "allocations"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("allocations")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Allocations { get; init; }
+    /// <summary>Contract member 'documentId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("documentId")]
+    public required global::CoreIns.SharedKernel.Identifiers.DocumentId DocumentId { get; init; }
 
-    /// <summary>PRD: "fiscal and delivery status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("fiscalStatus")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FiscalStatus { get; init; }
+    /// <summary>Contract member 'documentNumber'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("documentNumber")]
+    public required string DocumentNumber { get; init; }
 
-    /// <summary>PRD: "fiscal and delivery status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("deliveryStatus")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DeliveryStatus { get; init; }
+    /// <summary>Document state (Rendered or Failed)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required string Status { get; init; }
+
+    /// <summary>The medium DOC used after its statutory rules</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("medium")]
+    public required string Medium { get; init; }
 }

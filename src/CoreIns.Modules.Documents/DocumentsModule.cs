@@ -56,6 +56,9 @@ public static class DocumentsModule
         services.AddScoped<IValidator<RequestDocument>, RequestDocumentValidator>();
         services.AddCommand<RequestDocument, DocumentRequestOutcome, RequestDocumentHandler>(
             CommandDescriptor.For("doc.Document.request") with { RequiresIdempotencyKey = false });
+        services.AddScoped<IpidReader>();
+        services.AddCommand<IssueProofOfCover, DocumentRequestOutcome, IssueProofOfCoverHandler>(CommandDescriptor.For("doc.ProofOfCover.issue"));
+        services.AddCommand<PublishIpid, IpidGetResponse, PublishIpidHandler>(CommandDescriptor.For("doc.Ipid.get") with { RequiresIdempotencyKey = false });
         services.AddScoped<IValidator<ReceiveProviderEvent>, ReceiveProviderEventValidator>();
         services.AddCommand<ReceiveProviderEvent, ProviderEventResult, ReceiveProviderEventHandler>(
             CommandDescriptor.For("doc.ProviderEvent.receive") with { RequiresIdempotencyKey = false });
@@ -94,6 +97,8 @@ public static class DocumentsModule
         }
 
         services.AddScoped<IDocumentRequestService, DocumentRequestService>();
+        services.AddScoped<IDocumentsProofOfCoverService, DocumentsProofOfCoverService>();
+        services.AddScoped<IDocumentsIpidService, DocumentsIpidService>();
         services.AddScoped<IDocumentContentService, DocumentContentService>();
         services.AddScoped<IDocumentArchiveService, DocumentArchiveService>();
         services.AddScoped<IDocumentEvidenceService, DocumentEvidenceService>();
@@ -115,6 +120,10 @@ public static class DocumentsModule
             .Describe("Το μέσο ή ο πάροχος δεν είναι διαθέσιμος για αυτή την παράδοση.", "The medium or provider is not available for this delivery."),
         ErrorDefinition.For(ModuleCode.DOC, "BINDING-MISSING", 422, "Δεν βρέθηκε πρότυπο", "No template binding")
             .Describe("Δεν υπάρχει εγκεκριμένη έκδοση προτύπου σε ισχύ για τον τύπο και το πεδίο.", "No approved template version is in force for the document type and scope."),
+        ErrorDefinition.For(ModuleCode.DOC, "NOT-BOUND", 422, "Η συναλλαγή δεν έχει δεσμευτεί", "The transaction is not bound")
+            .Describe("Σημείωμα κάλυψης εκδίδεται μόνο για δεσμευμένη συναλλαγή με ενεργή κάλυψη.", "A cover note is issued only for a bound transaction whose term carries cover."),
+        ErrorDefinition.For(ModuleCode.DOC, "FORBIDDEN", 403, "Δεν επιτρέπεται", "Not allowed")
+            .Describe("Μόνο ο λήπτης της ασφάλισης μπορεί να λάβει το σημείωμα κάλυψης.", "Only the policyholder can obtain the cover note."),
         ErrorDefinition.For(ModuleCode.DOC, "RETENTION-CLASS-UNKNOWN", 422, "Άγνωστη κλάση διατήρησης", "Unknown retention class")
             .Describe("Η κλάση διατήρησης δεν υπάρχει στη λίστα του πακέτου αγοράς.", "The retention class is not in the market pack list."),
         ErrorDefinition.For(ModuleCode.DOC, "PACK-TOO-LARGE", 422, "Πολύ μεγάλο πακέτο τεκμηρίων", "The evidence pack is too large")

@@ -35,6 +35,8 @@ internal static class Templates
     public const string WithdrawalAck = "DT-WITHDRAWAL-ACK";
     public const string CancellationNotice = "DT-CANCELLATION-NOTICE";
     public const string RefundAdvice = "DT-REFUND-ADVICE";
+    public const string ProofOfCover = "DT-PROOF-OF-COVER";
+    public const string Ipid = "DT-IPID";
 
     public static bool IsLanguage(string language) => language is "el" or "en";
 

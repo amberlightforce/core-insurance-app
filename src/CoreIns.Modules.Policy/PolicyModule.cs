@@ -91,6 +91,7 @@ public static class PolicyModule
         services.AddGlobalSearchSource<QuoteGlobalSearchSource>();
         services.AddScoped<PolicyReads>();
         services.AddScoped<IPolicyInForceQuery, PolicyInForceQuery>();
+        services.AddScoped<IPolicyCoverReader, PolicyCoverReader>(); // BO-DOC-08
 
         services.AddScoped<IValidator<CreateSubmission>, CreateSubmissionValidator>();
         services.AddCommandAuditor<CreateSubmission, SubmissionCreateResponse, CreateSubmissionAuditor>();

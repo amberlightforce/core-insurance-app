@@ -18,6 +18,7 @@ describe('module registry', () => {
       '/',
       '/work',
       '/work/inbound',
+      '/work/requests',
       '/parties',
       '/intermediaries',
       '/policies',
