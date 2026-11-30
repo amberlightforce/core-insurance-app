@@ -56,6 +56,9 @@ public static class DocumentsModule
         services.AddScoped<IValidator<RequestDocument>, RequestDocumentValidator>();
         services.AddCommand<RequestDocument, DocumentRequestOutcome, RequestDocumentHandler>(
             CommandDescriptor.For("doc.Document.request") with { RequiresIdempotencyKey = false });
+        services.AddCommand<RequestBatch, DocumentRequestBatchResponse, RequestBatchHandler>(CommandDescriptor.For("doc.Document.requestBatch"));
+        services.AddCommand<RenderAsOf, DocumentRenderAsOfResponse, RenderAsOfHandler>(CommandDescriptor.For("doc.Document.renderAsOf"));
+        services.AddCommand<ImportDocument, DocumentImportResponse, ImportDocumentHandler>(CommandDescriptor.For("doc.Document.import") with { SupportsDryRun = true });
         services.AddScoped<IpidReader>();
         services.AddCommand<IssueProofOfCover, DocumentRequestOutcome, IssueProofOfCoverHandler>(CommandDescriptor.For("doc.ProofOfCover.issue"));
         services.AddCommand<PublishIpid, IpidGetResponse, PublishIpidHandler>(CommandDescriptor.For("doc.Ipid.get") with { RequiresIdempotencyKey = false });
@@ -136,6 +139,12 @@ public static class DocumentsModule
             .Describe("Τα δεδομένα του παραλήπτη είναι περιορισμένα (DSAR)· δεν γίνεται νέα αποστολή.", "The recipient data is restricted (DSAR); no new delivery is made."),
         ErrorDefinition.For(ModuleCode.DOC, "RENDER-FAILED", 502, "Η απόδοση PDF απέτυχε", "PDF rendering failed")
             .Describe("Η υπηρεσία απόδοσης PDF δεν ανταποκρίθηκε ή απέρριψε το έγγραφο· δοκιμάστε ξανά.", "The PDF rendering service did not respond or refused the document; try again."),
+        ErrorDefinition.For(ModuleCode.DOC, "BATCH-INVALID", 422, "Μη έγκυρη δέσμη αιτημάτων", "The batch is not valid")
+            .Describe("Η δέσμη είναι κενή, υπερβαίνει το όριο ή έχει διπλό κλειδί στοιχείου.", "The batch is empty, over the limit or repeats an item key."),
+        ErrorDefinition.For(ModuleCode.DOC, "ASOF-UNSUPPORTED", 422, "Η απόδοση ως προς ημερομηνία δεν υποστηρίζεται", "As-of rendering not supported")
+            .Describe("Η ημερομηνία ή ο τρόπος διατύπωσης δεν υποστηρίζεται (μελλοντική ημερομηνία, knownAt).", "The date or wording mode is not supported (future date, knownAt)."),
+        ErrorDefinition.For(ModuleCode.DOC, "IMPORT-INVALID", 422, "Μη έγκυρη εισαγωγή εγγράφου", "The document import is not valid")
+            .Describe("Το αρχείο ή τα στοιχεία εισαγωγής δεν είναι έγκυρα.", "The file or the import details are not valid."),
         ErrorDefinition.For(ModuleCode.DOC, "HASH-MISMATCH", 422, "Το αποτύπωμα δεν ταιριάζει", "The hash does not match")
             .Describe("Το δηλωμένο αποτύπωμα SHA-256 διαφέρει από το περιεχόμενο.", "The declared SHA-256 differs from the content."),
     ];

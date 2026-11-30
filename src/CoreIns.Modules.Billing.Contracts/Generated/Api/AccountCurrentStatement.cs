@@ -47,7 +47,7 @@ public sealed record AccountCurrentStatement
     [global::System.Text.Json.Serialization.JsonPropertyName("premiumBilled")]
     public required global::CoreIns.SharedKernel.Money PremiumBilled { get; init; }
 
-    /// <summary>Commission retained. Zero until the commission calculation (BO-BIL-16) feeds the statement.</summary>
+    /// <summary>Commission retained, from the commission calculation (BO-BIL-16); zero until the month is calculated.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("commission")]
     public required global::CoreIns.SharedKernel.Money Commission { get; init; }
 

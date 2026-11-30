@@ -85,6 +85,55 @@ namespace CoreIns.Modules.Documents.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.BatchRow", b =>
+                {
+                    b.Property<Guid>("BatchId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<string>("BatchKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("batch_key");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("ItemCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("item_count");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Outcomes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("outcomes");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("request_hash");
+
+                    b.HasKey("BatchId")
+                        .HasName("pk_batch");
+
+                    b.HasIndex("LegalEntityId", "BatchKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_batch_key");
+
+                    b.ToTable("batch", "doc");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.ClauseRow", b =>
                 {
                     b.Property<Guid>("ClauseId")

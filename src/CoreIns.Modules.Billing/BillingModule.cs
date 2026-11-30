@@ -69,6 +69,8 @@ public static class BillingModule
                 $"GRANT SELECT, INSERT ON {Schema}.intermediary_collection_line TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.account_current, {Schema}.account_current_item, {Schema}.account_current_dispute_item TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.account_current_dispute TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.commission_statement TO {appRole}",
+                $"GRANT SELECT, INSERT ON {Schema}.commission_calculation, {Schema}.commission_dispute, {Schema}.commission_dispute_line TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.write_off TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.write_off_line TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.invoice_dispute TO {appRole}",
@@ -272,6 +274,16 @@ public static class BillingModule
         services.AddCommandAuditor<DisputeAccountCurrent, AccountCurrentDisputeResponse, DisputeAccountCurrentAuditor>();
         services.AddCommand<DisputeAccountCurrent, AccountCurrentDisputeResponse, DisputeAccountCurrentHandler>(
             CommandDescriptor.For("bil.AccountCurrent.dispute") with { SupportsDryRun = false });
+        // BO-BIL-16: commission calculation, statements, dispute and simulation.
+        services.AddScoped<Services.CommissionService>();
+        services.AddScoped<IValidator<CalculateCommission>, CalculateCommissionValidator>();
+        services.AddCommandAuditor<CalculateCommission, CommissionCalculateResponse, CalculateCommissionAuditor>();
+        services.AddCommand<CalculateCommission, CommissionCalculateResponse, CalculateCommissionHandler>(
+            CommandDescriptor.For("bil.Commission.calculate") with { SupportsDryRun = false });
+        services.AddScoped<IValidator<DisputeCommission>, DisputeCommissionValidator>();
+        services.AddCommandAuditor<DisputeCommission, CommissionDisputeResponse, DisputeCommissionAuditor>();
+        services.AddCommand<DisputeCommission, CommissionDisputeResponse, DisputeCommissionHandler>(
+            CommandDescriptor.For("bil.Commission.dispute") with { SupportsDryRun = false });
         services.AddScoped<IValidator<CreatePayeeAccount>, CreatePayeeAccountValidator>();
         services.AddCommandAuditor<CreatePayeeAccount, PayeeAccountCreateResponse, CreatePayeeAccountAuditor>();
         services.AddCommand<CreatePayeeAccount, PayeeAccountCreateResponse, CreatePayeeAccountHandler>(
@@ -524,6 +536,14 @@ public static class BillingModule
             .Describe("Ο κωδικός παραγωγού δεν είναι έγκυρος ή δεν έχει την εξουσιοδότηση είσπραξης ασφαλίστρων.", "The producer code is not valid or has no authority to collect premium."),
         ErrorDefinition.For(ModuleCode.BIL, "STATEMENT-ID", 400, "Μη έγκυρο αναγνωριστικό κατάστασης", "The statement id is not valid")
             .Describe("Το αναγνωριστικό δεν είναι κατάσταση ούτε της μορφής κωδικός~εεεε-μμ~νόμισμα.", "The id is neither a statement id nor producerCode~yyyy-MM~CUR."),
+        ErrorDefinition.For(ModuleCode.BIL, "COMMISSION-INPUT", 400, "Μη έγκυρα στοιχεία προμήθειας", "The commission input is not valid")
+            .Describe("Ο κωδικός παραγωγού, ο μήνας ή το νόμισμα δεν είναι έγκυρα.", "The producer code, month (yyyy-MM) or currency is not valid."),
+        ErrorDefinition.For(ModuleCode.BIL, "COMMISSION-UNAVAILABLE", 422, "Η υπηρεσία συμφωνιών προμήθειας δεν είναι διαθέσιμη", "The commission agreement service is not available")
+            .Describe("Δεν είναι δυνατός ο υπολογισμός προμήθειας χωρίς την υπηρεσία συμφωνιών προμήθειας.", "Commission cannot be calculated without the commission agreement service."),
+        ErrorDefinition.For(ModuleCode.BIL, "COMMISSION-LINE-NOT-FOUND", 422, "Η γραμμή προμήθειας δεν ανήκει στην κατάσταση", "The commission line is not on the statement")
+            .Describe("Μία γραμμή της αμφισβήτησης δεν είναι γραμμή της κατάστασης προμήθειας· δεν κρατείται τίποτα.", "A line of the dispute is not a line of the commission statement; nothing is held."),
+        ErrorDefinition.For(ModuleCode.BIL, "COMMISSION-ALREADY-DISPUTED", 409, "Η γραμμή προμήθειας αμφισβητείται ήδη", "The commission line is already disputed")
+            .Describe("Μία γραμμή κρατείται ήδη από ανοιχτή αμφισβήτηση.", "A line is held by an open dispute already."),
         ErrorDefinition.For(ModuleCode.BIL, "ITEM-NOT-FOUND", 422, "Η γραμμή δεν ανήκει στην κατάσταση", "The item is not on the statement")
             .Describe("Μία γραμμή της αμφισβήτησης δεν είναι γραμμή της κατάστασης· δεν κρατείται τίποτα.", "An item of the dispute is not an item of the statement; nothing is held."),
         ErrorDefinition.For(ModuleCode.BIL, "ALREADY-DISPUTED", 409, "Η γραμμή αμφισβητείται ήδη", "The item is already disputed")

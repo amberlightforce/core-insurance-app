@@ -110,6 +110,12 @@
         "bil.AccountCurrent.get": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
         "bil.AccountCurrent.list": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
         "bil.AccountCurrent.dispute": [ "Staff.Billing", "Staff.BillingManager" ],
+        // BO-BIL-16: commission calculation and statements; billing staff and finance read them, billing calculates, the intermediary disputes through CHN with its own grant.
+        "bil.Commission.calculations": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
+        "bil.Commission.statements": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
+        "bil.Commission.calculate": [ "Staff.Billing", "Staff.BillingManager" ],
+        "bil.Commission.dispute": [ "Staff.Billing", "Staff.BillingManager" ],
+        "bil.Commission.simulate": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
         // BO-BIL-11: the statement import records money (billing staff); the invariant report is read-only (billing, finance).
         "bil.Reconciliation.bank": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Reconciliation.invariants": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],

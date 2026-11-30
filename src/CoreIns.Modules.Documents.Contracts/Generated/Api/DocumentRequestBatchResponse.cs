@@ -4,15 +4,43 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Document.requestBatch result. PRD outputs: "batch id"</summary>
+/// <summary>doc.Document.requestBatch result (BO-DOC-09): the batch id and the outcome of every item, in request order.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DocumentRequestBatchResponse
 {
-    /// <summary>PRD: "batch id"</summary>
+    /// <summary>Contract member 'batchId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
+    public required global::System.Guid BatchId { get; init; }
+
+    /// <summary>True when the batchKey was seen before and the stored result is returned.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("replay")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? BatchId { get; init; }
+    public bool? Replay { get; init; }
+
+    /// <summary>Contract member 'itemCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("itemCount")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ItemCount { get; init; }
+
+    /// <summary>Contract member 'createdCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("createdCount")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? CreatedCount { get; init; }
+
+    /// <summary>Contract member 'duplicateCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("duplicateCount")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? DuplicateCount { get; init; }
+
+    /// <summary>Contract member 'rejectedCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rejectedCount")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RejectedCount { get; init; }
+
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Documents.Contracts.Api.DocumentBatchItemOutcome> Outcomes { get; init; }
 }

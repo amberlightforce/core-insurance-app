@@ -76,6 +76,8 @@ public sealed class TermMoveTests(PostgresFixture database) : IClassFixture<Post
         before.ShouldNotBeEmpty();
         var sourceNet = await AccountNetAsync(source, policy.TermId);
 
+        // The class shares one database, so count the audit rows this move adds, not the total.
+        var movesBefore = await _slice.ScalarAsync<long>("SELECT count(*) FROM plt.audit_event WHERE operation = 'bil.BillingAccount.moveTerm' AND outcome = 'Succeeded'");
         var (response, body) = await Post("move-term", new { termId = policy.TermId, targetBillingAccountId = target, reason = "payer change" });
         response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
         body!["moved"]!.GetValue<bool>().ShouldBeTrue();
@@ -88,7 +90,7 @@ public sealed class TermMoveTests(PostgresFixture database) : IClassFixture<Post
         (await AccountNetAsync(target, policy.TermId)).ShouldBe(sourceNet);
         (await CombinedNetAsync(source, target)).ShouldBe(before);
         (await _slice.ScalarAsync<decimal>($"SELECT COALESCE({Net}, 0) FROM bil.ledger_line WHERE account_code = 'LA-20'")).ShouldBe(0m);
-        (await _slice.ScalarAsync<long>("SELECT count(*) FROM plt.audit_event WHERE operation = 'bil.BillingAccount.moveTerm' AND outcome = 'Succeeded'")).ShouldBe(1);
+        (await _slice.ScalarAsync<long>("SELECT count(*) FROM plt.audit_event WHERE operation = 'bil.BillingAccount.moveTerm' AND outcome = 'Succeeded'")).ShouldBe(movesBefore + 1);
 
         // Moving it to where it already is changes nothing and posts nothing.
         var lines = await _slice.ScalarAsync<long>("SELECT count(*) FROM bil.ledger_line");

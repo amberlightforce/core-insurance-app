@@ -4,31 +4,50 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Document.renderAsOf request. PRD inputs: "subject, type, validAt, knownAt, wording mode"</summary>
+/// <summary>doc.Document.renderAsOf request (BO-DOC-09): render a letter again with the template version in force at a past date and store it as a new document (nothing is sent). validAt and knownAt are query parameters (D-API-09; validAt defaults to today, knownAt is not supported yet). wordingMode AS_OF (default) takes the approved version in force at validAt; ORIGINAL takes the version the latest document …</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DocumentRenderAsOfRequest
 {
-    /// <summary>PRD: "subject"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Idempotency key of the re-rendering (one document per type and key).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("requestNo")]
+    public required string RequestNo { get; init; }
+
+    /// <summary>Contract member 'subject'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("subject")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Subject { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.ObjectRef Subject { get; init; }
 
-    /// <summary>PRD: "type"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Document type (DT-*).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("type")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Type { get; init; }
+    public required string Type { get; init; }
 
-    /// <summary>PRD: "wording mode"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'recipientPartyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("recipientPartyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId RecipientPartyId { get; init; }
+
+    /// <summary>Contract member 'language'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("language")]
+    public required string Language { get; init; }
+
+    /// <summary>Contract member 'wordingMode'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("wordingMode")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? WordingMode { get; init; }
+    public WordingModeValue? WordingMode { get; init; }
+
+    /// <summary>Payload field name to text value, as for doc.Document.preview.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("payload")]
+    public required global::System.Collections.Generic.IReadOnlyDictionary<string, string> Payload { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<WordingModeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum WordingModeValue
+    {
+        /// <summary><c>AS_OF</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AS_OF")]
+        AsOf,
+
+        /// <summary><c>ORIGINAL</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ORIGINAL")]
+        Original,
+    }
 }

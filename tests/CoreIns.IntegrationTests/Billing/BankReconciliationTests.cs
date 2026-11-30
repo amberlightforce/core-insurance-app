@@ -226,6 +226,6 @@ public sealed class BankReconciliationTests(PostgresFixture database) : IClassFi
         var (response, body) = await closed.PostAsync(Bank, new { bankAccount = _iban, format = "CAMT053", content = Camt("STMT-CLOSED", [Credit(1m)]) });
         response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable, body?.ToJsonString());
         body.Text("code").ShouldBe("BIL-ERR-METHOD-UNAVAILABLE");
-        (await closed.ScalarAsync<long>("SELECT count(*) FROM bil.bank_statement")).ShouldBe(0);
+        (await closed.ScalarAsync<long>("SELECT count(*) FROM bil.bank_statement WHERE statement_ref = 'STMT-CLOSED'")).ShouldBe(0);
     }
 }

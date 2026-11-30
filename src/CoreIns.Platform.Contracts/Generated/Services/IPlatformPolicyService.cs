@@ -15,7 +15,7 @@ public interface IPlatformPolicyService
     /// <remarks>
     /// <para>Operation plt.Policy.evaluate (query; HTTP POST /api/plt/v1/policies/evaluate).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: full. Wave W1.</para>
+    /// <para>Status: full; fully typed from BO-PLT-03 (RBAC from the permission catalogue plus a legal-entity attribute rule). Wave W1.</para>
     /// <para>Exposure: internal; consumers: PFC.</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.PolicyEvaluateResponse> EvaluateAsync(global::CoreIns.Platform.Contracts.Api.PolicyEvaluateRequest request, global::System.Threading.CancellationToken cancellationToken = default);
