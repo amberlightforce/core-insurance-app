@@ -4,39 +4,36 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Purchase.confirm request. PRD inputs: "job ref, version, plan, confirmation"</summary>
+/// <summary>chn.Purchase.confirm request (BO-CHN-06): the customer binds exactly the quoted version at exactly the price shown.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PurchaseConfirmRequest
 {
-    /// <summary>PRD: "job ref"</summary>
+    /// <summary>Contract member 'journeyId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'journeyId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("jobRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? JobRef { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("journeyId")]
+    public required global::System.Guid JourneyId { get; init; }
 
-    /// <summary>PRD: "version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("version")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Version { get; init; }
+    /// <summary>Contract member 'versionNo'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("versionNo")]
+    public required int VersionNo { get; init; }
 
-    /// <summary>PRD: "plan"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("plan")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Plan { get; init; }
+    /// <summary>The total the customer was shown; a different quoted total refuses the purchase.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("acknowledgedTotal")]
+    public required global::CoreIns.SharedKernel.Money AcknowledgedTotal { get; init; }
 
-    /// <summary>PRD: "confirmation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>BIL plan code; ANNUAL when absent.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paymentPlanOption")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaymentPlanOption { get; init; }
+
+    /// <summary>Down payment method, for example PAY_LINK, CARD or BANK_TRANSFER.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paymentMethod")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaymentMethod { get; init; }
+
+    /// <summary>Must be true (human confirmation).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("confirmation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Confirmation { get; init; }
+    public required bool Confirmation { get; init; }
 }

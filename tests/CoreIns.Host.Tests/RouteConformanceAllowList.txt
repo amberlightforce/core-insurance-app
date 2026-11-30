@@ -26,7 +26,6 @@ CONTRACT_NOT_SERVED GET /api/dat/v1/feature-store/get-online
 CONTRACT_NOT_SERVED GET /api/dat/v1/scr-results/{}
 CONTRACT_NOT_SERVED GET /api/doc/v1/forms/{}
 CONTRACT_NOT_SERVED GET /api/doc/v1/signatures/{}
-CONTRACT_NOT_SERVED GET /api/fin/v1/actuarial-results/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
 CONTRACT_NOT_SERVED GET /api/fin/v1/periods/status
 CONTRACT_NOT_SERVED GET /api/mkt/v1/capabilities/get
@@ -82,17 +81,10 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/dsar/erase
 CONTRACT_NOT_SERVED POST /api/chn/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/chn/v1/invoices/{}/payment-links
-CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/abandon
-CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/resume
-CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/save
-CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/start
 CONTRACT_NOT_SERVED POST /api/chn/v1/languages/set
 CONTRACT_NOT_SERVED POST /api/chn/v1/policies/{}/cancellation-requests
 CONTRACT_NOT_SERVED POST /api/chn/v1/policies/{}/changes
-CONTRACT_NOT_SERVED POST /api/chn/v1/purchases/confirm
 CONTRACT_NOT_SERVED POST /api/chn/v1/quotes
-CONTRACT_NOT_SERVED POST /api/chn/v1/quotes/start-home
-CONTRACT_NOT_SERVED POST /api/chn/v1/quotes/start-motor
 CONTRACT_NOT_SERVED POST /api/chn/v1/quotes/{}/bind
 CONTRACT_NOT_SERVED POST /api/chn/v1/quotes/{}/referral-requests
 CONTRACT_NOT_SERVED POST /api/chn/v1/quotes/{}/versions
@@ -130,11 +122,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/void
 CONTRACT_NOT_SERVED POST /api/doc/v1/subject/erase
 CONTRACT_NOT_SERVED POST /api/doc/v1/subject/export
 CONTRACT_NOT_SERVED POST /api/doc/v1/subject/restrict
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-inputs/extract
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/approve
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/reject
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/submit
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/validate
 CONTRACT_NOT_SERVED POST /api/fin/v1/close/evidence-pack
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/restrict

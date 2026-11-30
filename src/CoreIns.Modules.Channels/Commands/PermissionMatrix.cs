@@ -86,7 +86,7 @@ internal sealed class PermissionMatrixService(ChannelsDbContext db, RequestConte
             return "STAFF";
         }
 
-        if (context.Roles.Contains("Customer.Portal"))
+        if (context.Roles.Contains("Customer.Portal") || context.Roles.Contains("Anonymous.Prospect"))
         {
             return "CUSTOMER";
         }

@@ -447,36 +447,123 @@
       "restrictedRecordCounts": "unspecified"
     },
     "JourneyAbandonRequest": {
-      "journeyType": "unspecified",
-      "context": "unspecified"
+      "journeyId": "01925cf5-cbab-764f-8c40-5d468c6202fd"
     },
     "JourneyAbandonResponse": {
-      "session": "unspecified",
-      "draftRefs": "unspecified"
+      "journey": {
+        "journeyId": "0192033b-1be7-7c7d-8243-92004055b3f1",
+        "sessionId": "0192823e-4de5-7fe2-8f40-a4be6146aee3",
+        "journeyType": "MOTOR",
+        "status": "DRAFT",
+        "context": "unspecified",
+        "jobId": "01924fdb-36cf-7bdf-820e-eed041e88809",
+        "versionNo": 1,
+        "quotedTotal": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "validUntil": "2026-10-07T09:00:00Z",
+        "quoteStale": true,
+        "resumeUntil": "2026-10-07T09:00:00Z",
+        "sessionExpiresAt": "2026-10-07T09:00:00Z",
+        "policyNumber": "sample",
+        "paymentLink": "sample"
+      }
     },
     "JourneyResumeRequest": {
-      "journeyType": "unspecified",
-      "context": "unspecified"
+      "journeyId": "0192220b-28d3-732e-8d1a-488b7406dd8f",
+      "journeyType": "MOTOR"
     },
     "JourneyResumeResponse": {
-      "session": "unspecified",
-      "draftRefs": "unspecified"
+      "journey": {
+        "journeyId": "01924593-5602-715f-87a6-64ae45402a4d",
+        "sessionId": "01926479-7e63-7cad-8f74-346fa98c6306",
+        "journeyType": "MOTOR",
+        "status": "DRAFT",
+        "context": "unspecified",
+        "jobId": "0192f771-812d-7f1a-8233-7493bde0bc85",
+        "versionNo": 1,
+        "quotedTotal": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "validUntil": "2026-10-07T09:00:00Z",
+        "quoteStale": true,
+        "resumeUntil": "2026-10-07T09:00:00Z",
+        "sessionExpiresAt": "2026-10-07T09:00:00Z",
+        "policyNumber": "sample",
+        "paymentLink": "sample"
+      }
     },
     "JourneySaveRequest": {
-      "journeyType": "unspecified",
+      "journeyId": "019255ad-12e6-784c-8da0-9993fa0ef829",
       "context": "unspecified"
     },
     "JourneySaveResponse": {
-      "session": "unspecified",
-      "draftRefs": "unspecified"
+      "journey": {
+        "journeyId": "01924ddc-a7bb-751c-86ff-fad159a04111",
+        "sessionId": "019220c6-6a6c-7d94-8a6e-41279ecd5c88",
+        "journeyType": "MOTOR",
+        "status": "DRAFT",
+        "context": "unspecified",
+        "jobId": "0192e9f4-29a0-7c99-831c-d0ddaac0954b",
+        "versionNo": 1,
+        "quotedTotal": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "validUntil": "2026-10-07T09:00:00Z",
+        "quoteStale": true,
+        "resumeUntil": "2026-10-07T09:00:00Z",
+        "sessionExpiresAt": "2026-10-07T09:00:00Z",
+        "policyNumber": "sample",
+        "paymentLink": "sample"
+      }
     },
     "JourneyStartRequest": {
-      "journeyType": "unspecified",
-      "context": "unspecified"
+      "journeyType": "MOTOR",
+      "context": "unspecified",
+      "botToken": "sample"
     },
     "JourneyStartResponse": {
-      "session": "unspecified",
-      "draftRefs": "unspecified"
+      "journey": {
+        "journeyId": "01926292-4503-79ec-8b65-e1cf38b98291",
+        "sessionId": "01925963-1f7d-7ed9-8ae2-2d6d66d1240d",
+        "journeyType": "MOTOR",
+        "status": "DRAFT",
+        "context": "unspecified",
+        "jobId": "01925ceb-534c-77ba-8897-823ee2a2aa4b",
+        "versionNo": 1,
+        "quotedTotal": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "validUntil": "2026-10-07T09:00:00Z",
+        "quoteStale": true,
+        "resumeUntil": "2026-10-07T09:00:00Z",
+        "sessionExpiresAt": "2026-10-07T09:00:00Z",
+        "policyNumber": "sample",
+        "paymentLink": "sample"
+      }
+    },
+    "JourneyView": {
+      "journeyId": "01920cde-1949-7b77-87f8-c04e45a7a4b5",
+      "sessionId": "01923dee-ea7a-7733-8cd5-7e158171f211",
+      "journeyType": "MOTOR",
+      "status": "DRAFT",
+      "context": "unspecified",
+      "jobId": "0192de28-f52d-7b0f-8ede-71f3f4a4dc09",
+      "versionNo": 1,
+      "quotedTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "validUntil": "2026-10-07T09:00:00Z",
+      "quoteStale": true,
+      "resumeUntil": "2026-10-07T09:00:00Z",
+      "sessionExpiresAt": "2026-10-07T09:00:00Z",
+      "policyNumber": "sample",
+      "paymentLink": "sample"
     },
     "LanguageGetResponse": {
       "resolvedLanguage": "unspecified",
@@ -1411,41 +1498,115 @@
       "firstRegistrationYear": 1
     },
     "PurchaseConfirmRequest": {
-      "jobRef": "unspecified",
-      "version": "unspecified",
-      "plan": "unspecified",
-      "confirmation": "unspecified"
+      "journeyId": "0192c28b-133c-7fa6-8bf2-26e9ebb06866",
+      "versionNo": 1,
+      "acknowledgedTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "paymentPlanOption": "sample",
+      "paymentMethod": "sample",
+      "confirmation": true
     },
     "PurchaseConfirmResponse": {
-      "policyNumber": "unspecified",
-      "coverNoteRef": "unspecified",
-      "gates": "unspecified"
+      "outcome": "PURCHASED",
+      "journeyId": "0192b30e-b634-7e14-8798-cbb8b394d4ea",
+      "policyId": "0192955a-8259-7234-8ef3-455bb2baa569",
+      "policyNumber": "sample",
+      "coverNoteDocumentId": "019264a1-542e-7df7-8231-c389605e76d8",
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "paymentLink": "sample",
+      "paymentReference": "sample",
+      "ticketId": "01923278-745e-722b-848f-eb31d2db2b97",
+      "gates": [
+        {
+          "gate": "sample",
+          "passed": true,
+          "severity": "sample",
+          "reason": "sample"
+        }
+      ]
     },
     "QuoteStartHomeRequest": {
-      "product": "unspecified",
+      "product": "sample",
       "effectiveDate": "2026-10-07",
-      "minimumData": "unspecified"
+      "journeyId": "0192b56b-d14d-77cf-8cbb-6ae5765147a3",
+      "instructions": [
+        {
+          "op": "SET_VEHICLE",
+          "locator": "sample",
+          "vehicle": "unspecified",
+          "driver": "unspecified",
+          "coverages": "unspecified",
+          "questionSet": "unspecified"
+        }
+      ],
+      "botToken": "sample"
     },
     "QuoteStartHomeResponse": {
-      "jobRef": "unspecified",
+      "journeyId": "01925231-e516-73ac-84d0-5a2ab566846c",
+      "jobId": "01926658-2327-7480-8c23-b7a524d623e3",
+      "jobNumber": "sample",
+      "versionNo": 1,
+      "state": "sample",
+      "referred": true,
+      "bindable": true,
       "describeModel": "unspecified",
       "indicativePrice": {
         "amount": "120.50",
         "currency": "EUR"
-      }
+      },
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "validUntil": "2026-10-07T09:00:00Z"
     },
     "QuoteStartMotorRequest": {
-      "product": "unspecified",
+      "product": "sample",
       "effectiveDate": "2026-10-07",
-      "minimumData": "unspecified"
+      "journeyId": "0192bc37-1627-7b46-8cf8-f7be4b0091b8",
+      "instructions": [
+        {
+          "op": "SET_VEHICLE",
+          "locator": "sample",
+          "vehicle": "unspecified",
+          "driver": "unspecified",
+          "coverages": "unspecified",
+          "questionSet": "unspecified"
+        }
+      ],
+      "botToken": "sample"
     },
     "QuoteStartMotorResponse": {
-      "jobRef": "unspecified",
+      "journeyId": "0192f560-ad89-78ce-8d5d-cdedae6de71c",
+      "jobId": "019286c4-92a9-7119-83fa-1e47323be31b",
+      "jobNumber": "sample",
+      "versionNo": 1,
+      "state": "sample",
+      "referred": true,
+      "bindable": true,
       "describeModel": "unspecified",
       "indicativePrice": {
         "amount": "120.50",
         "currency": "EUR"
-      }
+      },
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "validUntil": "2026-10-07T09:00:00Z"
     },
     "TicketApproveRequest": {
       "ticketId": "0192229b-a1c8-77e2-8377-335e494dac16",

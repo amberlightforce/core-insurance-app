@@ -4,23 +4,11 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Journey.abandon result. PRD outputs: "session, draft refs"</summary>
+/// <summary>chn.Journey.abandon result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JourneyAbandonResponse
 {
-    /// <summary>PRD: "session"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("session")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Session { get; init; }
-
-    /// <summary>PRD: "draft refs"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("draftRefs")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DraftRefs { get; init; }
+    /// <summary>Contract member 'journey'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("journey")]
+    public required global::CoreIns.Modules.Channels.Contracts.Api.JourneyView Journey { get; init; }
 }

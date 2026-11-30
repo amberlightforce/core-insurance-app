@@ -208,6 +208,9 @@ public static class ClaimsModule
         services.AddScoped<IValidator<ScoreFraud>, ScoreFraudValidator>();
         services.AddCommandAuditor<ScoreFraud, FraudScoreResponse, ScoreFraudAuditor>();
         services.AddCommand<ScoreFraud, FraudScoreResponse, ScoreFraudHandler>(CommandDescriptor.For("clm.Fraud.score"));
+        services.AddScoped<IValidator<ConcludeSiu>, ConcludeSiuValidator>();
+        services.AddCommandAuditor<ConcludeSiu, SiuConcludeResponse, ConcludeSiuAuditor>();
+        services.AddCommand<ConcludeSiu, SiuConcludeResponse, ConcludeSiuHandler>(CommandDescriptor.For("clm.Siu.conclude"));
         services.AddScoped<IValidator<ReopenClaim>, ReopenClaimValidator>();
         services.AddCommandAuditor<ReopenClaim, ClaimReopenResponse, ReopenClaimAuditor>();
         services.AddCommand<ReopenClaim, ClaimReopenResponse, ReopenClaimHandler>(CommandDescriptor.For("clm.Claim.reopen") with { SupportsDryRun = true });
@@ -443,6 +446,8 @@ public static class ClaimsModule
             .Describe("Απόφαση κάλυψης απέρριψε την έκθεση· δεν επιτρέπονται νέες πληρωμές.", "A coverage decision denied the exposure; no new payments."),
         ErrorDefinition.For(ModuleCode.CLM, "SIU-HOLD", 422, "Η ζημία τελεί υπό κράτηση ΥΕΔ", "The claim is on SIU hold")
             .Describe("Ανοιχτή υπόθεση της Υπηρεσίας Ερευνών Απάτης κρατά τη ζημία· δεν επιτρέπονται νέες πληρωμές μέχρι την άρση.", "An open SIU case holds the claim; no new payments until it is released."),
+        ErrorDefinition.For(ModuleCode.CLM, "SIU-NOT-OPEN", 422, "Η υπόθεση ΥΕΔ δεν είναι ανοιχτή", "The SIU case is not open")
+            .Describe("Η υπόθεση έχει ήδη ολοκληρωθεί ή δεν ανήκει στη ζημία.", "The case is already concluded or does not belong to the claim."),
         ErrorDefinition.For(ModuleCode.CLM, "SIU-ACCESS", 403, "Δεν έχετε πρόσβαση στην υπόθεση ΥΕΔ", "No access to the SIU case")
             .Describe("Η υπόθεση ΥΕΔ είναι περιορισμένη στο προσωπικό της υπηρεσίας.", "The SIU case is restricted to SIU staff."),
         ErrorDefinition.For(ModuleCode.CLM, "FS-DISABLED", 422, "Ο Φιλικός Διακανονισμός δεν είναι διαθέσιμος", "Friendly Settlement is not available")

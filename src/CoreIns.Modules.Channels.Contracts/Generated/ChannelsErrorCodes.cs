@@ -8,6 +8,12 @@ namespace CoreIns.Modules.Channels.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public static class ChannelsErrorCodes
 {
+    /// <summary>CHN-ERR-BOT-CHECK-FAILED (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): chn.Journey.start, chn.Quote.startHome, chn.Quote.startMotor.</para>
+    /// </remarks>
+    public const string BotCheckFailed = "CHN-ERR-BOT-CHECK-FAILED";
+
     /// <summary>CHN-ERR-CERTIFICATE-INVALID (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): chn.Client.request.</para>
@@ -25,6 +31,12 @@ public static class ChannelsErrorCodes
     /// <para>Declared by 2 operation(s): chn.CoView.end, chn.CoView.start.</para>
     /// </remarks>
     public const string CodeExpired = "CHN-ERR-CODE-EXPIRED";
+
+    /// <summary>CHN-ERR-CODE-LOCKED (HTTP 429).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): chn.CoView.start.</para>
+    /// </remarks>
+    public const string CodeLocked = "CHN-ERR-CODE-LOCKED";
 
     /// <summary>CHN-ERR-CODE-TAKEN (HTTP 409).</summary>
     /// <remarks>
@@ -62,6 +74,12 @@ public static class ChannelsErrorCodes
     /// </remarks>
     public const string IdentityLinked = "CHN-ERR-IDENTITY-LINKED";
 
+    /// <summary>CHN-ERR-JOURNEY-EXPIRED (HTTP 410).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): chn.Journey.resume, chn.Journey.save.</para>
+    /// </remarks>
+    public const string JourneyExpired = "CHN-ERR-JOURNEY-EXPIRED";
+
     /// <summary>CHN-ERR-LANGUAGE-NOT-ENABLED (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 2 operation(s): chn.Language.get, chn.Language.set.</para>
@@ -82,13 +100,13 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 49 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, chn.Client.suspend, chn.CoView.consent, chn.Dsar.erase, ….</para>
+    /// <para>Declared by 53 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, chn.Client.suspend, chn.CoView.consent, chn.Dsar.erase, ….</para>
     /// </remarks>
     public const string NotFound = "CHN-ERR-NOT-FOUND";
 
     /// <summary>CHN-ERR-NOT-PERMITTED (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 11 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Message.list, chn.Message.send, chn.PortalCancellation.submit, chn.PortalClaim.proposePayee, chn.PortalClaim.report, chn.PortalContact.update, chn.PortalRenewal.accept, chn.PortalRenewal.decline.</para>
+    /// <para>Declared by 14 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Message.list, chn.Message.send, chn.PortalCancellation.submit, chn.PortalClaim.proposePayee, chn.PortalClaim.report, chn.PortalContact.update, chn.PortalRenewal.accept, chn.PortalRenewal.decline, chn.Purchase.confirm, ….</para>
     /// </remarks>
     public const string NotPermitted = "CHN-ERR-NOT-PERMITTED";
 
@@ -97,6 +115,18 @@ public static class ChannelsErrorCodes
     /// <para>Declared by 2 operation(s): chn.Quote.startHome, chn.Quote.startMotor.</para>
     /// </remarks>
     public const string Pol = "CHN-ERR-POL";
+
+    /// <summary>CHN-ERR-PRICE-CHANGED (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): chn.Purchase.confirm.</para>
+    /// </remarks>
+    public const string PriceChanged = "CHN-ERR-PRICE-CHANGED";
+
+    /// <summary>CHN-ERR-QUOTE-STALE (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): chn.Purchase.confirm.</para>
+    /// </remarks>
+    public const string QuoteStale = "CHN-ERR-QUOTE-STALE";
 
     /// <summary>CHN-ERR-RIGHT-EXPIRED (HTTP 422).</summary>
     /// <remarks>
@@ -115,6 +145,12 @@ public static class ChannelsErrorCodes
     /// <para>Declared by 1 operation(s): chn.PortalIdentity.link.</para>
     /// </remarks>
     public const string SelfLink = "CHN-ERR-SELF-LINK";
+
+    /// <summary>CHN-ERR-SIGN-IN-REQUIRED (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): chn.Quote.startHome, chn.Quote.startMotor.</para>
+    /// </remarks>
+    public const string SignInRequired = "CHN-ERR-SIGN-IN-REQUIRED";
 
     /// <summary>CHN-ERR-STALE (HTTP 409).</summary>
     /// <remarks>
@@ -166,7 +202,7 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-WRONG-STATE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 11 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Client.approve, chn.Client.revoke, chn.Client.suspend, chn.Webhook.pause, chn.Webhook.replay, chn.Webhook.subscribe, chn.Webhook.verify, chn.Withdrawal.close.</para>
+    /// <para>Declared by 13 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Client.approve, chn.Client.revoke, chn.Client.suspend, chn.Journey.save, chn.Purchase.confirm, chn.Webhook.pause, chn.Webhook.replay, chn.Webhook.subscribe, chn.Webhook.verify, ….</para>
     /// </remarks>
     public const string WrongState = "CHN-ERR-WRONG-STATE";
 
@@ -174,29 +210,35 @@ public static class ChannelsErrorCodes
     public const string Prefix = "CHN-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [CertificateInvalid, ChannelDisabled, CodeExpired, CodeTaken, DeeplinkInvalid, EndpointNotHttps, FinalEntry, IdempotencyMismatch, IdentityLinked, LanguageNotEnabled, LimitExceeded, Mapping, NotFound, NotPermitted, Pol, RightExpired, ScenarioFailed, SelfLink, Stale, TicketExpired, TicketStale, TokenInvalid, UnknownTransaction, VerifyFailed, WalletTimeout, WalletUnavailable, WrongState];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [BotCheckFailed, CertificateInvalid, ChannelDisabled, CodeExpired, CodeLocked, CodeTaken, DeeplinkInvalid, EndpointNotHttps, FinalEntry, IdempotencyMismatch, IdentityLinked, JourneyExpired, LanguageNotEnabled, LimitExceeded, Mapping, NotFound, NotPermitted, Pol, PriceChanged, QuoteStale, RightExpired, ScenarioFailed, SelfLink, SignInRequired, Stale, TicketExpired, TicketStale, TokenInvalid, UnknownTransaction, VerifyFailed, WalletTimeout, WalletUnavailable, WrongState];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
+        [BotCheckFailed] = 403,
         [CertificateInvalid] = 422,
         [ChannelDisabled] = 422,
         [CodeExpired] = 422,
+        [CodeLocked] = 429,
         [CodeTaken] = 409,
         [DeeplinkInvalid] = 422,
         [EndpointNotHttps] = 422,
         [FinalEntry] = 422,
         [IdempotencyMismatch] = 409,
         [IdentityLinked] = 409,
+        [JourneyExpired] = 410,
         [LanguageNotEnabled] = 422,
         [LimitExceeded] = 422,
         [Mapping] = 422,
         [NotFound] = 404,
         [NotPermitted] = 403,
         [Pol] = 422,
+        [PriceChanged] = 409,
+        [QuoteStale] = 409,
         [RightExpired] = 422,
         [ScenarioFailed] = 422,
         [SelfLink] = 403,
+        [SignInRequired] = 403,
         [Stale] = 409,
         [TicketExpired] = 422,
         [TicketStale] = 409,

@@ -1,19 +1,132 @@
 {
   "responses": {
     "fin.ActuarialInputs.extract": {
-      "extractControlTotals": "unspecified"
+      "extractId": "01929c14-d800-7829-84b3-eb11c2e5b528",
+      "valuationDate": "2026-10-07",
+      "currency": "sample",
+      "extractControlTotals": {
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "policyNetAmount": "sample",
+        "claimNetAmount": "sample"
+      },
+      "policyFile": {
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "rowCount": 1,
+        "content": "sample"
+      },
+      "claimFile": {
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "rowCount": 1,
+        "content": "sample"
+      }
     },
     "fin.ActuarialResults.get": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "resultSet": {
+        "resultSetId": "0192229c-87c9-7bfb-864f-48d7cdb794f5",
+        "runId": "01926713-23f0-7e6d-8f15-163dcbfa6ba6",
+        "valuationDate": "2026-10-07",
+        "period": "sample",
+        "book": "sample",
+        "extractId": "0192e96e-480b-71bd-8520-9348f64a9aef",
+        "status": "INVALID",
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ],
+        "submittedBy": "sample",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionReason": "sample",
+        "postedJournalIds": [
+          "01920b63-2b0b-7304-8b23-d14b609078e4"
+        ]
+      },
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "fin.ActuarialResults.submit": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "resultSet": {
+        "resultSetId": "0192a761-d09c-7764-8085-c36ac2db4850",
+        "runId": "01928ce4-865a-7468-8e1f-579c1c4160a1",
+        "valuationDate": "2026-10-07",
+        "period": "sample",
+        "book": "sample",
+        "extractId": "0192e01d-1629-785a-809e-cb88c3ca2db5",
+        "status": "INVALID",
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ],
+        "submittedBy": "sample",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionReason": "sample",
+        "postedJournalIds": [
+          "019263a3-3dc8-753e-8879-909d4651c0b6"
+        ]
+      },
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "fin.ActuarialResults.validate": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "fin.Dsar.export": {
       "references": "unspecified",
@@ -157,43 +270,367 @@
     }
   },
   "schemas": {
+    "ActuarialControlTotals": {
+      "lrcBalance": "sample",
+      "licBalance": "sample",
+      "policyRowCount": 1,
+      "claimRowCount": 1,
+      "policyNetAmount": "sample",
+      "claimNetAmount": "sample"
+    },
+    "ActuarialExtractFile": {
+      "fileName": "sample",
+      "contentType": "sample",
+      "sha256": "sample",
+      "rowCount": 1,
+      "content": "sample"
+    },
+    "ActuarialFinding": {
+      "code": "sample",
+      "severity": "ERROR",
+      "message": "sample",
+      "lineNo": 1
+    },
     "ActuarialInputsExtractRequest": {
       "valuationDate": "2026-10-07"
     },
     "ActuarialInputsExtractResponse": {
-      "extractControlTotals": "unspecified"
+      "extractId": "0192c631-9ef4-74bc-801b-7e1447a5903b",
+      "valuationDate": "2026-10-07",
+      "currency": "sample",
+      "extractControlTotals": {
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "policyNetAmount": "sample",
+        "claimNetAmount": "sample"
+      },
+      "policyFile": {
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "rowCount": 1,
+        "content": "sample"
+      },
+      "claimFile": {
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "rowCount": 1,
+        "content": "sample"
+      }
+    },
+    "ActuarialResultLine": {
+      "measure": "IBNR",
+      "groupCode": "sample",
+      "amount": "sample"
+    },
+    "ActuarialResultSetInput": {
+      "runId": "0192a7bb-2105-7dc4-85a5-7c2636a85636",
+      "valuationDate": "2026-10-07",
+      "book": "sample",
+      "extractId": "01922828-41bd-7026-88ee-dc7b7a0107b1",
+      "controlTotals": {
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "policyNetAmount": "sample",
+        "claimNetAmount": "sample"
+      },
+      "ibnrTotal": "sample",
+      "licAdjustmentTotal": "sample",
+      "lines": [
+        {
+          "measure": "IBNR",
+          "groupCode": "sample",
+          "amount": "sample"
+        }
+      ]
+    },
+    "ActuarialResultSetView": {
+      "resultSetId": "01928ddf-8728-7767-8b6c-4f98ff250e71",
+      "runId": "01927ea0-6bf5-7337-8232-e47307a11dba",
+      "valuationDate": "2026-10-07",
+      "period": "sample",
+      "book": "sample",
+      "extractId": "019203af-4987-747c-8a18-c781c7a54bc5",
+      "status": "INVALID",
+      "ibnrTotal": "sample",
+      "licAdjustmentTotal": "sample",
+      "controlTotals": {
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "policyNetAmount": "sample",
+        "claimNetAmount": "sample"
+      },
+      "lines": [
+        {
+          "measure": "IBNR",
+          "groupCode": "sample",
+          "amount": "sample"
+        }
+      ],
+      "submittedBy": "sample",
+      "submittedAt": "2026-10-07T09:00:00Z",
+      "decidedBy": "sample",
+      "decidedAt": "2026-10-07T09:00:00Z",
+      "decisionReason": "sample",
+      "postedJournalIds": [
+        "01927839-67a9-7704-80b1-bc3f3ff4285c"
+      ]
     },
     "ActuarialResultsApproveRequest": {
-      "resultSet": "unspecified"
+      "resultSetId": "0192434b-a509-788d-8d4d-814c7cd3a22d",
+      "comment": "sample"
     },
     "ActuarialResultsApproveResponse": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "resultSet": {
+        "resultSetId": "0192203f-2504-764d-885d-b80e647de5f2",
+        "runId": "0192e77b-902b-7fa9-8215-c7cfbc40e67a",
+        "valuationDate": "2026-10-07",
+        "period": "sample",
+        "book": "sample",
+        "extractId": "0192aeda-9b9f-75a8-8509-a1e3d606d32a",
+        "status": "INVALID",
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ],
+        "submittedBy": "sample",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionReason": "sample",
+        "postedJournalIds": [
+          "019251d5-db2b-77d3-8d4e-bb2a712e9f15"
+        ]
+      },
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "ActuarialResultsGetResponse": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "resultSet": {
+        "resultSetId": "0192a919-f934-7cb6-8c4d-db2e6db3cbc2",
+        "runId": "0192342f-9e69-7467-8ac4-4880f286414d",
+        "valuationDate": "2026-10-07",
+        "period": "sample",
+        "book": "sample",
+        "extractId": "019262e5-2adb-7e98-86f4-e1c68e795d14",
+        "status": "INVALID",
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ],
+        "submittedBy": "sample",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionReason": "sample",
+        "postedJournalIds": [
+          "0192115c-394a-776b-8f89-7512bc327750"
+        ]
+      },
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "ActuarialResultsRejectRequest": {
-      "resultSet": "unspecified"
+      "resultSetId": "0192687e-07fc-7d6a-8c39-2f61dc1629f7",
+      "comment": "sample"
     },
     "ActuarialResultsRejectResponse": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "resultSet": {
+        "resultSetId": "01920dfd-2563-7a20-868a-0fbc6d75e8e3",
+        "runId": "01928cec-307e-76df-8e2a-1b58e374eace",
+        "valuationDate": "2026-10-07",
+        "period": "sample",
+        "book": "sample",
+        "extractId": "01926863-29cd-7281-8bf2-c46fbcbbefc6",
+        "status": "INVALID",
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ],
+        "submittedBy": "sample",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionReason": "sample",
+        "postedJournalIds": [
+          "019210cf-1666-79ab-8d85-f466a6bef217"
+        ]
+      },
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "ActuarialResultsSubmitRequest": {
-      "resultSet": "unspecified"
+      "resultSet": {
+        "runId": "0192d43a-5992-76b1-869d-126bdef401e5",
+        "valuationDate": "2026-10-07",
+        "book": "sample",
+        "extractId": "0192b693-0ce3-7fba-8ad8-8f6291aa744e",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ]
+      }
     },
     "ActuarialResultsSubmitResponse": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "resultSet": {
+        "resultSetId": "01922bae-a1db-70b9-8412-446a1b054997",
+        "runId": "01927748-07d6-794c-8591-e30a82aabe9d",
+        "valuationDate": "2026-10-07",
+        "period": "sample",
+        "book": "sample",
+        "extractId": "01920559-cf7e-7201-8045-000bbcb0da16",
+        "status": "INVALID",
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ],
+        "submittedBy": "sample",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionReason": "sample",
+        "postedJournalIds": [
+          "0192f883-e3b7-70be-8746-ff254e192bf6"
+        ]
+      },
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "ActuarialResultsValidateRequest": {
-      "resultSet": "unspecified"
+      "resultSet": {
+        "runId": "019271fa-187a-7d4d-8d8b-b7b8d3b66115",
+        "valuationDate": "2026-10-07",
+        "book": "sample",
+        "extractId": "0192a31f-13d0-77f2-841c-14a573e9f829",
+        "controlTotals": {
+          "lrcBalance": "sample",
+          "licBalance": "sample",
+          "policyRowCount": 1,
+          "claimRowCount": 1,
+          "policyNetAmount": "sample",
+          "claimNetAmount": "sample"
+        },
+        "ibnrTotal": "sample",
+        "licAdjustmentTotal": "sample",
+        "lines": [
+          {
+            "measure": "IBNR",
+            "groupCode": "sample",
+            "amount": "sample"
+          }
+        ]
+      }
     },
     "ActuarialResultsValidateResponse": {
-      "validationFindings": "unspecified",
-      "status": "unspecified"
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "ERROR",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ],
+      "status": "INVALID"
     },
     "BalanceGetResponse": {
       "balances": "unspecified"

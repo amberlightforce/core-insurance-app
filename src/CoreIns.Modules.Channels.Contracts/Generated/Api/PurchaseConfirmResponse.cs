@@ -4,31 +4,107 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Purchase.confirm result. PRD outputs: "policy number, cover note ref, gates"</summary>
+/// <summary>chn.Purchase.confirm result: PURCHASED (bound), PAYMENT_PENDING (pay the link, then confirm again), REFERRED (staff decide) or GATES_FAILED (nothing bound).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PurchaseConfirmResponse
 {
-    /// <summary>PRD: "policy number"</summary>
+    /// <summary>Contract member 'outcome'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
+
+    /// <summary>Contract member 'journeyId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'journeyId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("journeyId")]
+    public required global::System.Guid JourneyId { get; init; }
+
+    /// <summary>Contract member 'policyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("policyId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Identifiers.PolicyId? PolicyId { get; init; }
+
+    /// <summary>Contract member 'policyNumber'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("policyNumber")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PolicyNumber { get; init; }
+    public string? PolicyNumber { get; init; }
 
-    /// <summary>PRD: "cover note ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("coverNoteRef")]
+    /// <summary>Contract member 'coverNoteDocumentId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("coverNoteDocumentId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? CoverNoteRef { get; init; }
+    public global::CoreIns.SharedKernel.Identifiers.DocumentId? CoverNoteDocumentId { get; init; }
 
-    /// <summary>PRD: "gates"</summary>
+    /// <summary>Contract member 'total'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("total")]
+    public required global::CoreIns.SharedKernel.Money Total { get; init; }
+
+    /// <summary>Contract member 'paymentLink'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paymentLink")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaymentLink { get; init; }
+
+    /// <summary>Contract member 'paymentReference'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paymentReference")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? PaymentReference { get; init; }
+
+    /// <summary>Contract member 'ticketId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'ticketId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ticketId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Guid? TicketId { get; init; }
+
+    /// <summary>Contract member 'gates'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("gates")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Gates { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<GateItem>? Gates { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>PURCHASED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PURCHASED")]
+        Purchased,
+
+        /// <summary><c>PAYMENT_PENDING</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PAYMENT_PENDING")]
+        PaymentPending,
+
+        /// <summary><c>REFERRED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REFERRED")]
+        Referred,
+
+        /// <summary><c>GATES_FAILED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("GATES_FAILED")]
+        GatesFailed,
+    }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record GateItem
+    {
+        /// <summary>Contract member 'gate'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("gate")]
+        [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? Gate { get; init; }
+
+        /// <summary>Contract member 'passed'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("passed")]
+        [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public bool? Passed { get; init; }
+
+        /// <summary>Contract member 'severity'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("severity")]
+        [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? Severity { get; init; }
+
+        /// <summary>Contract member 'reason'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+        [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? Reason { get; init; }
+    }
 }

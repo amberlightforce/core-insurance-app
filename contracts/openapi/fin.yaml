@@ -5209,8 +5209,8 @@ paths:
       x-error-codes:
       - code: FIN-ERR-RESULTSET-INCOMPLETE
         status: 422
-      - code: PLT-ERR-SOD
-        status: 403
+      - code: FIN-ERR-VALIDATION
+        status: 400
       - code: FIN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5280,8 +5280,8 @@ paths:
       x-error-codes:
       - code: FIN-ERR-RESULTSET-INCOMPLETE
         status: 422
-      - code: PLT-ERR-SOD
-        status: 403
+      - code: FIN-ERR-VALIDATION
+        status: 400
       x-source:
       - PRD-09 §9.1 l.1547
       parameters:
@@ -5341,9 +5341,17 @@ paths:
       - ui
       x-permission: fin.ActuarialResults.approve
       x-error-codes:
-      - code: FIN-ERR-RESULTSET-INCOMPLETE
+      - code: FIN-ERR-NOT-FOUND
+        status: 404
+      - code: FIN-ERR-STATE
+        status: 409
+      - code: FIN-ERR-PERIOD-LOCKED
+        status: 409
+      - code: FIN-ERR-APPROVAL-REQUIRED
         status: 422
       - code: PLT-ERR-SOD
+        status: 403
+      - code: PLT-ERR-AUTHORITY
         status: 403
       - code: FIN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
@@ -5375,6 +5383,8 @@ paths:
           $ref: common.yaml#/components/responses/Forbidden
         '409':
           $ref: common.yaml#/components/responses/Conflict
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -5410,9 +5420,15 @@ paths:
       - ui
       x-permission: fin.ActuarialResults.reject
       x-error-codes:
-      - code: FIN-ERR-RESULTSET-INCOMPLETE
-        status: 422
+      - code: FIN-ERR-NOT-FOUND
+        status: 404
+      - code: FIN-ERR-STATE
+        status: 409
+      - code: FIN-ERR-VALIDATION
+        status: 400
       - code: PLT-ERR-SOD
+        status: 403
+      - code: PLT-ERR-AUTHORITY
         status: 403
       - code: FIN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
@@ -5444,6 +5460,8 @@ paths:
           $ref: common.yaml#/components/responses/Forbidden
         '409':
           $ref: common.yaml#/components/responses/Conflict
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -5481,10 +5499,8 @@ paths:
       - DAT
       x-permission: fin.ActuarialResults.get
       x-error-codes:
-      - code: FIN-ERR-RESULTSET-INCOMPLETE
-        status: 422
-      - code: PLT-ERR-SOD
-        status: 403
+      - code: FIN-ERR-NOT-FOUND
+        status: 404
       x-source:
       - PRD-09 §9.1 l.1547
       parameters:
@@ -5541,7 +5557,9 @@ paths:
       x-exposure:
       - internal
       x-permission: fin.ActuarialInputs.extract
-      x-error-codes: []
+      x-error-codes:
+      - code: FIN-ERR-VALIDATION
+        status: 400
       x-source:
       - PRD-09 §9.1 l.1548
       parameters:
@@ -9398,98 +9416,271 @@ components:
             items:
               $ref: '#/components/schemas/GLExtractView'
       description: Page of fin.GLExtract.list results (cursor pagination, contract section 3.5.5); the content is left out.
+    ActuarialResultLine:
+      type: object
+      description: One adjustment line of an actuarial result set. The amount is the change to post (positive increases the provision), in the functional currency, at most 2 decimals.
+      required: [measure, amount]
+      properties:
+        measure:
+          type: string
+          enum: [IBNR, LIC_ADJUSTMENT]
+        groupCode:
+          type: string
+          maxLength: 64
+          description: The IFRS 17 group the line belongs to (fin.Ifrs17Group code); the line is reported per group and posted per measure.
+        amount:
+          type: string
+    ActuarialControlTotals:
+      type: object
+      description: Control totals. In a result set, the ledger balances the actuary valued against (credit positive, functional currency, at the valuation date); in an extract, FIN's own figures.
+      required: [lrcBalance, licBalance]
+      properties:
+        lrcBalance:
+          type: string
+          description: Balance of the LRC excluding loss component account (GL-2110) at the valuation date.
+        licBalance:
+          type: string
+          description: Balance of the LIC case reserve account (GL-2210) at the valuation date.
+        policyRowCount:
+          type: integer
+        claimRowCount:
+          type: integer
+        policyNetAmount:
+          type: string
+          description: Net (credit less debit) of the policy extract rows.
+        claimNetAmount:
+          type: string
+          description: Net (credit less debit) of the claim extract rows.
+    ActuarialResultSetInput:
+      type: object
+      description: The actuary's result set for one valuation run.
+      required: [runId, valuationDate, controlTotals, ibnrTotal, licAdjustmentTotal, lines]
+      properties:
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The DAT actuarial run the result set belongs to.
+        valuationDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        book:
+          type: string
+          maxLength: 32
+          description: The book the adjustments post to; the statutory book of the legal entity when omitted.
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The fin.ActuarialInputs.extract the run was valued on, when known.
+        controlTotals:
+          $ref: '#/components/schemas/ActuarialControlTotals'
+        ibnrTotal:
+          type: string
+          description: Declared sum of the IBNR lines; must equal the lines.
+        licAdjustmentTotal:
+          type: string
+          description: Declared sum of the LIC adjustment lines; must equal the lines.
+        lines:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/ActuarialResultLine'
+    ActuarialFinding:
+      type: object
+      description: One finding of the validation of a result set.
+      required: [code, severity, message]
+      properties:
+        code:
+          type: string
+        severity:
+          type: string
+          enum: [ERROR, WARNING]
+        message:
+          type: string
+        lineNo:
+          type: integer
+    ActuarialResultSetView:
+      type: object
+      description: A stored actuarial result set (BO-FIN-14b) with its state and, once approved, the journal that posted it.
+      required: [resultSetId, runId, valuationDate, period, book, status, ibnrTotal, licAdjustmentTotal, controlTotals, lines, submittedBy, submittedAt, postedJournalIds]
+      properties:
+        resultSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        runId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        valuationDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        period:
+          type: string
+        book:
+          type: string
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        status:
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
+        ibnrTotal:
+          type: string
+        licAdjustmentTotal:
+          type: string
+        controlTotals:
+          $ref: '#/components/schemas/ActuarialControlTotals'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActuarialResultLine'
+        submittedBy:
+          type: string
+        submittedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decidedBy:
+          type: string
+        decidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decisionReason:
+          type: string
+        postedJournalIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
     ActuarialResultsSubmitRequest:
       type: object
-      description: 'fin.ActuarialResults.submit request. PRD inputs: "result set"'
+      description: 'fin.ActuarialResults.submit request: stores the result set, validates it against the ledger and, when it is valid, requests the maker-checker approval.'
+      required: [resultSet]
       properties:
         resultSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result set"'
+          $ref: '#/components/schemas/ActuarialResultSetInput'
     ActuarialResultsSubmitResponse:
       type: object
-      description: 'fin.ActuarialResults.submit result. PRD outputs: "validation findings, status"'
+      description: 'fin.ActuarialResults.submit result: the stored result set, its status (INVALID or VALIDATED) and the validation findings.'
+      required: [resultSet, validationFindings, status]
       properties:
+        resultSet:
+          $ref: '#/components/schemas/ActuarialResultSetView'
         validationFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ActuarialFinding'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
     ActuarialResultsValidateRequest:
       type: object
-      description: 'fin.ActuarialResults.validate request. PRD inputs: "result set"'
+      description: 'fin.ActuarialResults.validate request: a result set to check; nothing is stored.'
+      required: [resultSet]
       properties:
         resultSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result set"'
+          $ref: '#/components/schemas/ActuarialResultSetInput'
     ActuarialResultsValidateResponse:
       type: object
-      description: 'fin.ActuarialResults.validate result. PRD outputs: "validation findings, status"'
+      description: 'fin.ActuarialResults.validate result: the findings and whether the result set would be VALIDATED or INVALID.'
+      required: [validationFindings, status]
       properties:
         validationFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ActuarialFinding'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
     ActuarialResultsApproveRequest:
       type: object
-      description: 'fin.ActuarialResults.approve request. PRD inputs: "result set"'
+      description: 'fin.ActuarialResults.approve request: a checker approves a VALIDATED result set; the IBNR and LIC adjustments post once.'
+      required: [resultSetId]
       properties:
-        resultSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result set"'
+        resultSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        comment:
+          type: string
+          maxLength: 1024
     ActuarialResultsApproveResponse:
       type: object
-      description: 'fin.ActuarialResults.approve result. PRD outputs: "validation findings, status"'
-      properties:
-        validationFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation findings"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
-    ActuarialResultsRejectRequest:
-      type: object
-      description: 'fin.ActuarialResults.reject request. PRD inputs: "result set"'
+      description: 'fin.ActuarialResults.approve result: the posted result set (a repeated approval returns the current state).'
+      required: [resultSet, validationFindings, status]
       properties:
         resultSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result set"'
+          $ref: '#/components/schemas/ActuarialResultSetView'
+        validationFindings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActuarialFinding'
+        status:
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
+    ActuarialResultsRejectRequest:
+      type: object
+      description: 'fin.ActuarialResults.reject request: a checker rejects an INVALID or VALIDATED result set; nothing posts.'
+      required: [resultSetId, comment]
+      properties:
+        resultSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        comment:
+          type: string
+          maxLength: 1024
     ActuarialResultsRejectResponse:
       type: object
-      description: 'fin.ActuarialResults.reject result. PRD outputs: "validation findings, status"'
+      description: 'fin.ActuarialResults.reject result: the rejected result set.'
+      required: [resultSet, validationFindings, status]
       properties:
+        resultSet:
+          $ref: '#/components/schemas/ActuarialResultSetView'
         validationFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ActuarialFinding'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
     ActuarialResultsGetResponse:
       type: object
-      description: 'fin.ActuarialResults.get result. PRD outputs: "validation findings, status"'
+      description: 'fin.ActuarialResults.get result: the result set, its status and the findings of its validation.'
+      required: [resultSet, validationFindings, status]
       properties:
+        resultSet:
+          $ref: '#/components/schemas/ActuarialResultSetView'
         validationFindings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation findings"'
+          type: array
+          items:
+            $ref: '#/components/schemas/ActuarialFinding'
         status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          type: string
+          enum: [INVALID, VALIDATED, POSTED, REJECTED]
+    ActuarialExtractFile:
+      type: object
+      description: One extract file (CSV, UTF-8) with its row count and hash.
+      required: [fileName, contentType, sha256, rowCount, content]
+      properties:
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sha256:
+          type: string
+        rowCount:
+          type: integer
+        content:
+          type: string
     ActuarialInputsExtractRequest:
       type: object
-      description: 'fin.ActuarialInputs.extract request. PRD inputs: "valuation date"'
+      description: 'fin.ActuarialInputs.extract request: the policy and claim extract of the ledger up to a valuation date.'
+      required: [valuationDate]
       properties:
         valuationDate:
           $ref: ../events/common.schema.json#/$defs/LocalDate
           description: 'PRD: "valuation date"'
     ActuarialInputsExtractResponse:
       type: object
-      description: 'fin.ActuarialInputs.extract result. PRD outputs: "extract with control totals"'
+      description: 'fin.ActuarialInputs.extract result: the policy file, the claim file and their control totals (a repeated extract of the same ledger state returns the same files).'
+      required: [extractId, valuationDate, currency, extractControlTotals, policyFile, claimFile]
       properties:
+        extractId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        valuationDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        currency:
+          type: string
         extractControlTotals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "extract with control totals"'
+          $ref: '#/components/schemas/ActuarialControlTotals'
+        policyFile:
+          $ref: '#/components/schemas/ActuarialExtractFile'
+        claimFile:
+          $ref: '#/components/schemas/ActuarialExtractFile'
     Ifrs17MovementLine:
       type: object
       description: One movement of the LRC (excluding loss component) of a group in a period, in the functional currency of the book.

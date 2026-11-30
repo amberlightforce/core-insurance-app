@@ -55,6 +55,15 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
     /// <summary>Consented co-view sessions (BO-CHN-11).</summary>
     public DbSet<CoViewSessionRow> CoViewSessions => Set<CoViewSessionRow>();
 
+    /// <summary>Channel sessions of customers and anonymous prospects (BO-CHN-06).</summary>
+    public DbSet<ChannelSessionRow> ChannelSessions => Set<ChannelSessionRow>();
+
+    /// <summary>Quote-and-buy journeys (BO-CHN-06).</summary>
+    public DbSet<JourneyStateRow> Journeys => Set<JourneyStateRow>();
+
+    /// <summary>Failed co-view code attempts (BO-CHN-11 lockout).</summary>
+    public DbSet<CoViewAttemptRow> CoViewAttempts => Set<CoViewAttemptRow>();
+
     protected override string Schema => ChannelsModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -403,6 +412,86 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
             entity.HasIndex(e => new { e.LegalEntityId, e.CodeHash }).IsUnique().HasFilter("state = 'OFFERED'").HasDatabaseName("ux_co_view_session_offer");
             entity.HasIndex(e => new { e.LegalEntityId, e.PartyId, e.State }).HasDatabaseName("ix_co_view_session_party");
             entity.HasIndex(e => new { e.LegalEntityId, e.CodeHash, e.State }).HasDatabaseName("ix_co_view_session_code");
+        });
+
+        modelBuilder.Entity<ChannelSessionRow>(entity =>
+        {
+            entity.ToTable("channel_session", table =>
+            {
+                var states = string.Join(", ", SessionStatuses.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_channel_session_status", $"status IN ({states})");
+            });
+            entity.HasKey(e => e.SessionId).HasName("pk_channel_session");
+            entity.Property(e => e.SessionId).HasColumnName("session_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Subject).HasColumnName("subject");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.Anonymous).HasColumnName("anonymous");
+            entity.Property(e => e.Channel).HasColumnName("channel");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.LastActivityAt).HasColumnName("last_activity_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Subject, e.Status }).HasDatabaseName("ix_channel_session_subject");
+        });
+
+        modelBuilder.Entity<JourneyStateRow>(entity =>
+        {
+            entity.ToTable("journey_state", table =>
+            {
+                var states = string.Join(", ", JourneyStatuses.All.Select(s => $"'{s}'"));
+                var types = string.Join(", ", JourneyTypes.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_journey_state_status", $"status IN ({states})");
+                table.HasCheckConstraint("ck_journey_state_type", $"journey_type IN ({types})");
+                table.HasCheckConstraint("ck_journey_state_total", "quoted_total IS NULL OR quoted_total >= 0");
+                table.HasCheckConstraint("ck_journey_state_purchased", "status <> 'PURCHASED' OR (policy_id IS NOT NULL AND policy_number IS NOT NULL)");
+            });
+            entity.HasKey(e => e.JourneyId).HasName("pk_journey_state");
+            entity.Property(e => e.JourneyId).HasColumnName("journey_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.SessionId).HasColumnName("session_id");
+            entity.Property(e => e.Subject).HasColumnName("subject");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.JourneyType).HasColumnName("journey_type");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.Context).HasColumnName("context").HasColumnType("jsonb");
+            entity.Property(e => e.Product).HasColumnName("product");
+            entity.Property(e => e.JobId).HasColumnName("job_id");
+            entity.Property(e => e.JobNumber).HasColumnName("job_number");
+            entity.Property(e => e.VersionNo).HasColumnName("version_no");
+            entity.Property(e => e.QuotedPremium).HasColumnName("quoted_premium").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.QuotedTaxes).HasColumnName("quoted_taxes").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.QuotedTotal).HasColumnName("quoted_total").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.Currency).HasColumnName("currency").HasColumnType("char(3)");
+            entity.Property(e => e.QuoteValidUntil).HasColumnName("quote_valid_until").HasColumnType("timestamptz");
+            entity.Property(e => e.Bindable).HasColumnName("bindable");
+            entity.Property(e => e.UwReferred).HasColumnName("uw_referred");
+            entity.Property(e => e.PaymentPlanOption).HasColumnName("payment_plan_option");
+            entity.Property(e => e.PaymentMethod).HasColumnName("payment_method");
+            entity.Property(e => e.PaymentLink).HasColumnName("payment_link");
+            entity.Property(e => e.PaymentReference).HasColumnName("payment_reference");
+            entity.Property(e => e.TicketId).HasColumnName("ticket_id");
+            entity.Property(e => e.PolicyId).HasColumnName("policy_id");
+            entity.Property(e => e.PolicyNumber).HasColumnName("policy_number");
+            entity.Property(e => e.CoverNoteDocumentId).HasColumnName("cover_note_document_id");
+            entity.Property(e => e.TransactionId).HasColumnName("transaction_id");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ResumeUntil).HasColumnName("resume_until").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Subject, e.Status }).HasDatabaseName("ix_journey_state_subject");
+            entity.HasIndex(e => new { e.LegalEntityId, e.JobId }).HasDatabaseName("ix_journey_state_job");
+        });
+
+        modelBuilder.Entity<CoViewAttemptRow>(entity =>
+        {
+            entity.ToTable("co_view_attempt");
+            entity.HasKey(e => e.AttemptId).HasName("pk_co_view_attempt");
+            entity.Property(e => e.AttemptId).HasColumnName("attempt_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Actor).HasColumnName("actor");
+            entity.Property(e => e.AttemptedAt).HasColumnName("attempted_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Actor, e.AttemptedAt }).HasDatabaseName("ix_co_view_attempt_actor");
+            entity.HasIndex(e => new { e.LegalEntityId, e.AttemptedAt }).HasDatabaseName("ix_co_view_attempt_entity");
         });
 
         modelBuilder.Entity<WebhookDeliveryRow>(entity =>
