@@ -74,6 +74,12 @@
         "clm.Service.update": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Service.cancel": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Service.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Conversation.send": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Conversation.schedule": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Conversation.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Diary.create": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Diary.complete": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.Diary.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.StatutoryOffer.issue": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.StatutoryOffer.recordAcceptance": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.StatutoryOffer.recordRepairAgreement": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ]

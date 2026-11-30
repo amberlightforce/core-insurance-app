@@ -36,6 +36,9 @@ internal sealed class ClaimsOptions
     /// <summary>Claim tracking watch list (BO-CLM-08).</summary>
     public ClaimTrackingOptions Tracking { get; set; } = new();
 
+    /// <summary>Claim conversations (BO-CLM-12).</summary>
+    public ConversationOptions Conversations { get; set; } = new();
+
     /// <summary>Claims-history certificate (BO-CLM-07).</summary>
     public CertificateOptions Certificate { get; set; } = new();
 
@@ -139,4 +142,12 @@ internal sealed class CertificateOptions
     /// <summary>Illustrative look-back in years, used only while MKT has no value for the key. Never presented as the statutory period.</summary>
     [Range(1, 50)]
     public int DefaultLookbackYears { get; set; } = 5;
+}
+
+/// <summary>Claim conversations (BO-CLM-12): the scheduled-send sweeper.</summary>
+internal sealed class ConversationOptions
+{
+    /// <summary>Seconds between sweeps that send due scheduled messages (worker role).</summary>
+    [System.ComponentModel.DataAnnotations.Range(1, 86400)]
+    public int SweepIntervalSeconds { get; set; } = 60;
 }

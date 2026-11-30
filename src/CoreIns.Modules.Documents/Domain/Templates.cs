@@ -8,16 +8,18 @@ internal static class Media
 {
     public const string Email = "EMAIL";
     public const string RegisteredPost = "REGISTERED_POST";
+    public const string Sms = "SMS";
 
     /// <summary>Stub provider codes accepted by <c>doc.ProviderEvent.receive</c> (dev and test only, never in Production).</summary>
     public const string StubPost = "stub-post";
     public const string StubEmail = "stub-email";
+    public const string StubSms = "stub-sms";
 
-    public static bool IsKnown(string medium) => medium is Email or RegisteredPost;
+    public static bool IsKnown(string medium) => medium is Email or RegisteredPost or Sms;
 
-    public static string ChannelFor(string medium) => medium == RegisteredPost ? StubPost : StubEmail;
+    public static string ChannelFor(string medium) => medium == RegisteredPost ? StubPost : medium == Sms ? StubSms : StubEmail;
 
-    public static bool IsStubProvider(string provider) => provider is StubPost or StubEmail;
+    public static bool IsStubProvider(string provider) => provider is StubPost or StubEmail or StubSms;
 }
 
 /// <summary>A resolved letter template version: HTML body per language with <c>{{placeholder}}</c> markers.</summary>

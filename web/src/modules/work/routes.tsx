@@ -15,6 +15,12 @@ const routes: RouteObject[] = [
     }),
   },
   {
+    path: 'work/requests',
+    lazy: async () => ({
+      Component: (await import('../work/requests/RequestsPage')).RequestsPage,
+    }),
+  },
+  {
     path: 'work/tasks/:activityId',
     lazy: async () => ({
       Component: (await import('../work/TaskDetailPage')).TaskDetailPage,
@@ -25,5 +31,5 @@ const routes: RouteObject[] = [
 export default {
   order: 20,
   routes,
-  implemented: ['/work', '/work/inbound'],
+  implemented: ['/work', '/work/inbound', '/work/requests'],
 } satisfies ModuleRoutes;

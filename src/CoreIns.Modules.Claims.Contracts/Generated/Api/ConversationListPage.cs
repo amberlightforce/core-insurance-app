@@ -4,13 +4,13 @@
 
 namespace CoreIns.Modules.Claims.Contracts.Api;
 
-/// <summary>Page of clm.Conversation.list results (cursor pagination, contract §3.5.5)</summary>
+/// <summary>Page of clm.Conversation.list results (keyset cursor, newest first, contract §3.5.5)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ConversationListPage
 {
     /// <summary>Contract member 'items'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("items")]
-    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Claims.Contracts.Api.ConversationListItem> Items { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Claims.Contracts.Api.ConversationMessageView> Items { get; init; }
 
     /// <summary>Cursor of the next page, or null on the last page.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("nextCursor")]

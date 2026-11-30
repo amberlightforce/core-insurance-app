@@ -19,6 +19,8 @@ internal sealed class ClaimProtection(FieldEncryptor encryptor, ILegalEntityDire
     public const string LossLocationField = "clm.claim.loss_location";
     public const string FnolPayloadField = "clm.fnol_snapshot.payload";
     public const string FnolDraftPayloadField = "clm.fnol_draft.payload";
+    public const string ConversationTextField = "clm.conversation.text";
+    public const string DiaryNoteField = "clm.diary_entry.note";
     public const string ReverificationCommentField = "clm.reverification.comment";
 
     public SkLegalEntityId Current(RequestContext context) =>

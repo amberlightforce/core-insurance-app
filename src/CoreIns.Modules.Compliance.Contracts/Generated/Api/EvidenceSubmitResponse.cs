@@ -4,23 +4,15 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.Evidence.submit result. PRD outputs: "records, file"</summary>
+/// <summary>cmp.Evidence.submit result: the stored records (new and already known) in request order</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record EvidenceSubmitResponse
 {
-    /// <summary>PRD: "records"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'records'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("records")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Records { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceRecord> Records { get; init; }
 
-    /// <summary>PRD: "file"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("file")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? File { get; init; }
+    /// <summary>Contract member 'createdCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("createdCount")]
+    public required int CreatedCount { get; init; }
 }

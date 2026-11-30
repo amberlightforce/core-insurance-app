@@ -93,9 +93,16 @@
         "cmp.Bureau.status": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Bureau.retransmit": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Bureau.reconcile": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
-        "cmp.Bureau.handover": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Bureau.handover": [ "Staff.MigrationManager", "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.BureauManualFile.generate": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
-        "cmp.BureauManualFile.recordResponse": [ "Staff.ComplianceOfficer", "Platform.Admin" ]
+        "cmp.BureauManualFile.recordResponse": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        // Evidence and traceability (BO-CMP-12) and the legacy imports (migration service actor only).
+        "cmp.Evidence.submit": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Traceability.export": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Complaint.import": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "cmp.Dsar.import": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "cmp.Clock.import": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "cmp.FiscalDocument.import": [ "Staff.MigrationManager", "Platform.Admin" ]
       }
     },
     "Authority": {

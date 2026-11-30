@@ -20,5 +20,5 @@ public interface IComplianceEvidenceService
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
     /// <para>Errors: CMP-ERR-REQ-UNKNOWN (422), CMP-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse> SubmitAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse> SubmitAsync(global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

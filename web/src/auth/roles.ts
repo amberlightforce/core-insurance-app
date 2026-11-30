@@ -212,3 +212,24 @@ export const ratingRollbackRoles = [
   'Platform.ReleaseManager',
   'Platform.Admin',
 ] as const;
+
+/** Roles that work back-office requests (permissions wrk.Request.* in Work's grants). */
+export const requestRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Staff.Billing',
+  'Staff.BillingManager',
+  'Staff.ClaimsHandler',
+  'Staff.ClaimsManager',
+  'Staff.ComplianceOfficer',
+  'Platform.Admin',
+] as const;
+
+/** Managers who may convert a request to a complaint (wrk.Request.toComplaint). */
+export const requestManagerRoles = [
+  'Staff.UnderwritingManager',
+  'Staff.BillingManager',
+  'Staff.ClaimsManager',
+  'Staff.ComplianceOfficer',
+  'Platform.Admin',
+] as const;
