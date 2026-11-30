@@ -1103,9 +1103,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `chn.PortalIdentity.unlink` | POST `/api/chn/v1/portal-identities/unlink` | C |  | ui |  | W4 | minimal | REQ-CHN-305 |
 | `chn.PortalRenewal.accept` | POST `/api/chn/v1/portal/renewals/accept` | C |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
 | `chn.PortalRenewal.decline` | POST `/api/chn/v1/portal/renewals/decline` | C |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
-| `chn.Purchase.confirm` | POST `/api/chn/v1/purchases/confirm` | C | yes | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-099..REQ-CHN-102 |
-| `chn.Quote.startHome` | POST `/api/chn/v1/quotes/start-home` | C | yes | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
-| `chn.Quote.startMotor` | POST `/api/chn/v1/quotes/start-motor` | C | yes | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
+| `chn.Purchase.confirm` | POST `/api/chn/v1/purchases/confirm` | C |  | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-099..REQ-CHN-102 |
+| `chn.Quote.startHome` | POST `/api/chn/v1/quotes/start-home` | C |  | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
+| `chn.Quote.startMotor` | POST `/api/chn/v1/quotes/start-motor` | C |  | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
 | `chn.Ticket.approve` | POST `/api/chn/v1/tickets/approve` | C |  | ui |  | W8 | full | REQ-CHN-269, REQ-CHN-270 |
 | `chn.Ticket.get` | GET `/api/chn/v1/tickets/{id}` | Q |  | ui |  | W8 | full | REQ-CHN-269, REQ-CHN-270 |
 | `chn.Ticket.reject` | POST `/api/chn/v1/tickets/reject` | C |  | ui |  | W8 | full | REQ-CHN-269, REQ-CHN-270 |

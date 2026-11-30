@@ -177,6 +177,31 @@ public static class ChannelsModule
         services.AddCommandAuditor<UnlinkPortalIdentity, PortalIdentityLinkResponse, UnlinkPortalIdentityAuditor>();
         services.AddCommand<UnlinkPortalIdentity, PortalIdentityLinkResponse, UnlinkPortalIdentityHandler>(CommandDescriptor.For("chn.PortalIdentity.unlink"));
 
+        services.AddScoped<JourneyService>();
+        services.AddScoped<CoViewAttemptRecorder>();
+        services.AddScoped<CoreIns.Platform.Persistence.ITransactionParticipant>(sp => sp.GetRequiredService<CoViewAttemptRecorder>());
+        services.AddScoped<QuoteStarter>();
+        services.TryAddSingleton<IBotProtection, DefaultBotProtection>();
+        services.AddScoped<IValidator<StartJourney>, StartJourneyValidator>();
+        services.AddCommandAuditor<StartJourney, JourneyStartResponse, StartJourneyAuditor>();
+        services.AddCommand<StartJourney, JourneyStartResponse, StartJourneyHandler>(CommandDescriptor.For("chn.Journey.start"));
+        services.AddScoped<IValidator<SaveJourney>, SaveJourneyValidator>();
+        services.AddCommandAuditor<SaveJourney, JourneySaveResponse, SaveJourneyAuditor>();
+        services.AddCommand<SaveJourney, JourneySaveResponse, SaveJourneyHandler>(CommandDescriptor.For("chn.Journey.save"));
+        services.AddCommandAuditor<ResumeJourney, JourneyResumeResponse, ResumeJourneyAuditor>();
+        services.AddCommand<ResumeJourney, JourneyResumeResponse, ResumeJourneyHandler>(CommandDescriptor.For("chn.Journey.resume"));
+        services.AddCommandAuditor<AbandonJourney, JourneyAbandonResponse, AbandonJourneyAuditor>();
+        services.AddCommand<AbandonJourney, JourneyAbandonResponse, AbandonJourneyHandler>(CommandDescriptor.For("chn.Journey.abandon"));
+        services.AddScoped<IValidator<StartMotorQuote>, StartMotorQuoteValidator>();
+        services.AddCommandAuditor<StartMotorQuote, QuoteStartMotorResponse, StartMotorQuoteAuditor>();
+        services.AddCommand<StartMotorQuote, QuoteStartMotorResponse, StartMotorQuoteHandler>(CommandDescriptor.For("chn.Quote.startMotor"));
+        services.AddScoped<IValidator<StartHomeQuote>, StartHomeQuoteValidator>();
+        services.AddCommandAuditor<StartHomeQuote, QuoteStartHomeResponse, StartHomeQuoteAuditor>();
+        services.AddCommand<StartHomeQuote, QuoteStartHomeResponse, StartHomeQuoteHandler>(CommandDescriptor.For("chn.Quote.startHome"));
+        services.AddScoped<IValidator<ConfirmPurchase>, ConfirmPurchaseValidator>();
+        services.AddCommandAuditor<ConfirmPurchase, PurchaseConfirmResponse, ConfirmPurchaseAuditor>();
+        services.AddCommand<ConfirmPurchase, PurchaseConfirmResponse, ConfirmPurchaseHandler>(CommandDescriptor.For("chn.Purchase.confirm"));
+
         services.AddCommand<CloseWithdrawal, WithdrawalCloseResponse, CloseWithdrawalHandler>(CommandDescriptor.For("chn.Withdrawal.close"));
 
         services.AddErrorDefinitions(Errors);
@@ -226,6 +251,18 @@ public static class ChannelsModule
             .Describe("Ο πελάτης ξεπέρασε το όριο αιτημάτων του προϊόντος API ανά λεπτό.", "The client exceeded the per-minute request limit of its API product."),
         ErrorDefinition.For(ModuleCode.CHN, "CODE-EXPIRED", 422, "Ο κωδικός συναίνεσης έληξε", "The consent code has expired")
             .Describe("Ο κωδικός συναίνεσης δεν είναι έγκυρος, έχει ήδη χρησιμοποιηθεί ή έχει λήξει.", "The consent code is not valid, was already used or has expired."),
+        ErrorDefinition.For(ModuleCode.CHN, "JOURNEY-EXPIRED", 410, "Η διαδρομή έχει λήξει", "The journey has expired")
+            .Describe("Η αποθηκευμένη διαδρομή δεν μπορεί πλέον να συνεχιστεί. Ξεκινήστε νέα.", "The saved journey can no longer be resumed; start a new one."),
+        ErrorDefinition.For(ModuleCode.CHN, "QUOTE-STALE", 409, "Η προσφορά έχει λήξει", "The quote has lapsed")
+            .Describe("Η προσφορά δεν ισχύει πλέον. Ζητήστε νέα τιμή.", "The quote is no longer valid; get a new price."),
+        ErrorDefinition.For(ModuleCode.CHN, "PRICE-CHANGED", 409, "Η τιμή ή η έκδοση άλλαξε", "The price or version changed")
+            .Describe("Η τιμή ή η έκδοση που επιβεβαιώσατε δεν είναι αυτή της προσφοράς.", "The price or version you confirmed is not the one of the quote."),
+        ErrorDefinition.For(ModuleCode.CHN, "SIGN-IN-REQUIRED", 403, "Απαιτείται σύνδεση", "Sign-in required")
+            .Describe("Συνδεθείτε για να λάβετε τιμή.", "Sign in to get a price."),
+        ErrorDefinition.For(ModuleCode.CHN, "BOT-CHECK-FAILED", 403, "Ο έλεγχος ρομπότ απέτυχε", "The bot check failed")
+            .Describe("Δεν επαληθεύτηκε ότι είστε άνθρωπος.", "The caller was not verified as a person."),
+        ErrorDefinition.For(ModuleCode.CHN, "CODE-LOCKED", 429, "Πάρα πολλές λανθασμένες προσπάθειες", "Too many wrong codes", retryable: true)
+            .Describe("Έγιναν πάρα πολλές λανθασμένες προσπάθειες κωδικού συναίνεσης. Δοκιμάστε ξανά σε λίγα λεπτά.", "Too many wrong consent codes were entered; try again in a few minutes."),
         ErrorDefinition.For(ModuleCode.CHN, "HUMAN-REQUIRED", 403, "Απαιτείται άνθρωπος", "A person is required")
             .Describe("Μόνο φυσικό πρόσωπο μπορεί να κάνει αυτή την ενέργεια.", "Only a person can do this."),
     ];

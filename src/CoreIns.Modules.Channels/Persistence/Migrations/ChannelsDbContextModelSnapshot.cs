@@ -165,6 +165,64 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ChannelSessionRow", b =>
+                {
+                    b.Property<Guid>("SessionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<bool>("Anonymous")
+                        .HasColumnType("boolean")
+                        .HasColumnName("anonymous");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTime>("LastActivityAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("last_activity_at");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject");
+
+                    b.HasKey("SessionId")
+                        .HasName("pk_channel_session");
+
+                    b.HasIndex("LegalEntityId", "Subject", "Status")
+                        .HasDatabaseName("ix_channel_session_subject");
+
+                    b.ToTable("channel_session", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_channel_session_status", "status IN ('OPEN', 'EXPIRED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Channels.Domain.ClaimPayeeProposalRow", b =>
                 {
                     b.Property<Guid>("ProposalId")
@@ -366,6 +424,38 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.CoViewAttemptRow", b =>
+                {
+                    b.Property<Guid>("AttemptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("attempt_id");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("actor");
+
+                    b.Property<DateTime>("AttemptedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("attempted_at");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.HasKey("AttemptId")
+                        .HasName("pk_co_view_attempt");
+
+                    b.HasIndex("LegalEntityId", "AttemptedAt")
+                        .HasDatabaseName("ix_co_view_attempt_entity");
+
+                    b.HasIndex("LegalEntityId", "Actor", "AttemptedAt")
+                        .HasDatabaseName("ix_co_view_attempt_actor");
+
+                    b.ToTable("co_view_attempt", "chn");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Channels.Domain.CoViewSessionRow", b =>
                 {
                     b.Property<Guid>("SessionId")
@@ -487,6 +577,158 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                     b.ToTable("document_open", "chn", t =>
                         {
                             t.HasCheckConstraint("ck_document_open_count", "open_count >= 1");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.JourneyStateRow", b =>
+                {
+                    b.Property<Guid>("JourneyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("journey_id");
+
+                    b.Property<bool>("Bindable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bindable");
+
+                    b.Property<string>("Context")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("context");
+
+                    b.Property<Guid?>("CoverNoteDocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cover_note_document_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("JobNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("job_number");
+
+                    b.Property<string>("JourneyType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("journey_type");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<string>("PaymentLink")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_link");
+
+                    b.Property<string>("PaymentMethod")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_method");
+
+                    b.Property<string>("PaymentPlanOption")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_plan_option");
+
+                    b.Property<string>("PaymentReference")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_reference");
+
+                    b.Property<Guid?>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<string>("PolicyNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("policy_number");
+
+                    b.Property<string>("Product")
+                        .HasColumnType("text")
+                        .HasColumnName("product");
+
+                    b.Property<DateTime?>("QuoteValidUntil")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("quote_valid_until");
+
+                    b.Property<decimal?>("QuotedPremium")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("quoted_premium");
+
+                    b.Property<decimal?>("QuotedTaxes")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("quoted_taxes");
+
+                    b.Property<decimal?>("QuotedTotal")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("quoted_total");
+
+                    b.Property<DateTime>("ResumeUntil")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("resume_until");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject");
+
+                    b.Property<Guid?>("TicketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_id");
+
+                    b.Property<Guid?>("TransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("transaction_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<bool>("UwReferred")
+                        .HasColumnType("boolean")
+                        .HasColumnName("uw_referred");
+
+                    b.Property<int?>("VersionNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_no");
+
+                    b.HasKey("JourneyId")
+                        .HasName("pk_journey_state");
+
+                    b.HasIndex("LegalEntityId", "JobId")
+                        .HasDatabaseName("ix_journey_state_job");
+
+                    b.HasIndex("LegalEntityId", "Subject", "Status")
+                        .HasDatabaseName("ix_journey_state_subject");
+
+                    b.ToTable("journey_state", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_journey_state_purchased", "status <> 'PURCHASED' OR (policy_id IS NOT NULL AND policy_number IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_journey_state_status", "status IN ('DRAFT', 'QUOTED', 'PAYMENT_PENDING', 'REFERRED', 'PURCHASED', 'ABANDONED', 'EXPIRED')");
+
+                            t.HasCheckConstraint("ck_journey_state_total", "quoted_total IS NULL OR quoted_total >= 0");
+
+                            t.HasCheckConstraint("ck_journey_state_type", "journey_type IN ('MOTOR', 'HOME')");
                         });
                 });
 
