@@ -1,4 +1,5 @@
 using System.Globalization;
+using CoreIns.Modules.Market.Contracts.Api;
 using CoreIns.Modules.Market.Contracts.Spi;
 using CoreIns.Modules.Market.Domain;
 using CoreIns.SharedKernel.Identifiers;
@@ -16,7 +17,7 @@ namespace CoreIns.Modules.Market.Services;
 /// and Production refuses a non-Settled row (D-REG-02, D-SLC-09) through the same gate as the configuration resolver.
 /// <c>calculate</c> (SL3-MKT-CALCULATE) prices IPT from the configured rate rows.
 /// </summary>
-internal sealed class MarketTaxCalculator(ConfigurationEngine engine, RequestContext? context = null) : ITaxCalculator
+internal sealed class MarketTaxCalculator(ConfigurationEngine engine, RequestContext? context = null, SpiSuspensionGuard? suspension = null) : ITaxCalculator
 {
     /// <summary>
     /// The state both operations price under (REQ-MKT-048, REQ-MKT-051): the request's <c>ConfigurationHash</c>, else the hash pinned for the unit of work
@@ -30,9 +31,14 @@ internal sealed class MarketTaxCalculator(ConfigurationEngine engine, RequestCon
         : ConfigurationHash.TryParse(text, out var hash) ? hash
         : throw Validation("CONFIGURATION_HASH_INVALID", nameof(TaxTreatmentRequest.ConfigurationHash));
 
+    /// <summary>An approved suspension of the TaxCalculator SPI (BO-MKT-09) makes every caller fail closed with SPI_SUSPENDED.</summary>
+    private ValueTask EnsureNotSuspendedAsync(CancellationToken cancellationToken) =>
+        suspension is null ? ValueTask.CompletedTask : suspension.EnsureAvailableAsync(SpiKind.TaxCalculator, context, cancellationToken);
+
     public async ValueTask<TaxCalculationResult> CalculateAsync(TaxCalculationRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        await EnsureNotSuspendedAsync(cancellationToken).ConfigureAwait(false);
         return Calculate(await StateAsync(request.ConfigurationHash, cancellationToken).ConfigureAwait(false), request);
     }
 
@@ -228,6 +234,7 @@ internal sealed class MarketTaxCalculator(ConfigurationEngine engine, RequestCon
     public async ValueTask<TaxTreatmentResult> TreatmentAsync(TaxTreatmentRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        await EnsureNotSuspendedAsync(cancellationToken).ConfigureAwait(false);
         return Treatment(await StateAsync(request.ConfigurationHash, cancellationToken).ConfigureAwait(false), request);
     }
 

@@ -4,6 +4,7 @@ using CoreIns.Modules.Data.Contracts;
 using CoreIns.Modules.Data.Domain;
 using CoreIns.Modules.Data.Persistence;
 using CoreIns.Modules.Data.Services;
+using CoreIns.Modules.Data.Services.Actuarial;
 using CoreIns.Modules.Data.Services.Coverage;
 using CoreIns.Modules.Data.Services.Lineage;
 using CoreIns.Modules.Data.Services.Marts;
@@ -115,6 +116,15 @@ public static class DataModule
                 $"DAT.Ingest.{producer}.{eventType}", ModuleCode.DAT);
         }
 
+        services.AddScoped<ActuarialWorkflow>();
+        services.AddScoped<ScrResults>();
+        services.AddCommand<CreateActuarialInputSet, ActuarialInputSetResponse, CreateActuarialInputSetHandler>(CommandDescriptor.For("dat.Actuarial.inputSet"));
+        services.AddCommand<RunActuarial, ActuarialRunResponse, RunActuarialHandler>(CommandDescriptor.For("dat.Actuarial.run") with { SupportsDryRun = true });
+        services.AddCommand<SubmitActuarialResultSet, ActuarialResultSetSubmitResponse, SubmitActuarialResultSetHandler>(CommandDescriptor.For("dat.ActuarialResultSet.submit"));
+        services.AddCommand<SupersedeActuarialRun, ActuarialSupersedeResponse, SupersedeActuarialRunHandler>(CommandDescriptor.For("dat.Actuarial.supersede"));
+        services.AddCommand<SubmitScrResults, ScrResultsSubmitResponse, SubmitScrResultsHandler>(CommandDescriptor.For("dat.ScrResults.submit") with { SupportsDryRun = true });
+        services.AddCommand<AcceptScrResults, ScrResultsAcceptResponse, AcceptScrResultsHandler>(CommandDescriptor.For("dat.ScrResults.accept") with { SupportsDryRun = true });
+
         services.AddScoped<DataInProcessServices>();
         services.AddScoped<IDataSubjectService>(sp => sp.GetRequiredService<DataInProcessServices>());
         services.AddScoped<IDataErasureService>(sp => sp.GetRequiredService<DataInProcessServices>());
@@ -154,6 +164,16 @@ public static class DataModule
             .Describe("Η τρέχουσα κατάσταση του μοντέλου δεν επιτρέπει την ενέργεια.", "The model's current status does not allow the action."),
         ErrorDefinition.For(ModuleCode.DAT, "LAYOUT-UNVERIFIED", 422, "Μη επαληθευμένη ρυθμιστική διάταξη", "Regulatory layout unverified")
             .Describe("Η ρυθμιστική διάταξη δεν έχει επαληθευτεί και δεν εγκρίνεται ούτε εξάγεται στην παραγωγή.", "The regulatory layout is Unverified and is not signed off or exported in Production."),
+        ErrorDefinition.For(ModuleCode.DAT, "025", 422, "Λείπει στοιχείο SCR", "SCR data point missing")
+            .Describe("Το σύνολο αποτελεσμάτων είναι ελλιπές ή έχει μη έγκυρη τιμή και δεν γίνεται αποδεκτό.", "The result set is incomplete or has an invalid value and cannot be accepted."),
+        ErrorDefinition.For(ModuleCode.DAT, "026", 422, "Ο αποδέκτης ετοίμασε το σύνολο", "The acceptor prepared the result set")
+            .Describe("Την αποδοχή πρέπει να δώσει άλλο πρόσωπο από τον υποβάλλοντα.", "A second person must accept: not the preparer."),
+        ErrorDefinition.For(ModuleCode.DAT, "050", 422, "Τα δεδομένα εισόδου δεν συμφωνούν", "Inputs unreconciled")
+            .Describe("Τα αρχεία εξαγωγής δεν συμφωνούν με τα control totals της Χρηματοοικονομικής ή το καθολικό άλλαξε.", "The extract files do not reconcile with FIN's control totals, or the ledger changed since the extract."),
+        ErrorDefinition.For(ModuleCode.DAT, "051", 422, "Το μοντέλο δεν είναι εγκεκριμένο", "Model not approved")
+            .Describe("Το αναλογιστικό μοντέλο πρέπει να είναι ενεργό στο μητρώο μοντέλων.", "The actuarial model must be ACTIVE in the model registry."),
+        ErrorDefinition.For(ModuleCode.DAT, "STALE", 409, "Η εγγραφή άλλαξε στο μεταξύ", "The record changed meanwhile")
+            .Describe("Η κατάσταση δεν επιτρέπει την ενέργεια ή άλλαξε πριν ολοκληρωθεί· ανανεώστε και δοκιμάστε ξανά.", "The state does not allow the action or changed first; refresh and retry."),
         ErrorDefinition.For(ModuleCode.DAT, "IDEMPOTENCY-MISMATCH", 409, "Το αναγνωριστικό αιτήματος χρησιμοποιήθηκε ήδη", "The request id was already used")
             .Describe("Το αναγνωριστικό αιτήματος αφορά άλλο υποκείμενο.", "The request id belongs to another subject."),
     ];

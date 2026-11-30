@@ -4,28 +4,18 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.Actuarial.run request. PRD inputs: "valuation date, model version, attestation"</summary>
+/// <summary>dat.Actuarial.run request (BO-DAT-09): opens a valuation run on a reconciled input set. The model must still be ACTIVE and the ledger unchanged since the extract; one open run exists per valuation date until it is superseded. A dry run checks all of this and stores nothing.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialRunRequest
 {
-    /// <summary>PRD: "valuation date"</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? ValuationDate { get; init; }
-
-    /// <summary>PRD: "model version"</summary>
+    /// <summary>The input set to value.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'inputSetId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("modelVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ModelVersion { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("inputSetId")]
+    public required global::System.Guid InputSetId { get; init; }
 
-    /// <summary>PRD: "attestation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The actuary's attestation that the run uses the input set as extracted.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("attestation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Attestation { get; init; }
+    public required string Attestation { get; init; }
 }

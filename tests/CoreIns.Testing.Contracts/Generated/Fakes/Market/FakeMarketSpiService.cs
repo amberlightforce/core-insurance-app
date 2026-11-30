@@ -14,8 +14,5 @@ public sealed class FakeMarketSpiService : global::CoreIns.Testing.Contracts.Fak
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.SpiBindResponse> BindAsync(global::CoreIns.Modules.Market.Contracts.Api.SpiBindRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.SpiBindResponse>("mkt.Spi.bind", [request, validAt], cancellationToken);
-
-    /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.SpiCatalogueResponse> CatalogueAsync(string? filters = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.SpiCatalogueResponse>("mkt.Spi.catalogue", [filters], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.SpiCatalogueResponse> CatalogueAsync(global::CoreIns.Modules.Market.Contracts.Api.SpiStatus? status = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.SpiCatalogueResponse>("mkt.Spi.catalogue", [status], cancellationToken);
 }

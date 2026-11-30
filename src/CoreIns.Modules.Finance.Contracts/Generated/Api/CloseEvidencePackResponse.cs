@@ -4,31 +4,33 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Close.evidencePack result. PRD outputs: "state, impact, pack"</summary>
+/// <summary>fin.Close.evidencePack result: the period state, and the pack (created is false when the pack of unchanged evidence existed already).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CloseEvidencePackResponse
 {
-    /// <summary>PRD: "state"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'state'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("state")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? State { get; init; }
+    public required StateValue State { get; init; }
 
-    /// <summary>PRD: "impact"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("impact")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Impact { get; init; }
+    /// <summary>Contract member 'created'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("created")]
+    public required bool Created { get; init; }
 
-    /// <summary>PRD: "pack"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'pack'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("pack")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Pack { get; init; }
+    public required global::CoreIns.Modules.Finance.Contracts.Api.CloseEvidencePackView Pack { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StateValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StateValue
+    {
+        /// <summary><c>SOFT_CLOSED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SOFT_CLOSED")]
+        SoftClosed,
+
+        /// <summary><c>LOCKED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LOCKED")]
+        Locked,
+    }
 }

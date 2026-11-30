@@ -11,16 +11,6 @@ namespace CoreIns.Modules.Market.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public interface IMarketSpiService
 {
-    /// <summary>Binding resolution (in-process only)</summary>
-    /// <remarks>
-    /// <para>Operation mkt.Spi.bind (query; HTTP POST /api/mkt/v1/spis/bind).</para>
-    /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: full. Wave W1.</para>
-    /// <para>Exposure: internal; consumers: CHN, PFC, PLT, RAT.</para>
-    /// </remarks>
-    /// <param name="validAt">Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.SpiBindResponse> BindAsync(global::CoreIns.Modules.Market.Contracts.Api.SpiBindRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default);
-
     /// <summary>SPI list</summary>
     /// <remarks>
     /// <para>Operation mkt.Spi.catalogue (query; HTTP GET /api/mkt/v1/spis/catalogue).</para>
@@ -28,6 +18,6 @@ public interface IMarketSpiService
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: PTY.</para>
     /// </remarks>
-    /// <param name="filters">PRD: "filters"</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.SpiCatalogueResponse> CatalogueAsync(string? filters = null, global::System.Threading.CancellationToken cancellationToken = default);
+    /// <param name="status">Optional filter on the status of the SPI.</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.SpiCatalogueResponse> CatalogueAsync(global::CoreIns.Modules.Market.Contracts.Api.SpiStatus? status = null, global::System.Threading.CancellationToken cancellationToken = default);
 }

@@ -128,41 +128,141 @@
     "AccumulationTrendResponse": {
       "aggregates": "unspecified"
     },
+    "ActuarialFinAck": {
+      "extractId": "01926668-1542-79eb-8d18-bd7fdb62ffbc",
+      "policyRowCount": 1,
+      "claimRowCount": 1,
+      "lrcBalance": "sample",
+      "licBalance": "sample",
+      "resultSetId": "019208f9-045e-7f37-84a8-2d157c07231c",
+      "resultStatus": "INVALID",
+      "validationFindings": [
+        {
+          "code": "sample",
+          "severity": "sample",
+          "message": "sample",
+          "lineNo": 1
+        }
+      ]
+    },
     "ActuarialInputSetRequest": {
       "valuationDate": "2026-10-07",
-      "modelVersion": "unspecified",
-      "attestation": "unspecified"
+      "modelVersion": "sample",
+      "attestation": "sample"
     },
     "ActuarialInputSetResponse": {
-      "status": "unspecified",
-      "finAck": "unspecified"
+      "inputSetId": "01920d25-b003-72f1-8f8a-471159a23104",
+      "status": "READY",
+      "finAck": {
+        "extractId": "01922b4e-1787-7237-8a90-8b9b09a70da1",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "resultSetId": "01924a0b-1beb-746c-8b41-5f3642c72ea2",
+        "resultStatus": "INVALID",
+        "validationFindings": [
+          {
+            "code": "sample",
+            "severity": "sample",
+            "message": "sample",
+            "lineNo": 1
+          }
+        ]
+      }
+    },
+    "ActuarialResultSetLine": {
+      "measure": "IBNR",
+      "groupCode": "sample",
+      "amount": "sample"
     },
     "ActuarialResultSetSubmitRequest": {
-      "valuationDate": "2026-10-07",
-      "modelVersion": "unspecified",
-      "attestation": "unspecified"
+      "runId": "01920681-1cbb-7e78-83b0-89c5b55d5342",
+      "ibnrTotal": "sample",
+      "licAdjustmentTotal": "sample",
+      "lrcBalance": "sample",
+      "licBalance": "sample",
+      "lines": [
+        {
+          "measure": "IBNR",
+          "groupCode": "sample",
+          "amount": "sample"
+        }
+      ],
+      "attestation": "sample"
     },
     "ActuarialResultSetSubmitResponse": {
-      "status": "unspecified",
-      "finAck": "unspecified"
+      "runId": "0192716f-55c5-711f-8da8-a7a1e7e903f8",
+      "status": "RESULT_INVALID",
+      "finAck": {
+        "extractId": "01923ec4-54f0-7bf7-8948-67c89d2bee3c",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "resultSetId": "0192148b-9c31-7f3d-8318-672f47c3d865",
+        "resultStatus": "INVALID",
+        "validationFindings": [
+          {
+            "code": "sample",
+            "severity": "sample",
+            "message": "sample",
+            "lineNo": 1
+          }
+        ]
+      }
     },
     "ActuarialRunRequest": {
-      "valuationDate": "2026-10-07",
-      "modelVersion": "unspecified",
-      "attestation": "unspecified"
+      "inputSetId": "019261bd-9ad9-71ad-80f5-de3992a6aa9a",
+      "attestation": "sample"
     },
     "ActuarialRunResponse": {
-      "status": "unspecified",
-      "finAck": "unspecified"
+      "runId": "019230fc-643a-75fa-8f9e-3ac26d6680e6",
+      "status": "OPEN",
+      "valuationDate": "2026-10-07",
+      "modelVersion": "sample",
+      "finAck": {
+        "extractId": "01927cb3-99ea-7ca4-8db7-9197b5112915",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "resultSetId": "019290c3-a999-7e09-8906-28765f579faf",
+        "resultStatus": "INVALID",
+        "validationFindings": [
+          {
+            "code": "sample",
+            "severity": "sample",
+            "message": "sample",
+            "lineNo": 1
+          }
+        ]
+      }
     },
     "ActuarialSupersedeRequest": {
-      "valuationDate": "2026-10-07",
-      "modelVersion": "unspecified",
-      "attestation": "unspecified"
+      "runId": "0192a7cf-b5f0-71df-87a0-3718b343b156",
+      "reason": "sample"
     },
     "ActuarialSupersedeResponse": {
-      "status": "unspecified",
-      "finAck": "unspecified"
+      "runId": "0192cfb2-3c77-7c6b-8899-57dd5eddb515",
+      "status": "SUPERSEDED",
+      "finAck": {
+        "extractId": "01922a55-07c7-77c1-8645-c938ef9edf93",
+        "policyRowCount": 1,
+        "claimRowCount": 1,
+        "lrcBalance": "sample",
+        "licBalance": "sample",
+        "resultSetId": "01920864-b06c-754f-805d-d78cdeeb3584",
+        "resultStatus": "INVALID",
+        "validationFindings": [
+          {
+            "code": "sample",
+            "severity": "sample",
+            "message": "sample",
+            "lineNo": 1
+          }
+        ]
+      }
     },
     "AnalyticsAskRequest": {
       "question": "unspecified",
@@ -606,32 +706,72 @@
         }
       ]
     },
+    "ScrCompletenessFinding": {
+      "dataPoint": "sample",
+      "code": "MISSING",
+      "severity": "ERROR",
+      "message": "sample"
+    },
     "ScrResultsAcceptRequest": {
-      "entity": "unspecified",
-      "period": "unspecified",
-      "resultFile": "unspecified",
-      "preparerAttestation": "unspecified"
+      "resultSetId": "01926faa-bb7b-702f-807b-46a15c966d0d",
+      "comment": "sample"
     },
     "ScrResultsAcceptResponse": {
       "resultSetId": "0192ae6f-6026-7808-8c92-9d73f90de9fb",
-      "completenessFindings": "unspecified",
-      "status": "unspecified"
+      "completenessFindings": [
+        {
+          "dataPoint": "sample",
+          "code": "MISSING",
+          "severity": "ERROR",
+          "message": "sample"
+        }
+      ],
+      "status": "ACCEPTED",
+      "acceptedBy": "sample"
     },
     "ScrResultsGetResponse": {
       "resultSetId": "01925e88-0930-7053-8964-b195ce6de61d",
-      "completenessFindings": "unspecified",
-      "status": "unspecified"
+      "entity": "sample",
+      "period": "sample",
+      "completenessFindings": [
+        {
+          "dataPoint": "sample",
+          "code": "MISSING",
+          "severity": "ERROR",
+          "message": "sample"
+        }
+      ],
+      "status": "SUBMITTED",
+      "dataPoints": [
+        {
+          "dataPoint": "sample",
+          "value": "sample"
+        }
+      ],
+      "legalStatus": "sample",
+      "preparedBy": "sample",
+      "submittedAt": "2026-10-07T09:00:00Z",
+      "acceptedBy": "sample",
+      "acceptedAt": "2026-10-07T09:00:00Z"
     },
     "ScrResultsSubmitRequest": {
-      "entity": "unspecified",
-      "period": "unspecified",
-      "resultFile": "unspecified",
-      "preparerAttestation": "unspecified"
+      "entity": "sample",
+      "period": "sample",
+      "resultFile": "sample",
+      "preparerAttestation": "sample"
     },
     "ScrResultsSubmitResponse": {
       "resultSetId": "0192ebe4-ea1e-7fc8-85f7-2a4c17d94197",
-      "completenessFindings": "unspecified",
-      "status": "unspecified"
+      "completenessFindings": [
+        {
+          "dataPoint": "sample",
+          "code": "MISSING",
+          "severity": "ERROR",
+          "message": "sample"
+        }
+      ],
+      "status": "SUBMITTED",
+      "legalStatus": "sample"
     },
     "SubjectExportRequest": {
       "requestId": "sample",

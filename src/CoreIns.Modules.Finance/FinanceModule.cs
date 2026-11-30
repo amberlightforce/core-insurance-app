@@ -166,6 +166,8 @@ public static class FinanceModule
         // BO-FIN-08: the reconciliation framework; its open breaks gate the RECONCILIATIONS close task.
         services.AddScoped<Services.ReconciliationService>();
         services.AddScoped<CoreIns.Modules.Finance.Contracts.IFinanceReconciliationService, Services.FinanceReconciliationContract>();
+        services.AddScoped<CoreIns.Modules.Finance.Contracts.IFinanceActuarialInputsService, Services.FinanceActuarialInputsContract>();
+        services.AddScoped<CoreIns.Modules.Finance.Contracts.IFinanceActuarialResultsService, Services.FinanceActuarialResultsContract>();
         services.AddScoped<Domain.ICloseTaskGate, Commands.ReconciliationsCloseGate>();
         services.AddCommand<Commands.RunReconciliation, CoreIns.Modules.Finance.Contracts.Api.ReconciliationRunResponse, Commands.RunReconciliationHandler>(CommandDescriptor.For("fin.Reconciliation.run"));
         services.AddCommand<Commands.MatchReconciliationBreak, CoreIns.Modules.Finance.Contracts.Api.ReconciliationMatchResponse, Commands.MatchReconciliationBreakHandler>(CommandDescriptor.For("fin.Reconciliation.match"));
@@ -178,6 +180,7 @@ public static class FinanceModule
         // BO-FIN-10: levy returns per levy type (authority); payment through a BIL_LEVY disbursement.
         Commands.LevyReturnRegistration.AddLevyReturns(services);
         Commands.GlExtractRegistration.AddGlExtracts(services);
+        Commands.EvidencePackRegistration.AddEvidencePacks(services);
 
         // BO-FIN-14b: actuarial inputs (policy and claim extract) and results (submit, validate, maker-checker approve posting IBNR and LIC adjustments, reject).
         Commands.ActuarialRegistration.AddActuarial(services);

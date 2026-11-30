@@ -1094,6 +1094,9 @@ paths:
       description: |-
         SPI list
 
+        Lists the SPI kinds MKT governs (IdValidator, TaxCalculator, FiscalDocumentChannel, FriendlySettlementClearing) for the caller's legal entity with
+        the implementation currently bound (read from the deployed country-pack set), its version, the status (BOUND, UNBOUND or SUSPENDED), the live
+        suspension and any pending maker-checker change.
         PRD inputs: filters
         PRD outputs: SPIs, status
       tags:
@@ -1120,12 +1123,12 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - name: filters
+      - name: status
         in: query
         required: false
-        description: 'PRD: "filters"'
+        description: Optional filter on the status of the SPI.
         schema:
-          type: string
+          $ref: '#/components/schemas/SpiStatus'
       responses:
         '200':
           description: Success
@@ -1144,10 +1147,13 @@ paths:
   /api/mkt/v1/spis/bind:
     post:
       operationId: mkt.Spi.bind
-      summary: Binding resolution (in-process only)
+      summary: SPI binding change (maker-checker)
       description: |-
-        Binding resolution (in-process only)
+        SPI binding change (maker-checker)
 
+        Binds one implementation of an SPI kind. Two calls: the maker sends spi, implementation and reason and gets a PENDING_APPROVAL change; a different
+        user confirms it by sending the bindingId, and only then is the binding live. The implementation must be one the deployed country-pack set provides for the SPI
+        (never an arbitrary type). Refused in Production, where the host configuration binding stays authoritative. Audited. Idempotency-Key required.
         PRD inputs: entity, SPI, axis value, qualifier, date, hash
         PRD outputs: implementation handle, pack version, binding id
       tags:
@@ -1164,32 +1170,47 @@ paths:
       - W1-MKT-02
       x-status: full
       x-maturity: pre-release
-      x-operation-kind: query
-      x-idempotency: none
+      x-operation-kind: command
+      x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: n/a; PRD dry-run: n/a (pure); classified query by the contract builder (PRD purpose is
-        a read or pure computation)'
-      x-in-process: true
+      x-dry-run-note: 'PRD dry-run: n/a'
       x-exposure:
-      - internal
-      x-consumers:
-      - CHN
-      - PFC
-      - PLT
-      - RAT
+      - ui
       x-permission: mkt.Spi.bind
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-SPI-UNKNOWN
+        note: 'the SPI kind is not one MKT governs'
+        status: 422
+      - code: MKT-ERR-SPI-VALIDATION
+        note: 'spi, implementation and a reason of 20 to 128 characters are required'
+        status: 422
+      - code: MKT-ERR-SPI-NOT-IN-PACK-SET
+        note: 'the implementation is not provided by the deployed country-pack set for this SPI'
+        status: 422
+      - code: MKT-ERR-SPI-PRODUCTION-BOUND
+        note: 'binding changes are not allowed in Production; the host configuration is authoritative'
+        status: 422
+      - code: MKT-ERR-SPI-CHANGE-NOT-FOUND
+        note: 'no pending change with this bindingId for the legal entity'
+        status: 404
+      - code: MKT-ERR-SOD-VIOLATION
+        note: 'the maker cannot confirm their own change'
+        status: 403
+      - code: MKT-ERR-STALE
+        note: 'the change is no longer pending'
+        status: 409
+      - code: MKT-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
       x-source:
       - PRD-17 §9.1 l.1508
       - PRD-17 §9.1 l.1518
-      x-prd-param-names:
-        validAt: date
       x-superseded-names:
       - mkt.Spi.binding (XRF-004i)
       parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/ValidAt
       requestBody:
         required: true
         content:
@@ -1209,22 +1230,33 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/mkt/v1/spis/suspend:
     post:
       operationId: mkt.Spi.suspend
-      summary: Emergency suspension
+      summary: Emergency suspension (maker-checker)
       description: |-
-        Emergency suspension
+        Emergency suspension (maker-checker)
 
+        Suspends an SPI for the legal entity until an expiry (at most 30 days ahead). Two calls: the maker sends spi, reason and expiry and gets a PENDING_APPROVAL change;
+        a different user confirms it with the bindingId. While suspended, every caller of the SPI fails closed (the call raises an SPI error SPI_SUSPENDED, category UNAVAILABLE;
+        no default is substituted). The suspension ends at its expiry. Allowed in every environment. With dryRun it validates and creates nothing. Audited. Idempotency-Key required.
         PRD inputs: entity, SPI, reason, expiry
         PRD outputs: binding
       tags:
       - Spi
       x-requirement:
       - REQ-MKT-124
-      x-wave: unscheduled
+      x-wave: W1
+      x-work-packages:
+      - W1-MKT-02
       x-status: full
       x-maturity: pre-release
       x-operation-kind: command
@@ -1235,6 +1267,21 @@ paths:
       - ui
       x-permission: mkt.Spi.suspend
       x-error-codes:
+      - code: MKT-ERR-SPI-UNKNOWN
+        note: 'the SPI kind is not one MKT governs'
+        status: 422
+      - code: MKT-ERR-SPI-VALIDATION
+        note: 'reason of 20 to 128 characters and an expiry in the future (at most 30 days) are required'
+        status: 422
+      - code: MKT-ERR-SPI-CHANGE-NOT-FOUND
+        note: 'no pending change with this bindingId for the legal entity'
+        status: 404
+      - code: MKT-ERR-SOD-VIOLATION
+        note: 'the maker cannot confirm their own change'
+        status: 403
+      - code: MKT-ERR-STALE
+        note: 'the change is no longer pending'
+        status: 409
       - code: MKT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -1264,6 +1311,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -4313,71 +4362,177 @@ components:
       - duplicate
       - issues
       - request
+    SpiKind:
+      type: string
+      description: The SPI kinds MKT governs.
+      enum:
+      - IdValidator
+      - TaxCalculator
+      - FiscalDocumentChannel
+      - FriendlySettlementClearing
+    SpiStatus:
+      type: string
+      description: BOUND (an implementation is bound), UNBOUND (none, the caller fails closed) or SUSPENDED (an approved suspension is live).
+      enum:
+      - BOUND
+      - UNBOUND
+      - SUSPENDED
+    SpiChangeStatus:
+      type: string
+      description: PENDING_APPROVAL (waiting for the checker), APPLIED (the binding or suspension is in effect).
+      enum:
+      - PENDING_APPROVAL
+      - APPLIED
+    SpiChangeView:
+      type: object
+      description: A maker-checker change of an SPI (a bind or a suspension).
+      properties:
+        bindingId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum:
+          - BIND
+          - SUSPEND
+        status:
+          $ref: '#/components/schemas/SpiChangeStatus'
+        implementation:
+          type: string
+          maxLength: 200
+          description: The implementation handle (BIND only).
+        reason:
+          type: string
+          maxLength: 128
+        expiry:
+          $ref: ../events/common.schema.json#/$defs/Instant
+          description: When a suspension ends (SUSPEND only).
+      required:
+      - bindingId
+      - kind
+      - status
+      - reason
+    SpiCatalogueItem:
+      type: object
+      description: One SPI kind of the catalogue.
+      properties:
+        spi:
+          $ref: '#/components/schemas/SpiKind'
+        axis:
+          type: string
+          maxLength: 64
+          description: The binding axis of the SPI (spi.md).
+        implementation:
+          type: string
+          maxLength: 200
+          description: The bound implementation handle; absent when unbound.
+        packVersion:
+          type: string
+          maxLength: 64
+          description: The version of the assembly that provides the implementation; absent when unbound.
+        alternatives:
+          type: array
+          description: The implementations of this SPI the deployed pack set provides (what bind accepts).
+          items:
+            type: string
+            maxLength: 200
+        status:
+          $ref: '#/components/schemas/SpiStatus'
+        suspension:
+          $ref: '#/components/schemas/SpiChangeView'
+        pending:
+          type: array
+          description: Changes waiting for a checker.
+          items:
+            $ref: '#/components/schemas/SpiChangeView'
+      required:
+      - spi
+      - axis
+      - alternatives
+      - status
+      - pending
     SpiCatalogueResponse:
       type: object
       description: 'mkt.Spi.catalogue result. PRD outputs: "SPIs, status"'
       properties:
-        sPIs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "SPIs"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        spis:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpiCatalogueItem'
+      required:
+      - spis
     SpiBindRequest:
       type: object
-      description: 'mkt.Spi.bind request. PRD inputs: "entity, SPI, axis value, qualifier, date, hash"'
+      description: mkt.Spi.bind request. The maker sends spi, implementation and reason; the checker sends bindingId (the other fields are then ignored).
       properties:
-        entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
         spi:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "SPI"'
-        axisValue:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "axis value"'
-        qualifier:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "qualifier"'
-        hash:
-          $ref: ../events/common.schema.json#/$defs/Sha256
-          description: 'PRD: "hash"'
+          $ref: '#/components/schemas/SpiKind'
+        implementation:
+          type: string
+          maxLength: 200
+          description: An implementation handle from the catalogue alternatives.
+        reason:
+          type: string
+          minLength: 20
+          maxLength: 128
+          description: Why (20 to 128 characters; carried into the audit). No personal data.
+        bindingId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The pending change to confirm (checker call).
     SpiBindResponse:
       type: object
       description: 'mkt.Spi.bind result. PRD outputs: "implementation handle, pack version, binding id"'
       properties:
-        implementationHandle:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "implementation handle"'
-        packVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "pack version"'
         bindingId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "binding id"'
+        spi:
+          $ref: '#/components/schemas/SpiKind'
+        implementationHandle:
+          type: string
+          maxLength: 200
+        packVersion:
+          type: string
+          maxLength: 64
+        status:
+          $ref: '#/components/schemas/SpiChangeStatus'
+      required:
+      - bindingId
+      - spi
+      - implementationHandle
+      - status
     SpiSuspendRequest:
       type: object
-      description: 'mkt.Spi.suspend request. PRD inputs: "entity, SPI, reason, expiry"'
+      description: mkt.Spi.suspend request. The maker sends spi, reason and expiry; the checker sends bindingId.
       properties:
-        entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
         spi:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "SPI"'
+          $ref: '#/components/schemas/SpiKind'
         reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reason"'
+          type: string
+          minLength: 20
+          maxLength: 128
+          description: Why (20 to 128 characters; carried into the audit). No personal data.
         expiry:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "expiry"'
+          $ref: ../events/common.schema.json#/$defs/Instant
+          description: When the suspension ends; in the future and at most 30 days ahead.
+        bindingId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The pending change to confirm (checker call).
     SpiSuspendResponse:
       type: object
       description: 'mkt.Spi.suspend result. PRD outputs: "binding"'
       properties:
-        binding:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "binding"'
+        bindingId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        spi:
+          $ref: '#/components/schemas/SpiKind'
+        status:
+          $ref: '#/components/schemas/SpiChangeStatus'
+        expiry:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - bindingId
+      - spi
+      - status
+      - expiry
     PackListItem:
       type: object
       description: 'mkt.Pack.list result. PRD outputs: "pack/version/activation"'
