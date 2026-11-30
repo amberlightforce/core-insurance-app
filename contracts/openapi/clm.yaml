@@ -3879,12 +3879,9 @@ paths:
   /api/clm/v1/vendor-invoices/submit:
     post:
       operationId: clm.VendorInvoice.submit
-      summary: Vendor services and invoices (partner API through CHN)
+      summary: Submit a vendor invoice
       description: |-
-        Vendor services and invoices (partner API through CHN)
-
-        PRD inputs: service data; invoice
-        PRD outputs: status
+        Records a vendor invoice against an accepted or completed service request (BO-CLM-10). An invoice above the service estimate (or with no estimate to cap it) is REFERRED for a manager; a repeated invoice number of the same vendor is refused.
       tags:
       - VendorInvoice
       x-requirement:
@@ -3910,6 +3907,10 @@ paths:
       x-error-codes:
       - code: CLM-ERR-INVOICE-DUPLICATE
         status: 409
+        note: the vendor already invoiced that invoice number
+      - code: CLM-ERR-SERVICE-STATE
+        status: 422
+        note: the service is not accepted or completed
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3939,6 +3940,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -3950,12 +3953,9 @@ paths:
   /api/clm/v1/vendor-invoices/decide:
     post:
       operationId: clm.VendorInvoice.decide
-      summary: Vendor services and invoices (partner API through CHN)
+      summary: Decide a vendor invoice
       description: |-
-        Vendor services and invoices (partner API through CHN)
-
-        PRD inputs: service data; invoice
-        PRD outputs: status
+        Approves or rejects a SUBMITTED or REFERRED invoice (BO-CLM-10). Approval builds and submits the payment transaction set to the vendor payee account, so the claim authority and disbursement path applies; a rejection records a reason.
       tags:
       - VendorInvoice
       x-requirement:
@@ -3977,6 +3977,16 @@ paths:
       x-error-codes:
       - code: CLM-ERR-INVOICE-DUPLICATE
         status: 409
+        note: the vendor already invoiced that invoice number
+      - code: CLM-ERR-SERVICE-STATE
+        status: 422
+        note: the service or invoice cannot take that step from its state
+      - code: CLM-ERR-SERVICE-PAYEE
+        status: 422
+        note: the service has no verified vendor payee account to pay
+      - code: CLM-ERR-AUTHORITY
+        status: 422
+        note: a referred invoice needs a claims manager
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4006,6 +4016,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -9587,40 +9599,120 @@ components:
             items:
               $ref: '#/components/schemas/ServiceView'
       description: Page of clm.Service.list results (one claim, no cursor in practice)
+    VendorInvoiceView:
+      type: object
+      description: 'A vendor invoice on a service request (BO-CLM-10). referralReason is set while the invoice is REFERRED; setId is the payment transaction set of an approved invoice.'
+      properties:
+        invoiceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        serviceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        vendorPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        invoiceNumber:
+          type: string
+        invoiceDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        status:
+          type: string
+          enum:
+          - SUBMITTED
+          - REFERRED
+          - APPROVED
+          - REJECTED
+        referralReason:
+          oneOf:
+          - type: string
+            enum:
+            - OVER_ESTIMATE
+            - NO_ESTIMATE
+          - type: 'null'
+        rejectReason:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Code
+          - type: 'null'
+        setId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        submittedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decidedAt:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        recordVersion:
+          type: integer
+      required:
+      - invoiceId
+      - serviceId
+      - claimId
+      - vendorPartyId
+      - invoiceNumber
+      - invoiceDate
+      - amount
+      - status
+      - submittedAt
+      - recordVersion
     VendorInvoiceSubmitRequest:
       type: object
-      description: 'clm.VendorInvoice.submit request. PRD inputs: "service data; invoice"'
+      description: 'clm.VendorInvoice.submit request: an invoice of the vendor of an accepted or completed service request'
       properties:
-        serviceData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "service data"'
-        invoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice"'
+        serviceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        invoiceNumber:
+          type: string
+          minLength: 1
+          maxLength: 64
+        invoiceDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
+      required:
+      - serviceId
+      - invoiceNumber
+      - invoiceDate
+      - amount
     VendorInvoiceSubmitResponse:
       type: object
-      description: 'clm.VendorInvoice.submit result. PRD outputs: "status"'
       properties:
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        invoice:
+          $ref: '#/components/schemas/VendorInvoiceView'
+      required:
+      - invoice
     VendorInvoiceDecideRequest:
       type: object
-      description: 'clm.VendorInvoice.decide request. PRD inputs: "service data; invoice"'
+      description: 'clm.VendorInvoice.decide request: approves (pays) or rejects (reasonCode required) a SUBMITTED or REFERRED invoice'
       properties:
-        serviceData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "service data"'
-        invoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice"'
+        invoiceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        expectedRecordVersion:
+          type: integer
+          minimum: 1
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        reasonCode:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Code
+          - type: 'null'
+      required:
+      - invoiceId
+      - expectedRecordVersion
+      - decision
     VendorInvoiceDecideResponse:
       type: object
-      description: 'clm.VendorInvoice.decide result. PRD outputs: "status"'
       properties:
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        invoice:
+          $ref: '#/components/schemas/VendorInvoiceView'
+      required:
+      - invoice
     FraudScoreRequest:
       type: object
       description: 'clm.Fraud.score request. PRD inputs: "claim"'

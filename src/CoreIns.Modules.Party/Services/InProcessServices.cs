@@ -264,3 +264,47 @@ internal sealed class PartyPartyRoleService(
         };
     }
 }
+
+/// <summary>
+/// The in-process contract <see cref="IPartyConsentService"/> (BO-CLM-12: CLM reads a recipient's consent before it sends a claim message, and fails
+/// closed when this service is missing). <c>query</c> mirrors <c>pty.Consent.query</c>; <c>record</c> and <c>withdraw</c> run the commands through the pipeline.
+/// </summary>
+internal sealed class PartyConsentService(
+    PartyDbContext db, PartyProtection protection, RequestContext context,
+    ICommandHandler<RecordConsent, ConsentRecordResponse> record, ICommandHandler<WithdrawConsent, ConsentWithdrawResponse> withdraw) : IPartyConsentService
+{
+    public async Task<ConsentQueryPage> QueryAsync(
+        PartyId partyId, string? cursor = null, int? limit = null, string? purpose = null, string? channel = null, bool? includeHistory = null,
+        CancellationToken cancellationToken = default)
+    {
+        var legalEntity = protection.Current(context);
+        var take = Math.Clamp(limit ?? 25, 1, 200);
+        var rows = await db.Consents.AsNoTracking()
+            .Where(r => r.LegalEntityId == legalEntity && r.PartyId == partyId && (purpose == null || r.Purpose == purpose) && (channel == null || r.Channel == channel))
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        IEnumerable<ConsentRow> selected = includeHistory == true
+            ? rows.OrderByDescending(r => r.RecordedAt).ThenByDescending(r => r.ConsentId)
+            : ConsentSupport.Current(rows);
+        return new ConsentQueryPage { Items = [.. selected.Take(take).Select(ConsentSupport.ToView)], NextCursor = null, Limit = take };
+    }
+
+    public async Task<ConsentRecordResponse> RecordAsync(ConsentRecordRequest request, CommandOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        using (context.Use(options.IdempotencyKey, options.DryRun))
+        {
+            var result = await record.HandleAsync(new RecordConsent(request), cancellationToken).ConfigureAwait(false);
+            return result.IsSuccess ? result.Value : throw new DomainException(result.Error);
+        }
+    }
+
+    public async Task<ConsentWithdrawResponse> WithdrawAsync(ConsentWithdrawRequest request, CommandOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        using (context.Use(options.IdempotencyKey, options.DryRun))
+        {
+            var result = await withdraw.HandleAsync(new WithdrawConsent(request), cancellationToken).ConfigureAwait(false);
+            return result.IsSuccess ? result.Value : throw new DomainException(result.Error);
+        }
+    }
+}

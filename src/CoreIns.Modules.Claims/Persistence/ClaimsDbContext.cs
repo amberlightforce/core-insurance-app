@@ -29,6 +29,8 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
 
     public DbSet<VendorRefRow> VendorRefs => Set<VendorRefRow>();
 
+    public DbSet<VendorInvoiceRow> VendorInvoices => Set<VendorInvoiceRow>();
+
     public DbSet<ConversationRow> Conversations => Set<ConversationRow>();
 
     public DbSet<DiaryEntryRow> DiaryEntries => Set<DiaryEntryRow>();
@@ -367,6 +369,43 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
             entity.Property(e => e.PayeeAccountId).HasColumnName("payee_account_id");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.LegalEntityId, e.VendorPartyId }).IsUnique().HasDatabaseName("ux_vendor_ref_party");
+        });
+
+        modelBuilder.Entity<VendorInvoiceRow>(entity =>
+        {
+            entity.ToTable("vendor_invoice", table =>
+            {
+                CommonChecks(table, "vendor_invoice");
+                table.HasCheckConstraint("ck_vendor_invoice_status", "status IN ('SUBMITTED', 'REFERRED', 'APPROVED', 'REJECTED')");
+                table.HasCheckConstraint("ck_vendor_invoice_amount", "amount > 0 AND currency = 'EUR'");
+                table.HasCheckConstraint("ck_vendor_invoice_referral", "referral_reason IS NULL OR referral_reason IN ('OVER_ESTIMATE', 'NO_ESTIMATE')");
+                table.HasCheckConstraint("ck_vendor_invoice_referred", "status <> 'REFERRED' OR referral_reason IS NOT NULL");
+                table.HasCheckConstraint("ck_vendor_invoice_decided", "status NOT IN ('APPROVED', 'REJECTED') OR (decided_at IS NOT NULL AND decided_by IS NOT NULL)");
+                table.HasCheckConstraint("ck_vendor_invoice_approved", "(status = 'APPROVED') = (set_id IS NOT NULL)");
+                table.HasCheckConstraint("ck_vendor_invoice_rejected", "(status = 'REJECTED') = (reject_reason IS NOT NULL)");
+            });
+            entity.HasKey(e => e.InvoiceId).HasName("pk_vendor_invoice");
+            entity.Property(e => e.InvoiceId).HasColumnName("invoice_id");
+            MapCommon(entity);
+            entity.Property(e => e.ServiceId).HasColumnName("service_id");
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.VendorPartyId).HasColumnName("vendor_party_id");
+            entity.Property(e => e.InvoiceNumber).HasColumnName("invoice_number");
+            entity.Property(e => e.InvoiceDate).HasColumnName("invoice_date");
+            entity.Property(e => e.Amount).HasColumnName("amount").HasColumnType("numeric(19,4)");
+            entity.Property(e => e.Currency).HasColumnName("currency").HasColumnType("char(3)");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.ReferralReason).HasColumnName("referral_reason");
+            entity.Property(e => e.RejectReason).HasColumnName("reject_reason");
+            entity.Property(e => e.SetId).HasColumnName("set_id");
+            entity.Property(e => e.SubmittedAt).HasColumnName("submitted_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.VendorPartyId, e.InvoiceNumber }).IsUnique().HasDatabaseName("ux_vendor_invoice_number");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ServiceId }).HasDatabaseName("ix_vendor_invoice_service");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).HasDatabaseName("ix_vendor_invoice_claim");
+            entity.HasIndex(e => e.SetId).IsUnique().HasFilter("set_id IS NOT NULL").HasDatabaseName("ux_vendor_invoice_set");
         });
 
         modelBuilder.Entity<ClaimantRow>(entity =>
