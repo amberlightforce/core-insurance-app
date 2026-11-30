@@ -244,6 +244,7 @@ internal static class FinanceSql
         $"GRANT SELECT, INSERT ON fin.levy_return_adjustment TO {appRole}",
         $"GRANT SELECT, INSERT, UPDATE ON fin.gl_extract TO {appRole}",
         $"GRANT SELECT, INSERT ON fin.gl_extract_line TO {appRole}",
+        $"GRANT SELECT, INSERT ON fin.close_evidence_pack TO {appRole}",
         $"GRANT SELECT, INSERT ON fin.fx_rate, fin.fx_run, fin.fx_run_line TO {appRole}",
         $"GRANT SELECT, INSERT ON fin.actuarial_extract, fin.actuarial_result_line TO {appRole}",
         $"GRANT SELECT, INSERT, UPDATE ON fin.actuarial_result_set TO {appRole}",
