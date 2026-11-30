@@ -4,7 +4,7 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Charges.reconcile request. PRD inputs: "termId or period, counterpart totals"</summary>
+/// <summary>pol.Charges.reconcile request (REQ-POL-122, BO-POL-11). Compares the charge lines of each transaction (premium, tax plus levy) with the transaction totals, and optionally the term's net lines with totals a counterpart (BIL, FIN, RI) holds. Give a termId or a period (the terms whose written date lies in it). PRD inputs: "termId or period, counterpart totals"</summary>
 /// <remarks>
 /// <para>Exactly one of: termId | period.</para>
 /// </remarks>
@@ -17,18 +17,12 @@ public sealed record ChargesReconcileRequest
     public global::CoreIns.SharedKernel.Identifiers.PolicyTermId? TermId { get; init; }
 
     /// <summary>PRD: "termId or period" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("period")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Period { get; init; }
+    public global::CoreIns.Modules.Policy.Contracts.Api.ReconcilePeriod? Period { get; init; }
 
-    /// <summary>PRD: "counterpart totals"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>PRD: "counterpart totals" (optional): what the counterpart holds per term, compared with the written charge lines</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("counterpartTotals")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? CounterpartTotals { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.CounterpartTotal>? CounterpartTotals { get; init; }
 }

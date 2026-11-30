@@ -15,10 +15,11 @@ public interface IPolicyEarningService
     /// <remarks>
     /// <para>Operation pol.Earning.compute (query; HTTP POST /api/pol/v1/earning/compute).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: minimal. Wave W4.</para>
+    /// <para>Status: full. Wave W4.</para>
     /// <para>Exposure: internal; consumers: BIL, FIN.</para>
+    /// <para>Errors: POL-ERR-NOT-FOUND (404), POL-ERR-VALIDATION (422).</para>
     /// </remarks>
     /// <param name="validAt">Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),</param>
     /// <param name="knownAt">Transaction (record) time, contract §3.5.5: the only name for a transaction-time instant (D-API-08), including</param>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> ComputeAsync(global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::CoreIns.SharedKernel.Instant? knownAt = null, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeResponse> ComputeAsync(global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::CoreIns.SharedKernel.Instant? knownAt = null, global::System.Threading.CancellationToken cancellationToken = default);
 }

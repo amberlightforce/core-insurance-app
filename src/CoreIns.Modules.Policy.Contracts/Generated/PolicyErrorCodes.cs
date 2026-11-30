@@ -82,7 +82,7 @@ public static class PolicyErrorCodes
 
     /// <summary>POL-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 26 operation(s): pol.Cancellation.create, pol.Change.createOutOfSequence, pol.Job.bind, pol.Job.copyVersion, pol.Job.get, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.PackRollbackException.get, pol.PackRollbackException.review, ….</para>
+    /// <para>Declared by 28 operation(s): pol.Cancellation.create, pol.Change.createOutOfSequence, pol.Charges.reconcile, pol.Earning.compute, pol.Job.bind, pol.Job.copyVersion, pol.Job.get, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, ….</para>
     /// </remarks>
     public const string NotFound = "POL-ERR-NOT-FOUND";
 
@@ -190,7 +190,7 @@ public static class PolicyErrorCodes
 
     /// <summary>POL-ERR-VALIDATION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 14 operation(s): pol.Change.createOutOfSequence, pol.Job.copyVersion, pol.Job.newVersion, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.PackRollbackException.list, pol.Policy.search, pol.Policy.searchByCriteria, pol.Psr.list, pol.Renewal.create, pol.Snapshot.get, ….</para>
+    /// <para>Declared by 16 operation(s): pol.Change.createOutOfSequence, pol.Charges.reconcile, pol.Earning.compute, pol.Job.copyVersion, pol.Job.newVersion, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.PackRollbackException.list, pol.Policy.search, pol.Policy.searchByCriteria, pol.Psr.list, ….</para>
     /// </remarks>
     public const string Validation = "POL-ERR-VALIDATION";
 

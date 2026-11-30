@@ -14,5 +14,5 @@ public sealed class FakePolicyEarningService : global::CoreIns.Testing.Contracts
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> ComputeAsync(global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::CoreIns.SharedKernel.Instant? knownAt = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("pol.Earning.compute", [request, validAt, knownAt], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeResponse> ComputeAsync(global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::CoreIns.SharedKernel.Instant? knownAt = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Policy.Contracts.Api.EarningComputeResponse>("pol.Earning.compute", [request, validAt, knownAt], cancellationToken);
 }

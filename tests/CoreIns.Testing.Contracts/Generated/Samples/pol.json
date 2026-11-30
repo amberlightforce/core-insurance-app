@@ -88,7 +88,28 @@
       "baseTransactionId": "01925f57-30ef-730f-846a-489f927f08cc"
     },
     "pol.Charges.reconcile": {
-      "differences": "unspecified"
+      "termsChecked": 1,
+      "differences": [
+        {
+          "termId": "019269e0-1f46-7a60-8db7-1afa02e05457",
+          "policyId": "01927524-3ba0-7482-88be-cbded2461aa5",
+          "transactionId": "019288df-2c45-783d-850d-3dc3c22f2810",
+          "kind": "TRANSACTION_VS_CHARGES",
+          "field": "PREMIUM",
+          "expected": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "actual": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "difference": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
     },
     "pol.Dsar.export": {
       "exportPackage": "unspecified"
@@ -98,7 +119,60 @@
       "retentionConflicts": "unspecified"
     },
     "pol.Earning.compute": {
-      "key": "value"
+      "termId": "0192ed63-5530-7d8c-8ec5-971fe8ab220f",
+      "policyId": "0192bad7-bff6-72e2-8a0c-2ae00d4d3570",
+      "asOf": "2026-10-07",
+      "currency": "EUR",
+      "termPremium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "earned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "unearned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "suspendedPremium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "coveredDays": 1,
+      "suspendedDays": 1,
+      "lines": [
+        {
+          "elementLocator": "Sample text",
+          "coverageCode": "SAMPLE_CODE",
+          "chargeType": "SAMPLE_CODE",
+          "written": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "earned": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "unearned": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "suspended": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-07",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
     },
     "pol.EffectiveDate.limits": {
       "earliest": "2026-10-07T09:00:00Z",
@@ -1884,6 +1958,25 @@
       "description": "Sample text",
       "mode": "NET"
     },
+    "ChargeDifference": {
+      "termId": "0192b0a2-d6c2-7f6f-825d-1efe94b22559",
+      "policyId": "0192e3bb-8672-7744-84e0-a14f4bf9290c",
+      "transactionId": "0192cb95-e665-740f-8e37-33afca9a413f",
+      "kind": "TRANSACTION_VS_CHARGES",
+      "field": "PREMIUM",
+      "expected": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "actual": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "difference": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
     "ChargeLine": {
       "chargeId": "01925fbf-fe7d-7b2c-88e8-340b4238207d",
       "transactionId": "019280fa-d0ee-71fc-8c6a-410dc243832f",
@@ -1906,10 +1999,62 @@
     },
     "ChargesReconcileRequest": {
       "termId": "01928174-f0ea-7bd5-83e2-ea5a5bbf8d4d",
-      "counterpartTotals": "unspecified"
+      "counterpartTotals": [
+        {
+          "termId": "0192b2a9-9055-7e02-8ac7-826fc01868ce",
+          "premium": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "taxes": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "total": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
     },
     "ChargesReconcileResponse": {
-      "differences": "unspecified"
+      "termsChecked": 1,
+      "differences": [
+        {
+          "termId": "01921fa8-186e-7b9c-85ad-e154a707010f",
+          "policyId": "01926a52-480e-7c00-8185-2ea6ff13177e",
+          "transactionId": "019216e7-d9d9-79ae-85d9-57cc9649e269",
+          "kind": "TRANSACTION_VS_CHARGES",
+          "field": "PREMIUM",
+          "expected": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "actual": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "difference": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "CounterpartTotal": {
+      "termId": "01920083-5521-7364-8e2e-6632c3619127",
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     },
     "CoverageSelection": {
       "coverageCode": "SAMPLE_CODE",
@@ -2000,7 +2145,92 @@
       "retentionConflicts": "unspecified"
     },
     "EarningComputeRequest": {
-      "termId": "019221c7-717e-77d5-80bd-794a05a87fbc"
+      "termId": "019221c7-717e-77d5-80bd-794a05a87fbc",
+      "includeDaily": true
+    },
+    "EarningComputeResponse": {
+      "termId": "01925c9d-a296-7e1d-8152-e87ee762325d",
+      "policyId": "01925201-b32f-796a-87af-3c1bf53e3c11",
+      "asOf": "2026-10-07",
+      "currency": "EUR",
+      "termPremium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "earned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "unearned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "suspendedPremium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "coveredDays": 1,
+      "suspendedDays": 1,
+      "lines": [
+        {
+          "elementLocator": "Sample text",
+          "coverageCode": "SAMPLE_CODE",
+          "chargeType": "SAMPLE_CODE",
+          "written": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "earned": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "unearned": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "suspended": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-07",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
+    "EarningDay": {
+      "date": "2026-10-07",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "EarningLine": {
+      "elementLocator": "Sample text",
+      "coverageCode": "SAMPLE_CODE",
+      "chargeType": "SAMPLE_CODE",
+      "written": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "earned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "unearned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "suspended": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     },
     "EffectiveDateLimitsResponse": {
       "earliest": "2026-10-07T09:00:00Z",
@@ -3562,6 +3792,10 @@
     },
     "ReactivationCreateResponse": {
       "jobId": "019255a1-84bd-75b1-830c-30e6d97abc88"
+    },
+    "ReconcilePeriod": {
+      "from": "2026-10-07",
+      "to": "2026-10-07"
     },
     "ReinstatementCreateRequest": {
       "termId": "01928d8b-6b50-7d82-8790-561145eeb1c7",
