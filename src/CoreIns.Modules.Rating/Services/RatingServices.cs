@@ -84,22 +84,27 @@ internal sealed class RatingRateService(
                 throw Error("PERIOD", RatingModes.PeriodMessage(mode, segment.SegmentId));
             }
 
-            var risk = MotorRisk.Parse(segment.RiskTree, segment.SegmentId);
-            foreach (var coverage in risk.Coverages.Where(c => !artefact.Definition.ChargeTypes.ContainsKey(c)))
+            // One rating unit per vehicle; each vehicle is rated with its own drivers (BO-RAT-10).
+            foreach (var risk in MotorRisk.ParseAll(segment.RiskTree, segment.SegmentId))
             {
-                throw Error("INPUT", $"Coverage {coverage} is not rated by this product version.");
-            }
+                foreach (var coverage in risk.Coverages.Where(c => !artefact.Definition.ChargeTypes.ContainsKey(c)))
+                {
+                    throw Error("INPUT", $"Coverage {coverage} is not rated by this product version.");
+                }
 
-            var premiums = risk.Coverages.Select(c => RatingEngine.RateCoverage(artefact, risk, c, basis)).ToList();
-            segments.Add((segment.SegmentId, risk, premiums));
+                var premiums = risk.Coverages.Select(c => RatingEngine.RateCoverage(artefact, risk, c, basis)).ToList();
+                segments.Add((segment.SegmentId, risk, premiums));
+            }
         }
+
+        var multiVehicleSegments = MultiVehicleSegments(segments.Select(s => s.SegmentId));
 
         // 2. Taxes and levies after the final premium: rates only from MKT configuration, fail closed (REQ-RAT-009, -112).
         var taxPoint = envelope.TaxPointDate ?? envelope.RatingBasisDate;
         var rates = await ResolveTaxRatesAsync(artefact, envelope, version, taxPoint, cancellationToken).ConfigureAwait(false);
         var taxes = new List<RateRateResponse.TaxeItem>();
         var warnings = new List<RateRateResponse.WarningItem>();
-        foreach (var (segmentId, _, premiums) in segments)
+        foreach (var (segmentId, taxRisk, premiums) in segments)
         {
             foreach (var premium in premiums)
             {
@@ -145,6 +150,7 @@ internal sealed class RatingRateService(
                     taxes.Add(new RateRateResponse.TaxeItem
                     {
                         SegmentId = segmentId,
+                        ElementId = taxRisk.VehicleElementId,
                         CoverageCode = premium.Coverage,
                         ChargeType = plan.ChargeType,
                         Category = plan.Category == "LEVY" ? RateRateResponse.TaxeItem.CategoryValue.Levy : RateRateResponse.TaxeItem.CategoryValue.Tax,
@@ -195,7 +201,7 @@ internal sealed class RatingRateService(
         }).ToArray())).Value;
         var configurationHash = rates.ConfigurationHash;
         var dataStatus = artefact.Definition.Metadata.DataStatus;
-        var worksheet = BuildWorksheet(artefact, envelope, request, segments, taxes, premiumTotal, taxTotal, inputHash, configurationHash, taxPoint, dataStatus);
+        var worksheet = BuildWorksheet(artefact, envelope, request, segments, taxes, multiVehicleSegments, premiumTotal, taxTotal, inputHash, configurationHash, taxPoint, dataStatus);
         var worksheetId = CanonicalJson.Hash(worksheet);
 
         if (dataStatus == DataStatus.Illustrative)
@@ -340,6 +346,7 @@ internal sealed class RatingRateService(
         RateRateRequest request,
         List<(string SegmentId, MotorRisk Risk, List<CoveragePremium> Premiums)> segments,
         List<RateRateResponse.TaxeItem> taxes,
+        HashSet<string> multiVehicleSegments,
         Money premiumTotal,
         Money taxTotal,
         string inputHash,
@@ -385,7 +392,7 @@ internal sealed class RatingRateService(
                 ["risk"] = s.Risk.ToNormalised(envelope.RatingBasisDate.Value),
             }).ToArray()),
             ["lines"] = new JsonArray(segments.SelectMany(s => s.Premiums.Select(p => (JsonNode)WorksheetReader.LineJson(artefact, s.SegmentId, s.Risk, p))).ToArray()),
-            ["taxes"] = new JsonArray(taxes.Select(t => (JsonNode)new JsonObject
+            ["taxes"] = new JsonArray(taxes.Select(t => (JsonNode)TaxLine(t, multiVehicleSegments, new JsonObject
             {
                 ["segmentId"] = t.SegmentId,
                 ["coverageCode"] = t.CoverageCode,
@@ -405,7 +412,7 @@ internal sealed class RatingRateService(
                 ["legalStatus"] = t.LegalStatus,
                 ["legalSourceRef"] = t.LegalSourceRef,
                 ["provisional"] = t.Provisional,
-            }).ToArray()),
+            })).ToArray()),
             ["totals"] = new JsonObject
             {
                 ["coveragePremium"] = RatingEngine.Format(premiumTotal.Amount),
@@ -413,6 +420,20 @@ internal sealed class RatingRateService(
                 ["gross"] = RatingEngine.Format((premiumTotal + taxTotal).Amount),
             },
         };
+    }
+
+    /// <summary>The segments with more than one vehicle: their tax lines carry the vehicle's element id (a single-vehicle worksheet is unchanged).</summary>
+    private static HashSet<string> MultiVehicleSegments(IEnumerable<string> segmentIds) =>
+        [.. segmentIds.GroupBy(i => i, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key)];
+
+    private static JsonObject TaxLine(RateRateResponse.TaxeItem tax, HashSet<string> multiVehicleSegments, JsonObject line)
+    {
+        if (multiVehicleSegments.Contains(tax.SegmentId))
+        {
+            line["elementId"] = tax.ElementId;
+        }
+
+        return line;
     }
 
     private static string ModeText(RateRateRequest.EnvelopeDetail.ModeValue mode) => mode switch

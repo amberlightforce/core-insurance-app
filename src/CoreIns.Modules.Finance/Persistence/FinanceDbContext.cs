@@ -70,6 +70,8 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
 
     public DbSet<GlExtractLineRow> GlExtractLines => Set<GlExtractLineRow>();
 
+    public DbSet<EvidencePackRow> EvidencePacks => Set<EvidencePackRow>();
+
     public DbSet<FxRateRow> FxRates => Set<FxRateRow>();
 
     public DbSet<FxRunRow> FxRuns => Set<FxRunRow>();
@@ -357,6 +359,7 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
         TaxReturnModel.Configure(modelBuilder);
         LevyReturnModel.Configure(modelBuilder);
         GlExtractModel.Configure(modelBuilder);
+        EvidencePackModel.Configure(modelBuilder);
         FxModel.Configure(modelBuilder);
         ActuarialModel.Configure(modelBuilder);
 

@@ -642,15 +642,56 @@
       "period": "samplex",
       "reason": "sample"
     },
+    "CloseEvidencePackEntry": {
+      "name": "sample",
+      "sha256": "sample",
+      "rows": 1
+    },
     "CloseEvidencePackRequest": {
-      "period": "unspecified",
-      "task": "unspecified",
-      "reason": "unspecified"
+      "period": "samplex",
+      "reason": "sample"
     },
     "CloseEvidencePackResponse": {
-      "state": "unspecified",
-      "impact": "unspecified",
-      "pack": "unspecified"
+      "state": "SOFT_CLOSED",
+      "created": true,
+      "pack": {
+        "packId": "01928040-a0cc-7d8a-8798-1e56f447fc11",
+        "archiveId": "0192bbe4-5c7e-7806-8cd1-fa37c060a423",
+        "period": "sample",
+        "fileName": "sample",
+        "contentType": "sample",
+        "sha256": "sample",
+        "sizeBytes": 1,
+        "entries": [
+          {
+            "name": "sample",
+            "sha256": "sample",
+            "rows": 1
+          }
+        ],
+        "reason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      }
+    },
+    "CloseEvidencePackView": {
+      "packId": "0192416b-5783-7219-8cc5-8b817d308d21",
+      "archiveId": "01926857-a3e0-74e7-8769-910df266fd2a",
+      "period": "sample",
+      "fileName": "sample",
+      "contentType": "sample",
+      "sha256": "sample",
+      "sizeBytes": 1,
+      "entries": [
+        {
+          "name": "sample",
+          "sha256": "sample",
+          "rows": 1
+        }
+      ],
+      "reason": "sample",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "createdBy": "sample"
     },
     "CloseLockRequest": {
       "period": "samplex",

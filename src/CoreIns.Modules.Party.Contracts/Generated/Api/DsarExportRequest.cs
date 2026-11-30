@@ -4,19 +4,18 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Dsar.export request. PRD inputs: "party, request id"</summary>
+/// <summary>pty.Dsar.export request (BO-PTY-14). The subject is a party id.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportRequest
 {
-    /// <summary>PRD: "party"</summary>
+    /// <summary>The data subject (party id)</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'party' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("party")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Party { get; init; }
+    public required global::System.Guid Party { get; init; }
 
-    /// <summary>PRD: "request id"</summary>
+    /// <summary>The DSAR case id (optional)</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'requestId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>

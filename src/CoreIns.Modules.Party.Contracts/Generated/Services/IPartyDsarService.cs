@@ -18,7 +18,7 @@ public interface IPartyDsarService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: PTY-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PTY-ERR-NOT-FOUND (404), PTY-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Party.Contracts.Api.DsarEvaluateErasureResponse> EvaluateErasureAsync(global::CoreIns.Modules.Party.Contracts.Api.DsarEvaluateErasureRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -29,7 +29,7 @@ public interface IPartyDsarService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PTY-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PTY-ERR-NOT-FOUND (404), PTY-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Party.Contracts.Api.DsarExportResponse> ExportAsync(global::CoreIns.Modules.Party.Contracts.Api.DsarExportRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -40,7 +40,7 @@ public interface IPartyDsarService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PTY-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PTY-ERR-NOT-FOUND (404), PTY-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Party.Contracts.Api.DsarLiftRestrictionResponse> LiftRestrictionAsync(global::CoreIns.Modules.Party.Contracts.Api.DsarLiftRestrictionRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 

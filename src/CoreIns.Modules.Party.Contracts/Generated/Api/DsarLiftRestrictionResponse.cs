@@ -4,23 +4,38 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Dsar.liftRestriction result. PRD outputs: "file ref, outcome"</summary>
+/// <summary>pty.Dsar.liftRestriction result: the restriction classes removed.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarLiftRestrictionResponse
 {
-    /// <summary>PRD: "file ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'outcome'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
+
+    /// <summary>Contract member 'liftedClasses'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("liftedClasses")]
+    public required global::System.Collections.Generic.IReadOnlyList<string> LiftedClasses { get; init; }
+
+    /// <summary>Classes still restricted, e.g. held under a retention obligation until its retention end</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("retainedClasses")]
+    public required global::System.Collections.Generic.IReadOnlyList<string> RetainedClasses { get; init; }
+
+    /// <summary>Contract member 'fileRef'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("fileRef")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FileRef { get; init; }
+    public string? FileRef { get; init; }
 
-    /// <summary>PRD: "outcome"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Outcome { get; init; }
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>LIFTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LIFTED")]
+        Lifted,
+
+        /// <summary><c>NOT_RESTRICTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NOT_RESTRICTED")]
+        NotRestricted,
+    }
 }

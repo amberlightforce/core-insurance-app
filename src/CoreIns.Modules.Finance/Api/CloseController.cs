@@ -19,6 +19,7 @@ internal static class ClosePermissions
     public const string Lock = "fin.Close.lock";
     public const string Reopen = "fin.Close.reopen";
     public const string AcceptBreak = "fin.Close.acceptBreak";
+    public const string EvidencePack = "fin.Close.evidencePack";
 }
 
 /// <summary>REST facade of <c>fin.Close.*</c> (REQ-FIN-007, -227..-241): the close checklist and the OPEN, SOFT_CLOSED, LOCKED state machine of an accounting period.</summary>
@@ -62,6 +63,11 @@ internal sealed class CloseController : ControllerBase
     [Authorize(Policy = ClosePermissions.AcceptBreak)]
     public async Task<IResult> AcceptBreakAsync([FromBody] CloseAcceptBreakRequest request, [FromServices] ICommandHandler<AcceptCloseBreak, ClosePeriodView> handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new AcceptCloseBreak(request.Period, request.Reason), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    [HttpPost("evidence-pack")]
+    [Authorize(Policy = ClosePermissions.EvidencePack)]
+    public async Task<IResult> EvidencePackAsync([FromBody] CloseEvidencePackRequest request, [FromServices] ICommandHandler<SealEvidencePack, CloseEvidencePackResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new SealEvidencePack(request.Period, request.Reason), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     private static string TaskCode(CloseTaskCode task) => task switch
     {

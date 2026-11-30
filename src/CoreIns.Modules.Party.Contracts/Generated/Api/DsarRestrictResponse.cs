@@ -4,15 +4,29 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Dsar.restrict result. PRD outputs: "status Restricted"</summary>
+/// <summary>pty.Dsar.restrict result: the party is Restricted (hidden from search, changes refused) until the restriction is lifted.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarRestrictResponse
 {
-    /// <summary>PRD: "status Restricted"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("statusRestricted")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? StatusRestricted { get; init; }
+    /// <summary>Contract member 'status'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Party.Contracts.Api.DsarRecordOutcome> Outcomes { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>RESTRICTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RESTRICTED")]
+        Restricted,
+
+        /// <summary><c>NOT_HELD</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NOT_HELD")]
+        NotHeld,
+    }
 }

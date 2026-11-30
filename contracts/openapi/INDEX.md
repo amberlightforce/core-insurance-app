@@ -13,7 +13,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
-| [BIL](#bil) | 94 | 94 | 0 | 59 | 35 | 6 | 5 | 1 |
+| [BIL](#bil) | 93 | 93 | 0 | 58 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 90 | 82 | 8 | 55 | 35 | 10 | 0 | 3 |
@@ -24,8 +24,8 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
-| [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1271 | 1041 | 230 | 806 | 465 | 127 | 69 | 63 |
+| [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
+| **Total** | 1270 | 1040 | 230 | 806 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -409,11 +409,10 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `bil.BillingAccount.search` | GET `/api/bil/v1/billing-accounts/search` | Q |  | ui |  | W5 | full | REQ-BIL-001, REQ-BIL-030..REQ-BIL-042 |
 | `bil.BillingAccount.update` | PATCH `/api/bil/v1/billing-accounts/{id}` | C | yes | ui |  | W5 | full | REQ-BIL-001, REQ-BIL-030..REQ-BIL-042 |
 | `bil.BillingPreview.compute` | POST `/api/bil/v1/billing-preview/compute` | Q |  | ui | CHN | W5 | full | REQ-BIL-058 |
-| `bil.Commission.approve` | POST `/api/bil/v1/commission/approve` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.calculate` | POST `/api/bil/v1/commission/calculate` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.calculations` | GET `/api/bil/v1/commission/calculations` | Q |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.dispute` | POST `/api/bil/v1/commission/dispute` | C |  | ui | CHN | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
-| `bil.Commission.runPayments` | POST `/api/bil/v1/commission/run-payments` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
+| `bil.Commission.runPayments` | POST `/api/bil/v1/commission/run-payments` | C | yes | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.simulate` | POST `/api/bil/v1/commission/simulate` | Q |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.statements` | GET `/api/bil/v1/commission/statements` | Q |  | ui | CHN, DOC | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Delinquency.arrange` | POST `/api/bil/v1/delinquencies/arrange` | C | yes | ui |  | W5 | full | REQ-BIL-006, REQ-BIL-161..REQ-BIL-180 |
@@ -1517,9 +1516,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mkt.RegimeCode.validate` | POST `/api/mkt/v1/regime-codes/validate` | Q |  | ui | DAT | W1 | full | REQ-MKT-007, REQ-MKT-208 |
 | `mkt.RiskLocation.resolve` | POST `/api/mkt/v1/risk-locations/resolve` | Q |  | ui | POL | W8 | full | REQ-MKT-216 |
 | `mkt.Rounding.apply` | POST `/api/mkt/v1/rounding/apply` | Q |  | ui | BIL, CLM, FIN, PFC, POL, RAT, RI | W1 | full | REQ-MKT-006, REQ-MKT-195 |
-| `mkt.Spi.bind` | POST `/api/mkt/v1/spis/bind` | Q |  | internal | CHN, PFC, PLT, RAT | W1 | full | REQ-MKT-002, REQ-MKT-083, REQ-MKT-087 … |
+| `mkt.Spi.bind` | POST `/api/mkt/v1/spis/bind` | C |  | ui |  | W1 | full | REQ-MKT-002, REQ-MKT-083, REQ-MKT-087 … |
 | `mkt.Spi.catalogue` | GET `/api/mkt/v1/spis/catalogue` | Q |  | ui | PTY | W1 | full | REQ-MKT-081 |
-| `mkt.Spi.suspend` | POST `/api/mkt/v1/spis/suspend` | C | yes | ui |  | unscheduled | full | REQ-MKT-124 |
+| `mkt.Spi.suspend` | POST `/api/mkt/v1/spis/suspend` | C | yes | ui |  | W1 | full | REQ-MKT-124 |
 | `mkt.StatutoryClockSet.get` | GET `/api/mkt/v1/statutory-clock-sets/{id}` | Q |  | ui | CMP | W1 | full | REQ-MKT-009, REQ-MKT-291 |
 | `mkt.StatutoryClockSet.list` | GET `/api/mkt/v1/statutory-clock-sets` | Q |  | ui | CMP | W1 | full | REQ-MKT-009, REQ-MKT-291 |
 | `mkt.Terminology.approve` | POST `/api/mkt/v1/terminology/approve` | C |  | ui |  | W1 | full | REQ-MKT-005, REQ-MKT-342 |
@@ -1605,7 +1604,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-BIL-005 | — | PRD-06 §9.1 names no operation for payment reversals (bank returns / staff screens); open question |
 | REQ-BIL-006 | `bil.Delinquency.arrange`, `bil.Delinquency.get`, `bil.Delinquency.list`, `bil.Delinquency.recordContact` (+1) | mapped by builder |
 | REQ-BIL-007 | `bil.Refund.decide`, `bil.Refund.get`, `bil.Refund.list`, `bil.Refund.propose` (+1) | mapped by builder |
-| REQ-BIL-008 | `bil.Commission.approve`, `bil.Commission.calculate`, `bil.Commission.calculations`, `bil.Commission.dispute` (+3) | mapped by builder |
+| REQ-BIL-008 | `bil.Commission.calculate`, `bil.Commission.calculations`, `bil.Commission.dispute`, `bil.Commission.runPayments` (+2) | mapped by builder |
 | REQ-BIL-009 | `bil.Disbursement.get`, `bil.Disbursement.list`, `bil.Disbursement.request`, `bil.Disbursement.stop` (+1) |  |
 | REQ-BIL-010 | `bil.AccountCurrent.dispute`, `bil.AccountCurrent.get`, `bil.AccountCurrent.list`, `bil.IntermediaryCollection.report` (+1) | mapped by builder |
 | REQ-BIL-011 | `bil.Ledger.balance`, `bil.Ledger.query`, `bil.Reconciliation.fin` | mapped by builder |

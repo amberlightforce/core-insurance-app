@@ -66,6 +66,28 @@ public static class ProductSeeds
         new("LEGACY-POLICY-ADMIN", "MTR01-OD", "MOTOR-GR", "OWN_DAMAGE"),
     ];
 
+    /// <summary>
+    /// The MOTOR-GR POG (REQ-PFC-007). Loaded DRAFT: the wording is illustrative until product governance approves it
+    /// (TODO(hardening): real target market definition from the product owner).
+    /// </summary>
+    public static PogSeed MotorPog() => new(
+        "GR",
+        "MOTOR-GR",
+        new PogMarket { Summary = "Private individuals who own or lease a private passenger car registered in Greece and use it for private purposes.", CustomerTypes = ["INDIVIDUAL"] },
+        new PogMarket { Summary = "Commercial use, taxis, rental, racing and vehicles registered abroad are outside the target market.", CustomerTypes = ["COMPANY"] },
+        "Sold through tied agents, brokers and the direct online channel; own damage is offered with advice, MTPL on request.",
+        12);
+
+    /// <summary>
+    /// Regulatory codes of MOTOR-GR coverages. Every row is Unverified (nothing here is a settled regulatory value, D-USR-19):
+    /// the Solvency II line of business numbers are the intended codes but no legal opinion confirms the mapping yet, so Production refuses them.
+    /// </summary>
+    public static IReadOnlyList<RegulatoryMappingInput> MotorRegulatoryMappings() =>
+    [
+        new("MOTOR-GR", "MTPL", "SOLVENCY_II", "LOB", "2026.1", "4", "Unverified"),
+        new("MOTOR-GR", "OWN_DAMAGE", "SOLVENCY_II", "LOB", "2026.1", "5", "Unverified"),
+    ];
+
     private static string ReadResource(string name)
     {
         using var stream = typeof(ProductSeeds).Assembly.GetManifestResourceStream(name)

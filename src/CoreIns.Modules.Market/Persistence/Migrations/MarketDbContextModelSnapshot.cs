@@ -608,6 +608,105 @@ namespace CoreIns.Modules.Market.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Market.Persistence.SpiChangeRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecidedPrincipal")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decided_principal");
+
+                    b.Property<DateTime?>("Expiry")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expiry");
+
+                    b.Property<string>("Implementation")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("implementation");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("requested_by");
+
+                    b.Property<string>("RequestedPrincipal")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("requested_principal");
+
+                    b.Property<string>("Spi")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("spi");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_spi_change");
+
+                    b.HasIndex("LegalEntityId", "Spi", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ux_spi_change_pending")
+                        .HasFilter("status = 'PENDING_APPROVAL'");
+
+                    b.HasIndex("LegalEntityId", "Spi", "Kind", "Status")
+                        .HasDatabaseName("ix_spi_change_entity_spi");
+
+                    b.ToTable("spi_change", "mkt", t =>
+                        {
+                            t.HasCheckConstraint("ck_spi_change_kind", "kind IN ('BIND', 'SUSPEND')");
+
+                            t.HasCheckConstraint("ck_spi_change_shape", "(kind = 'BIND' AND implementation IS NOT NULL) OR (kind = 'SUSPEND' AND expiry IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_spi_change_status", "status IN ('PENDING_APPROVAL', 'APPLIED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Market.Persistence.ConfigChangeItemRow", b =>
                 {
                     b.HasOne("CoreIns.Modules.Market.Persistence.ConfigChangeRequestRow", null)
@@ -676,6 +775,16 @@ namespace CoreIns.Modules.Market.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_pack_version_event_pack_version");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Market.Persistence.SpiChangeRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Market.Persistence.LegalEntityRow", null)
+                        .WithMany()
+                        .HasForeignKey("LegalEntityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_spi_change_legal_entity");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Market.Persistence.ConfigChangeRequestRow", b =>

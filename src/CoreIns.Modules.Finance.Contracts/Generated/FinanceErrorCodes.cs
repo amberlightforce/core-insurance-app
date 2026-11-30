@@ -16,7 +16,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-APPROVAL-REQUIRED (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 13 operation(s): fin.ActuarialResults.approve, fin.Close.acceptBreak, fin.Close.evidencePack, fin.Close.lock, fin.Close.reopen, fin.Close.signOff, fin.Close.softClose, fin.Close.tasks, fin.Ifrs17Group.correctAssignment, fin.IntakeException.list, fin.IntakeException.markDuplicate, fin.IntakeException.reject, ….</para>
+    /// <para>Declared by 12 operation(s): fin.ActuarialResults.approve, fin.Close.acceptBreak, fin.Close.lock, fin.Close.reopen, fin.Close.signOff, fin.Close.softClose, fin.Close.tasks, fin.Ifrs17Group.correctAssignment, fin.IntakeException.list, fin.IntakeException.markDuplicate, fin.IntakeException.reject, fin.IntakeException.rerun.</para>
     /// </remarks>
     public const string ApprovalRequired = "FIN-ERR-APPROVAL-REQUIRED";
 
@@ -154,7 +154,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-VALIDATION (HTTP 400).</summary>
     /// <remarks>
-    /// <para>Declared by 8 operation(s): fin.ActuarialInputs.extract, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate, fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
+    /// <para>Declared by 9 operation(s): fin.ActuarialInputs.extract, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate, fin.Close.evidencePack, fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
     /// </remarks>
     public const string Validation = "FIN-ERR-VALIDATION";
 

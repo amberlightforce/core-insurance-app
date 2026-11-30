@@ -4,23 +4,42 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Dsar.export result. PRD outputs: "file ref, outcome"</summary>
+/// <summary>pty.Dsar.export result. The package is returned inline; fileRef stays empty until DOC stores export files (TODO(hardening)).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportResponse
 {
-    /// <summary>PRD: "file ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'outcome'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
+
+    /// <summary>Contract member 'fileRef'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("fileRef")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FileRef { get; init; }
+    public string? FileRef { get; init; }
 
-    /// <summary>PRD: "outcome"</summary>
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Party.Contracts.Api.DsarRecordOutcome> Outcomes { get; init; }
+
+    /// <summary>The party data package as JSON (identifiers show the display suffix only)</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Shape not defined by the contract yet (Unspecified).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("exportPayload")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Outcome { get; init; }
+    public global::System.Text.Json.JsonElement? ExportPayload { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>EXPORTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("EXPORTED")]
+        Exported,
+
+        /// <summary><c>NOT_HELD</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NOT_HELD")]
+        NotHeld,
+    }
 }

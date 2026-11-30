@@ -4,39 +4,23 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.ScrResults.submit request. PRD inputs: "entity, period, result file, preparer attestation"</summary>
+/// <summary>dat.ScrResults.submit request (BO-DAT-09). The result file is the risk function's CSV: one "dataPoint,value" line per SCR/MCR data point. The layout is Unverified (D-REG); the file is checked for completeness only.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ScrResultsSubmitRequest
 {
-    /// <summary>PRD: "entity"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The legal entity the results are for; must be the caller's legal entity.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("entity")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Entity { get; init; }
+    public required string Entity { get; init; }
 
-    /// <summary>PRD: "period"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Reporting period: a year (2026) or a quarter (2026-Q3).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("period")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Period { get; init; }
+    public required string Period { get; init; }
 
-    /// <summary>PRD: "result file"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>CSV text, header "dataPoint,value", then one line per data point; values are decimals with at most 2 decimals.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("resultFile")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ResultFile { get; init; }
+    public required string ResultFile { get; init; }
 
-    /// <summary>PRD: "preparer attestation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The preparer's attestation that the figures are the risk function's approved results.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("preparerAttestation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PreparerAttestation { get; init; }
+    public required string PreparerAttestation { get; init; }
 }

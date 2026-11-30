@@ -4,31 +4,41 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.ScrResults.submit result. PRD outputs: "result set id, completeness findings, status"</summary>
+/// <summary>dat.ScrResults.submit result: the stored result set (not stored on a dry run), the completeness findings and the status.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ScrResultsSubmitResponse
 {
-    /// <summary>PRD: "result set id"</summary>
+    /// <summary>The result set (a dry run returns a fresh id that is not stored).</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'resultSetId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("resultSetId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? ResultSetId { get; init; }
+    public required global::System.Guid ResultSetId { get; init; }
 
-    /// <summary>PRD: "completeness findings"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Findings of the completeness check.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("completenessFindings")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? CompletenessFindings { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Data.Contracts.Api.ScrCompletenessFinding> CompletenessFindings { get; init; }
 
-    /// <summary>PRD: "status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>SUBMITTED when no finding is an ERROR; otherwise INCOMPLETE.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>Unverified: the SCR layout is not confirmed (D-REG); a result set cannot be accepted in Production.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    public string? LegalStatus { get; init; }
+
+    /// <summary>SUBMITTED when no finding is an ERROR; otherwise INCOMPLETE.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>SUBMITTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SUBMITTED")]
+        Submitted,
+
+        /// <summary><c>INCOMPLETE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("INCOMPLETE")]
+        Incomplete,
+    }
 }

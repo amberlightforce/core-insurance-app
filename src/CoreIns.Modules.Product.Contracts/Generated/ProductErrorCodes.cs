@@ -110,6 +110,18 @@ public static class ProductErrorCodes
     /// </remarks>
     public const string NoVersion = "PFC-ERR-NO-VERSION";
 
+    /// <summary>PFC-ERR-POG-STATE (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): pfc.Pog.recordReview, pfc.Pog.recordTest, pfc.Pog.update.</para>
+    /// </remarks>
+    public const string PogState = "PFC-ERR-POG-STATE";
+
+    /// <summary>PFC-ERR-REGULATORY-UNSETTLED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): pfc.RegulatoryMapping.get.</para>
+    /// </remarks>
+    public const string RegulatoryUnsettled = "PFC-ERR-REGULATORY-UNSETTLED";
+
     /// <summary>PFC-ERR-RELEASE-STATE (HTTP 409).</summary>
     /// <remarks>
     /// <para>Declared by 3 operation(s): pfc.ProductVersion.cancelSchedule, pfc.ProductVersion.schedule, pfc.ProductVersion.signOff.</para>
@@ -124,13 +136,13 @@ public static class ProductErrorCodes
 
     /// <summary>PFC-ERR-STALE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): pfc.ChangeSet.abandon, pfc.ChangeSet.edit, pfc.ChangeSet.rebase, pfc.ChangeSet.revert, pfc.ProductVersion.submit.</para>
+    /// <para>Declared by 7 operation(s): pfc.ChangeSet.abandon, pfc.ChangeSet.edit, pfc.ChangeSet.rebase, pfc.ChangeSet.revert, pfc.Pog.recordReview, pfc.Pog.update, pfc.ProductVersion.submit.</para>
     /// </remarks>
     public const string Stale = "PFC-ERR-STALE";
 
     /// <summary>PFC-ERR-UNKNOWN-HASH (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): pfc.Artifact.get.</para>
+    /// <para>Declared by 2 operation(s): pfc.Artifact.get, pfc.RegulatoryMapping.get.</para>
     /// </remarks>
     public const string UnknownHash = "PFC-ERR-UNKNOWN-HASH";
 
@@ -140,9 +152,15 @@ public static class ProductErrorCodes
     /// </remarks>
     public const string UnknownItem = "PFC-ERR-UNKNOWN-ITEM";
 
+    /// <summary>PFC-ERR-UNKNOWN-POG (HTTP 404).</summary>
+    /// <remarks>
+    /// <para>Declared by 4 operation(s): pfc.Pog.get, pfc.Pog.recordReview, pfc.Pog.recordTest, pfc.Pog.update.</para>
+    /// </remarks>
+    public const string UnknownPog = "PFC-ERR-UNKNOWN-POG";
+
     /// <summary>PFC-ERR-UNKNOWN-PRODUCT (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 4 operation(s): pfc.ChangeSet.create, pfc.ProductImport.import, pfc.ProductVersion.fallback, pfc.ProductVersion.resolve.</para>
+    /// <para>Declared by 5 operation(s): pfc.ChangeSet.create, pfc.Pog.get, pfc.ProductImport.import, pfc.ProductVersion.fallback, pfc.ProductVersion.resolve.</para>
     /// </remarks>
     public const string UnknownProduct = "PFC-ERR-UNKNOWN-PRODUCT";
 
@@ -174,7 +192,7 @@ public static class ProductErrorCodes
     public const string Prefix = "PFC-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Abstract, ChangeSetNotFound, ChangeSetState, ChecksFailed, Conflict, DataUnavailable, FallbackSource, FallbackState, Forbidden, IdempotencyMismatch, ImportInvalid, InvalidDefinition, InvalidEdit, InvalidWindow, NoConversionRules, NoRating, NoVersion, ReleaseState, Sod, Stale, UnknownHash, UnknownItem, UnknownProduct, UnknownReferenceTable, UnknownXref, VersionExists, WindowOverlap];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Abstract, ChangeSetNotFound, ChangeSetState, ChecksFailed, Conflict, DataUnavailable, FallbackSource, FallbackState, Forbidden, IdempotencyMismatch, ImportInvalid, InvalidDefinition, InvalidEdit, InvalidWindow, NoConversionRules, NoRating, NoVersion, PogState, RegulatoryUnsettled, ReleaseState, Sod, Stale, UnknownHash, UnknownItem, UnknownPog, UnknownProduct, UnknownReferenceTable, UnknownXref, VersionExists, WindowOverlap];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -196,11 +214,14 @@ public static class ProductErrorCodes
         [NoConversionRules] = 422,
         [NoRating] = 422,
         [NoVersion] = 422,
+        [PogState] = 409,
+        [RegulatoryUnsettled] = 422,
         [ReleaseState] = 409,
         [Sod] = 403,
         [Stale] = 409,
         [UnknownHash] = 404,
         [UnknownItem] = 422,
+        [UnknownPog] = 404,
         [UnknownProduct] = 422,
         [UnknownReferenceTable] = 422,
         [UnknownXref] = 422,

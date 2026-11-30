@@ -17,9 +17,10 @@ public interface IProductPogService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
+    /// <para>Errors: PFC-ERR-UNKNOWN-PRODUCT (422), PFC-ERR-UNKNOWN-POG (404).</para>
     /// </remarks>
-    /// <param name="product">PRD: "product"</param>
-    /// <param name="version">PRD: "version"</param>
-    /// <param name="includeDistributorPack">PRD: "includeDistributorPack"</param>
+    /// <param name="product">Product code (the POG is held per product)</param>
+    /// <param name="version">Optional product version label; the POG is per product, so it is only echoed (TODO(hardening): per-version POG)</param>
+    /// <param name="includeDistributorPack">true adds the distributor pack (target market, negative target market, strategy, review status; no test detail)</param>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Product.Contracts.Api.PogGetResponse> GetAsync(string? product = null, string? version = null, string? includeDistributorPack = null, global::System.Threading.CancellationToken cancellationToken = default);
 }
