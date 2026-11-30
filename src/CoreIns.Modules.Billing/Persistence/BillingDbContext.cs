@@ -74,6 +74,14 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
 
     public DbSet<IntermediaryCollectionLineRow> IntermediaryCollectionLines => Set<IntermediaryCollectionLineRow>();
 
+    public DbSet<AccountCurrentRow> AccountCurrents => Set<AccountCurrentRow>();
+
+    public DbSet<AccountCurrentItemRow> AccountCurrentItems => Set<AccountCurrentItemRow>();
+
+    public DbSet<AccountCurrentDisputeRow> AccountCurrentDisputes => Set<AccountCurrentDisputeRow>();
+
+    public DbSet<AccountCurrentDisputeItemRow> AccountCurrentDisputeItems => Set<AccountCurrentDisputeItemRow>();
+
     public DbSet<DirectDebitCollectionRow> DirectDebitCollections => Set<DirectDebitCollectionRow>();
 
     public DbSet<DirectDebitItemRow> DirectDebitItems => Set<DirectDebitItemRow>();
@@ -110,6 +118,7 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
         DisbursementBatchModel.Configure(modelBuilder);
         BankStatementModel.Configure(modelBuilder);
         IntermediaryCollectionModel.Configure(modelBuilder);
+        AccountCurrentModel.Configure(modelBuilder);
         WriteOffModel.Configure(modelBuilder);
         InvoiceDisputeModel.Configure(modelBuilder);
         DirectDebitModel.Configure(modelBuilder);
