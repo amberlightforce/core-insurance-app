@@ -85,11 +85,6 @@ CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/run-payments
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/simulate
-CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/erase
-CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/export
-CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/restrict
-CONTRACT_NOT_SERVED POST /api/bil/v1/import/convert-currency
-CONTRACT_NOT_SERVED POST /api/bil/v1/import/reverse
 CONTRACT_NOT_SERVED POST /api/chn/v1/agent-logs/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
 CONTRACT_NOT_SERVED POST /api/chn/v1/api-products

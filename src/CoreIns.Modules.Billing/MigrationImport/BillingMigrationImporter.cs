@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using CoreIns.Modules.Billing.Domain;
 using CoreIns.Modules.Billing.Persistence;
@@ -7,6 +7,7 @@ using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Numbering;
 using CoreIns.Platform.Time;
+using CoreIns.Rules;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Json;
@@ -34,7 +35,8 @@ internal sealed record ImportReceivablePayload(
     string? Currency,
     decimal? OriginalAmount,
     decimal Outstanding,
-    List<ImportOpenItem>? OpenItems);
+    List<ImportOpenItem>? OpenItems,
+    decimal? ConversionRate = null);
 
 /// <summary>Legacy SEPA mandate: the original reference and signature date are kept as they are.</summary>
 internal sealed record ImportMandatePayload(string MandateReference, PartyId PayerPartyId, DateOnly SignatureDate, string? IbanMasked);
@@ -53,6 +55,7 @@ internal sealed class BillingMigrationImporter(
     LedgerWriter ledger) : IMigrationImporter
 {
     private const string Validation = "MIG-ERR-VALIDATION";
+    private const string LedgerCurrency = "EUR";
 
     public string ModuleName => "BIL";
 
@@ -119,10 +122,23 @@ internal sealed class BillingMigrationImporter(
             return Failed(Validation, "originalAmount must not be below the outstanding.");
         }
 
-        // TODO(hardening): other currencies; the sub-ledger and receipts of the slice are EUR only.
-        if (currency.Code != "EUR")
+        // The sub-ledger and receipts of the slice are EUR only (BO-BIL-18): a receivable in another legacy currency comes with the migration
+        // (changeover) rate and is brought over in EUR; the legacy amounts were checked above in the legacy currency.
+        var storedOutstanding = payload.Outstanding;
+        var storedOriginal = original;
+        if (currency.Code != LedgerCurrency)
         {
-            return Failed(Validation, "Only EUR receivables are imported.");
+            if (payload.ConversionRate is not { } rate || rate <= 0m)
+            {
+                return Failed(Validation, $"A {currency.Code} receivable needs a positive conversionRate to {LedgerCurrency}.");
+            }
+
+            storedOutstanding = DecimalRounding.RoundTo(payload.Outstanding * rate, 2, DecimalRounding.DefaultMoneyMode);
+            storedOriginal = DecimalRounding.RoundTo(original * rate, 2, DecimalRounding.DefaultMoneyMode);
+            if (storedOutstanding <= 0m)
+            {
+                return Failed(Validation, "The converted outstanding rounds to zero.");
+            }
         }
 
         var legalEntity = LegalEntity();
@@ -141,8 +157,8 @@ internal sealed class BillingMigrationImporter(
         {
             ReceivableId = Guid.CreateVersion7(), LegalEntityId = legalEntity, BatchId = importContext.BatchId,
             LegacyInvoiceNumber = payload.LegacyInvoiceNumber, BillingAccountId = account, PayerPartyId = payload.PayerPartyId,
-            PolicyLegacyNumber = payload.PolicyLegacyNumber, OriginalAmount = original, OutstandingAmount = payload.Outstanding,
-            Currency = currency.Code, DueDate = payload.DueDate, ImportedAt = clock.Now, ImportedBy = context.Actor.ToString(),
+            PolicyLegacyNumber = payload.PolicyLegacyNumber, OriginalAmount = storedOriginal, OutstandingAmount = storedOutstanding,
+            Currency = LedgerCurrency, DueDate = payload.DueDate, ImportedAt = clock.Now, ImportedBy = context.Actor.ToString(),
         };
 
         // The opening receivable is the BIL sub-ledger of the legacy balance: bil.migration_receivable (per account and currency, summed by
