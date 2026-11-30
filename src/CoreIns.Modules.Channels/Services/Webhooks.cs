@@ -185,7 +185,7 @@ internal sealed class HttpWebhookTransport : IWebhookTransport, IDisposable
 }
 
 /// <summary>Builds the signed request of a webhook body; shared by the delivery runner and the verification ping.</summary>
-internal sealed class WebhookSender(IWebhookTransport transport, IClock clock)
+internal sealed class WebhookSender(IWebhookTransport transport, IClock clock, WebhookSecretProtector secrets)
 {
     public async Task<WebhookSendResult> SendAsync(WebhookSubscriptionRow subscription, Guid deliveryId, Guid eventId, string eventType, string body, CancellationToken cancellationToken)
     {
@@ -195,9 +195,10 @@ internal sealed class WebhookSender(IWebhookTransport transport, IClock clock)
             return new WebhookSendResult(null, "endpoint not acceptable");
         }
 
+        var secret = await secrets.RevealAsync(subscription, cancellationToken).ConfigureAwait(false);
         var headers = new Dictionary<string, string>
         {
-            [WebhookSigner.SignatureHeader] = WebhookSigner.Sign(subscription.Secret, clock.Now.ToDateTimeOffset().ToUnixTimeSeconds(), body),
+            [WebhookSigner.SignatureHeader] = WebhookSigner.Sign(secret, clock.Now.ToDateTimeOffset().ToUnixTimeSeconds(), body),
             [WebhookSigner.EventIdHeader] = eventId.ToString("D"),
             [WebhookSigner.EventTypeHeader] = eventType,
             [WebhookSigner.DeliveryIdHeader] = deliveryId.ToString("D"),

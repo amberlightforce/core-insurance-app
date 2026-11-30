@@ -16,16 +16,16 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 84 | 84 | 0 | 57 | 27 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
-| [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
+| [FIN](#fin) | 90 | 82 | 8 | 55 | 35 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
 | [CMP](#cmp) | 107 | 66 | 41 | 76 | 31 | 20 | 0 | 3 |
-| [CHN](#chn) | 110 | 62 | 48 | 68 | 42 | 3 | 25 | 2 |
+| [CHN](#chn) | 111 | 63 | 48 | 69 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1265 | 1035 | 230 | 801 | 464 | 126 | 69 | 63 |
+| **Total** | 1268 | 1038 | 230 | 803 | 465 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -750,6 +750,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `fin.Earning.status` | GET `/api/fin/v1/earning/status` | Q |  | ui |  | W8 | full | REQ-FIN-003, REQ-FIN-104..REQ-FIN-117 |
 | `fin.FiscalReconciliation.results` | GET `/api/fin/v1/fiscal-reconciliation/results` | Q |  | ui |  | W5 | full | REQ-FIN-197..REQ-FIN-200 |
 | `fin.FiscalReconciliation.run` | POST `/api/fin/v1/fiscal-reconciliation/run` | C |  | ui |  | W5 | full | REQ-FIN-197..REQ-FIN-200 |
+| `fin.Fx.rates` | GET `/api/fin/v1/fx/rates` | Q |  | ui |  | W8 | full | REQ-FIN-006, REQ-FIN-205..REQ-FIN-211 |
+| `fin.Fx.recordRate` | POST `/api/fin/v1/fx/rates` | C |  | ui |  | W8 | full | REQ-FIN-006, REQ-FIN-205..REQ-FIN-211 |
 | `fin.Fx.revalue` | POST `/api/fin/v1/fx/revalue` | C | yes | ui |  | W5 | full | REQ-FIN-006, REQ-FIN-205..REQ-FIN-211 |
 | `fin.Fx.runs` | GET `/api/fin/v1/fx/runs` | Q |  | ui |  | W5 | full | REQ-FIN-006, REQ-FIN-205..REQ-FIN-211 |
 | `fin.Fx.translate` | POST `/api/fin/v1/fx/translate` | C | yes | ui |  | W5 | full | REQ-FIN-006, REQ-FIN-205..REQ-FIN-211 |
@@ -1025,6 +1027,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `chn.Client.request` | POST `/api/chn/v1/clients/request` | C |  | ui |  | W4 | full | REQ-CHN-223, REQ-CHN-224, REQ-CHN-240 |
 | `chn.Client.revoke` | POST `/api/chn/v1/clients/revoke` | C |  | ui |  | W4 | full | REQ-CHN-223, REQ-CHN-224, REQ-CHN-240 |
 | `chn.Client.suspend` | POST `/api/chn/v1/clients/suspend` | C |  | ui |  | W4 | full | REQ-CHN-223, REQ-CHN-224, REQ-CHN-240 |
+| `chn.CoView.consent` | POST `/api/chn/v1/co-view/consent` | C |  | ui |  | unscheduled | full | REQ-CHN-307 |
 | `chn.CoView.end` | POST `/api/chn/v1/co-view/end` | C |  | ui |  | unscheduled | full | REQ-CHN-307 |
 | `chn.CoView.start` | POST `/api/chn/v1/co-view/start` | C |  | ui |  | unscheduled | full | REQ-CHN-307 |
 | `chn.DeepLink.open` | POST `/api/chn/v1/deep-links/open` | C |  | ui |  | unscheduled | full | REQ-CHN-249, REQ-CHN-255 |
@@ -1627,7 +1630,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-FIN-003 | `fin.Earning.result`, `fin.Earning.run`, `fin.Earning.simulate`, `fin.Earning.status` | mapped by builder |
 | REQ-FIN-004 | `fin.Chart.*`, `fin.Dimension.*`, `fin.Mapping.*` | mapped by builder |
 | REQ-FIN-005 | `fin.LevyReturn.addAdjustment`, `fin.LevyReturn.generateFile`, `fin.LevyReturn.get`, `fin.LevyReturn.list` (+12) | mapped by builder |
-| REQ-FIN-006 | `fin.Fx.revalue`, `fin.Fx.runs`, `fin.Fx.translate`, `fin.GroupPack.export` | mapped by builder |
+| REQ-FIN-006 | `fin.Fx.rates`, `fin.Fx.recordRate`, `fin.Fx.revalue`, `fin.Fx.runs` (+2) | mapped by builder |
 | REQ-FIN-007 | `fin.Close.acceptBreak`, `fin.Close.evidencePack`, `fin.Close.lock`, `fin.Close.reopen` (+5) | mapped by builder |
 | REQ-FIN-008 | `fin.GLExtract.acknowledge`, `fin.GLExtract.corrective`, `fin.GLExtract.generate`, `fin.GLExtract.list` (+1) | mapped by builder |
 | REQ-FIN-009 | `fin.ActuarialResults.approve`, `fin.ActuarialResults.get`, `fin.ActuarialResults.reject`, `fin.ActuarialResults.submit` (+1) |  |

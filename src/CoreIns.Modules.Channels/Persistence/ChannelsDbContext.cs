@@ -52,6 +52,9 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
     /// <summary>Webhook deliveries (BO-CHN-08).</summary>
     public DbSet<WebhookDeliveryRow> WebhookDeliveries => Set<WebhookDeliveryRow>();
 
+    /// <summary>Consented co-view sessions (BO-CHN-11).</summary>
+    public DbSet<CoViewSessionRow> CoViewSessions => Set<CoViewSessionRow>();
+
     protected override string Schema => ChannelsModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -372,6 +375,34 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
             entity.Property(e => e.VerifiedAt).HasColumnName("verified_at").HasColumnType("timestamptz");
             entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClientId }).HasDatabaseName("ix_webhook_subscription_client");
+        });
+
+        modelBuilder.Entity<CoViewSessionRow>(entity =>
+        {
+            entity.ToTable("co_view_session", table =>
+            {
+                var states = string.Join(", ", CoViewStates.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_co_view_session_state", $"state IN ({states})");
+                table.HasCheckConstraint("ck_co_view_session_started", "state IN ('OFFERED', 'WITHDRAWN') OR (staff_actor IS NOT NULL AND started_at IS NOT NULL AND expires_at IS NOT NULL)");
+            });
+            entity.HasKey(e => e.SessionId).HasName("pk_co_view_session");
+            entity.Property(e => e.SessionId).HasColumnName("session_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.CodeHash).HasColumnName("code_hash");
+            entity.Property(e => e.ConsentMethod).HasColumnName("consent_method");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.OfferedAt).HasColumnName("offered_at").HasColumnType("timestamptz");
+            entity.Property(e => e.OfferExpiresAt).HasColumnName("offer_expires_at").HasColumnType("timestamptz");
+            entity.Property(e => e.StaffActor).HasColumnName("staff_actor");
+            entity.Property(e => e.StartedAt).HasColumnName("started_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamptz");
+            entity.Property(e => e.EndedAt).HasColumnName("ended_at").HasColumnType("timestamptz");
+            entity.Property(e => e.EndedBy).HasColumnName("ended_by");
+            // Two live offers can never share a code: the issuer retries on a collision.
+            entity.HasIndex(e => new { e.LegalEntityId, e.CodeHash }).IsUnique().HasFilter("state = 'OFFERED'").HasDatabaseName("ux_co_view_session_offer");
+            entity.HasIndex(e => new { e.LegalEntityId, e.PartyId, e.State }).HasDatabaseName("ix_co_view_session_party");
+            entity.HasIndex(e => new { e.LegalEntityId, e.CodeHash, e.State }).HasDatabaseName("ix_co_view_session_code");
         });
 
         modelBuilder.Entity<WebhookDeliveryRow>(entity =>
