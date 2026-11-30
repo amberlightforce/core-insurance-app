@@ -31,6 +31,7 @@ tags:
 - name: Mapping
 - name: Wave
 - name: Cutover
+- name: Coexistence
 paths:
   /api/mig/v1/xrefs/register:
     post:
@@ -3250,6 +3251,200 @@ paths:
           $ref: common.yaml#/components/responses/NotFound
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/misdirected-payments:
+    get:
+      operationId: mig.MisdirectedPayment.list
+      summary: List misdirected payments
+      description: |-
+        List misdirected payments
+
+        Inputs: optional status, limit and offset. Outputs: the queue of receipts that arrived in the core for a policy whose routing master is legacy or transitioning, each with the legacy policy key, the amount and the BIL receipt link. The cash stays in BIL suspense until the item is acknowledged.
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-157
+      - REQ-MIG-158
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-03
+      x-status: full
+      x-maturity: pre-release
+      x-bounded: 'Page of at most 500 items (limit and offset)'
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-13: a read'
+      x-exposure:
+      - ui
+      x-permission: mig.MisdirectedPayment.list
+      x-error-codes:
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      x-source:
+      - BO-MIG-13
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: status
+        in: query
+        required: false
+        description: HELD, HANDED_OFF or ACKNOWLEDGED; all when absent.
+        schema:
+          type: string
+          enum: [HELD, HANDED_OFF, ACKNOWLEDGED]
+      - name: limit
+        in: query
+        required: false
+        description: Page size, 1 to 500 (default 100).
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        description: Items to skip.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MisdirectedPaymentList'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/misdirected-payments/handoff:
+    post:
+      operationId: mig.MisdirectedPayment.handoff
+      summary: Produce the legacy hand-off file
+      description: |-
+        Produce the legacy hand-off file
+
+        Inputs: an optional note. Outputs: a CSV hand-off file with every HELD item, which moves to HANDED_OFF under one hand-off id. Calling it again with nothing HELD returns an empty file. The file carries no personal data: receipt number, legacy policy key, amount, currency, value date.
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-157
+      - REQ-MIG-158
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-03
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-13: moves a queue item between states; nothing is posted'
+      x-exposure:
+      - ui
+      x-permission: mig.MisdirectedPayment.handoff
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      x-source:
+      - BO-MIG-13
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MisdirectedPaymentHandoffRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MisdirectedPaymentHandoff'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/misdirected-payments/acknowledge:
+    post:
+      operationId: mig.MisdirectedPayment.acknowledge
+      summary: Acknowledge a hand-off item
+      description: |-
+        Acknowledge a hand-off item
+
+        Inputs: the item id and the legacy receipt reference. Outputs: the item, ACKNOWLEDGED. Only a HANDED_OFF item can be acknowledged; acknowledging again with the same reference returns the item. Once acknowledged, BIL may release the suspense cash (refund to sender or transfer) through its own suspense operations.
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-157
+      - REQ-MIG-158
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-03
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-13: moves a queue item between states; nothing is posted'
+      x-exposure:
+      - ui
+      x-permission: mig.MisdirectedPayment.acknowledge
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      - code: MIG-ERR-NOT-FOUND
+        status: 404
+      - code: MIG-ERR-BATCH-STATE
+        status: 409
+      x-source:
+      - BO-MIG-13
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MisdirectedPaymentAcknowledgeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MisdirectedPayment'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
 x-operation-families:
 - family: mig.Cohort.*
   summary: Plan and run waves and cohorts
@@ -4824,3 +5019,93 @@ components:
         createdBy:
           type: string
       required: [planId, name, kind, scope, status, steps, totalDurationMs, rollback, createdBy]
+
+    MisdirectedPayment:
+      type: object
+      properties:
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        receiptId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The BIL receipt; its cash stays in suspense (the link back to BIL).
+        receiptNumber:
+          type: string
+        billingAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        policyKey:
+          type: string
+          description: The policy key that resolved to a legacy or transitioning master (the legacy policy key).
+        masterState:
+          type: string
+          enum: [LegacyMaster, Transitioning]
+        routeId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+        currency:
+          $ref: ../events/common.schema.json#/$defs/CurrencyCode
+        valueDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [HELD, HANDED_OFF, ACKNOWLEDGED]
+        handoffId:
+          type: [string, 'null']
+        legacyReference:
+          type: [string, 'null']
+        detectedAt:
+          type: string
+          format: date-time
+        handedOffAt:
+          type: [string, 'null']
+          format: date-time
+        acknowledgedAt:
+          type: [string, 'null']
+          format: date-time
+      required: [id, receiptId, receiptNumber, billingAccountId, policyKey, masterState, amount, currency, valueDate, status, detectedAt]
+    MisdirectedPaymentList:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MisdirectedPayment'
+      required: [total, items]
+    MisdirectedPaymentHandoffRequest:
+      type: object
+      properties:
+        note:
+          type: [string, 'null']
+          description: Optional remark kept with the hand-off, at most 500 characters.
+    MisdirectedPaymentHandoff:
+      type: object
+      properties:
+        handoffId:
+          type: string
+        fileName:
+          type: string
+        format:
+          type: string
+          description: CSV.
+        count:
+          type: integer
+        content:
+          type: string
+          description: The file content, one line per item with a header line.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MisdirectedPayment'
+      required: [handoffId, fileName, format, count, content, items]
+    MisdirectedPaymentAcknowledgeRequest:
+      type: object
+      properties:
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        legacyReference:
+          type: string
+          description: The legacy receipt or posting reference, 1 to 100 characters.
+      required: [id, legacyReference]
