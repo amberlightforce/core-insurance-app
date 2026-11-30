@@ -8,27 +8,27 @@ namespace CoreIns.Modules.Market.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SpiBindResponse
 {
-    /// <summary>PRD: "implementation handle"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("implementationHandle")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ImplementationHandle { get; init; }
-
-    /// <summary>PRD: "pack version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("packVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PackVersion { get; init; }
-
-    /// <summary>PRD: "binding id"</summary>
+    /// <summary>Contract member 'bindingId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'bindingId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("bindingId")]
+    public required global::System.Guid BindingId { get; init; }
+
+    /// <summary>Contract member 'spi'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("spi")]
+    public required global::CoreIns.Modules.Market.Contracts.Api.SpiKind Spi { get; init; }
+
+    /// <summary>Contract member 'implementationHandle'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("implementationHandle")]
+    public required string ImplementationHandle { get; init; }
+
+    /// <summary>Contract member 'packVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("packVersion")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? BindingId { get; init; }
+    public string? PackVersion { get; init; }
+
+    /// <summary>Contract member 'status'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required global::CoreIns.Modules.Market.Contracts.Api.SpiChangeStatus Status { get; init; }
 }

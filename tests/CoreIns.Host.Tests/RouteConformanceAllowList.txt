@@ -32,7 +32,6 @@ CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/bundle
 CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/case-map
 CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/format
 CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/search-keys
-CONTRACT_NOT_SERVED GET /api/mkt/v1/spis/catalogue
 CONTRACT_NOT_SERVED GET /api/mkt/v1/terminology
 CONTRACT_NOT_SERVED GET /api/pfc/v1/pogs/get
 CONTRACT_NOT_SERVED GET /api/pfc/v1/regulatory-mappings/{}
@@ -125,8 +124,6 @@ CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run
 CONTRACT_NOT_SERVED POST /api/mkt/v1/cross-borders/check
 CONTRACT_NOT_SERVED POST /api/mkt/v1/l10n-ui-languages/resolve
 CONTRACT_NOT_SERVED POST /api/mkt/v1/risk-locations/resolve
-CONTRACT_NOT_SERVED POST /api/mkt/v1/spis/bind
-CONTRACT_NOT_SERVED POST /api/mkt/v1/spis/suspend
 CONTRACT_NOT_SERVED POST /api/mkt/v1/terminology/approve
 CONTRACT_NOT_SERVED POST /api/mkt/v1/terminology/propose
 CONTRACT_NOT_SERVED POST /api/mkt/v1/translations/gate
