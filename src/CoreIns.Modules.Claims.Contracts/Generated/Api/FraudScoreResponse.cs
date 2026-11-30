@@ -8,27 +8,69 @@ namespace CoreIns.Modules.Claims.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record FraudScoreResponse
 {
-    /// <summary>PRD: "indicators"</summary>
+    /// <summary>Contract member 'scoreId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'scoreId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("indicators")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Indicators { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("scoreId")]
+    public required global::System.Guid ScoreId { get; init; }
 
-    /// <summary>PRD: "band"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'claimId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("claimId")]
+    public required global::CoreIns.SharedKernel.Identifiers.ClaimId ClaimId { get; init; }
+
+    /// <summary>Version of the rule set that produced the score</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ruleVersion")]
+    public required string RuleVersion { get; init; }
+
+    /// <summary>Contract member 'score'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("score")]
+    public required int Score { get; init; }
+
+    /// <summary>Contract member 'threshold'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("threshold")]
+    public required int Threshold { get; init; }
+
+    /// <summary>Contract member 'thresholdExceeded'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("thresholdExceeded")]
+    public required bool ThresholdExceeded { get; init; }
+
+    /// <summary>Contract member 'band'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("band")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Band { get; init; }
+    public required BandValue Band { get; init; }
 
-    /// <summary>PRD: "case data"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'indicators'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("indicators")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Claims.Contracts.Api.FraudIndicator> Indicators { get; init; }
+
+    /// <summary>Contract member 'caseData'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("caseData")]
+    public required global::CoreIns.Modules.Claims.Contracts.Api.FraudCaseData CaseData { get; init; }
+
+    /// <summary>UNDER_INVESTIGATION after a score above the threshold, otherwise unchanged</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("claimSubStatus")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? CaseData { get; init; }
+    public string? ClaimSubStatus { get; init; }
+
+    /// <summary>Contract member 'scoredAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scoredAt")]
+    public required global::CoreIns.SharedKernel.Instant ScoredAt { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<BandValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum BandValue
+    {
+        /// <summary><c>LOW</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("LOW")]
+        Low,
+
+        /// <summary><c>MEDIUM</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MEDIUM")]
+        Medium,
+
+        /// <summary><c>HIGH</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("HIGH")]
+        High,
+    }
 }

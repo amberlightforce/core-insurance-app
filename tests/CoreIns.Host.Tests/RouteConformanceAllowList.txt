@@ -132,7 +132,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/pause
 CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/replay
 CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/subscribe
 CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/verify
-CONTRACT_NOT_SERVED POST /api/clm/v1/fraud/score
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy

@@ -18,7 +18,7 @@ public interface IClaimsFraudService
     /// <para>Status: full. Wave W7.</para>
     /// <para>Exposure: internal; consumers: .</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: CLM-ERR-SIU-ACCESS (403), CLM-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: CLM-ERR-SIU-ACCESS (403), CLM-ERR-NOT-FOUND (404), CLM-ERR-ILLEGAL-TRANSITION (422), CLM-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Claims.Contracts.Api.FraudScoreResponse> ScoreAsync(global::CoreIns.Modules.Claims.Contracts.Api.FraudScoreRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

@@ -576,9 +576,27 @@
       ]
     },
     "clm.Fraud.score": {
-      "indicators": "unspecified",
-      "band": "unspecified",
-      "caseData": "unspecified"
+      "scoreId": "01925c28-53a9-7ae5-87aa-de5cf305c193",
+      "claimId": "01925e12-a92f-7a91-8efe-4f7f3e57f766",
+      "ruleVersion": "sample",
+      "score": 1,
+      "threshold": 1,
+      "thresholdExceeded": true,
+      "band": "LOW",
+      "indicators": [
+        {
+          "code": "SAMPLE_CODE",
+          "weight": 1
+        }
+      ],
+      "caseData": {
+        "siuHold": true,
+        "siuCaseId": "0192b23a-7fd2-79fb-867a-478ce81e5f0c",
+        "siuActivityId": "01927627-9c1d-79ed-8a3a-f869dbab69d9",
+        "caseOpened": true
+      },
+      "claimSubStatus": "sample",
+      "scoredAt": "2026-10-07T09:00:00Z"
     },
     "clm.Import.claim": {
       "claim": "unspecified"
@@ -3057,13 +3075,41 @@
         }
       ]
     },
+    "FraudCaseData": {
+      "siuHold": true,
+      "siuCaseId": "0192f43d-0d86-73fc-88e5-bd47d23e9b60",
+      "siuActivityId": "0192291f-14ec-7627-8a49-56fc130be33b",
+      "caseOpened": true
+    },
+    "FraudIndicator": {
+      "code": "SAMPLE_CODE",
+      "weight": 1
+    },
     "FraudScoreRequest": {
-      "claim": "unspecified"
+      "claimId": "0192bfe9-6a6b-7403-82f2-6e2cf76e7e75"
     },
     "FraudScoreResponse": {
-      "indicators": "unspecified",
-      "band": "unspecified",
-      "caseData": "unspecified"
+      "scoreId": "01923e20-27a0-7502-89c8-769689c4a77d",
+      "claimId": "0192ae48-d6a8-7c43-8cbd-4369ce79bd19",
+      "ruleVersion": "sample",
+      "score": 1,
+      "threshold": 1,
+      "thresholdExceeded": true,
+      "band": "LOW",
+      "indicators": [
+        {
+          "code": "SAMPLE_CODE",
+          "weight": 1
+        }
+      ],
+      "caseData": {
+        "siuHold": true,
+        "siuCaseId": "01928ef8-1be1-7fbe-80f1-0417bba66407",
+        "siuActivityId": "01922792-e2ad-7020-8603-122feeb18e12",
+        "caseOpened": true
+      },
+      "claimSubStatus": "sample",
+      "scoredAt": "2026-10-07T09:00:00Z"
     },
     "FsApproveNetRequest": {
       "fsStatementId": "01923d89-4d0a-7d5d-827e-0f423487b3a2",

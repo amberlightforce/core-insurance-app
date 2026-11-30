@@ -143,6 +143,12 @@ internal sealed class BuildTransactionSetHandler(
                     return DomainError.Of(ModuleCode.CLM, "COVERAGE-DENIED", $"Cover for exposure {exposure.ExposureNumber} was denied; no payment.");
                 }
 
+                // BO-CLM-11: an open SIU case holds the claim's payments (reserves stay possible).
+                if (await SiuHoldGuard.IsHeldAsync(db, claim.ClaimId, cancellationToken).ConfigureAwait(false))
+                {
+                    return DomainError.Of(ModuleCode.CLM, "SIU-HOLD", "An open SIU case holds the claim; no payment until it is released.");
+                }
+
                 // REQ-CLM-058 / D-SL3-03 d: cover removed (or never established) and no coverage decision yet → no new payment.
                 if (CoverageGuard.IsInQuestion(claim, exposure))
                 {
