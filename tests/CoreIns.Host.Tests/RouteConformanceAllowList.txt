@@ -142,11 +142,6 @@ CONTRACT_NOT_SERVED POST /api/pol/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/pol/v1/import/policy
 CONTRACT_NOT_SERVED POST /api/pol/v1/import/reverse
 CONTRACT_NOT_SERVED POST /api/pol/v1/import/term
-CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/compare-versions
-CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/lease
-CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/rebase
-CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/release-lease
-CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/resolve-conflicts
 CONTRACT_NOT_SERVED POST /api/rat/v1/bonus-malus/transition
 CONTRACT_NOT_SERVED POST /api/rat/v1/comparisons/compare-versions
 CONTRACT_NOT_SERVED POST /api/rat/v1/dsar/export

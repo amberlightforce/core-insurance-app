@@ -94,6 +94,9 @@ internal sealed class JobRow
     /// <summary>Change: the head transaction the change was started on (bind refuses when it moved, POL-ERR-PREEMPTED).</summary>
     public PolicyTransactionId? BaseTransactionId { get; set; }
 
+    /// <summary>Change: the risk tree of the term at the effective date as of <see cref="BaseTransactionId"/> (jsonb, contract RiskTree): the "original" of a rebase (BO-POL-04). Null on jobs started before it existed.</summary>
+    public string? BaseRiskTree { get; set; }
+
     /// <summary>Renewal: the expiring term (one open renewal per term).</summary>
     public PolicyTermId? ExpiringTermId { get; set; }
 
@@ -829,4 +832,73 @@ internal sealed class PolicyAccountMoveRow
     public Instant MovedAt { get; set; }
 
     public string MovedBy { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// <c>pol.job_lease</c>: the edit lease of a job's draft (REQ-POL-055, BO-POL-04). One row per job; taking an expired or released
+/// lease overwrites it. A release sets <c>released_at</c> (nothing is deleted).
+/// </summary>
+internal sealed class JobLeaseRow
+{
+    public JobId JobId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    /// <summary>The actor that holds the lease.</summary>
+    public string Holder { get; set; } = string.Empty;
+
+    public Instant AcquiredAt { get; set; }
+
+    public Instant ExpiresAt { get; set; }
+
+    public Instant? ReleasedAt { get; set; }
+}
+
+/// <summary>
+/// <c>pol.job_conflict</c>: a conflict raised by <c>pol.Job.rebase</c> (REQ-POL-064, REQ-POL-100): the original, your and their value of
+/// one field or element, and who decided it. Rows are never deleted: a later rebase marks the open ones SUPERSEDED.
+/// </summary>
+internal sealed class JobConflictRow
+{
+    public Guid ConflictId { get; set; }
+
+    public JobId JobId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    /// <summary>The draft version the conflict belongs to.</summary>
+    public int VersionNo { get; set; }
+
+    /// <summary>The head the rebase merged onto.</summary>
+    public PolicyTransactionId BaseTransactionId { get; set; }
+
+    /// <summary>vehicles, drivers, coverages or questionSets.</summary>
+    public string Section { get; set; } = string.Empty;
+
+    /// <summary>The element's locator, coverage key or question-set code.</summary>
+    public string ElementKey { get; set; } = string.Empty;
+
+    /// <summary>The field in conflict; null when the whole element is.</summary>
+    public string? Field { get; set; }
+
+    public string Kind { get; set; } = string.Empty;
+
+    /// <summary>JSON text of the value the job started from; null when it had none.</summary>
+    public string? Original { get; set; }
+
+    public string? Yours { get; set; }
+
+    public string? Theirs { get; set; }
+
+    public string Rule { get; set; } = string.Empty;
+
+    public string State { get; set; } = string.Empty;
+
+    public string? DecidedBy { get; set; }
+
+    public Instant? DecidedAt { get; set; }
+
+    public Instant CreatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
 }
