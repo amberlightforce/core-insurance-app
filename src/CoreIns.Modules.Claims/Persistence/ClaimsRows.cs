@@ -542,6 +542,9 @@ internal sealed class FraudScoreRow : ClaimsRow
     public const string SiuOpen = "OPEN";
     public const string SiuReleased = "RELEASED";
 
+    /// <summary>Concluded as FRAUD_CONFIRMED: the case is closed but the payment hold stays.</summary>
+    public const string SiuConfirmed = "CONFIRMED";
+
     public Guid ScoreId { get; set; }
 
     public ClaimId ClaimId { get; set; }
@@ -567,6 +570,16 @@ internal sealed class FraudScoreRow : ClaimsRow
 
     /// <summary>OPEN while the case holds the claim, RELEASED afterwards; null when this score opened no case.</summary>
     public string? SiuStatus { get; set; }
+
+    /// <summary>NO_FRAUD, INCONCLUSIVE or FRAUD_CONFIRMED once the case is concluded.</summary>
+    public string? SiuOutcome { get; set; }
+
+    public Instant? ConcludedAt { get; set; }
+
+    public string? ConcludedBy { get; set; }
+
+    /// <summary>Free-text conclusion reason, encrypted (field <c>clm.fraud_score.conclusion_reason</c>).</summary>
+    public byte[]? ConclusionReasonEncrypted { get; set; }
 
     public Instant ScoredAt { get; set; }
 }

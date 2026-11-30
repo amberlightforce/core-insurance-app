@@ -33,11 +33,14 @@ internal sealed class ScoreFraudValidator : AbstractValidator<ScoreFraud>
     public ScoreFraudValidator() => RuleFor(c => c.Request.ClaimId).NotNull();
 }
 
-/// <summary>The SIU payment hold (BO-CLM-11): an open SIU case holds every new payment set of the claim.</summary>
+/// <summary>
+/// The SIU payment hold (BO-CLM-11): an open SIU case, or one concluded FRAUD_CONFIRMED, holds every new payment set of the claim;
+/// <c>clm.Siu.conclude</c> with NO_FRAUD or INCONCLUSIVE releases it.
+/// </summary>
 internal static class SiuHoldGuard
 {
     public static Task<bool> IsHeldAsync(ClaimsDbContext db, ClaimId claimId, CancellationToken cancellationToken) =>
-        db.FraudScores.AnyAsync(f => f.ClaimId == claimId && f.SiuStatus == FraudScoreRow.SiuOpen, cancellationToken);
+        db.FraudScores.AnyAsync(f => f.ClaimId == claimId && (f.SiuStatus == FraudScoreRow.SiuOpen || f.SiuStatus == FraudScoreRow.SiuConfirmed), cancellationToken);
 }
 
 /// <summary>Gathers the <see cref="FraudFacts"/> of a claim from CLM's own tables.</summary>
@@ -72,7 +75,7 @@ internal sealed class FraudFactsReader(ClaimsDbContext db, IClaimFinancialGuard 
 /// the versioned <see cref="FraudRuleSet"/>. Every call stores a <c>clm.fraud_score</c> row with the rule version and hash. A score at or above the threshold
 /// moves the claim to UnderInvestigation, opens an SIU case and raises one WRK task in the SIU queue; while a case is open a further score opens no
 /// second case or task, and <see cref="SiuHoldGuard"/> refuses new payment sets. Events carry the case id only, never claimant data.
-/// TODO(hardening): releasing/concluding a case (SiuCaseConcluded, hold release) and case notes belong to the SIU work package; the hold has no release yet.
+/// A case is concluded by <c>clm.Siu.conclude</c> (<c>ConcludeSiuHandler</c>). TODO(hardening): case notes belong to the SIU work package.
 /// TODO(hardening): sum insured from the POL snapshot instead of the absolute reserve limit; retry a missing SIU task from a sweeper.
 /// </summary>
 internal sealed partial class ScoreFraudHandler(
@@ -106,7 +109,7 @@ internal sealed partial class ScoreFraudHandler(
         var facts = await factsReader.ReadAsync(claim, cancellationToken).ConfigureAwait(false);
         var outcome = FraudScorer.Default.Score(facts);
         var now = clock.Now;
-        var open = await db.FraudScores.Where(f => f.ClaimId == claim.ClaimId && f.SiuStatus == FraudScoreRow.SiuOpen).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        var open = await db.FraudScores.Where(f => f.ClaimId == claim.ClaimId && (f.SiuStatus == FraudScoreRow.SiuOpen || f.SiuStatus == FraudScoreRow.SiuConfirmed)).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
         var opens = outcome.ThresholdExceeded && open is null;
 
         var row = new FraudScoreRow

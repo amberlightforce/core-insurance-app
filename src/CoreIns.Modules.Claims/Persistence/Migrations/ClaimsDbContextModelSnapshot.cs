@@ -1532,6 +1532,18 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("claim_id");
 
+                    b.Property<DateTime?>("ConcludedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("concluded_at");
+
+                    b.Property<string>("ConcludedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("concluded_by");
+
+                    b.Property<byte[]>("ConclusionReasonEncrypted")
+                        .HasColumnType("bytea")
+                        .HasColumnName("conclusion_reason_encrypted");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
@@ -1586,6 +1598,10 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("siu_case_id");
 
+                    b.Property<string>("SiuOutcome")
+                        .HasColumnType("text")
+                        .HasColumnName("siu_outcome");
+
                     b.Property<string>("SiuStatus")
                         .HasColumnType("text")
                         .HasColumnName("siu_status");
@@ -1619,7 +1635,11 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_fraud_score_siu_case", "(siu_status IS NULL) = (siu_case_id IS NULL)");
 
-                            t.HasCheckConstraint("ck_fraud_score_siu_status", "siu_status IS NULL OR siu_status IN ('OPEN', 'RELEASED')");
+                            t.HasCheckConstraint("ck_fraud_score_siu_concluded", "(siu_status IN ('RELEASED', 'CONFIRMED')) = (siu_outcome IS NOT NULL AND concluded_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_fraud_score_siu_outcome", "siu_outcome IS NULL OR siu_outcome IN ('NO_FRAUD', 'INCONCLUSIVE', 'FRAUD_CONFIRMED')");
+
+                            t.HasCheckConstraint("ck_fraud_score_siu_status", "siu_status IS NULL OR siu_status IN ('OPEN', 'RELEASED', 'CONFIRMED')");
                         });
                 });
 
