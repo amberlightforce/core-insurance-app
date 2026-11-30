@@ -12,7 +12,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PFC](#pfc) | 36 | 33 | 3 | 17 | 19 | 1 | 1 | 0 |
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
-| [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
+| [POL](#pol) | 58 | 55 | 3 | 40 | 18 | 8 | 10 | 0 |
 | [BIL](#bil) | 93 | 93 | 0 | 58 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1270 | 1040 | 230 | 806 | 464 | 126 | 69 | 63 |
+| **Total** | 1270 | 1041 | 229 | 806 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -335,7 +335,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `pol.Charges.reconcile` | POST `/api/pol/v1/charges/reconcile` | Q |  | internal | BIL, FIN, RI | W4 | full | REQ-POL-122, REQ-POL-355 |
 | `pol.Dsar.export` | POST `/api/pol/v1/dsar/export` | C |  | internal | CMP | W4 | full | REQ-POL-338 |
 | `pol.Dsar.restrict` | POST `/api/pol/v1/dsar/restrict` | C |  | internal | CMP | W4 | full | REQ-POL-339 |
-| `pol.Earning.compute` | POST `/api/pol/v1/earning/compute` | Q |  | internal | BIL, FIN | W4 | minimal | REQ-POL-118 |
+| `pol.Earning.compute` | POST `/api/pol/v1/earning/compute` | Q |  | internal | BIL, FIN | W4 | full | REQ-POL-118 |
 | `pol.EffectiveDate.limits` | GET `/api/pol/v1/effective-date/limits` | Q |  | ui | CHN | W4 | full | REQ-POL-008, REQ-POL-136 |
 | `pol.Import.convertCurrency` | POST `/api/pol/v1/import/convert-currency` | C | yes | internal |  | unscheduled | full | REQ-POL-350 |
 | `pol.Import.policy` | POST `/api/pol/v1/import/policy` | C | yes | internal | MIG | W4 | minimal | REQ-POL-013, REQ-POL-340..REQ-POL-343 |

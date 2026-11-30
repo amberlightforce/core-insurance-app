@@ -144,10 +144,8 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/cancel
 CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/signal
 CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/start
 CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/terminate
-CONTRACT_NOT_SERVED POST /api/pol/v1/charges/reconcile
 CONTRACT_NOT_SERVED POST /api/pol/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/pol/v1/dsar/restrict
-CONTRACT_NOT_SERVED POST /api/pol/v1/earning/compute
 CONTRACT_NOT_SERVED POST /api/pol/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/pol/v1/import/policy
 CONTRACT_NOT_SERVED POST /api/pol/v1/import/reverse
