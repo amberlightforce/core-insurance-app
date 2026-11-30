@@ -51,11 +51,23 @@ public static class ProductModule
         services.AddScoped<ProductSourceQueries>();
         services.AddScoped<ChangeSetQueries>();
         services.AddScoped<ReferenceTableQueries>();
+        services.AddScoped<PogQueries>();
         services.AddScoped<CoreIns.Modules.Product.Contracts.IReferenceTableReader, ReferenceTableReader>();
 
         // BO-PFC-06b: reference tables and legacy cross-references are loaded as data (no REST write route).
         services.AddCommand<PublishReferenceTable, string, PublishReferenceTableHandler>(CommandDescriptor.For("pfc.ReferenceTable.publish") with { RequiresIdempotencyKey = false, Idempotent = false });
         services.AddCommand<LoadLegacyXrefs, int, LoadLegacyXrefsHandler>(CommandDescriptor.For("pfc.LegacyXref.load") with { RequiresIdempotencyKey = false, Idempotent = false });
+
+        // BO-PFC-06a: POG maintenance (patch, review, test), the seed loaders (no REST route) and the overdue-review alert job step.
+        services.AddCommandAuditor<UpdatePog, PogUpdateResponse, UpdatePogAuditor>();
+        services.AddCommand<UpdatePog, PogUpdateResponse, UpdatePogHandler>(CommandDescriptor.For("pfc.Pog.update"));
+        services.AddCommandAuditor<RecordPogReview, PogRecordReviewResponse, RecordPogReviewAuditor>();
+        services.AddCommand<RecordPogReview, PogRecordReviewResponse, RecordPogReviewHandler>(CommandDescriptor.For("pfc.Pog.recordReview"));
+        services.AddCommandAuditor<RecordPogTest, PogRecordTestResponse, RecordPogTestAuditor>();
+        services.AddCommand<RecordPogTest, PogRecordTestResponse, RecordPogTestHandler>(CommandDescriptor.For("pfc.Pog.recordTest"));
+        services.AddCommand<LoadPog, string, LoadPogHandler>(CommandDescriptor.For("pfc.Pog.load") with { RequiresIdempotencyKey = false, Idempotent = false });
+        services.AddCommand<LoadRegulatoryMappings, int, LoadRegulatoryMappingsHandler>(CommandDescriptor.For("pfc.RegulatoryMapping.load") with { RequiresIdempotencyKey = false, Idempotent = false });
+        services.AddCommand<RaisePogReviewAlerts, int, RaisePogReviewAlertsHandler>(CommandDescriptor.For("pfc.Pog.raiseReviewAlerts") with { RequiresIdempotencyKey = false, Idempotent = false });
 
         // The one state-changing path: import a product source document (the seed and, later, the authoring workflow).
         services.AddScoped<IValidator<ImportProductVersion>, ImportProductVersionValidator>();
@@ -188,6 +200,12 @@ public static class ProductModule
             .Describe("Δεν υπάρχει πίνακας αναφοράς με αυτόν τον κωδικό και την έκδοση ή ημερομηνία ισχύος.", "No reference table with this code and version or effective date exists."),
         ErrorDefinition.For(ModuleCode.PFC, "UNKNOWN-XREF", 422, "Άγνωστος κωδικός παλαιού συστήματος", "Unknown legacy code")
             .Describe("Δεν αντιστοιχεί κωδικός προϊόντος στον κωδικό του παλαιού συστήματος.", "No core code is mapped to this legacy code."),
+        ErrorDefinition.For(ModuleCode.PFC, "UNKNOWN-POG", 404, "Άγνωστη εγγραφή POG", "Unknown POG record")
+            .Describe("Δεν υπάρχει εγγραφή διακυβέρνησης προϊόντος (POG) με αυτό το αναγνωριστικό ή προϊόν.", "No product governance (POG) record exists with this identifier or product."),
+        ErrorDefinition.For(ModuleCode.PFC, "POG-STATE", 409, "Η εγγραφή POG είναι αποσυρμένη", "The POG record is retired")
+            .Describe("Μια αποσυρμένη εγγραφή POG δεν μπορεί να αλλάξει.", "A retired POG record cannot be changed."),
+        ErrorDefinition.For(ModuleCode.PFC, "REGULATORY-UNSETTLED", 422, "Μη οριστικές ρυθμιστικές αντιστοιχίσεις", "Regulatory mappings not settled")
+            .Describe("Οι ρυθμιστικοί κωδικοί δεν έχουν οριστικοποιηθεί και δεν διατίθενται στην παραγωγή.", "The regulatory codes are not settled and are not served in Production."),
         ErrorDefinition.For(ModuleCode.PFC, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];

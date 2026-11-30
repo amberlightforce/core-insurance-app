@@ -371,6 +371,200 @@ namespace CoreIns.Modules.Product.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.PogReviewRow", b =>
+                {
+                    b.Property<Guid>("ReviewId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("review_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Notes")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid>("PogId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pog_id");
+
+                    b.Property<DateOnly>("ReviewedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("reviewed_on");
+
+                    b.HasKey("ReviewId")
+                        .HasName("pk_pog_review");
+
+                    b.HasIndex("PogId", "ReviewedOn")
+                        .HasDatabaseName("ix_pog_review_pog");
+
+                    b.ToTable("pog_review", "pfc", t =>
+                        {
+                            t.HasCheckConstraint("ck_pog_review_outcome", "outcome IN ('CONFIRMED', 'CHANGES_REQUIRED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.PogRow", b =>
+                {
+                    b.Property<Guid>("PogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("pog_id");
+
+                    b.Property<DateOnly?>("AlertRaisedFor")
+                        .HasColumnType("date")
+                        .HasColumnName("alert_raised_for");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DistributionStrategy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("distribution_strategy");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<DateOnly?>("LastReviewedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_reviewed_on");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("NegativeTargetMarketJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("negative_target_market");
+
+                    b.Property<DateOnly>("NextReviewDue")
+                        .HasColumnType("date")
+                        .HasColumnName("next_review_due");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<int>("ReviewCadenceMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("review_cadence_months");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TargetMarketJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("target_market");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("PogId")
+                        .HasName("pk_pog");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_pog_product");
+
+                    b.ToTable("pog", "pfc", t =>
+                        {
+                            t.HasCheckConstraint("ck_pog_cadence", "review_cadence_months BETWEEN 1 AND 60");
+
+                            t.HasCheckConstraint("ck_pog_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_pog_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_pog_status", "status IN ('DRAFT', 'ACTIVE', 'RETIRED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.PogTestRow", b =>
+                {
+                    b.Property<Guid>("TestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("test_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<Guid>("PogId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pog_id");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("result");
+
+                    b.Property<string>("Scenario")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scenario");
+
+                    b.Property<DateOnly>("TestedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("tested_on");
+
+                    b.HasKey("TestId")
+                        .HasName("pk_pog_test");
+
+                    b.HasIndex("PogId", "TestedOn")
+                        .HasDatabaseName("ix_pog_test_pog");
+
+                    b.ToTable("pog_test", "pfc", t =>
+                        {
+                            t.HasCheckConstraint("ck_pog_test_result", "result IN ('PASS', 'FAIL')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Product.Persistence.ProductRow", b =>
                 {
                     b.Property<Guid>("ProductId")
@@ -662,6 +856,81 @@ namespace CoreIns.Modules.Product.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.RegulatoryMappingRow", b =>
+                {
+                    b.Property<Guid>("MappingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("mapping_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CodeList")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code_list");
+
+                    b.Property<string>("CoverageCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("coverage_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("product_code");
+
+                    b.Property<string>("Regime")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("regime");
+
+                    b.Property<string>("TaxonomyVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("taxonomy_version");
+
+                    b.HasKey("MappingId")
+                        .HasName("pk_regulatory_mapping");
+
+                    b.HasIndex("LegalEntityId", "ProductCode", "CoverageCode", "Regime", "CodeList", "TaxonomyVersion")
+                        .IsUnique()
+                        .HasDatabaseName("ux_regulatory_mapping_key");
+
+                    b.ToTable("regulatory_mapping", "pfc", t =>
+                        {
+                            t.HasCheckConstraint("ck_regulatory_mapping_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_regulatory_mapping_status", "legal_status IN ('Settled', 'PendingOpinion', 'Unverified')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Product.Persistence.ReleaseRequestRow", b =>
                 {
                     b.Property<Guid>("ReleaseId")
@@ -878,6 +1147,36 @@ namespace CoreIns.Modules.Product.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_fallback_source");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.PogReviewRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Product.Persistence.PogRow", null)
+                        .WithMany()
+                        .HasForeignKey("PogId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pog_review_pog");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.PogRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Product.Persistence.ProductRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pog_product");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Product.Persistence.PogTestRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Product.Persistence.PogRow", null)
+                        .WithMany()
+                        .HasForeignKey("PogId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pog_test_pog");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Product.Persistence.ProductVersionRow", b =>

@@ -32,8 +32,6 @@ CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/case-map
 CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/format
 CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/search-keys
 CONTRACT_NOT_SERVED GET /api/mkt/v1/terminology
-CONTRACT_NOT_SERVED GET /api/pfc/v1/pogs/get
-CONTRACT_NOT_SERVED GET /api/pfc/v1/regulatory-mappings/{}
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/add-business-days
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/business-days-between
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/end-of-period
@@ -63,7 +61,6 @@ CONTRACT_NOT_SERVED GET /api/ri/v1/ifrs17-links/query
 CONTRACT_NOT_SERVED GET /api/uw/v1/intakes/{}
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
-CONTRACT_NOT_SERVED PATCH /api/pfc/v1/pogs/{}
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/run-payments
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
@@ -119,8 +116,6 @@ CONTRACT_NOT_SERVED POST /api/mkt/v1/terminology/approve
 CONTRACT_NOT_SERVED POST /api/mkt/v1/terminology/propose
 CONTRACT_NOT_SERVED POST /api/mkt/v1/translations/gate
 CONTRACT_NOT_SERVED POST /api/pfc/v1/impact-analysises/run
-CONTRACT_NOT_SERVED POST /api/pfc/v1/pogs/record-review
-CONTRACT_NOT_SERVED POST /api/pfc/v1/pogs/record-test
 CONTRACT_NOT_SERVED POST /api/plt/v1/adapters/invoke
 CONTRACT_NOT_SERVED POST /api/plt/v1/approval/request
 # plt.Audit.append is in-process only (IAuditWriter, D-ARC-16): deliberately no REST route (BO-PLT-01).
