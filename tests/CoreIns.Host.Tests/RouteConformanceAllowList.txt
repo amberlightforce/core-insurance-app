@@ -134,11 +134,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/subscribe
 CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/verify
 CONTRACT_NOT_SERVED POST /api/clm/v1/fraud/score
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
-CONTRACT_NOT_SERVED POST /api/cmp/v1/clocks/import
-CONTRACT_NOT_SERVED POST /api/cmp/v1/complaints/import
-CONTRACT_NOT_SERVED POST /api/cmp/v1/dsar/import
-CONTRACT_NOT_SERVED POST /api/cmp/v1/evidence/submit
-CONTRACT_NOT_SERVED POST /api/cmp/v1/fiscal-documents/import
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
 CONTRACT_NOT_SERVED POST /api/cmp/v1/taxonomies/activate
