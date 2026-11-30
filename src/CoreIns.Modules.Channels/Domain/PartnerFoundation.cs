@@ -155,7 +155,7 @@ internal sealed class WebhookSubscriptionRow
 
     public string[] EventTypes { get; set; } = [];
 
-    /// <summary>HMAC key. TODO(hardening): store encrypted (data protection) instead of as is.</summary>
+    /// <summary>HMAC key as an <c>enc1:</c> field-encryption envelope (BO-CHN-11); a value without the prefix is a legacy plain-text secret.</summary>
     public string Secret { get; set; } = string.Empty;
 
     public string State { get; set; } = WebhookSubscriptionStates.PendingVerification;

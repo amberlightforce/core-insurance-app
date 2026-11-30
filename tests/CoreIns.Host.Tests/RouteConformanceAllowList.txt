@@ -8,7 +8,6 @@ CONTRACT_NOT_SERVED GET /api/bil/v1/account-currents/{}
 CONTRACT_NOT_SERVED GET /api/bil/v1/commission/calculations
 CONTRACT_NOT_SERVED GET /api/bil/v1/commission/statements
 CONTRACT_NOT_SERVED GET /api/chn/v1/account-current
-CONTRACT_NOT_SERVED GET /api/chn/v1/agent-logs/query
 CONTRACT_NOT_SERVED GET /api/chn/v1/billing-accounts/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/book/changes
 CONTRACT_NOT_SERVED GET /api/chn/v1/commission-statements
@@ -87,10 +86,7 @@ CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/bil/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/reverse
-CONTRACT_NOT_SERVED POST /api/chn/v1/agent-logs/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
-CONTRACT_NOT_SERVED POST /api/chn/v1/co-view/end
-CONTRACT_NOT_SERVED POST /api/chn/v1/co-view/start
 CONTRACT_NOT_SERVED POST /api/chn/v1/collections
 CONTRACT_NOT_SERVED POST /api/chn/v1/deep-links/open
 CONTRACT_NOT_SERVED POST /api/chn/v1/documents

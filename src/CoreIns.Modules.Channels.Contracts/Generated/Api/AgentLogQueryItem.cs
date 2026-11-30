@@ -4,23 +4,72 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.AgentLog.query result. PRD outputs: "log entries, evidence pack"</summary>
+/// <summary>chn.AgentLog.query result item: one agent tool call that needed a human ticket (arguments are listed by name only, never by value).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AgentLogQueryItem
 {
-    /// <summary>PRD: "log entries"</summary>
+    /// <summary>Contract member 'ticketId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'ticketId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("logEntries")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? LogEntries { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("ticketId")]
+    public required global::System.Guid TicketId { get; init; }
 
-    /// <summary>PRD: "evidence pack"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("evidencePack")]
+    /// <summary>Contract member 'tool'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("tool")]
+    public required string Tool { get; init; }
+
+    /// <summary>Contract member 'status'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>Contract member 'requestedBy'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("requestedBy")]
+    public required string RequestedBy { get; init; }
+
+    /// <summary>Contract member 'interactionId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("interactionId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? EvidencePack { get; init; }
+    public string? InteractionId { get; init; }
+
+    /// <summary>Contract member 'argumentKeys'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("argumentKeys")]
+    public required global::System.Collections.Generic.IReadOnlyList<string> ArgumentKeys { get; init; }
+
+    /// <summary>Contract member 'createdAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("createdAt")]
+    public required string CreatedAt { get; init; }
+
+    /// <summary>Contract member 'decidedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("decidedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? DecidedAt { get; init; }
+
+    /// <summary>Contract member 'decidedBy'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("decidedBy")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? DecidedBy { get; init; }
+
+    /// <summary>Contract member 'executedCommandRef'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("executedCommandRef")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExecutedCommandRef { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>PENDING</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PENDING")]
+        Pending,
+
+        /// <summary><c>APPROVED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("APPROVED")]
+        Approved,
+
+        /// <summary><c>REJECTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REJECTED")]
+        Rejected,
+    }
 }
