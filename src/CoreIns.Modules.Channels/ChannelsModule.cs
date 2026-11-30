@@ -102,6 +102,16 @@ public static class ChannelsModule
         services.AddScoped<ApiProductTransition>();
         services.AddScoped<ClientTransition>();
         services.TryAddSingleton<IWebhookTransport, HttpWebhookTransport>();
+        services.AddScoped<Ai.AgentLogReader>();
+        services.AddScoped<IValidator<StartCoView>, StartCoViewValidator>();
+        services.AddScoped<IValidator<EndCoView>, EndCoViewValidator>();
+        services.AddCommandAuditor<IssueCoViewConsent, CoViewConsentResponse, IssueCoViewConsentAuditor>();
+        services.AddCommand<IssueCoViewConsent, CoViewConsentResponse, IssueCoViewConsentHandler>(CommandDescriptor.For("chn.CoView.consent"));
+        services.AddCommandAuditor<StartCoView, CoViewStartResponse, StartCoViewAuditor>();
+        services.AddCommand<StartCoView, CoViewStartResponse, StartCoViewHandler>(CommandDescriptor.For("chn.CoView.start"));
+        services.AddCommandAuditor<EndCoView, CoViewEndResponse, EndCoViewAuditor>();
+        services.AddCommand<EndCoView, CoViewEndResponse, EndCoViewHandler>(CommandDescriptor.For("chn.CoView.end"));
+        services.AddScoped<WebhookSecretProtector>();
         services.AddScoped<WebhookSender>();
         services.AddScoped<WebhookEnqueuer>();
         services.AddSingleton<WebhookDeliveryRunner>();
@@ -214,6 +224,8 @@ public static class ChannelsModule
             .Describe("Το αποτύπωμα πιστοποιητικού πρέπει να είναι τιμή SHA-256 (64 δεκαεξαδικοί χαρακτήρες).", "The certificate thumbprint must be a SHA-256 value (64 hex characters)."),
         ErrorDefinition.For(ModuleCode.CHN, "RATE-LIMITED", 429, "Υπέρβαση ορίου αιτημάτων", "Rate limit exceeded", retryable: true)
             .Describe("Ο πελάτης ξεπέρασε το όριο αιτημάτων του προϊόντος API ανά λεπτό.", "The client exceeded the per-minute request limit of its API product."),
+        ErrorDefinition.For(ModuleCode.CHN, "CODE-EXPIRED", 422, "Ο κωδικός συναίνεσης έληξε", "The consent code has expired")
+            .Describe("Ο κωδικός συναίνεσης δεν είναι έγκυρος, έχει ήδη χρησιμοποιηθεί ή έχει λήξει.", "The consent code is not valid, was already used or has expired."),
         ErrorDefinition.For(ModuleCode.CHN, "HUMAN-REQUIRED", 403, "Απαιτείται άνθρωπος", "A person is required")
             .Describe("Μόνο φυσικό πρόσωπο μπορεί να κάνει αυτή την ενέργεια.", "Only a person can do this."),
     ];
