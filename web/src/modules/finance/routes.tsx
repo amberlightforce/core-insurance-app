@@ -68,6 +68,18 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'reconciliation',
+        lazy: async () => ({
+          Component: (await import('../finance/reconciliation/ReconListPage')).ReconListPage,
+        }),
+      },
+      {
+        path: 'reconciliation/breaks/:id',
+        lazy: async () => ({
+          Component: (await import('../finance/reconciliation/BreakDetailPage')).BreakDetailPage,
+        }),
+      },
+      {
         path: 'earning',
         lazy: async () => ({
           Component: (await import('../finance/ops/EarningRunPage')).EarningRunPage,

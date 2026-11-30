@@ -9,7 +9,8 @@
       "intake": "Intake exceptions",
       "close": "Period close",
       "earning": "Earning run",
-      "returns": "Tax and levy returns"
+      "returns": "Tax and levy returns",
+      "reconciliation": "Reconciliation and breaks"
     },
     "trialBalance": {
       "lead": "Debit, credit and balance per account for one calendar month, in the functional currency.",
@@ -206,6 +207,7 @@
       "tasks": "Close checklist",
       "taskDone": "Signed off",
       "taskOpen": "Open",
+      "openReconciliation": "Review reconciliation breaks",
       "signOff": "Sign off",
       "signedBy": "by {who}",
       "reopenPending": "Reopen requested by {who}: {reason}. A different person approves it.",

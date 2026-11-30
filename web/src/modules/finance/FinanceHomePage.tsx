@@ -19,6 +19,7 @@ const screens = [
   ['close', '/finance/period-close'],
   ['earning', '/finance/earning'],
   ['returns', '/finance/returns'],
+  ['reconciliation', '/finance/reconciliation'],
 ] as const;
 
 /** The latest accounting periods and their state: what the finance team is working in. */

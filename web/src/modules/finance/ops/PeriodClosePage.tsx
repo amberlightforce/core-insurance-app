@@ -78,6 +78,13 @@ function TaskRow({
         ) : null}
       </div>
       {!done && task.blocker ? <span>{task.blocker}</span> : null}
+      {!done && task.task === 'RECONCILIATIONS' ? (
+        <div className={styles.actions}>
+          <LinkButton variant="secondary" to="/finance/reconciliation">
+            {t('ops.close.openReconciliation')}
+          </LinkButton>
+        </div>
+      ) : null}
       {signOff.isError ? (
         <ProblemBanner error={signOff.error} title={t('ops.close.failed')} />
       ) : null}
