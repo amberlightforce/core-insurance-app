@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Json;
 using CoreIns.Modules.Billing.Services;
 using CoreIns.Modules.Party.Contracts;
 using CoreIns.Modules.Party.Contracts.Api;
@@ -180,8 +181,8 @@ public sealed class CommissionTests(PostgresFixture database) : IClassFixture<Po
         body.Text("itemCount").ShouldBe("1");
         Amount(body["base"]).ShouldBe(total * 0.6m);
 
-        (await _slice.ScalarAsync<long>("SELECT count(*) FROM bil.commission_calculation")).ShouldBe(0);
-        (await _slice.ScalarAsync<long>("SELECT count(*) FROM bil.commission_statement")).ShouldBe(0);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.commission_calculation WHERE producer_code = '{_producerCode}'")).ShouldBe(0);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.commission_statement WHERE producer_code = '{_producerCode}'")).ShouldBe(0);
         (await _slice.PostAsync($"{Api}/simulate", new { producerCode = _producerCode, period = "2026-11", currency = "EUR", draftRatePct = "120" })).Response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
@@ -207,6 +208,140 @@ public sealed class CommissionTests(PostgresFixture database) : IClassFixture<Po
         var (again, conflict) = await _slice.PostAsync($"{Api}/dispute", new { statementId, lineIds = new[] { lineId }, reason = "again" });
         again.StatusCode.ShouldBe(HttpStatusCode.Conflict, conflict?.ToJsonString());
         conflict.Text("code").ShouldBe("BIL-ERR-COMMISSION-ALREADY-DISPUTED");
+    }
+
+    private async Task<(HttpResponseMessage Response, System.Text.Json.Nodes.JsonNode? Body)> AsAsync(string user, string path, object body, string roles = "Staff.BillingManager")
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(path, UriKind.Relative));
+        request.Headers.Add(CoreIns.IntegrationTests.TestAuthHandler.RolesHeader, roles);
+        request.Headers.Add(CoreIns.IntegrationTests.TestAuthHandler.UserHeader, user);
+        request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        request.Content = JsonContent.Create(body);
+        var response = await _slice.Client.SendAsync(request, TestContext.Current.CancellationToken);
+        var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        return (response, text.Length == 0 ? null : System.Text.Json.Nodes.JsonNode.Parse(text));
+    }
+
+    /// <summary>A payee party with a COMMISSION payee account; returns (party id, account id).</summary>
+    private async Task<(string Party, Guid Account)> PayeeAsync()
+    {
+        var (_, party) = await SendAsync(_slice.Client, HttpMethod.Post, "/api/pty/v1/parties", new
+        {
+            partyType = "ORGANISATION",
+            organisation = new { legalName = "Commission Payee " + Guid.NewGuid().ToString("N")[..8], tradeName = "Payee" },
+        });
+        var partyId = party.Text("party.partyId");
+        await using var scope = CoreIns.IntegrationTests.Rating.RatingTestSupport.Scope(_slice.Policy.Factory.Services, "Staff.Billing");
+        var account = await scope.ServiceProvider.GetRequiredService<CoreIns.Modules.Billing.Contracts.IBillingPayeeAccountService>().CreateAsync(
+            new CoreIns.Modules.Billing.Contracts.Api.PayeeAccountCreateRequest
+            {
+                PartyId = new PartyId(Guid.Parse(partyId)), Purpose = CoreIns.Modules.Billing.Contracts.Api.PayeeAccountCreateRequest.PurposeValue.Commission,
+                Iban = DisbursementSlice.NewIban(), HolderName = "Commission Payee",
+            },
+            CoreIns.Platform.Contracts.CommandOptions.New(), TestContext.Current.CancellationToken);
+        return (partyId, account.PayeeAccountId);
+    }
+
+    private object RunBody((string Party, Guid Account) payee) => new { producerCode = _producerCode, period = "2026-11", currency = "EUR", payeePartyId = payee.Party, payeeAccountId = payee.Account };
+
+    private async Task<(string StatementId, string LineId)> CalculatedAsync()
+    {
+        await CollectedAsync();
+        var (_, calculated) = await CalculateAsync();
+        return (
+            calculated!["statements"]!.AsArray().Single(s => s.Text("producerCode") == _producerCode).Text("statementId"),
+            calculated["addedLines"]!.AsArray().Single(l => l.Text("producerCode") == _producerCode).Text("lineId"));
+    }
+
+    [Fact]
+    public async Task BO_BIL_17_a_statement_is_approved_by_a_second_person_before_it_is_paid()
+    {
+        var (statementId, _) = await CalculatedAsync();
+        var payee = await PayeeAsync();
+
+        // Not approved yet: nothing is paid.
+        var (early, earlyBody) = await _slice.PostAsync($"{Api}/run-payments", RunBody(payee));
+        early.StatusCode.ShouldBe(HttpStatusCode.Conflict, earlyBody?.ToJsonString());
+        earlyBody.Text("code").ShouldBe("BIL-ERR-COMMISSION-NOT-APPROVED");
+
+        // The maker (the default test user calculated the lines) cannot approve.
+        var (self, selfBody) = await AsAsync("test-user", $"{Api}/approve", new { statementId });
+        self.StatusCode.ShouldBe(HttpStatusCode.Forbidden, selfBody?.ToJsonString());
+        selfBody.Text("code").ShouldBe("BIL-ERR-COMMISSION-SELF-APPROVAL");
+
+        var (ok, body) = await AsAsync("checker", $"{Api}/approve", new { statementId });
+        ok.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("statement.state").ShouldBe("APPROVED");
+        body.Text("statement.approvedBy").ShouldContain("checker");
+        (await AsAsync("checker", $"{Api}/approve", new { statementId })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await AsAsync("checker", $"{Api}/approve", new { statementId = Guid.NewGuid() })).Response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task BO_BIL_17_an_approved_statement_is_paid_once_through_a_commission_disbursement()
+    {
+        var (statementId, lineId) = await CalculatedAsync();
+        var payee = await PayeeAsync();
+        (await AsAsync("checker", $"{Api}/approve", new { statementId })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var (response, body) = await _slice.PostAsync($"{Api}/run-payments", RunBody(payee));
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("outcome").ShouldBe("PAID");
+        var commission = Amount(body!["gross"]);
+        commission.ShouldBeGreaterThan(0m);
+        Amount(body["offset"]).ShouldBe(0m);
+        Amount(body["net"]).ShouldBe(commission);
+        body["paidLines"]!.AsArray().Select(l => l!.GetValue<string>()).ShouldBe([lineId]);
+        Amount(body["statement"]!["paid"]).ShouldBe(commission);
+
+        var disbursementId = body.Text("payment.disbursementId");
+        (await _slice.ScalarAsync<string>($"SELECT source_type FROM bil.disbursement WHERE disbursement_id = '{disbursementId}'")).ShouldBe("BIL_COMMISSION");
+        (await _slice.ScalarAsync<decimal>($"SELECT amount FROM bil.disbursement WHERE disbursement_id = '{disbursementId}'")).ShouldBe(commission);
+
+        // A repeat run finds nothing left to pay and requests nothing.
+        var (again, repeat) = await _slice.PostAsync($"{Api}/run-payments", RunBody(payee));
+        again.StatusCode.ShouldBe(HttpStatusCode.OK, repeat?.ToJsonString());
+        repeat.Text("outcome").ShouldBe("NOTHING_PAYABLE");
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.disbursement WHERE payee_account_id = '{payee.Account}'")).ShouldBe(1);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.commission_payment WHERE statement_id = '{statementId}'")).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task BO_BIL_17_a_commission_set_off_in_full_against_what_the_intermediary_owes_is_skipped()
+    {
+        // The collected amount is cut to a tenth after the calculation (a partial report would go to suspense): the intermediary still owes
+        // far more than the commission, so the net is zero.
+        var (statementId, _) = await CalculatedAsync();
+        (await _slice.ScalarAsync<long>(
+            $"WITH u AS (UPDATE bil.intermediary_collection_line SET amount = amount / 10 WHERE collection_id IN (SELECT collection_id FROM bil.intermediary_collection WHERE producer_code = '{_producerCode}') RETURNING 1) SELECT count(*) FROM u"))
+            .ShouldBe(1);
+        var payee = await PayeeAsync();
+        (await AsAsync("checker", $"{Api}/approve", new { statementId })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var (response, body) = await _slice.PostAsync($"{Api}/run-payments", RunBody(payee));
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("outcome").ShouldBe("ZERO_NET");
+        Amount(body!["net"]).ShouldBe(0m);
+        Amount(body["offset"]).ShouldBe(Amount(body["gross"]));
+        body["paidLines"]!.AsArray().Count.ShouldBe(0);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.disbursement WHERE payee_account_id = '{payee.Account}'")).ShouldBe(0);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.commission_payment WHERE statement_id = '{statementId}'")).ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task BO_BIL_17_a_disputed_line_is_held_and_not_paid()
+    {
+        var (statementId, lineId) = await CalculatedAsync();
+        var payee = await PayeeAsync();
+        (await AsAsync("checker", $"{Api}/approve", new { statementId })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await _slice.PostAsync($"{Api}/dispute", new { statementId, lineIds = new[] { lineId }, reason = "Rate is wrong" })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var (response, body) = await _slice.PostAsync($"{Api}/run-payments", RunBody(payee));
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("outcome").ShouldBe("NOTHING_PAYABLE");
+        body!["heldLines"]!.AsArray().Select(l => l!.GetValue<string>()).ShouldBe([lineId]);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.disbursement WHERE payee_account_id = '{payee.Account}'")).ShouldBe(0);
+        (await _slice.ScalarAsync<long>($"SELECT count(*) FROM bil.commission_payment_line WHERE line_id = '{lineId}'")).ShouldBe(0);
     }
 
     /// <summary>Resolves every policy to two producers: the intermediary of the test (60% at 10%) and another (40% at 5%).</summary>

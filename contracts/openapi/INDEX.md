@@ -12,8 +12,8 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PFC](#pfc) | 36 | 33 | 3 | 17 | 19 | 1 | 1 | 0 |
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
-| [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
-| [BIL](#bil) | 93 | 93 | 0 | 58 | 35 | 6 | 5 | 1 |
+| [POL](#pol) | 58 | 55 | 3 | 40 | 18 | 8 | 10 | 0 |
+| [BIL](#bil) | 94 | 94 | 0 | 59 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 90 | 82 | 8 | 55 | 35 | 10 | 0 | 3 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1271 | 1041 | 230 | 807 | 464 | 126 | 69 | 63 |
+| **Total** | 1272 | 1043 | 229 | 808 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -335,7 +335,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `pol.Charges.reconcile` | POST `/api/pol/v1/charges/reconcile` | Q |  | internal | BIL, FIN, RI | W4 | full | REQ-POL-122, REQ-POL-355 |
 | `pol.Dsar.export` | POST `/api/pol/v1/dsar/export` | C |  | internal | CMP | W4 | full | REQ-POL-338 |
 | `pol.Dsar.restrict` | POST `/api/pol/v1/dsar/restrict` | C |  | internal | CMP | W4 | full | REQ-POL-339 |
-| `pol.Earning.compute` | POST `/api/pol/v1/earning/compute` | Q |  | internal | BIL, FIN | W4 | minimal | REQ-POL-118 |
+| `pol.Earning.compute` | POST `/api/pol/v1/earning/compute` | Q |  | internal | BIL, FIN | W4 | full | REQ-POL-118 |
 | `pol.EffectiveDate.limits` | GET `/api/pol/v1/effective-date/limits` | Q |  | ui | CHN | W4 | full | REQ-POL-008, REQ-POL-136 |
 | `pol.Import.convertCurrency` | POST `/api/pol/v1/import/convert-currency` | C | yes | internal |  | unscheduled | full | REQ-POL-350 |
 | `pol.Import.policy` | POST `/api/pol/v1/import/policy` | C | yes | internal | MIG | W4 | minimal | REQ-POL-013, REQ-POL-340..REQ-POL-343 |
@@ -409,10 +409,11 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `bil.BillingAccount.search` | GET `/api/bil/v1/billing-accounts/search` | Q |  | ui |  | W5 | full | REQ-BIL-001, REQ-BIL-030..REQ-BIL-042 |
 | `bil.BillingAccount.update` | PATCH `/api/bil/v1/billing-accounts/{id}` | C | yes | ui |  | W5 | full | REQ-BIL-001, REQ-BIL-030..REQ-BIL-042 |
 | `bil.BillingPreview.compute` | POST `/api/bil/v1/billing-preview/compute` | Q |  | ui | CHN | W5 | full | REQ-BIL-058 |
+| `bil.Commission.approve` | POST `/api/bil/v1/commission/approve` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.calculate` | POST `/api/bil/v1/commission/calculate` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.calculations` | GET `/api/bil/v1/commission/calculations` | Q |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.dispute` | POST `/api/bil/v1/commission/dispute` | C |  | ui | CHN | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
-| `bil.Commission.runPayments` | POST `/api/bil/v1/commission/run-payments` | C | yes | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
+| `bil.Commission.runPayments` | POST `/api/bil/v1/commission/run-payments` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.simulate` | POST `/api/bil/v1/commission/simulate` | Q |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.statements` | GET `/api/bil/v1/commission/statements` | Q |  | ui | CHN, DOC | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Delinquency.arrange` | POST `/api/bil/v1/delinquencies/arrange` | C | yes | ui |  | W5 | full | REQ-BIL-006, REQ-BIL-161..REQ-BIL-180 |
@@ -1605,7 +1606,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-BIL-005 | — | PRD-06 §9.1 names no operation for payment reversals (bank returns / staff screens); open question |
 | REQ-BIL-006 | `bil.Delinquency.arrange`, `bil.Delinquency.get`, `bil.Delinquency.list`, `bil.Delinquency.recordContact` (+1) | mapped by builder |
 | REQ-BIL-007 | `bil.Refund.decide`, `bil.Refund.get`, `bil.Refund.list`, `bil.Refund.propose` (+1) | mapped by builder |
-| REQ-BIL-008 | `bil.Commission.calculate`, `bil.Commission.calculations`, `bil.Commission.dispute`, `bil.Commission.runPayments` (+2) | mapped by builder |
+| REQ-BIL-008 | `bil.Commission.approve`, `bil.Commission.calculate`, `bil.Commission.calculations`, `bil.Commission.dispute` (+3) | mapped by builder |
 | REQ-BIL-009 | `bil.Disbursement.get`, `bil.Disbursement.list`, `bil.Disbursement.request`, `bil.Disbursement.stop` (+1) |  |
 | REQ-BIL-010 | `bil.AccountCurrent.dispute`, `bil.AccountCurrent.get`, `bil.AccountCurrent.list`, `bil.IntermediaryCollection.report` (+1) | mapped by builder |
 | REQ-BIL-011 | `bil.Ledger.balance`, `bil.Ledger.query`, `bil.Reconciliation.fin` | mapped by builder |

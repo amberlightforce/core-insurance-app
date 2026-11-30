@@ -4,12 +4,16 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Earning.compute request. PRD inputs: "termId, asOf, knownAt"</summary>
+/// <summary>pol.Earning.compute request (REQ-POL-118, BO-POL-11). A read-only computation (a dry run by nature: nothing is stored). The as-of day is the asOf (validAt) parameter, default today; knownAt limits the charge lines and transactions to what was recorded by then. PRD inputs: "termId, asOf, knownAt"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record EarningComputeRequest
 {
     /// <summary>PRD: "termId"</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("termId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PolicyTermId TermId { get; init; }
+
+    /// <summary>Also return the per-day earnings (one row per covered day with a non-zero amount); default false</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("includeDaily")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.PolicyTermId? TermId { get; init; }
+    public bool? IncludeDaily { get; init; }
 }

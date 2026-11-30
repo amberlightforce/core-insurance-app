@@ -4,15 +4,17 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Charges.reconcile result. PRD outputs: "differences"</summary>
+/// <summary>pol.Charges.reconcile result (BO-POL-11). PRD outputs: "differences"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ChargesReconcileResponse
 {
-    /// <summary>PRD: "differences"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'termsChecked'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("termsChecked")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? TermsChecked { get; init; }
+
+    /// <summary>One row per mismatch; empty when everything agrees</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("differences")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Differences { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.ChargeDifference>? Differences { get; init; }
 }
