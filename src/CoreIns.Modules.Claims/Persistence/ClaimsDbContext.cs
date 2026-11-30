@@ -35,6 +35,8 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
 
     public DbSet<DiaryEntryRow> DiaryEntries => Set<DiaryEntryRow>();
 
+    public DbSet<FraudScoreRow> FraudScores => Set<FraudScoreRow>();
+
     public DbSet<ClaimantRow> Claimants => Set<ClaimantRow>();
 
     public DbSet<IncidentRow> Incidents => Set<IncidentRow>();
@@ -356,6 +358,34 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
             entity.Property(e => e.CompletedAt).HasColumnName("completed_at").HasColumnType("timestamptz");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.DueDate }).HasDatabaseName("ix_diary_entry_claim");
+        });
+
+        modelBuilder.Entity<FraudScoreRow>(entity =>
+        {
+            entity.ToTable("fraud_score", table =>
+            {
+                CommonChecks(table, "fraud_score");
+                table.HasCheckConstraint("ck_fraud_score_band", "band IN ('LOW', 'MEDIUM', 'HIGH')");
+                table.HasCheckConstraint("ck_fraud_score_siu_status", "siu_status IS NULL OR siu_status IN ('OPEN', 'RELEASED')");
+                table.HasCheckConstraint("ck_fraud_score_siu_case", "(siu_status IS NULL) = (siu_case_id IS NULL)");
+            });
+            entity.HasKey(e => e.ScoreId).HasName("pk_fraud_score");
+            entity.Property(e => e.ScoreId).HasColumnName("score_id");
+            MapCommon(entity);
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.RuleVersion).HasColumnName("rule_version");
+            entity.Property(e => e.RuleHash).HasColumnName("rule_hash");
+            entity.Property(e => e.Score).HasColumnName("score");
+            entity.Property(e => e.Threshold).HasColumnName("threshold");
+            entity.Property(e => e.Band).HasColumnName("band");
+            entity.Property(e => e.ThresholdExceeded).HasColumnName("threshold_exceeded");
+            entity.Property(e => e.Indicators).HasColumnName("indicators").HasColumnType("jsonb");
+            entity.Property(e => e.SiuCaseId).HasColumnName("siu_case_id");
+            entity.Property(e => e.SiuActivityId).HasColumnName("siu_activity_id");
+            entity.Property(e => e.SiuStatus).HasColumnName("siu_status");
+            entity.Property(e => e.ScoredAt).HasColumnName("scored_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.ScoredAt }).HasDatabaseName("ix_fraud_score_claim");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).IsUnique().HasFilter("siu_status = 'OPEN'").HasDatabaseName("ux_fraud_score_siu_open");
         });
 
         modelBuilder.Entity<VendorRefRow>(entity =>

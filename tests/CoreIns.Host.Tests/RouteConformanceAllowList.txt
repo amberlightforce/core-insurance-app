@@ -116,7 +116,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/invoices
 CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/services
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/cancel
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/start
-CONTRACT_NOT_SERVED POST /api/clm/v1/fraud/score
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
