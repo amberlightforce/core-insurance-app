@@ -31,7 +31,6 @@ CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/trend
 CONTRACT_NOT_SERVED GET /api/dat/v1/feature-store/get-online
 CONTRACT_NOT_SERVED GET /api/dat/v1/scr-results/{}
 CONTRACT_NOT_SERVED GET /api/doc/v1/forms/{}
-CONTRACT_NOT_SERVED GET /api/doc/v1/ipids/get
 CONTRACT_NOT_SERVED GET /api/doc/v1/signatures/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/actuarial-results/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
@@ -164,7 +163,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/form-patterns/validate-references
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/add-manual
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/infer
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/remove-manual
-CONTRACT_NOT_SERVED POST /api/doc/v1/proof-of-covers/issue
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/create-envelope
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/remind
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/send

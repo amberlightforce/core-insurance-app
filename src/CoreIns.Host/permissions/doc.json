@@ -31,7 +31,9 @@
         "doc.Archive.listForObject": [ "Staff.Billing", "Platform.Admin" ],
         "doc.Archive.completeness": [ "Platform.Admin" ],
         "doc.Archive.download": [ "Staff.Billing", "Platform.Admin" ],
-        "doc.EvidencePack.export": [ "Platform.Admin" ]
+        "doc.EvidencePack.export": [ "Platform.Admin" ],
+        "doc.ProofOfCover.issue": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Ipid.get": [ "Staff.Billing", "Platform.Admin" ]
       }
     },
     "Authority": {
