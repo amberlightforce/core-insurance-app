@@ -16,6 +16,7 @@
         "rat.Worksheet.attach": [ "Staff.Underwriter", "Staff.Billing" ],
         "rat.RatingArtifact.resolve": [ "Staff.Underwriter", "Staff.Billing" ],
         "rat.Proration.prorate": [ "Staff.Underwriter", "Staff.Billing" ],
+        "rat.DayCount.yearFraction": [ "Staff.Underwriter", "Staff.Billing" ],
         "rat.RateTable.import": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "rat.RateTable.validate": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "rat.RateTable.diff": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],

@@ -4,34 +4,29 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.DayCount.yearFraction result. PRD outputs: "amounts, fractions, residuals, explanation"</summary>
+/// <summary>rat.DayCount.yearFraction result. One entry per period, in request order.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DayCountYearFractionResponse
 {
-    /// <summary>PRD: "amounts"</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("amounts")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Money>? Amounts { get; init; }
-
-    /// <summary>PRD: "fractions"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'fractions'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("fractions")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Fractions { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.DayCountYearFraction> Fractions { get; init; }
 
-    /// <summary>PRD: "residuals"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("residuals")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Residuals { get; init; }
+    /// <summary>Contract member 'convention'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("convention")]
+    public required global::CoreIns.Modules.Rating.Contracts.Api.DayCountConvention Convention { get; init; }
 
-    /// <summary>PRD: "explanation"</summary>
+    /// <summary>Whole days of the term (365 or 366 for a year)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("termDays")]
+    public required int TermDays { get; init; }
+
+    /// <summary>Whole calendar months of the term (TERM_RATIO); 12 under ACT_365F</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("termMonths")]
+    public required int TermMonths { get; init; }
+
+    /// <summary>Present when explain was requested</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Open structure (OpenObject): consumers must not rely on its members until the producer defines them in a minor version.</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("explanation")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

@@ -4,23 +4,49 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Job.rebase result. PRD outputs: "rebased draft, conflicts"</summary>
+/// <summary>pol.Job.rebase result: the rebased draft and its conflicts. Until a conflict is resolved the draft holds the other side value; the job base transaction is the new head.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobRebaseResponse
 {
-    /// <summary>PRD: "rebased draft"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("rebasedDraft")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RebasedDraft { get; init; }
+    /// <summary>Contract member 'jobId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jobId")]
+    public required global::CoreIns.SharedKernel.Identifiers.JobId JobId { get; init; }
 
-    /// <summary>PRD: "conflicts"</summary>
+    /// <summary>Contract member 'state'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("state")]
+    public required global::CoreIns.Modules.Policy.Contracts.Api.JobStateCode State { get; init; }
+
+    /// <summary>Contract member 'recordVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("recordVersion")]
+    public required int RecordVersion { get; init; }
+
+    /// <summary>Contract member 'previousBaseTransactionId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'previousBaseTransactionId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("previousBaseTransactionId")]
+    public required global::System.Guid PreviousBaseTransactionId { get; init; }
+
+    /// <summary>Contract member 'baseTransactionId'.</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'baseTransactionId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("baseTransactionId")]
+    public required global::System.Guid BaseTransactionId { get; init; }
+
+    /// <summary>Fields and elements of the draft that applied without a conflict</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("appliedChanges")]
+    public required int AppliedChanges { get; init; }
+
+    /// <summary>Contract member 'rebasedDraft'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rebasedDraft")]
+    public required global::CoreIns.Modules.Policy.Contracts.Api.JobRebasedDraft RebasedDraft { get; init; }
+
+    /// <summary>Contract member 'conflicts'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("conflicts")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Conflicts { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.JobConflict> Conflicts { get; init; }
+
+    /// <summary>Contract member 'openConflicts'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("openConflicts")]
+    public required int OpenConflicts { get; init; }
 }

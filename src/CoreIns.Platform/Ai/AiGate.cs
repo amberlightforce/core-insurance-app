@@ -19,6 +19,9 @@ public sealed class AiGateOptions
 
     /// <summary>Gate cache lifetime in seconds (D-SL6-08: at most 5, so a kill switch is complete in well under 60 s).</summary>
     public int CacheSeconds { get; set; } = 5;
+
+    /// <summary>Extra allowed top-level input fields per AI feature id (<c>Platform:Ai:AllowedInputs:AI-XXX-NN:0</c> ...), added to the built-in lists; a feature in neither accepts no input (fail closed).</summary>
+    public Dictionary<string, string[]> AllowedInputs { get; set; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>

@@ -334,6 +334,8 @@ public static class PlatformModule
 
         // AI control plane (SL6-PLT-AI): registry, toggles, kill switches and the interaction log; never deleted.
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.ai_feature, {Schema}.ai_toggle, {Schema}.ai_kill_switch, {Schema}.ai_interaction TO {appRole}",
+        // Feature flags by legal entity and role (BO-PLT-10): values are upserted by plt.FeatureFlag.set; rows are never deleted.
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.feature_flag TO {appRole}",
 
         // Approval requests: no DELETE; a decided request is frozen by trigger (decided once, REQ-PLT-114).
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.approval_request TO {appRole}",

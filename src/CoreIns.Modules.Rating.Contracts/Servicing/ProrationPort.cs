@@ -12,3 +12,14 @@ public interface IRatingProrationEngine
     /// <summary>Turns annual rates into amounts for the given periods (half-open, whole Athens dates).</summary>
     Task<ProrationProrateResponse> ProrateAsync(ProrationProrateRequest request, CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// <c>rat.DayCount.yearFraction</c> as an in-process service (REQ-RAT-004, REQ-RAT-155..156, D-SL3-04): the day count and year fraction of
+/// periods inside a term, using the same arithmetic as <see cref="IRatingProrationEngine"/> but with no amounts and no rounding.
+/// Errors: <c>RAT-ERR-CONVENTION</c>, <c>RAT-ERR-PERIOD</c>, <c>RAT-ERR-INPUT</c>.
+/// </summary>
+public interface IRatingDayCountService
+{
+    /// <summary>Day counts and year fractions per period (half-open, whole Athens dates).</summary>
+    Task<DayCountYearFractionResponse> YearFractionAsync(DayCountYearFractionRequest request, CancellationToken cancellationToken = default);
+}

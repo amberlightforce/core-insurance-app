@@ -118,7 +118,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-CONTROL-NOT-FLAGGABLE (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): plt.FeatureFlag.evaluate.</para>
+    /// <para>Declared by 2 operation(s): plt.FeatureFlag.evaluate, plt.FeatureFlag.set.</para>
     /// </remarks>
     public const string ControlNotFlaggable = "PLT-ERR-CONTROL-NOT-FLAGGABLE";
 
@@ -202,7 +202,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 63 operation(s): plt.Adapter.invoke, plt.Ai.invoke, plt.Ai.killSwitch, plt.Ai.recordOutcome, plt.AiToggle.set, plt.Approval.decide, plt.Approval.request, plt.Approval.withdraw, plt.ApprovalType.register, plt.Audit.append, plt.Audit.export, plt.Audit.verify, ….</para>
+    /// <para>Declared by 64 operation(s): plt.Adapter.invoke, plt.Ai.invoke, plt.Ai.killSwitch, plt.Ai.recordOutcome, plt.AiToggle.set, plt.Approval.decide, plt.Approval.request, plt.Approval.withdraw, plt.ApprovalType.register, plt.Audit.append, plt.Audit.export, plt.Audit.verify, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "PLT-ERR-IDEMPOTENCY-MISMATCH";
 
