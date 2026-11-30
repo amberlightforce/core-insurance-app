@@ -4,15 +4,31 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Job.resolveConflicts result. PRD outputs: "conflicts state"</summary>
+/// <summary>pol.Job.resolveConflicts result: the conflicts of the draft with their state, the draft after the decisions and how many are still open (bind needs 0).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobResolveConflictsResponse
 {
-    /// <summary>PRD: "conflicts state"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("conflictsState")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ConflictsState { get; init; }
+    /// <summary>Contract member 'jobId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jobId")]
+    public required global::CoreIns.SharedKernel.Identifiers.JobId JobId { get; init; }
+
+    /// <summary>Contract member 'versionNo'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("versionNo")]
+    public required int VersionNo { get; init; }
+
+    /// <summary>Contract member 'draftVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("draftVersion")]
+    public required int DraftVersion { get; init; }
+
+    /// <summary>Contract member 'recordVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("recordVersion")]
+    public required int RecordVersion { get; init; }
+
+    /// <summary>Contract member 'conflicts'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("conflicts")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.JobConflict> Conflicts { get; init; }
+
+    /// <summary>Contract member 'openConflicts'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("openConflicts")]
+    public required int OpenConflicts { get; init; }
 }

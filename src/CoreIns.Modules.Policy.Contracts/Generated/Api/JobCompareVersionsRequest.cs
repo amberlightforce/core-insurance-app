@@ -4,20 +4,19 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Job.compareVersions request. PRD inputs: "jobId, sourceVersion"</summary>
+/// <summary>pol.Job.compareVersions request: two versions of one job (BO-POL-04). sourceVersion is the "before" side, targetVersion the "after" side.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobCompareVersionsRequest
 {
-    /// <summary>PRD: "jobId"</summary>
+    /// <summary>Contract member 'jobId'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("jobId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.JobId? JobId { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.JobId JobId { get; init; }
 
-    /// <summary>PRD: "sourceVersion"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'sourceVersion'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("sourceVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? SourceVersion { get; init; }
+    public required int SourceVersion { get; init; }
+
+    /// <summary>Contract member 'targetVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("targetVersion")]
+    public required int TargetVersion { get; init; }
 }

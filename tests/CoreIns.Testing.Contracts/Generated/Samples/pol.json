@@ -2387,13 +2387,122 @@
         "provisional": true
       }
     },
+    "JobChargeChange": {
+      "elementLocator": "sample",
+      "coverageCode": "sample",
+      "chargeType": "sample",
+      "change": "ADDED",
+      "beforeAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "afterAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "beforeAnnualRate": "12.50",
+      "afterAnnualRate": "12.50"
+    },
     "JobCompareVersionsRequest": {
       "jobId": "0192cfc3-55aa-7596-8e6e-900eb178e0cd",
-      "sourceVersion": "unspecified"
+      "sourceVersion": 1,
+      "targetVersion": 1
     },
     "JobCompareVersionsResponse": {
-      "newVersion": "unspecified",
-      "comparison": "unspecified"
+      "jobId": "0192e1b5-31d3-7860-8456-5496ad0ceada",
+      "sourceVersion": 1,
+      "targetVersion": 1,
+      "identical": true,
+      "riskChanges": [
+        {
+          "path": "sample",
+          "section": "vehicles",
+          "elementKey": "sample",
+          "field": "sample",
+          "change": "ADDED",
+          "before": "sample",
+          "after": "sample"
+        }
+      ],
+      "chargeChanges": [
+        {
+          "elementLocator": "sample",
+          "coverageCode": "sample",
+          "chargeType": "sample",
+          "change": "ADDED",
+          "beforeAmount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "afterAmount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "beforeAnnualRate": "12.50",
+          "afterAnnualRate": "12.50"
+        }
+      ],
+      "source": {
+        "premium": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "taxes": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "total": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      },
+      "target": {
+        "premium": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "taxes": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "total": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      },
+      "difference": {
+        "premium": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "taxes": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "total": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      }
+    },
+    "JobConflict": {
+      "conflictId": "01928916-6c26-7004-8f6e-5f669b918b2e",
+      "path": "sample",
+      "section": "vehicles",
+      "elementKey": "sample",
+      "field": "sample",
+      "kind": "FIELD_CHANGED",
+      "original": "sample",
+      "yours": "sample",
+      "theirs": "sample",
+      "rule": "sample",
+      "state": "OPEN",
+      "decidedBy": "sample",
+      "decidedAt": "2026-10-07T09:00:00Z"
+    },
+    "JobConflictResolution": {
+      "conflictId": "0192d87c-0a6e-7286-80ea-9d3e536a7fe6",
+      "decision": "ACCEPT_YOURS"
     },
     "JobCopyVersionRequest": {
       "jobId": "01921a5e-035d-777e-8ad7-ee557415f6c2",
@@ -2412,6 +2521,15 @@
       "supersededVersionNo": 1,
       "sourceJobId": "01923bd3-1c3b-7c09-8ba4-c5d0f8c6773c",
       "sourceVersionNo": 1
+    },
+    "JobFieldChange": {
+      "path": "sample",
+      "section": "vehicles",
+      "elementKey": "sample",
+      "field": "sample",
+      "change": "ADDED",
+      "before": "sample",
+      "after": "sample"
     },
     "JobGetResponse": {
       "job": {
@@ -2554,11 +2672,28 @@
         "createdAt": "2026-10-07T09:00:00Z"
       }
     },
+    "JobLease": {
+      "jobId": "01923446-6dd7-7879-886d-e1e42b9f2a39",
+      "holder": "sample",
+      "acquiredAt": "2026-10-07T09:00:00Z",
+      "expiresAt": "2026-10-07T09:00:00Z",
+      "releasedAt": "2026-10-07T09:00:00Z",
+      "held": true,
+      "renewed": true
+    },
     "JobLeaseRequest": {
       "jobId": "0192dff7-6a1d-7167-8b3d-8dadc2065e45"
     },
     "JobLeaseResponse": {
-      "lease": "unspecified"
+      "lease": {
+        "jobId": "01923bf2-307b-7e54-8ba4-bf48133e1819",
+        "holder": "sample",
+        "acquiredAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "releasedAt": "2026-10-07T09:00:00Z",
+        "held": true,
+        "renewed": true
+      }
     },
     "JobListItem": {
       "jobId": "0192339f-943e-7b94-82e9-f88370d31a91",
@@ -2791,17 +2926,169 @@
       }
     },
     "JobRebaseRequest": {
-      "jobId": "0192abca-0d82-779f-8107-831002687be9"
+      "jobId": "0192abca-0d82-779f-8107-831002687be9",
+      "versionNo": 1,
+      "expectedRecordVersion": 1
     },
     "JobRebaseResponse": {
-      "rebasedDraft": "unspecified",
-      "conflicts": "unspecified"
+      "jobId": "019261c4-8bbc-7737-85c5-72bd08a766a9",
+      "state": "DRAFT",
+      "recordVersion": 1,
+      "previousBaseTransactionId": "019291dd-2f36-7480-84a7-eef2dd91b30b",
+      "baseTransactionId": "01924311-93fb-7d44-875f-4880a19d347e",
+      "appliedChanges": 1,
+      "rebasedDraft": {
+        "versionNo": 1,
+        "quoteId": "01921fb9-d179-7fd5-806b-2041a9a90664",
+        "draftVersion": 1,
+        "riskTree": {
+          "vehicles": [
+            {
+              "locator": "Sample text",
+              "plate": "Sample text",
+              "plateNormalised": "Sample text",
+              "vin": "Sample text",
+              "make": "Sample text",
+              "model": "Sample text",
+              "firstRegistrationYear": 1900,
+              "engineCapacityCc": 1,
+              "use": "SAMPLE_CODE",
+              "value": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "fields": {
+                "note": "sample"
+              }
+            }
+          ],
+          "drivers": [
+            {
+              "locator": "Sample text",
+              "partyId": "019244a6-ccc8-7223-8014-4e49c380a73f",
+              "driverType": "MAIN",
+              "yearFirstLicensed": 1900,
+              "vehicleLocator": "Sample text",
+              "usagePercent": 1,
+              "claimsLast5Years": 1,
+              "fields": {
+                "note": "sample"
+              }
+            }
+          ],
+          "coverages": [
+            {
+              "coverageCode": "SAMPLE_CODE",
+              "elementLocator": "Sample text",
+              "selected": true,
+              "options": {
+                "note": "sample"
+              }
+            }
+          ],
+          "questionSets": [
+            {
+              "questionSetCode": "SAMPLE_CODE",
+              "questionSetVersion": "Sample text",
+              "answers": {
+                "note": "sample"
+              }
+            }
+          ]
+        }
+      },
+      "conflicts": [
+        {
+          "conflictId": "019203fc-88ac-7b25-8b85-1ae589172ea5",
+          "path": "sample",
+          "section": "vehicles",
+          "elementKey": "sample",
+          "field": "sample",
+          "kind": "FIELD_CHANGED",
+          "original": "sample",
+          "yours": "sample",
+          "theirs": "sample",
+          "rule": "sample",
+          "state": "OPEN",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "openConflicts": 1
+    },
+    "JobRebasedDraft": {
+      "versionNo": 1,
+      "quoteId": "0192069c-6fdc-7936-82d6-f59e037b0bd5",
+      "draftVersion": 1,
+      "riskTree": {
+        "vehicles": [
+          {
+            "locator": "Sample text",
+            "plate": "Sample text",
+            "plateNormalised": "Sample text",
+            "vin": "Sample text",
+            "make": "Sample text",
+            "model": "Sample text",
+            "firstRegistrationYear": 1900,
+            "engineCapacityCc": 1,
+            "use": "SAMPLE_CODE",
+            "value": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "fields": {
+              "note": "sample"
+            }
+          }
+        ],
+        "drivers": [
+          {
+            "locator": "Sample text",
+            "partyId": "01925617-d3b5-79ba-8564-1e1ab6e535be",
+            "driverType": "MAIN",
+            "yearFirstLicensed": 1900,
+            "vehicleLocator": "Sample text",
+            "usagePercent": 1,
+            "claimsLast5Years": 1,
+            "fields": {
+              "note": "sample"
+            }
+          }
+        ],
+        "coverages": [
+          {
+            "coverageCode": "SAMPLE_CODE",
+            "elementLocator": "Sample text",
+            "selected": true,
+            "options": {
+              "note": "sample"
+            }
+          }
+        ],
+        "questionSets": [
+          {
+            "questionSetCode": "SAMPLE_CODE",
+            "questionSetVersion": "Sample text",
+            "answers": {
+              "note": "sample"
+            }
+          }
+        ]
+      }
     },
     "JobReleaseLeaseRequest": {
       "jobId": "0192c763-4dc0-780b-8384-f3f6763896c9"
     },
     "JobReleaseLeaseResponse": {
-      "lease": "unspecified"
+      "lease": {
+        "jobId": "0192e708-d00b-7fea-8f32-0c63ec29c6ff",
+        "holder": "sample",
+        "acquiredAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "releasedAt": "2026-10-07T09:00:00Z",
+        "held": true,
+        "renewed": true
+      }
     },
     "JobRequoteRequest": {
       "jobId": "0192223e-c5a9-79f2-8683-5f2f82630172",
@@ -2853,12 +3140,38 @@
     },
     "JobResolveConflictsRequest": {
       "jobId": "0192d724-9ab6-7b2a-8572-904f084809fa",
+      "versionNo": 1,
+      "expectedRecordVersion": 1,
       "resolutions": [
-        "unspecified"
+        {
+          "conflictId": "0192e458-69e9-7666-81ec-33fdadddc061",
+          "decision": "ACCEPT_YOURS"
+        }
       ]
     },
     "JobResolveConflictsResponse": {
-      "conflictsState": "unspecified"
+      "jobId": "01924e4b-c9d6-7b6f-88e6-cfbd10d79d7b",
+      "versionNo": 1,
+      "draftVersion": 1,
+      "recordVersion": 1,
+      "conflicts": [
+        {
+          "conflictId": "0192e4ac-5b96-7333-8bd0-862b180424fe",
+          "path": "sample",
+          "section": "vehicles",
+          "elementKey": "sample",
+          "field": "sample",
+          "kind": "FIELD_CHANGED",
+          "original": "sample",
+          "yours": "sample",
+          "theirs": "sample",
+          "rule": "sample",
+          "state": "OPEN",
+          "decidedBy": "sample",
+          "decidedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "openConflicts": 1
     },
     "JobUpdateDraftRequest": {
       "jobId": "0192b621-737b-7ce5-8530-31159adf00d5",
@@ -2986,6 +3299,20 @@
         }
       ],
       "premiumPreview": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "JobVersionTotals": {
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "taxes": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "total": {
         "amount": "120.50",
         "currency": "EUR"
       }
