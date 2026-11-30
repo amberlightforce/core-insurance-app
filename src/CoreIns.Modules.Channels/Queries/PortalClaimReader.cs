@@ -157,7 +157,8 @@ internal sealed class PartnerClaimReader(PartnerScope partners, IServiceProvider
     /// <summary>The minimised tracking of a claim of the partner book; null for no partner scope, an unknown claim and a claim of another book alike.</summary>
     public async Task<PartnerClaimGetTrackingResponse?> GetAsync(string number, CancellationToken cancellationToken)
     {
-        if (partners.Resolve() is not { } caller || services.GetService<IClaimsClaimTrackingService>() is not { } tracking || string.IsNullOrWhiteSpace(number) || number.Length > 64)
+        if (string.IsNullOrWhiteSpace(number) || number.Length > 64 || services.GetService<IClaimsClaimTrackingService>() is not { } tracking
+            || await partners.ResolveAsync(cancellationToken).ConfigureAwait(false) is not { } caller)
         {
             return null;
         }

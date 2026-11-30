@@ -42,7 +42,9 @@ internal sealed class PermissionMatrixService(ChannelsDbContext db, RequestConte
 
         var staffCaller = IsStaff();
         var actorType = staffCaller && !string.IsNullOrWhiteSpace(check.ActorType) ? check.ActorType.Trim().ToUpperInvariant() : DeriveActorType();
-        var channel = staffCaller && !string.IsNullOrWhiteSpace(check.Channel) ? check.Channel.Trim().ToUpperInvariant() : context.Channel?.ToUpperInvariant() ?? check.Channel?.Trim().ToUpperInvariant() ?? string.Empty;
+        // A partner call carries the channel its endpoint decided (API or AGENCY), never the caller-supplied header (agency callers too).
+        var serverChannel = staffCaller || actorType is "PARTNER" or "AGENT";
+        var channel = serverChannel && !string.IsNullOrWhiteSpace(check.Channel) ? check.Channel.Trim().ToUpperInvariant() : context.Channel?.ToUpperInvariant() ?? check.Channel?.Trim().ToUpperInvariant() ?? string.Empty;
         // TODO(hardening): bind the channel of a non-staff caller to the token's channel claim instead of context/request.
 
         var matrix = await InForceAsync(cancellationToken).ConfigureAwait(false);
@@ -87,6 +89,11 @@ internal sealed class PermissionMatrixService(ChannelsDbContext db, RequestConte
         if (context.Roles.Contains("Customer.Portal"))
         {
             return "CUSTOMER";
+        }
+
+        if (context.Roles.Contains("Partner.Api"))
+        {
+            return "PARTNER";
         }
 
         return context.Roles.Any(r => r.StartsWith("Agency.", StringComparison.Ordinal)) ? "AGENT" : string.Empty;

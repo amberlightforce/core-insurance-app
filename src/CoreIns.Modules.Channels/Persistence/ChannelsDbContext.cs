@@ -37,6 +37,21 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
     /// <summary>Claimants' payee proposals (no bank data).</summary>
     public DbSet<ClaimPayeeProposalRow> ClaimPayeeProposals => Set<ClaimPayeeProposalRow>();
 
+    /// <summary>Partner API products (BO-CHN-08).</summary>
+    public DbSet<ApiProductRow> ApiProducts => Set<ApiProductRow>();
+
+    /// <summary>Partner organisations (BO-CHN-08).</summary>
+    public DbSet<PartnerRow> Partners => Set<PartnerRow>();
+
+    /// <summary>Partner API clients (BO-CHN-08).</summary>
+    public DbSet<ClientRow> Clients => Set<ClientRow>();
+
+    /// <summary>Webhook subscriptions (BO-CHN-08).</summary>
+    public DbSet<WebhookSubscriptionRow> WebhookSubscriptions => Set<WebhookSubscriptionRow>();
+
+    /// <summary>Webhook deliveries (BO-CHN-08).</summary>
+    public DbSet<WebhookDeliveryRow> WebhookDeliveries => Set<WebhookDeliveryRow>();
+
     protected override string Schema => ChannelsModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -266,6 +281,123 @@ internal sealed class ChannelsDbContext(DbContextOptions<ChannelsDbContext> opti
             // One change per POL job: a job is never previewed twice for different customers.
             entity.HasIndex(e => new { e.LegalEntityId, e.JobId }).IsUnique().HasDatabaseName("ux_portal_change_job");
             entity.HasIndex(e => new { e.LegalEntityId, e.PartyId, e.CreatedAt }).HasDatabaseName("ix_portal_change_party");
+        });
+
+        modelBuilder.Entity<ApiProductRow>(entity =>
+        {
+            entity.ToTable("api_product", table =>
+            {
+                var states = string.Join(", ", ApiProductStates.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_api_product_state", $"state IN ({states})");
+                table.HasCheckConstraint("ck_api_product_rate", "rate_limit_per_minute >= 1");
+            });
+            entity.HasKey(e => e.ProductId).HasName("pk_api_product");
+            entity.Property(e => e.ProductId).HasColumnName("product_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Code).HasColumnName("code");
+            entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.Description).HasColumnName("description");
+            entity.Property(e => e.Version).HasColumnName("version");
+            entity.Property(e => e.Scopes).HasColumnName("scopes");
+            entity.Property(e => e.RateLimitPerMinute).HasColumnName("rate_limit_per_minute");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Code, e.Version }).IsUnique().HasDatabaseName("ux_api_product_code");
+        });
+
+        modelBuilder.Entity<PartnerRow>(entity =>
+        {
+            entity.ToTable("partner", table =>
+            {
+                var states = string.Join(", ", PartnerStates.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_partner_state", $"state IN ({states})");
+            });
+            entity.HasKey(e => e.PartnerId).HasName("pk_partner");
+            entity.Property(e => e.PartnerId).HasColumnName("partner_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.PartnerCode).HasColumnName("partner_code");
+            entity.Property(e => e.LegalName).HasColumnName("legal_name");
+            entity.Property(e => e.CountryCode).HasColumnName("country_code").HasColumnType("char(2)");
+            entity.Property(e => e.ProducerCodes).HasColumnName("producer_codes");
+            entity.Property(e => e.ContactEmail).HasColumnName("contact_email");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.PartnerCode }).IsUnique().HasDatabaseName("ux_partner_code");
+        });
+
+        modelBuilder.Entity<ClientRow>(entity =>
+        {
+            entity.ToTable("client", table =>
+            {
+                var states = string.Join(", ", ClientStates.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_client_state", $"state IN ({states})");
+            });
+            entity.HasKey(e => e.ClientId).HasName("pk_client");
+            entity.Property(e => e.ClientId).HasColumnName("client_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.PartnerId).HasColumnName("partner_id");
+            entity.Property(e => e.Name).HasColumnName("name");
+            entity.Property(e => e.ActorSubject).HasColumnName("actor_subject");
+            entity.Property(e => e.CertificateThumbprint).HasColumnName("certificate_thumbprint");
+            entity.Property(e => e.ProductIds).HasColumnName("product_ids");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.StateReason).HasColumnName("state_reason");
+            entity.Property(e => e.RequestedBy).HasColumnName("requested_by");
+            entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            // One live client per token subject: a revoked client's subject can be used again.
+            entity.HasIndex(e => new { e.LegalEntityId, e.ActorSubject }).IsUnique().HasFilter("state <> 'REVOKED'").HasDatabaseName("ux_client_subject");
+            entity.HasIndex(e => new { e.LegalEntityId, e.PartnerId }).HasDatabaseName("ix_client_partner");
+        });
+
+        modelBuilder.Entity<WebhookSubscriptionRow>(entity =>
+        {
+            entity.ToTable("webhook_subscription", table =>
+            {
+                var states = string.Join(", ", WebhookSubscriptionStates.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_webhook_subscription_state", $"state IN ({states})");
+            });
+            entity.HasKey(e => e.SubscriptionId).HasName("pk_webhook_subscription");
+            entity.Property(e => e.SubscriptionId).HasColumnName("subscription_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.ClientId).HasColumnName("client_id");
+            entity.Property(e => e.Endpoint).HasColumnName("endpoint");
+            entity.Property(e => e.EventTypes).HasColumnName("event_types");
+            entity.Property(e => e.Secret).HasColumnName("secret");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.VerifiedAt).HasColumnName("verified_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClientId }).HasDatabaseName("ix_webhook_subscription_client");
+        });
+
+        modelBuilder.Entity<WebhookDeliveryRow>(entity =>
+        {
+            entity.ToTable("webhook_delivery", table =>
+            {
+                var states = string.Join(", ", WebhookDeliveryStates.All.Select(s => $"'{s}'"));
+                table.HasCheckConstraint("ck_webhook_delivery_state", $"state IN ({states})");
+            });
+            entity.HasKey(e => e.DeliveryId).HasName("pk_webhook_delivery");
+            entity.Property(e => e.DeliveryId).HasColumnName("delivery_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.SubscriptionId).HasColumnName("subscription_id");
+            entity.Property(e => e.EventId).HasColumnName("event_id");
+            entity.Property(e => e.EventType).HasColumnName("event_type");
+            entity.Property(e => e.Payload).HasColumnName("payload").HasColumnType("jsonb");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.Attempts).HasColumnName("attempts");
+            entity.Property(e => e.LastStatusCode).HasColumnName("last_status_code");
+            entity.Property(e => e.LastError).HasColumnName("last_error");
+            entity.Property(e => e.NextAttemptAt).HasColumnName("next_attempt_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DeliveredAt).HasColumnName("delivered_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            // A redelivered outbox event never queues a second delivery for the same subscription.
+            entity.HasIndex(e => new { e.SubscriptionId, e.EventId }).IsUnique().HasDatabaseName("ux_webhook_delivery_event");
+            entity.HasIndex(e => new { e.State, e.NextAttemptAt }).HasDatabaseName("ix_webhook_delivery_due");
         });
 
         modelBuilder.Entity<ClaimReportRow>(entity =>

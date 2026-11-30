@@ -37,11 +37,13 @@ public sealed class ChannelsOptions
     [Range(0, 86400)]
     public int SweepGraceSeconds { get; set; } = 60;
 
-    /// <summary>
-    /// INTERIM scope of the partner claim API (BO-CHN-07): partner actor id to the producer codes it may act for. A partner whose actor is not listed
-    /// reaches nothing (404). Replaced by the client-to-producer link of the partner foundation (BO-CHN-08) and the agency grants (BO-PTY-12).
-    /// </summary>
-    public IDictionary<string, string[]> PartnerProducerCodes { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal);
+    /// <summary>Seconds between webhook delivery passes (worker role).</summary>
+    [Range(1, 86400)]
+    public int WebhookSweepIntervalSeconds { get; set; } = 15;
+
+    /// <summary>Attempts after which a webhook delivery is DEAD (a replay re-queues it).</summary>
+    [Range(1, 20)]
+    public int WebhookMaxAttempts { get; set; } = 6;
 
     /// <summary>The configured zone.</summary>
     public TimeZoneInfo Zone => TimeZoneInfo.FindSystemTimeZoneById(TimeZone);

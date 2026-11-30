@@ -4,15 +4,33 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.ApiProduct.create request. PRD inputs: "product definition"</summary>
+/// <summary>chn.ApiProduct.create request</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ApiProductCreateRequest
 {
-    /// <summary>PRD: "product definition"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("productDefinition")]
+    /// <summary>Contract member 'code'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("code")]
+    public required string Code { get; init; }
+
+    /// <summary>Contract member 'name'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("name")]
+    public required string Name { get; init; }
+
+    /// <summary>Contract member 'description'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("description")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ProductDefinition { get; init; }
+    public string? Description { get; init; }
+
+    /// <summary>Contract member 'version'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("version")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>Contract member 'scopes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scopes")]
+    public required global::System.Collections.Generic.IReadOnlyList<string> Scopes { get; init; }
+
+    /// <summary>Contract member 'rateLimitPerMinute'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("rateLimitPerMinute")]
+    public required int RateLimitPerMinute { get; init; }
 }
