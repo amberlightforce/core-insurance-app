@@ -1232,7 +1232,25 @@
       }
     },
     "cmp.Taxonomy.import": {
-      "taxonomyVersion": "unspecified"
+      "taxonomyVersion": {
+        "taxonomyId": "01929e79-dc7b-72c3-8dfa-5d89337939f8",
+        "packageCode": "sample",
+        "name": "sample",
+        "version": "sample",
+        "status": "sample",
+        "legalStatus": "sample",
+        "referencePeriods": [
+          "sample"
+        ],
+        "dataPointCount": 1,
+        "archiveId": "sample",
+        "packageHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "importedBy": "sample",
+        "importedAt": "2026-10-07T09:00:00Z",
+        "activatedBy": "sample",
+        "activatedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     }
   },
   "schemas": {
@@ -5509,20 +5527,64 @@
       }
     },
     "SubmissionRenderXbrlRequest": {
-      "submissionId": "01924e56-5a12-7a0f-8ff7-5672d26ed2b3"
+      "submissionId": "01924e56-5a12-7a0f-8ff7-5672d26ed2b3",
+      "packageCode": "sample",
+      "facts": [
+        {
+          "dataPoint": "sample",
+          "value": "sample",
+          "unit": "sample"
+        }
+      ]
     },
     "SubmissionRenderXbrlResponse": {
-      "instanceReference": "unspecified",
+      "instanceReference": "sample",
       "instanceHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-      "validationReport": "unspecified"
+      "validationReport": {
+        "valid": true,
+        "taxonomyId": "01925ccf-5478-738a-8a5f-6ff14f6e2c50",
+        "packageCode": "sample",
+        "version": "sample",
+        "legalStatus": "sample",
+        "factCount": 1,
+        "issues": [
+          {
+            "severity": "sample",
+            "code": "sample",
+            "dataPoint": "sample",
+            "message": "sample"
+          }
+        ]
+      }
     },
     "SubmissionValidateTaxonomyRequest": {
-      "submissionId": "01921677-a19b-7d3c-8c7d-92f9450e77ee"
+      "submissionId": "01921677-a19b-7d3c-8c7d-92f9450e77ee",
+      "packageCode": "sample",
+      "facts": [
+        {
+          "dataPoint": "sample",
+          "value": "sample",
+          "unit": "sample"
+        }
+      ]
     },
     "SubmissionValidateTaxonomyResponse": {
-      "instanceReference": "unspecified",
-      "instanceHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-      "validationReport": "unspecified"
+      "validationReport": {
+        "valid": true,
+        "taxonomyId": "0192ebf0-b378-71c9-87fa-29675896545d",
+        "packageCode": "sample",
+        "version": "sample",
+        "legalStatus": "sample",
+        "factCount": 1,
+        "issues": [
+          {
+            "severity": "sample",
+            "code": "sample",
+            "dataPoint": "sample",
+            "message": "sample"
+          }
+        ]
+      }
     },
     "SubmissionView": {
       "submissionId": "0192f760-0565-7eb6-8959-bdff46fcb6cc",
@@ -5577,32 +5639,101 @@
       ]
     },
     "TaxonomyActivateRequest": {
-      "package": "unspecified",
-      "version": "unspecified",
-      "referencePeriods": "unspecified"
+      "packageCode": "sample",
+      "version": "sample"
     },
     "TaxonomyActivateResponse": {
-      "taxonomyVersion": "unspecified"
+      "taxonomyVersion": {
+        "taxonomyId": "01928ec8-7ddf-734d-8fc3-c3ecd6212040",
+        "packageCode": "sample",
+        "name": "sample",
+        "version": "sample",
+        "status": "sample",
+        "legalStatus": "sample",
+        "referencePeriods": [
+          "sample"
+        ],
+        "dataPointCount": 1,
+        "archiveId": "sample",
+        "packageHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "importedBy": "sample",
+        "importedAt": "2026-10-07T09:00:00Z",
+        "activatedBy": "sample",
+        "activatedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     },
     "TaxonomyImportRequest": {
-      "package": "unspecified",
-      "version": "unspecified",
-      "referencePeriods": "unspecified"
+      "package": "sample",
+      "version": "sample",
+      "referencePeriods": [
+        "sample"
+      ]
     },
     "TaxonomyImportResponse": {
-      "taxonomyVersion": "unspecified"
-    },
-    "TaxonomyListItem": {
-      "taxonomyVersion": "unspecified"
+      "taxonomyVersion": {
+        "taxonomyId": "019250e4-77f0-721a-88cf-a7b910735fde",
+        "packageCode": "sample",
+        "name": "sample",
+        "version": "sample",
+        "status": "sample",
+        "legalStatus": "sample",
+        "referencePeriods": [
+          "sample"
+        ],
+        "dataPointCount": 1,
+        "archiveId": "sample",
+        "packageHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "importedBy": "sample",
+        "importedAt": "2026-10-07T09:00:00Z",
+        "activatedBy": "sample",
+        "activatedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     },
     "TaxonomyListPage": {
       "items": [
         {
-          "taxonomyVersion": "unspecified"
+          "taxonomyId": "0192a2c3-6629-7da2-8d95-fd6694ccf503",
+          "packageCode": "sample",
+          "name": "sample",
+          "version": "sample",
+          "status": "sample",
+          "legalStatus": "sample",
+          "referencePeriods": [
+            "sample"
+          ],
+          "dataPointCount": 1,
+          "archiveId": "sample",
+          "packageHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "importedBy": "sample",
+          "importedAt": "2026-10-07T09:00:00Z",
+          "activatedBy": "sample",
+          "activatedAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
         }
       ],
       "nextCursor": "sample",
       "limit": 1
+    },
+    "TaxonomyView": {
+      "taxonomyId": "01921563-7119-7ead-8f05-f13c336e5141",
+      "packageCode": "sample",
+      "name": "sample",
+      "version": "sample",
+      "status": "sample",
+      "legalStatus": "sample",
+      "referencePeriods": [
+        "sample"
+      ],
+      "dataPointCount": 1,
+      "archiveId": "sample",
+      "packageHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "importedBy": "sample",
+      "importedAt": "2026-10-07T09:00:00Z",
+      "activatedBy": "sample",
+      "activatedAt": "2026-10-07T09:00:00Z",
+      "recordVersion": 1
     },
     "TraceabilityExportRequest": {
       "requirementIds": [
@@ -5649,6 +5780,33 @@
       "contentRef": "sample",
       "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
       "collectedAt": "2026-10-07T09:00:00Z"
+    },
+    "XbrlFact": {
+      "dataPoint": "sample",
+      "value": "sample",
+      "unit": "sample"
+    },
+    "XbrlValidationIssue": {
+      "severity": "sample",
+      "code": "sample",
+      "dataPoint": "sample",
+      "message": "sample"
+    },
+    "XbrlValidationReport": {
+      "valid": true,
+      "taxonomyId": "0192ed0c-68b2-7efd-8b6b-0afecd96790a",
+      "packageCode": "sample",
+      "version": "sample",
+      "legalStatus": "sample",
+      "factCount": 1,
+      "issues": [
+        {
+          "severity": "sample",
+          "code": "sample",
+          "dataPoint": "sample",
+          "message": "sample"
+        }
+      ]
     }
   }
 }

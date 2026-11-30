@@ -5603,7 +5603,11 @@ paths:
       - ui
       x-permission: cmp.Submission.renderXbrl
       x-error-codes:
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-TAXONOMY-UNKNOWN
+        status: 422
+      - code: CMP-ERR-TAXONOMY-UNVERIFIED
         status: 422
       - code: CMP-ERR-DATAPOINT-UNMAPPED
         status: 422
@@ -5638,6 +5642,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -5677,7 +5683,11 @@ paths:
       - ui
       x-permission: cmp.Submission.validateTaxonomy
       x-error-codes:
+      - code: CMP-ERR-NOT-FOUND
+        status: 404
       - code: CMP-ERR-TAXONOMY-UNKNOWN
+        status: 422
+      - code: CMP-ERR-TAXONOMY-UNVERIFIED
         status: 422
       - code: CMP-ERR-DATAPOINT-UNMAPPED
         status: 422
@@ -5712,6 +5722,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -5744,8 +5756,10 @@ paths:
       - internal
       x-permission: cmp.Taxonomy.import
       x-error-codes:
-      - code: CMP-ERR-APPROVAL-REQUIRED
+      - code: CMP-ERR-VALIDATION-BLOCKING
         status: 422
+      - code: CMP-ERR-TAXONOMY-EXISTS
+        status: 409
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5806,8 +5820,14 @@ paths:
       - ui
       x-permission: cmp.Taxonomy.activate
       x-error-codes:
-      - code: CMP-ERR-APPROVAL-REQUIRED
+      - code: CMP-ERR-TAXONOMY-UNKNOWN
         status: 422
+      - code: CMP-ERR-TAXONOMY-UNVERIFIED
+        status: 422
+      - code: CMP-ERR-TAXONOMY-PERIOD-OVERLAP
+        status: 422
+      - code: CMP-ERR-APPROVAL-SAME-USER
+        status: 403
       - code: CMP-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5867,7 +5887,7 @@ paths:
       - ui
       x-permission: cmp.Taxonomy.list
       x-error-codes:
-      - code: CMP-ERR-APPROVAL-REQUIRED
+      - code: CMP-ERR-VALIDATION-BLOCKING
         status: 422
       x-source:
       - PRD-11 §9.1 l.1244
@@ -10822,93 +10842,227 @@ components:
       - to
       - periods
       - truncated
+    XbrlFact:
+      type: object
+      description: 'One reported value: a data point code of the active taxonomy and its value (text; parsed by the data point type)'
+      properties:
+        dataPoint:
+          type: string
+          maxLength: 128
+        value:
+          type: string
+          maxLength: 2000
+        unit:
+          type: string
+          maxLength: 16
+          description: 'Unit of a monetary fact (ISO 4217 code); defaults to EUR'
+      required:
+      - dataPoint
+      - value
+    XbrlValidationIssue:
+      type: object
+      properties:
+        severity:
+          type: string
+          description: 'BLOCKING or WARNING'
+        code:
+          type: string
+        dataPoint:
+          type: string
+        message:
+          type: string
+      required:
+      - severity
+      - code
+      - message
+    XbrlValidationReport:
+      type: object
+      description: 'Result of checking the facts against the taxonomy. Valid means no BLOCKING issue.'
+      properties:
+        valid:
+          type: boolean
+        taxonomyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        packageCode:
+          type: string
+        version:
+          type: string
+        legalStatus:
+          type: string
+          description: 'Unverified, PendingOpinion or Settled. Anything but Settled is illustrative content and is refused in Production.'
+        factCount:
+          type: integer
+        issues:
+          type: array
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/XbrlValidationIssue'
+      required:
+      - valid
+      - legalStatus
+      - factCount
+      - issues
     SubmissionRenderXbrlRequest:
       type: object
-      description: 'cmp.Submission.renderXbrl request. PRD inputs: "submission id"'
+      description: 'cmp.Submission.renderXbrl request. PRD inputs: "submission id"; the facts to report (the tracker holds no values itself)'
       properties:
         submissionId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "submission id"'
+        packageCode:
+          type: string
+          maxLength: 64
+          description: 'Taxonomy package to use; omitted when exactly one active package covers the submission period'
+        facts:
+          type: array
+          maxItems: 5000
+          items:
+            $ref: '#/components/schemas/XbrlFact'
+      required:
+      - submissionId
+      - facts
     SubmissionRenderXbrlResponse:
       type: object
       description: 'cmp.Submission.renderXbrl result. PRD outputs: "instance reference and hash; validation report"'
       properties:
         instanceReference:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "instance reference and hash"'
+          type: string
+          description: 'Archive id of the stored instance document; absent on a dry run'
         instanceHash:
           $ref: ../events/common.schema.json#/$defs/Sha256
-          description: 'PRD: "instance reference and hash"'
+          description: 'SHA-256 of the instance bytes (also on a dry run)'
         validationReport:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation report"'
+          $ref: '#/components/schemas/XbrlValidationReport'
+      required:
+      - validationReport
     SubmissionValidateTaxonomyRequest:
       type: object
-      description: 'cmp.Submission.validateTaxonomy request. PRD inputs: "submission id"'
+      description: 'cmp.Submission.validateTaxonomy request. PRD inputs: "submission id"; the facts to check'
       properties:
         submissionId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "submission id"'
+        packageCode:
+          type: string
+          maxLength: 64
+        facts:
+          type: array
+          maxItems: 5000
+          items:
+            $ref: '#/components/schemas/XbrlFact'
+      required:
+      - submissionId
+      - facts
     SubmissionValidateTaxonomyResponse:
       type: object
-      description: 'cmp.Submission.validateTaxonomy result. PRD outputs: "instance reference and hash; validation report"'
+      description: 'cmp.Submission.validateTaxonomy result: the validation report only (nothing is rendered or stored)'
       properties:
-        instanceReference:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "instance reference and hash"'
-        instanceHash:
-          $ref: ../events/common.schema.json#/$defs/Sha256
-          description: 'PRD: "instance reference and hash"'
         validationReport:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "validation report"'
+          $ref: '#/components/schemas/XbrlValidationReport'
+      required:
+      - validationReport
+    TaxonomyView:
+      type: object
+      description: 'A taxonomy package version. A package is a test or illustrative taxonomy until a legal opinion settles it: legalStatus stays Unverified or PendingOpinion and Production refuses it.'
+      properties:
+        taxonomyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        packageCode:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        status:
+          type: string
+          description: 'IMPORTED (not usable yet), ACTIVE (usable for its reference periods) or RETIRED'
+        legalStatus:
+          type: string
+          description: 'Unverified, PendingOpinion or Settled'
+        referencePeriods:
+          type: array
+          maxItems: 40
+          items:
+            type: string
+        dataPointCount:
+          type: integer
+        archiveId:
+          type: string
+          description: 'Archive id of the stored package file; absent on a dry run'
+        packageHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        importedBy:
+          type: string
+        importedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        activatedBy:
+          type: string
+        activatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        recordVersion:
+          type: integer
+      required:
+      - taxonomyId
+      - packageCode
+      - version
+      - status
+      - legalStatus
+      - referencePeriods
+      - dataPointCount
+      - recordVersion
     TaxonomyImportRequest:
       type: object
-      description: 'cmp.Taxonomy.import request. PRD inputs: "package, version, reference periods"'
+      description: 'cmp.Taxonomy.import request. PRD inputs: "package, version, reference periods". The package is the taxonomy JSON text: code, name, namespace and dataPoints (code, concept, type monetary/integer/decimal/string/date/boolean, required).'
       properties:
         package:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "package"'
+          type: string
+          maxLength: 1048576
+          description: 'PRD: "package" (JSON text, at most 1 MiB)'
         version:
-          $ref: common.yaml#/components/schemas/Unspecified
+          type: string
+          maxLength: 32
           description: 'PRD: "version"'
         referencePeriods:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reference periods"'
+          type: array
+          minItems: 1
+          maxItems: 40
+          description: 'PRD: "reference periods": the submission period labels this version applies to'
+          items:
+            type: string
+            maxLength: 32
+      required:
+      - package
+      - version
+      - referencePeriods
     TaxonomyImportResponse:
       type: object
       description: 'cmp.Taxonomy.import result. PRD outputs: "taxonomy version"'
       properties:
         taxonomyVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "taxonomy version"'
+          $ref: '#/components/schemas/TaxonomyView'
+      required:
+      - taxonomyVersion
     TaxonomyActivateRequest:
       type: object
-      description: 'cmp.Taxonomy.activate request. PRD inputs: "package, version, reference periods"'
+      description: 'cmp.Taxonomy.activate request: a second user activates an imported version. Two versions of one package may be active at once for different reference periods.'
       properties:
-        package:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "package"'
+        packageCode:
+          type: string
+          maxLength: 64
         version:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "version"'
-        referencePeriods:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reference periods"'
+          type: string
+          maxLength: 32
+      required:
+      - packageCode
+      - version
     TaxonomyActivateResponse:
       type: object
       description: 'cmp.Taxonomy.activate result. PRD outputs: "taxonomy version"'
       properties:
         taxonomyVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "taxonomy version"'
-    TaxonomyListItem:
-      type: object
-      description: 'cmp.Taxonomy.list result. PRD outputs: "taxonomy version"'
-      properties:
-        taxonomyVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "taxonomy version"'
+          $ref: '#/components/schemas/TaxonomyView'
+      required:
+      - taxonomyVersion
     TaxonomyListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -10917,7 +11071,7 @@ components:
           items:
             type: array
             items:
-              $ref: '#/components/schemas/TaxonomyListItem'
+              $ref: '#/components/schemas/TaxonomyView'
       description: Page of cmp.Taxonomy.list results (cursor pagination, contract §3.5.5)
     FiscalRuleCertifyRequest:
       type: object
