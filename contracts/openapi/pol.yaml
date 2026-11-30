@@ -3261,7 +3261,7 @@ paths:
       x-wave: W4
       x-work-packages:
       - W4-POL-03
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-operation-kind: query
       x-idempotency: none
@@ -3274,7 +3274,11 @@ paths:
       - BIL
       - FIN
       x-permission: pol.Earning.compute
-      x-error-codes: []
+      x-error-codes:
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-VALIDATION
+        status: 422
       x-source:
       - PRD-05 §9.1 l.1797
       x-prd-param-names:
@@ -3303,6 +3307,10 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pol/v1/charges/reconcile:
@@ -3336,7 +3344,11 @@ paths:
       - FIN
       - RI
       x-permission: pol.Charges.reconcile
-      x-error-codes: []
+      x-error-codes:
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-VALIDATION
+        status: 422
       x-source:
       - PRD-05 §9.1 l.1798
       parameters:
@@ -3361,6 +3373,10 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pol/v1/segments/changes:
@@ -6903,40 +6919,172 @@ components:
       description: Page of pol.Policy.search results (cursor pagination, contract §3.5.5)
     EarningComputeRequest:
       type: object
-      description: 'pol.Earning.compute request. PRD inputs: "termId, asOf, knownAt"'
+      description: 'pol.Earning.compute request (REQ-POL-118, BO-POL-11). A read-only computation (a dry run by nature: nothing is stored). The as-of day is the asOf (validAt) parameter, default today; knownAt limits the charge lines and transactions to what was recorded by then. PRD inputs: "termId, asOf, knownAt"'
+      required:
+      - termId
       properties:
         termId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "termId"'
+        includeDaily:
+          type: boolean
+          description: Also return the per-day earnings (one row per covered day with a non-zero amount); default false
     EarningComputeResponse:
       type: object
-      description: 'pol.Earning.compute result. PRD outputs: "per element × charge type"'
-      x-status: minimal
+      description: 'pol.Earning.compute result (BO-POL-11). Premium-category charge lines only: each line is spread over its own valid period one calendar day at a time, rounded cumulatively through DecimalRounding (the MKT default rule, NX-EC-01) so that the days of a line add up to its amount exactly; days the cover was suspended earn nothing. PRD outputs: "per element × charge type"'
+      properties:
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        policyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        validAt:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: Business day the earned amount is cumulated to (inclusive)
+        currency:
+          $ref: ../events/common.schema.json#/$defs/CurrencyCode
+        termPremium:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Net written premium of the term (sum of the premium lines)
+        earned:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Premium earned up to and including asOf
+        unearned:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: termPremium minus earned (includes premium of suspended days, which is not earned)
+        suspendedPremium:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Premium that falls on suspended days up to asOf (not earned, REQ-POL-236)
+        coveredDays:
+          $ref: ../events/common.schema.json#/$defs/NonNegativeInt
+          description: Days of the term up to asOf on which the cover was not suspended
+        suspendedDays:
+          $ref: ../events/common.schema.json#/$defs/NonNegativeInt
+          description: Days of the term up to asOf on which the cover was suspended
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/EarningLine'
+        daily:
+          type: array
+          description: Per-day earnings, only with includeDaily
+          items:
+            $ref: '#/components/schemas/EarningDay'
+    EarningLine:
+      type: object
+      description: 'Earning of one element and charge type (BO-POL-11)'
+      properties:
+        elementLocator:
+          $ref: ../events/common.schema.json#/$defs/Text
+        coverageCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        chargeType:
+          $ref: ../events/common.schema.json#/$defs/Code
+        written:
+          $ref: ../events/common.schema.json#/$defs/Money
+        earned:
+          $ref: ../events/common.schema.json#/$defs/Money
+        unearned:
+          $ref: ../events/common.schema.json#/$defs/Money
+        suspended:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: The part of the written premium that falls on suspended days up to asOf
+    EarningDay:
+      type: object
+      description: 'Premium earned on one business day (BO-POL-11)'
+      properties:
+        date:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
     ChargesReconcileRequest:
       type: object
-      description: 'pol.Charges.reconcile request. PRD inputs: "termId or period, counterpart totals"'
+      description: 'pol.Charges.reconcile request (REQ-POL-122, BO-POL-11). Compares the charge lines of each transaction (premium, tax plus levy) with the transaction totals, and optionally the term''s net lines with totals a counterpart (BIL, FIN, RI) holds. Give a termId or a period (the terms whose written date lies in it). PRD inputs: "termId or period, counterpart totals"'
       properties:
         termId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "termId or period" (optional)'
         period:
-          $ref: common.yaml#/components/schemas/Unspecified
+          $ref: '#/components/schemas/ReconcilePeriod'
           description: 'PRD: "termId or period" (optional)'
         counterpartTotals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "counterpart totals"'
+          type: array
+          description: 'PRD: "counterpart totals" (optional): what the counterpart holds per term, compared with the written charge lines'
+          items:
+            $ref: '#/components/schemas/CounterpartTotal'
       oneOf:
       - required:
         - termId
       - required:
         - period
+    ReconcilePeriod:
+      type: object
+      description: 'Written-date period [from, to] (both inclusive) of the terms to reconcile; at most 366 days'
+      required:
+      - from
+      - to
+      properties:
+        from:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        to:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+    CounterpartTotal:
+      type: object
+      description: 'Totals a counterpart holds for one term; a field left out is not compared'
+      required:
+      - termId
+      properties:
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        premium:
+          $ref: ../events/common.schema.json#/$defs/Money
+        taxes:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Tax plus levy
+        total:
+          $ref: ../events/common.schema.json#/$defs/Money
     ChargesReconcileResponse:
       type: object
-      description: 'pol.Charges.reconcile result. PRD outputs: "differences"'
+      description: 'pol.Charges.reconcile result (BO-POL-11). PRD outputs: "differences"'
       properties:
+        termsChecked:
+          $ref: ../events/common.schema.json#/$defs/NonNegativeInt
         differences:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "differences"'
+          type: array
+          description: One row per mismatch; empty when everything agrees
+          items:
+            $ref: '#/components/schemas/ChargeDifference'
+    ChargeDifference:
+      type: object
+      description: 'One mismatch found by pol.Charges.reconcile (BO-POL-11)'
+      properties:
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        policyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        transactionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The transaction that disagrees with its charge lines (transaction level only)
+        kind:
+          type: string
+          enum:
+          - TRANSACTION_VS_CHARGES
+          - TERM_VS_COUNTERPART
+          description: TRANSACTION_VS_CHARGES compares one transaction with its own lines; TERM_VS_COUNTERPART compares the term's net lines with the counterpart's total
+        field:
+          type: string
+          enum:
+          - PREMIUM
+          - TAXES
+          - TOTAL
+        expected:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: The sum of the charge lines
+        actual:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: The transaction or counterpart total
+        difference:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: actual minus expected
     SegmentChangesItem:
       type: object
       description: 'pol.Segment.changes result: one segment version, ordered by the instant it last changed (recordedTo when closed, else recordedFrom)'

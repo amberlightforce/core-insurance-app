@@ -17,6 +17,7 @@ public interface IPolicyChargesService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W4.</para>
     /// <para>Exposure: internal; consumers: BIL, FIN, RI.</para>
+    /// <para>Errors: POL-ERR-NOT-FOUND (404), POL-ERR-VALIDATION (422).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.ChargesReconcileResponse> ReconcileAsync(global::CoreIns.Modules.Policy.Contracts.Api.ChargesReconcileRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }

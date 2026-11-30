@@ -163,6 +163,12 @@ public static class PolicyModule
 
         // BO-POL-08: suspension and reactivation of a term's cover.
         services.AddSuspensionCommands();
+
+        // BO-POL-11: earned premium and charge reconciliation (read-only queries).
+        services.AddScoped<CoreIns.Modules.Policy.Commands.Earning.ComputeEarning>();
+        services.AddScoped<CoreIns.Modules.Policy.Commands.Earning.ReconcileCharges>();
+        services.AddScoped<IPolicyEarningService, PolicyEarningService>();
+        services.AddScoped<IPolicyChargesService, PolicyChargesService>();
         services.AddPolicyMoveCommands();
 
         // BO-POL-07: reinstatement and rewrite of a cancelled term.

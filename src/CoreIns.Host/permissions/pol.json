@@ -14,6 +14,8 @@
         "pol.Policy.getMany": [ "Staff.Underwriter", "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "pol.StatusModel.get": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "pol.EffectiveDate.limits": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
+        "pol.Earning.compute": [ "Staff.Underwriter", "Staff.Billing", "Staff.Finance", "Platform.Admin" ],
+        "pol.Charges.reconcile": [ "Staff.Billing", "Staff.Finance", "Staff.ReinsuranceAccountant", "Platform.Admin" ],
         "pol.Segment.changes": [ "Staff.Underwriter", "Staff.Billing", "Staff.Finance", "Staff.ReinsuranceAccountant", "Platform.Admin" ],
         "pol.cancel": [ "Staff.Underwriter" ],
         "pol.Cancellation.create": [ "Staff.Underwriter" ],

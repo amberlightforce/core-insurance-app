@@ -74,6 +74,52 @@ internal sealed class CommissionStatementRow
     public string State { get; set; } = CommissionStatementStates.Calculated;
 
     public Instant CalculatedAt { get; set; }
+
+    /// <summary>The second person who approved the statement for payment (BO-BIL-17); null while CALCULATED.</summary>
+    public string? ApprovedBy { get; set; }
+
+    public Instant? ApprovedAt { get; set; }
+
+    /// <summary>The commission settled by payment runs: disbursed plus set off (BO-BIL-17).</summary>
+    public decimal Paid { get; set; }
+}
+
+/// <summary>One payment run of a statement (BO-BIL-17): gross unpaid commission, the set-off against the account current and the net requested as a BIL_COMMISSION disbursement.</summary>
+internal sealed class CommissionPaymentRow
+{
+    public Guid CommissionPaymentId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public Guid StatementId { get; set; }
+
+    public Guid DisbursementId { get; set; }
+
+    public string? DisbursementNumber { get; set; }
+
+    public string Currency { get; set; } = string.Empty;
+
+    public decimal Gross { get; set; }
+
+    public decimal Offset { get; set; }
+
+    public decimal Net { get; set; }
+
+    public int LineCount { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
+
+    public Instant CreatedAt { get; set; }
+}
+
+/// <summary>A line settled by a payment run. A line is paid once (the key is the line), which makes a repeat run idempotent.</summary>
+internal sealed class CommissionPaymentLineRow
+{
+    public Guid LineId { get; set; }
+
+    public Guid CommissionPaymentId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
 }
 
 /// <summary>An intermediary's dispute of commission lines; the lines are held by it.</summary>
@@ -107,6 +153,7 @@ internal sealed class CommissionDisputeLineRow
 internal static class CommissionStatementStates
 {
     public const string Calculated = "CALCULATED";
+    public const string Approved = "APPROVED";
 }
 
 internal static class CommissionLineKinds
@@ -125,7 +172,9 @@ internal static class CommissionModel
             {
                 t.HasCheckConstraint("ck_commission_statement_currency", "currency ~ '^[A-Z]{3}$'");
                 t.HasCheckConstraint("ck_commission_statement_period", "period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
-                t.HasCheckConstraint("ck_commission_statement_state", "state IN ('CALCULATED')");
+                t.HasCheckConstraint("ck_commission_statement_state", "state IN ('CALCULATED', 'APPROVED')");
+                t.HasCheckConstraint("ck_commission_statement_approval", "(state = 'CALCULATED') OR (approved_by IS NOT NULL AND approved_at IS NOT NULL)");
+                t.HasCheckConstraint("ck_commission_statement_paid", "paid >= 0");
                 t.HasCheckConstraint("ck_commission_statement_total", "commission = earned - clawed_back AND earned >= 0 AND clawed_back >= 0");
             });
             e.HasKey(r => r.StatementId).HasName("pk_commission_statement");
@@ -136,6 +185,8 @@ internal static class CommissionModel
             e.Property(r => r.ClawedBack).HasColumnType("numeric(19,4)");
             e.Property(r => r.Commission).HasColumnType("numeric(19,4)");
             e.Property(r => r.CalculatedAt).HasColumnType("timestamptz");
+            e.Property(r => r.ApprovedAt).HasColumnType("timestamptz");
+            e.Property(r => r.Paid).HasColumnType("numeric(19,4)");
             e.HasIndex(r => new { r.LegalEntityId, r.ProducerCode, r.Period, r.Currency }).IsUnique().HasDatabaseName("ux_commission_statement_key");
         });
 
@@ -162,6 +213,36 @@ internal static class CommissionModel
             e.HasIndex(r => new { r.LegalEntityId, r.ProducerCode, r.Period, r.Currency }).HasDatabaseName("ix_commission_calculation_statement_key");
             e.HasIndex(r => r.StatementId).HasDatabaseName("ix_commission_calculation_statement");
             e.HasOne<CommissionStatementRow>().WithMany().HasForeignKey(r => r.StatementId).HasConstraintName("fk_commission_calculation_statement").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        model.Entity<CommissionPaymentRow>(e =>
+        {
+            e.ToTable("commission_payment", t =>
+            {
+                t.HasCheckConstraint("ck_commission_payment_amounts", "net > 0 AND offset_amount >= 0 AND gross = net + offset_amount");
+                t.HasCheckConstraint("ck_commission_payment_currency", "currency ~ '^[A-Z]{3}$'");
+            });
+            e.HasKey(r => r.CommissionPaymentId).HasName("pk_commission_payment");
+            SnakeCase(e);
+            e.Property(r => r.Offset).HasColumnName("offset_amount");
+            e.Property(r => r.Currency).HasColumnType("char(3)");
+            e.Property(r => r.Gross).HasColumnType("numeric(19,4)");
+            e.Property(r => r.Offset).HasColumnType("numeric(19,4)");
+            e.Property(r => r.Net).HasColumnType("numeric(19,4)");
+            e.Property(r => r.CreatedAt).HasColumnType("timestamptz");
+            e.HasIndex(r => r.StatementId).HasDatabaseName("ix_commission_payment_statement");
+            e.HasIndex(r => r.DisbursementId).IsUnique().HasDatabaseName("ux_commission_payment_disbursement");
+            e.HasOne<CommissionStatementRow>().WithMany().HasForeignKey(r => r.StatementId).HasConstraintName("fk_commission_payment_statement").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        model.Entity<CommissionPaymentLineRow>(e =>
+        {
+            e.ToTable("commission_payment_line");
+            e.HasKey(r => r.LineId).HasName("pk_commission_payment_line");
+            SnakeCase(e);
+            e.HasIndex(r => r.CommissionPaymentId).HasDatabaseName("ix_commission_payment_line_payment");
+            e.HasOne<CommissionPaymentRow>().WithMany().HasForeignKey(r => r.CommissionPaymentId).HasConstraintName("fk_commission_payment_line_payment").OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<CommissionLineRow>().WithMany().HasForeignKey(r => r.LineId).HasConstraintName("fk_commission_payment_line_line").OnDelete(DeleteBehavior.Restrict);
         });
 
         model.Entity<CommissionDisputeRow>(e =>

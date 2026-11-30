@@ -29,7 +29,7 @@ internal sealed record CommissionPlan(List<PlannedLine> Lines, List<string> Skip
 /// contract (BO-PTY-11). A cancellation credit note claws the commission back pro rata. Lines are stored once (unique per source and producer), so a repeat
 /// run adds nothing; the statement total feeds the account-current commission figure.
 /// TODO(hardening): post the commission accrual to FIN (accounting rows), basis NET_PREMIUM (the gross collected amount is used for both bases),
-/// NEW_BUSINESS vs RENEWAL (every item is new business), approval of statements (BO-BIL-17), dispute acceptance with an adjustment line and a review task.
+/// NEW_BUSINESS vs RENEWAL (every item is new business), dispute acceptance with an adjustment line and a review task.
 /// </summary>
 internal sealed class CommissionService(BillingDbContext db, AccountCurrentReader reader, LedgerWriter ledger, RequestContext context, IClock clock, IServiceProvider services)
 {
@@ -229,6 +229,11 @@ internal sealed class CommissionService(BillingDbContext db, AccountCurrentReade
             }
 
             statement.Commission = statement.Earned - statement.ClawedBack;
+
+            // A new line was not part of what the second person approved: the statement needs a new approval (BO-BIL-17).
+            statement.State = CommissionStatementStates.Calculated;
+            statement.ApprovedBy = null;
+            statement.ApprovedAt = null;
             statement.LineCount++;
             statement.CalculatedAt = now;
         }
@@ -354,8 +359,11 @@ internal sealed class CommissionService(BillingDbContext db, AccountCurrentReade
             Earned = new Money(r.Earned, currency),
             ClawedBack = new Money(r.ClawedBack, currency),
             LineCount = r.LineCount,
-            State = CommissionStatement.StateValue.Calculated,
+            State = r.State == CommissionStatementStates.Approved ? CommissionStatement.StateValue.Approved : CommissionStatement.StateValue.Calculated,
             CalculatedAt = r.CalculatedAt,
+            ApprovedBy = r.ApprovedBy,
+            ApprovedAt = r.ApprovedAt,
+            Paid = new Money(r.Paid, currency),
         };
     }
 
