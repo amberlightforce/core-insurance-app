@@ -10,6 +10,9 @@
         "bil.BillingAccount.close": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.BillingAccount.reopen": [ "Staff.BillingManager" ],
         "bil.BillingAccount.changePayer": [ "Staff.BillingManager" ],
+        // BO-BIL-02: attaching or moving a term re-homes its billing; a manager decision.
+        "bil.BillingAccount.attachTerm": [ "Staff.BillingManager" ],
+        "bil.BillingAccount.moveTerm": [ "Staff.BillingManager" ],
         "bil.Invoice.get": [ "Staff.Billing", "Staff.BillingManager", "Staff.Underwriter", "Platform.Admin" ],
         "bil.Invoice.list": [ "Staff.Billing", "Staff.BillingManager", "Staff.Underwriter", "Platform.Admin" ],
         "bil.Receivable.register": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],

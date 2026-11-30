@@ -147,6 +147,7 @@ public static class ComplianceModule
         // Complaint handling (W8-CMP-01): register to close, reply with second-user approval, 50-day reply clock.
         services.AddOptions<ComplaintOptions>().Bind(configuration.GetSection(ComplaintOptions.Section));
         services.AddScoped<ComplaintWorkTasks>();
+        services.AddScoped<IComplianceComplaintService, ComplianceComplaintService>();
         services.AddScoped<ComplaintEngine>();
         services.AddScoped<ComplaintReader>();
         services.AddScoped<IValidator<CreateComplaint>, CreateComplaintValidator>();

@@ -44,6 +44,8 @@ internal sealed class FinControlTotals(LedgerReader reader, LedgerWriter ledger,
         var day = new LedgerFilter(legalEntity, Account: account, EntryType: eventType, From: date, To: date);
         var totals = await reader.TotalsAsync(day, includeEntryIds, cancellationToken).ConfigureAwait(false);
         var control = await reader.TotalsAsync(new LedgerFilter(legalEntity, Account: ControlAccount, From: date, To: date), false, cancellationToken).ConfigureAwait(false);
+        // TERM_MOVED (BO-BIL-02) is a FIN memo: its LA-02 legs net to zero but FIN holds no matching journal lines, so it stays out of the control.
+        control = [.. control.Where(t => t.EntryType != EntryTypes.TermMoved)];
         return new ReconciliationFinResponse
         {
             AccountingDate = date,

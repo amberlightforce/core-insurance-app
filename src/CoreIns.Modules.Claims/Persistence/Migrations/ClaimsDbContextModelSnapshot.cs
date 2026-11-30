@@ -814,6 +814,203 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.ConversationRow", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("DocumentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.Property<string>("FailureReason")
+                        .HasColumnType("text")
+                        .HasColumnName("failure_reason");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid>("RecipientPartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_party_id");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime?>("ScheduledFor")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("scheduled_for");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TemplateCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("template_code");
+
+                    b.Property<byte[]>("TextEncrypted")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("text_encrypted");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("MessageId")
+                        .HasName("pk_conversation");
+
+                    b.HasIndex("LegalEntityId", "ScheduledFor")
+                        .HasDatabaseName("ix_conversation_due")
+                        .HasFilter("status = 'SCHEDULED'");
+
+                    b.HasIndex("LegalEntityId", "ClaimId", "CreatedAt", "MessageId")
+                        .HasDatabaseName("ix_conversation_claim");
+
+                    b.ToTable("conversation", "clm", t =>
+                        {
+                            t.HasCheckConstraint("ck_conversation_channel", "channel IN ('EMAIL', 'SMS', 'LETTER')");
+
+                            t.HasCheckConstraint("ck_conversation_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_conversation_language", "language IN ('el', 'en')");
+
+                            t.HasCheckConstraint("ck_conversation_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_conversation_scheduled", "status <> 'SCHEDULED' OR scheduled_for IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_conversation_sent", "status <> 'SENT' OR sent_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_conversation_status", "status IN ('SCHEDULED', 'SENT', 'FAILED', 'CANCELLED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.DiaryEntryRow", b =>
+                {
+                    b.Property<Guid>("DiaryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("diary_id");
+
+                    b.Property<Guid?>("ActivityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("activity_id");
+
+                    b.Property<string>("Assignee")
+                        .HasColumnType("text")
+                        .HasColumnName("assignee");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<byte[]>("NoteEncrypted")
+                        .HasColumnType("bytea")
+                        .HasColumnName("note_encrypted");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("DiaryId")
+                        .HasName("pk_diary_entry");
+
+                    b.HasIndex("LegalEntityId", "ClaimId", "DueDate")
+                        .HasDatabaseName("ix_diary_entry_claim");
+
+                    b.ToTable("diary_entry", "clm", t =>
+                        {
+                            t.HasCheckConstraint("ck_diary_entry_done", "(status = 'DONE') = (completed_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_diary_entry_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_diary_entry_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_diary_entry_status", "status IN ('OPEN', 'DONE')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.DsarRestrictionRow", b =>
                 {
                     b.Property<Guid>("RestrictionId")

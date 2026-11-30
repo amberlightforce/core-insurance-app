@@ -11,8 +11,22 @@
       ]
     },
     "bil.BillingAccount.attachTerm": {
-      "planInstance": "unspecified",
-      "preview": "unspecified"
+      "termId": "019266de-9c32-7605-87bd-f5a2334c0003",
+      "sourceBillingAccountId": "0192630b-5af9-7cd0-86cd-3c203d793621",
+      "targetBillingAccountId": "0192fd12-f0c6-7cc1-8d45-991eb028b041",
+      "moved": true,
+      "invoicesMoved": 1,
+      "balances": [
+        {
+          "account": "SAMPLE_CODE",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "sourceSide": "DEBIT"
+        }
+      ],
+      "ledgerEntryId": "01920e1b-1c07-738f-83df-2d275eb43d17"
     },
     "bil.BillingAccount.get": {
       "account": {
@@ -66,8 +80,22 @@
       }
     },
     "bil.BillingAccount.moveTerm": {
-      "planInstance": "unspecified",
-      "preview": "unspecified"
+      "termId": "0192fbbb-d3ff-7769-8c23-2da38051858c",
+      "sourceBillingAccountId": "01923831-dce4-714e-807c-ab964e86fdf2",
+      "targetBillingAccountId": "01927689-6475-7674-80cf-d56d5c40bcce",
+      "moved": true,
+      "invoicesMoved": 1,
+      "balances": [
+        {
+          "account": "SAMPLE_CODE",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "sourceSide": "DEBIT"
+        }
+      ],
+      "ledgerEntryId": "0192a83d-eb5d-7771-8f61-62f3d3895fda"
     },
     "bil.BillingPreview.compute": {
       "planCode": "SAMPLE_CODE",
@@ -1468,13 +1496,9 @@
       "importedAt": "2026-10-07T09:00:00Z"
     },
     "BillingAccountAttachTermRequest": {
-      "termRef": "unspecified",
-      "targetAccount": "unspecified",
-      "billedItemsChoice": "unspecified"
-    },
-    "BillingAccountAttachTermResponse": {
-      "planInstance": "unspecified",
-      "preview": "unspecified"
+      "termId": "019270c9-a470-7445-8515-3ff107d249d1",
+      "targetBillingAccountId": "01925af7-7c27-7de7-82b7-cdd5403cffbf",
+      "reason": "sample"
     },
     "BillingAccountBalances": {
       "writtenUnbilled": {
@@ -1677,13 +1701,10 @@
       }
     },
     "BillingAccountMoveTermRequest": {
-      "termRef": "unspecified",
-      "targetAccount": "unspecified",
-      "billedItemsChoice": "unspecified"
-    },
-    "BillingAccountMoveTermResponse": {
-      "planInstance": "unspecified",
-      "preview": "unspecified"
+      "termId": "01921b0f-8b65-723f-880d-8cf10693ea69",
+      "targetBillingAccountId": "01924ada-9300-760a-8449-197f7aca0f31",
+      "billedItems": "MOVE",
+      "reason": "sample"
     },
     "BillingAccountReopenRequest": {
       "billingAccountId": "019299c1-ce7a-7fc7-8602-29e6847220b7",
@@ -1784,6 +1805,24 @@
       "status": "ACTIVE",
       "createdAt": "2026-10-07T09:00:00Z",
       "recordVersion": 1
+    },
+    "BillingAccountTermMoveResult": {
+      "termId": "0192578e-273b-7b84-8b05-bea3741209a5",
+      "sourceBillingAccountId": "019261fb-1b97-7366-89bb-a89c18b6b601",
+      "targetBillingAccountId": "01923a09-6103-7775-8c86-621d08b4754b",
+      "moved": true,
+      "invoicesMoved": 1,
+      "balances": [
+        {
+          "account": "SAMPLE_CODE",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "sourceSide": "DEBIT"
+        }
+      ],
+      "ledgerEntryId": "0192a80f-06de-72ca-8ebc-7679bdbdd5ce"
     },
     "BillingAccountUpdateRequest": {
       "status": "ACTIVE",
@@ -4697,6 +4736,14 @@
       "payableId": "0192ae24-02f7-7b37-8013-009d6a0af7de",
       "disbursementId": "019205bc-fdf8-79ff-84be-42352c2c373c",
       "disbursementStatus": "sample"
+    },
+    "TermMovedBalance": {
+      "account": "SAMPLE_CODE",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "sourceSide": "DEBIT"
     },
     "TransferMoneyRequest": {
       "sourceBillingAccountId": "01925388-caef-793e-8b97-38ebdc2fcb70",

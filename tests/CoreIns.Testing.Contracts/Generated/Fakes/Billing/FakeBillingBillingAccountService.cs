@@ -14,11 +14,11 @@ public sealed class FakeBillingBillingAccountService : global::CoreIns.Testing.C
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermResponse> AttachTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermResponse>("bil.BillingAccount.attachTerm", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountTermMoveResult> AttachTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountAttachTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountTermMoveResult>("bil.BillingAccount.attachTerm", [request, options], cancellationToken);
 
     /// <inheritdoc />
     public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountGetResponse> GetAsync(string id, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountGetResponse>("bil.BillingAccount.get", [id], cancellationToken);
 
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermResponse> MoveTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermResponse>("bil.BillingAccount.moveTerm", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountTermMoveResult> MoveTermAsync(global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountMoveTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Billing.Contracts.Api.BillingAccountTermMoveResult>("bil.BillingAccount.moveTerm", [request, options], cancellationToken);
 }

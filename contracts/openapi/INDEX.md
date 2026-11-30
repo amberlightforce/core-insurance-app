@@ -14,7 +14,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
 | [BIL](#bil) | 92 | 92 | 0 | 57 | 35 | 6 | 5 | 1 |
-| [CLM](#clm) | 81 | 81 | 0 | 55 | 26 | 10 | 9 | 5 |
+| [CLM](#clm) | 84 | 84 | 0 | 57 | 27 | 10 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1253 | 1032 | 221 | 794 | 459 | 126 | 69 | 63 |
+| **Total** | 1256 | 1035 | 221 | 796 | 460 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -518,9 +518,12 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.ClaimTracking.list` | GET `/api/clm/v1/claim-trackings` | Q |  | ui | CHN, PTY | W7 | full | REQ-CLM-009 |
 | `clm.Conversation.list` | GET `/api/clm/v1/conversations` | Q |  | ui |  | W7 | full | REQ-CLM-181..REQ-CLM-184 |
 | `clm.Conversation.schedule` | POST `/api/clm/v1/conversations/schedule` | C |  | ui |  | W7 | full | REQ-CLM-181..REQ-CLM-184 |
-| `clm.Conversation.send` | POST `/api/clm/v1/conversations/send` | C |  | ui | CHN | W7 | full | REQ-CLM-181..REQ-CLM-184 |
+| `clm.Conversation.send` | POST `/api/clm/v1/conversations/send` | C |  | ui |  | W7 | full | REQ-CLM-181..REQ-CLM-184 |
 | `clm.Coverage.decide` | POST `/api/clm/v1/coverage/decide` | C | yes | ui |  | W7 | full | REQ-CLM-002, REQ-CLM-051, REQ-CLM-058 |
 | `clm.Coverage.reverify` | POST `/api/clm/v1/coverage/reverify` | C | yes | ui |  | W7 | full | REQ-CLM-002, REQ-CLM-051, REQ-CLM-058 |
+| `clm.Diary.complete` | POST `/api/clm/v1/diary/complete` | C |  | ui |  | W7 | full | REQ-CLM-181..REQ-CLM-184 |
+| `clm.Diary.create` | POST `/api/clm/v1/diary/create` | C |  | ui |  | W7 | full | REQ-CLM-181..REQ-CLM-184 |
+| `clm.Diary.list` | GET `/api/clm/v1/claims/{id}/diary` | Q |  | ui |  | W7 | full | REQ-CLM-181..REQ-CLM-184 |
 | `clm.Dsar.export` | POST `/api/clm/v1/dsar/export` | C |  | internal | CMP | W7 | full | REQ-CLM-233 |
 | `clm.Dsar.purge` | POST `/api/clm/v1/dsar/purge` | C | yes | internal | CMP | W7 | full | REQ-CLM-232, REQ-CLM-233 |
 | `clm.Dsar.rectify` | POST `/api/clm/v1/dsar/rectify` | C | yes | internal | CMP | W7 | full | REQ-CLM-233 |

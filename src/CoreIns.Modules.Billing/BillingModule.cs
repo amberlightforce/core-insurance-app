@@ -184,6 +184,14 @@ public static class BillingModule
         services.AddCommandAuditor<ChangeBillingAccountPayer, BillingAccountChangePayerResponse, BillingAccountAuditor<ChangeBillingAccountPayer, BillingAccountChangePayerResponse>>();
         services.AddCommand<ChangeBillingAccountPayer, BillingAccountChangePayerResponse, ChangeBillingAccountPayerHandler>(CommandDescriptor.For("bil.BillingAccount.changePayer") with { SupportsDryRun = true });
 
+        // BO-BIL-02: attach and move a term between accounts.
+        services.AddScoped<IValidator<AttachTermToAccount>, AttachTermToAccountValidator>();
+        services.AddCommandAuditor<AttachTermToAccount, BillingAccountTermMoveResult, TermMoveAuditor<AttachTermToAccount>>();
+        services.AddCommand<AttachTermToAccount, BillingAccountTermMoveResult, AttachTermToAccountHandler>(CommandDescriptor.For("bil.BillingAccount.attachTerm") with { SupportsDryRun = true });
+        services.AddScoped<IValidator<MoveTerm>, MoveTermValidator>();
+        services.AddCommandAuditor<MoveTerm, BillingAccountTermMoveResult, TermMoveAuditor<MoveTerm>>();
+        services.AddCommand<MoveTerm, BillingAccountTermMoveResult, MoveTermHandler>(CommandDescriptor.For("bil.BillingAccount.moveTerm") with { SupportsDryRun = true });
+
         // BO-BIL-06a: payer instruments (IBAN P2) and SEPA mandates.
         services.AddScoped<MandateReader>();
         services.AddScoped<IValidator<AddPaymentInstrument>, AddPaymentInstrumentValidator>();
@@ -398,6 +406,8 @@ public static class BillingModule
             .Describe("Η εντολή ή το μέσο πληρωμής βρίσκεται σε κατάσταση που δεν επιτρέπει την ενέργεια (π.χ. υπογραφή μη προσχεδίου, ακυρωμένη εντολή, μέσο σε χρήση).", "The mandate or instrument is in a state that does not allow the action (for example signing a non-draft, a cancelled mandate, an instrument in use)."),
         ErrorDefinition.For(ModuleCode.BIL, "BALANCE-NOT-ZERO", 422, "Το υπόλοιπο του λογαριασμού δεν είναι μηδέν", "The account balance is not zero")
             .Describe("Ο λογαριασμός έχει ανοιχτά τιμολόγια ή μη μηδενικό υπόλοιπο και δεν κλείνει.", "The account has open invoices or a non-zero balance and cannot be closed."),
+        ErrorDefinition.For(ModuleCode.BIL, "HAS-ALLOCATIONS", 422, "Ο όρος έχει κατανεμημένες εισπράξεις", "The term has allocated receipts")
+            .Describe("Εισπράξεις έχουν κατανεμηθεί στον όρο· καταργήστε πρώτα την κατανομή και μετά μεταφέρετε τον όρο.", "Receipts are allocated to the term; unallocate them first, then move the term."),
         ErrorDefinition.For(ModuleCode.BIL, "PAYER-ROLE", 422, "Ο νέος πληρωτής δεν είναι δεκτός", "The new payer is not accepted")
             .Describe("Ο νέος πληρωτής δεν υπάρχει στο μητρώο μερών, δεν είναι ενεργός ή δεν μπορεί να επαληθευτεί.", "The new payer does not exist in the party register, is not active, or cannot be verified."),
         ErrorDefinition.For(ModuleCode.BIL, "NOT-FOUND", 404, "Δεν βρέθηκε", "Not found")

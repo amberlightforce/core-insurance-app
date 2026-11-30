@@ -29,6 +29,10 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
 
     public DbSet<VendorRefRow> VendorRefs => Set<VendorRefRow>();
 
+    public DbSet<ConversationRow> Conversations => Set<ConversationRow>();
+
+    public DbSet<DiaryEntryRow> DiaryEntries => Set<DiaryEntryRow>();
+
     public DbSet<ClaimantRow> Claimants => Set<ClaimantRow>();
 
     public DbSet<IncidentRow> Incidents => Set<IncidentRow>();
@@ -297,6 +301,59 @@ internal sealed class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options)
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.RequestedAt }).HasDatabaseName("ix_service_request_claim");
             entity.HasIndex(e => new { e.LegalEntityId, e.VendorPartyId }).HasDatabaseName("ix_service_request_vendor");
+        });
+
+        modelBuilder.Entity<ConversationRow>(entity =>
+        {
+            entity.ToTable("conversation", table =>
+            {
+                CommonChecks(table, "conversation");
+                table.HasCheckConstraint("ck_conversation_channel", "channel IN ('EMAIL', 'SMS', 'LETTER')");
+                table.HasCheckConstraint("ck_conversation_language", "language IN ('el', 'en')");
+                table.HasCheckConstraint("ck_conversation_status", "status IN ('SCHEDULED', 'SENT', 'FAILED', 'CANCELLED')");
+                table.HasCheckConstraint("ck_conversation_scheduled", "status <> 'SCHEDULED' OR scheduled_for IS NOT NULL");
+                table.HasCheckConstraint("ck_conversation_sent", "status <> 'SENT' OR sent_at IS NOT NULL");
+            });
+            entity.HasKey(e => e.MessageId).HasName("pk_conversation");
+            entity.Property(e => e.MessageId).HasColumnName("message_id");
+            MapCommon(entity);
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.RecipientPartyId).HasColumnName("recipient_party_id");
+            entity.Property(e => e.Channel).HasColumnName("channel");
+            entity.Property(e => e.TemplateCode).HasColumnName("template_code");
+            entity.Property(e => e.Language).HasColumnName("language");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.TextEncrypted).HasColumnName("text_encrypted");
+            entity.Property(e => e.ScheduledFor).HasColumnName("scheduled_for").HasColumnType("timestamptz");
+            entity.Property(e => e.SentAt).HasColumnName("sent_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DocumentId).HasColumnName("document_id");
+            entity.Property(e => e.FailureReason).HasColumnName("failure_reason");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.CreatedAt, e.MessageId }).HasDatabaseName("ix_conversation_claim");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ScheduledFor }).HasFilter("status = 'SCHEDULED'").HasDatabaseName("ix_conversation_due");
+        });
+
+        modelBuilder.Entity<DiaryEntryRow>(entity =>
+        {
+            entity.ToTable("diary_entry", table =>
+            {
+                CommonChecks(table, "diary_entry");
+                table.HasCheckConstraint("ck_diary_entry_status", "status IN ('OPEN', 'DONE')");
+                table.HasCheckConstraint("ck_diary_entry_done", "(status = 'DONE') = (completed_at IS NOT NULL)");
+            });
+            entity.HasKey(e => e.DiaryId).HasName("pk_diary_entry");
+            entity.Property(e => e.DiaryId).HasColumnName("diary_id");
+            MapCommon(entity);
+            entity.Property(e => e.ClaimId).HasColumnName("claim_id");
+            entity.Property(e => e.DueDate).HasColumnName("due_date");
+            entity.Property(e => e.Assignee).HasColumnName("assignee");
+            entity.Property(e => e.Title).HasColumnName("title");
+            entity.Property(e => e.NoteEncrypted).HasColumnName("note_encrypted");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.ActivityId).HasColumnName("activity_id");
+            entity.Property(e => e.CompletedAt).HasColumnName("completed_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId, e.DueDate }).HasDatabaseName("ix_diary_entry_claim");
         });
 
         modelBuilder.Entity<VendorRefRow>(entity =>
