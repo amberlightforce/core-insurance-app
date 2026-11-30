@@ -16,7 +16,6 @@ CONTRACT_NOT_SERVED GET /api/chn/v1/quotes/{}/compare
 CONTRACT_NOT_SERVED GET /api/chn/v1/quotes/{}/issues
 CONTRACT_NOT_SERVED GET /api/chn/v1/wallets/status
 CONTRACT_NOT_SERVED GET /api/chn/v1/{}/{}/documents
-CONTRACT_NOT_SERVED GET /api/cmp/v1/taxonomies
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/footprint
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/snapshot
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/trend
@@ -62,7 +61,6 @@ CONTRACT_NOT_SERVED GET /api/uw/v1/intakes/{}
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
-CONTRACT_NOT_SERVED POST /api/bil/v1/commission/run-payments
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
 CONTRACT_NOT_SERVED POST /api/chn/v1/collections
 CONTRACT_NOT_SERVED POST /api/chn/v1/deep-links/open
@@ -83,10 +81,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/services
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/cancel
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/start
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
-CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
-CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
-CONTRACT_NOT_SERVED POST /api/cmp/v1/taxonomies/activate
-CONTRACT_NOT_SERVED POST /api/cmp/v1/taxonomies/import
 CONTRACT_NOT_SERVED POST /api/dat/v1/analytics/ask
 CONTRACT_NOT_SERVED POST /api/dat/v1/feature-store/build-training-set
 CONTRACT_NOT_SERVED POST /api/dat/v1/populations/sample
@@ -103,9 +97,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/create-envelope
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/remind
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/send
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/void
-CONTRACT_NOT_SERVED POST /api/doc/v1/subject/erase
-CONTRACT_NOT_SERVED POST /api/doc/v1/subject/export
-CONTRACT_NOT_SERVED POST /api/doc/v1/subject/restrict
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run

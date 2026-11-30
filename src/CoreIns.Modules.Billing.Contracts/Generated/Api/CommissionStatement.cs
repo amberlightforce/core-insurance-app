@@ -43,7 +43,7 @@ public sealed record CommissionStatement
     [global::System.Text.Json.Serialization.JsonPropertyName("lineCount")]
     public required int LineCount { get; init; }
 
-    /// <summary>Contract member 'state'.</summary>
+    /// <summary>A new line on an approved statement sets it back to CALCULATED (it needs a new approval).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("state")]
     public required StateValue State { get; init; }
 
@@ -52,7 +52,22 @@ public sealed record CommissionStatement
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::CoreIns.SharedKernel.Instant? CalculatedAt { get; init; }
 
-    /// <summary>Generated contract member.</summary>
+    /// <summary>Contract member 'approvedBy'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("approvedBy")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ApprovedBy { get; init; }
+
+    /// <summary>Contract member 'approvedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("approvedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Instant? ApprovedAt { get; init; }
+
+    /// <summary>Commission settled by payment runs (disbursed plus set off).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paid")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Money? Paid { get; init; }
+
+    /// <summary>A new line on an approved statement sets it back to CALCULATED (it needs a new approval).</summary>
     [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StateValue>))]
     [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
     public enum StateValue
@@ -60,5 +75,9 @@ public sealed record CommissionStatement
         /// <summary><c>CALCULATED</c></summary>
         [global::System.Text.Json.Serialization.JsonStringEnumMemberName("CALCULATED")]
         Calculated,
+
+        /// <summary><c>APPROVED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("APPROVED")]
+        Approved,
     }
 }

@@ -13,7 +13,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 55 | 3 | 40 | 18 | 8 | 10 | 0 |
-| [BIL](#bil) | 93 | 93 | 0 | 58 | 35 | 6 | 5 | 1 |
+| [BIL](#bil) | 94 | 94 | 0 | 59 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 90 | 82 | 8 | 55 | 35 | 10 | 0 | 3 |
@@ -21,11 +21,11 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [CMP](#cmp) | 107 | 66 | 41 | 76 | 31 | 20 | 0 | 3 |
 | [CHN](#chn) | 111 | 63 | 48 | 69 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
-| [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
+| [PLT](#plt) | 102 | 68 | 34 | 64 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
-| [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
+| [MIG](#mig) | 53 | 53 | 0 | 35 | 18 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1270 | 1041 | 229 | 806 | 464 | 126 | 69 | 63 |
+| **Total** | 1275 | 1046 | 229 | 810 | 465 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -409,10 +409,11 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `bil.BillingAccount.search` | GET `/api/bil/v1/billing-accounts/search` | Q |  | ui |  | W5 | full | REQ-BIL-001, REQ-BIL-030..REQ-BIL-042 |
 | `bil.BillingAccount.update` | PATCH `/api/bil/v1/billing-accounts/{id}` | C | yes | ui |  | W5 | full | REQ-BIL-001, REQ-BIL-030..REQ-BIL-042 |
 | `bil.BillingPreview.compute` | POST `/api/bil/v1/billing-preview/compute` | Q |  | ui | CHN | W5 | full | REQ-BIL-058 |
+| `bil.Commission.approve` | POST `/api/bil/v1/commission/approve` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.calculate` | POST `/api/bil/v1/commission/calculate` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.calculations` | GET `/api/bil/v1/commission/calculations` | Q |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.dispute` | POST `/api/bil/v1/commission/dispute` | C |  | ui | CHN | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
-| `bil.Commission.runPayments` | POST `/api/bil/v1/commission/run-payments` | C | yes | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
+| `bil.Commission.runPayments` | POST `/api/bil/v1/commission/run-payments` | C |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.simulate` | POST `/api/bil/v1/commission/simulate` | Q |  | ui |  | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Commission.statements` | GET `/api/bil/v1/commission/statements` | Q |  | ui | CHN, DOC | W6 | full | REQ-BIL-008, REQ-BIL-249..REQ-BIL-268 |
 | `bil.Delinquency.arrange` | POST `/api/bil/v1/delinquencies/arrange` | C | yes | ui |  | W5 | full | REQ-BIL-006, REQ-BIL-161..REQ-BIL-180 |
@@ -1272,6 +1273,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `plt.ExternalUser.recover` | POST `/api/plt/v1/external-users/recover` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
 | `plt.ExternalUser.register` | POST `/api/plt/v1/external-users/register` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
 | `plt.FeatureFlag.evaluate` | POST `/api/plt/v1/feature-flags/evaluate` | Q |  | internal | CHN, PFC | W1 | full | REQ-PLT-008, REQ-PLT-186..REQ-PLT-192 |
+| `plt.FeatureFlag.set` | POST `/api/plt/v1/feature-flags/set` | C |  | ui |  | W1 | full | REQ-PLT-008, REQ-PLT-186..REQ-PLT-192 |
 | `plt.Fx.correct` | POST `/api/plt/v1/fx/correct` | C |  | ui |  | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
 | `plt.Fx.getRate` | GET `/api/plt/v1/fx/get-rate` | Q |  | ui | FIN, RI | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
 | `plt.Fx.listRates` | GET `/api/plt/v1/fx/list-rates` | Q |  | ui |  | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
@@ -1430,6 +1432,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mig.Mapping.list` | GET `/api/mig/v1/mapping/specs` | Q |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
 | `mig.Mapping.preview` | POST `/api/mig/v1/mapping/preview` | Q |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
 | `mig.Mapping.publish` | POST `/api/mig/v1/mapping/publish` | C |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
+| `mig.MisdirectedPayment.acknowledge` | POST `/api/mig/v1/misdirected-payments/acknowledge` | C |  | ui |  | W9 | full | REQ-MIG-157, REQ-MIG-158 |
+| `mig.MisdirectedPayment.handoff` | POST `/api/mig/v1/misdirected-payments/handoff` | C |  | ui |  | W9 | full | REQ-MIG-157, REQ-MIG-158 |
+| `mig.MisdirectedPayment.list` | GET `/api/mig/v1/misdirected-payments` | Q |  | ui |  | W9 | full | REQ-MIG-157, REQ-MIG-158 |
 | `mig.Profile.run` | POST `/api/mig/v1/quality/profile/run` | C |  | ui |  | W9 | full | REQ-MIG-047..REQ-MIG-050 |
 | `mig.Recon.loadControlTotals` | POST `/api/mig/v1/reconciliation/control-totals/load` | C |  | ui |  | W9 | full | REQ-MIG-171..REQ-MIG-177 |
 | `mig.Recon.results` | GET `/api/mig/v1/reconciliation/results` | Q |  | ui |  | W9 | full | REQ-MIG-171..REQ-MIG-177 |
@@ -1604,7 +1609,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-BIL-005 | — | PRD-06 §9.1 names no operation for payment reversals (bank returns / staff screens); open question |
 | REQ-BIL-006 | `bil.Delinquency.arrange`, `bil.Delinquency.get`, `bil.Delinquency.list`, `bil.Delinquency.recordContact` (+1) | mapped by builder |
 | REQ-BIL-007 | `bil.Refund.decide`, `bil.Refund.get`, `bil.Refund.list`, `bil.Refund.propose` (+1) | mapped by builder |
-| REQ-BIL-008 | `bil.Commission.calculate`, `bil.Commission.calculations`, `bil.Commission.dispute`, `bil.Commission.runPayments` (+2) | mapped by builder |
+| REQ-BIL-008 | `bil.Commission.approve`, `bil.Commission.calculate`, `bil.Commission.calculations`, `bil.Commission.dispute` (+3) | mapped by builder |
 | REQ-BIL-009 | `bil.Disbursement.get`, `bil.Disbursement.list`, `bil.Disbursement.request`, `bil.Disbursement.stop` (+1) |  |
 | REQ-BIL-010 | `bil.AccountCurrent.dispute`, `bil.AccountCurrent.get`, `bil.AccountCurrent.list`, `bil.IntermediaryCollection.report` (+1) | mapped by builder |
 | REQ-BIL-011 | `bil.Ledger.balance`, `bil.Ledger.query`, `bil.Reconciliation.fin` | mapped by builder |
@@ -1681,7 +1686,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-PLT-005 | `plt.Consumer.replay`, `plt.DeadLetter.discard`, `plt.DeadLetter.get`, `plt.DeadLetter.list` (+4) | mapped by builder |
 | REQ-PLT-006 | `plt.Adapter.invoke` |  |
 | REQ-PLT-007 | `plt.Workflow.cancel`, `plt.Workflow.query`, `plt.Workflow.signal`, `plt.Workflow.start` (+1) |  |
-| REQ-PLT-008 | `plt.FeatureFlag.*`, `plt.FeatureFlag.evaluate`, `plt.RuntimeProperty.*` | mapped by builder |
+| REQ-PLT-008 | `plt.FeatureFlag.*`, `plt.FeatureFlag.evaluate`, `plt.FeatureFlag.set`, `plt.RuntimeProperty.*` | mapped by builder |
 | REQ-PLT-009 | `plt.Calendar.addBusinessDays`, `plt.Calendar.businessDaysBetween`, `plt.Calendar.endOfPeriod`, `plt.Calendar.generate` (+9) | mapped by builder |
 | REQ-PLT-010 | `plt.Ai.invoke`, `plt.Ai.killSwitch`, `plt.Ai.recordOutcome`, `plt.AiToggle.resolve` (+1) |  |
 | REQ-PLT-011 | `plt.Erasure.execute`, `plt.LegalHold.apply`, `plt.LegalHold.check`, `plt.LegalHold.release` (+4) |  |

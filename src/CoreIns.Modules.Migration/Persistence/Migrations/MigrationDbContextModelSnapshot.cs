@@ -321,6 +321,115 @@ namespace CoreIns.Modules.Migration.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Migration.Services.Coexistence.MisdirectedPaymentRow", b =>
+                {
+                    b.Property<Guid>("RerouteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("reroute_id");
+
+                    b.Property<DateTime?>("AcknowledgedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<string>("AcknowledgedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("acknowledged_by");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("BillingAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("billing_account_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTime>("DetectedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("detected_at");
+
+                    b.Property<DateTime?>("HandedOffAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("handed_off_at");
+
+                    b.Property<string>("HandoffId")
+                        .HasColumnType("text")
+                        .HasColumnName("handoff_id");
+
+                    b.Property<string>("HandoffNote")
+                        .HasColumnType("text")
+                        .HasColumnName("handoff_note");
+
+                    b.Property<string>("LegacyReference")
+                        .HasColumnType("text")
+                        .HasColumnName("legacy_reference");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("MasterState")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("master_state");
+
+                    b.Property<string>("PolicyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_key");
+
+                    b.Property<Guid>("ReceiptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("receipt_id");
+
+                    b.Property<string>("ReceiptNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("receipt_number");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<Guid?>("RouteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("route_id");
+
+                    b.Property<Guid>("SourceEventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_event_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("ValueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("value_date");
+
+                    b.HasKey("RerouteId")
+                        .HasName("pk_misdirected_payment");
+
+                    b.HasIndex("LegalEntityId", "ReceiptId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_misdirected_payment_receipt");
+
+                    b.HasIndex("LegalEntityId", "Status", "DetectedAt")
+                        .HasDatabaseName("ix_misdirected_payment_status");
+
+                    b.ToTable("misdirected_payment", "mig", t =>
+                        {
+                            t.HasCheckConstraint("ck_misdirected_payment_status", "status IN ('HELD','HANDED_OFF','ACKNOWLEDGED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Migration.Services.Cutover.CutoverPlanRow", b =>
                 {
                     b.Property<Guid>("PlanId")

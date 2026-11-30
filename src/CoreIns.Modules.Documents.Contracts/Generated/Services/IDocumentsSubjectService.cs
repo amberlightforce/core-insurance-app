@@ -18,7 +18,7 @@ public interface IDocumentsSubjectService
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: DOC-ERR-SUBJECT-INVALID (422), DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Documents.Contracts.Api.SubjectEraseResponse> EraseAsync(global::CoreIns.Modules.Documents.Contracts.Api.SubjectEraseRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -29,7 +29,7 @@ public interface IDocumentsSubjectService
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: DOC-ERR-SUBJECT-INVALID (422), DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Documents.Contracts.Api.SubjectExportResponse> ExportAsync(global::CoreIns.Modules.Documents.Contracts.Api.SubjectExportRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -40,7 +40,7 @@ public interface IDocumentsSubjectService
     /// <para>Status: full. Wave W2.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: DOC-ERR-SUBJECT-INVALID (422), DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Documents.Contracts.Api.SubjectRestrictResponse> RestrictAsync(global::CoreIns.Modules.Documents.Contracts.Api.SubjectRestrictRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

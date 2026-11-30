@@ -4,7 +4,7 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.FeatureFlag.evaluate request (SL6-PLT-AI). AI features (AI-XXX-NN) answer with the AI gate; other flags come from Platform:FeatureFlags configuration.</summary>
+/// <summary>plt.FeatureFlag.evaluate request (SL6-PLT-AI). AI features (AI-XXX-NN) answer with the AI gate; other flags come from the plt.feature_flag table (most specific of legal entity, role, global), then Platform:FeatureFlags configuration.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record FeatureFlagEvaluateRequest
 {

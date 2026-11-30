@@ -4,7 +4,7 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.Submission.validateTaxonomy request. PRD inputs: "submission id"</summary>
+/// <summary>cmp.Submission.validateTaxonomy request. PRD inputs: "submission id"; the facts to check</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SubmissionValidateTaxonomyRequest
 {
@@ -13,6 +13,14 @@ public sealed record SubmissionValidateTaxonomyRequest
     /// <para>Untyped id: no SharedKernel id type is mapped for 'submissionId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("submissionId")]
+    public required global::System.Guid SubmissionId { get; init; }
+
+    /// <summary>Contract member 'packageCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("packageCode")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? SubmissionId { get; init; }
+    public string? PackageCode { get; init; }
+
+    /// <summary>Contract member 'facts'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("facts")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Compliance.Contracts.Api.XbrlFact> Facts { get; init; }
 }

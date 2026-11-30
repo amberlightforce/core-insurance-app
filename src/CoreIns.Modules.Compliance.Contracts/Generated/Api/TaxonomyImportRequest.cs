@@ -4,31 +4,19 @@
 
 namespace CoreIns.Modules.Compliance.Contracts.Api;
 
-/// <summary>cmp.Taxonomy.import request. PRD inputs: "package, version, reference periods"</summary>
+/// <summary>cmp.Taxonomy.import request. PRD inputs: "package, version, reference periods". The package is the taxonomy JSON text: code, name, namespace and dataPoints (code, concept, type monetary/integer/decimal/string/date/boolean, required).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TaxonomyImportRequest
 {
-    /// <summary>PRD: "package"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>PRD: "package" (JSON text, at most 1 MiB)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("package")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Package { get; init; }
+    public required string Package { get; init; }
 
     /// <summary>PRD: "version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("version")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Version { get; init; }
+    public required string Version { get; init; }
 
-    /// <summary>PRD: "reference periods"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>PRD: "reference periods": the submission period labels this version applies to</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("referencePeriods")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ReferencePeriods { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<string> ReferencePeriods { get; init; }
 }

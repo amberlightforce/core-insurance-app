@@ -115,6 +115,8 @@
         "bil.Commission.statements": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
         "bil.Commission.calculate": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Commission.dispute": [ "Staff.Billing", "Staff.BillingManager" ],
+        "bil.Commission.approve": [ "Staff.BillingManager" ],
+        "bil.Commission.runPayments": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Commission.simulate": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
         // BO-BIL-11: the statement import records money (billing staff); the invariant report is read-only (billing, finance).
         "bil.Reconciliation.bank": [ "Staff.Billing", "Staff.BillingManager" ],

@@ -8,24 +8,17 @@ namespace CoreIns.Modules.Compliance.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SubmissionRenderXbrlResponse
 {
-    /// <summary>PRD: "instance reference and hash"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Archive id of the stored instance document; absent on a dry run</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("instanceReference")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? InstanceReference { get; init; }
+    public string? InstanceReference { get; init; }
 
-    /// <summary>PRD: "instance reference and hash"</summary>
+    /// <summary>SHA-256 of the instance bytes (also on a dry run)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("instanceHash")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::CoreIns.SharedKernel.Identifiers.Sha256Hash? InstanceHash { get; init; }
 
-    /// <summary>PRD: "validation report"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'validationReport'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("validationReport")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ValidationReport { get; init; }
+    public required global::CoreIns.Modules.Compliance.Contracts.Api.XbrlValidationReport ValidationReport { get; init; }
 }

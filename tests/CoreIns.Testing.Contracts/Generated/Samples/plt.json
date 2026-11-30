@@ -1591,6 +1591,21 @@
       "state": true,
       "reason": "sample"
     },
+    "FeatureFlagSetRequest": {
+      "flag": "sample",
+      "legalEntity": "sample",
+      "role": "sample",
+      "value": true,
+      "reason": "sample"
+    },
+    "FeatureFlagSetResponse": {
+      "flag": "sample",
+      "legalEntity": "sample",
+      "role": "sample",
+      "value": true,
+      "version": 1,
+      "changed": true
+    },
     "FxCorrectRequest": {
       "pair": "unspecified",
       "date": "2026-10-07",

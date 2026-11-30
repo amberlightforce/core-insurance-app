@@ -20,15 +20,9 @@ public static class ComplianceErrorCodes
     /// </remarks>
     public const string AiProhibited = "CMP-ERR-AI-PROHIBITED";
 
-    /// <summary>CMP-ERR-APPROVAL-REQUIRED (HTTP 422).</summary>
-    /// <remarks>
-    /// <para>Declared by 3 operation(s): cmp.Taxonomy.activate, cmp.Taxonomy.import, cmp.Taxonomy.list.</para>
-    /// </remarks>
-    public const string ApprovalRequired = "CMP-ERR-APPROVAL-REQUIRED";
-
     /// <summary>CMP-ERR-APPROVAL-SAME-USER (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 4 operation(s): cmp.AnnualReturn.approve, cmp.ClockDef.decide, cmp.EnfiaConfirmation.transmit, cmp.Submission.approve.</para>
+    /// <para>Declared by 5 operation(s): cmp.AnnualReturn.approve, cmp.ClockDef.decide, cmp.EnfiaConfirmation.transmit, cmp.Submission.approve, cmp.Taxonomy.activate.</para>
     /// </remarks>
     public const string ApprovalSameUser = "CMP-ERR-APPROVAL-SAME-USER";
 
@@ -154,7 +148,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 42 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.get, cmp.AnnualReturn.lines, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.status, cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, ….</para>
+    /// <para>Declared by 44 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.get, cmp.AnnualReturn.lines, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.status, cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, ….</para>
     /// </remarks>
     public const string NotFound = "CMP-ERR-NOT-FOUND";
 
@@ -266,11 +260,29 @@ public static class ComplianceErrorCodes
     /// </remarks>
     public const string SubmissionUnverifiedDue = "CMP-ERR-SUBMISSION-UNVERIFIED-DUE";
 
+    /// <summary>CMP-ERR-TAXONOMY-EXISTS (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.Taxonomy.import.</para>
+    /// </remarks>
+    public const string TaxonomyExists = "CMP-ERR-TAXONOMY-EXISTS";
+
+    /// <summary>CMP-ERR-TAXONOMY-PERIOD-OVERLAP (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.Taxonomy.activate.</para>
+    /// </remarks>
+    public const string TaxonomyPeriodOverlap = "CMP-ERR-TAXONOMY-PERIOD-OVERLAP";
+
     /// <summary>CMP-ERR-TAXONOMY-UNKNOWN (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): cmp.Submission.renderXbrl, cmp.Submission.validateTaxonomy.</para>
+    /// <para>Declared by 3 operation(s): cmp.Submission.renderXbrl, cmp.Submission.validateTaxonomy, cmp.Taxonomy.activate.</para>
     /// </remarks>
     public const string TaxonomyUnknown = "CMP-ERR-TAXONOMY-UNKNOWN";
+
+    /// <summary>CMP-ERR-TAXONOMY-UNVERIFIED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): cmp.Submission.renderXbrl, cmp.Submission.validateTaxonomy, cmp.Taxonomy.activate.</para>
+    /// </remarks>
+    public const string TaxonomyUnverified = "CMP-ERR-TAXONOMY-UNVERIFIED";
 
     /// <summary>CMP-ERR-TRANSPORT-UNAVAILABLE (HTTP 503).</summary>
     /// <remarks>
@@ -286,7 +298,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-VALIDATION-BLOCKING (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 13 operation(s): cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.EnfiaConfirmation.decide, cmp.EnfiaConfirmation.import, cmp.Submission.approve, cmp.Submission.attachContent, cmp.Submission.comment, cmp.Submission.create, cmp.Submission.evidencePack, cmp.Submission.recordFiling, cmp.Submission.recordResponse, cmp.Submission.renderXbrl, ….</para>
+    /// <para>Declared by 15 operation(s): cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.EnfiaConfirmation.decide, cmp.EnfiaConfirmation.import, cmp.Submission.approve, cmp.Submission.attachContent, cmp.Submission.comment, cmp.Submission.create, cmp.Submission.evidencePack, cmp.Submission.recordFiling, cmp.Submission.recordResponse, cmp.Submission.renderXbrl, ….</para>
     /// </remarks>
     public const string ValidationBlocking = "CMP-ERR-VALIDATION-BLOCKING";
 
@@ -294,14 +306,13 @@ public static class ComplianceErrorCodes
     public const string Prefix = "CMP-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiChecklistIncomplete, AiProhibited, ApprovalRequired, ApprovalSameUser, BulkLimit, ChangeState, ClockCancelReason, ClockNoValue, ClockState, ClockUnknown, ComplaintState, ControlExists, ControlUnknown, CorrelatedNotFound, DatapointUnmapped, EnfiaState, ExtensionNotAllowed, FiscalTotal, Held, IdempotencyMismatch, IdentityNotVerified, NotAComplaint, NotCancellable, NotCorrectable, NotFound, NotRejected, ObligationExists, ObligationUnknown, PackUnavailable, ReqUnknown, ReturnExists, ReturnNotApproved, ReturnRulesUnverified, ReturnSourceUnavailable, ReturnState, RootCauseRequired, RulesMissing, Sod, SourceUnknown, StaleVersion, SubmissionNotApproved, SubmissionState, SubmissionUnverifiedDue, TaxonomyUnknown, TransportUnavailable, Validation, ValidationBlocking];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiChecklistIncomplete, AiProhibited, ApprovalSameUser, BulkLimit, ChangeState, ClockCancelReason, ClockNoValue, ClockState, ClockUnknown, ComplaintState, ControlExists, ControlUnknown, CorrelatedNotFound, DatapointUnmapped, EnfiaState, ExtensionNotAllowed, FiscalTotal, Held, IdempotencyMismatch, IdentityNotVerified, NotAComplaint, NotCancellable, NotCorrectable, NotFound, NotRejected, ObligationExists, ObligationUnknown, PackUnavailable, ReqUnknown, ReturnExists, ReturnNotApproved, ReturnRulesUnverified, ReturnSourceUnavailable, ReturnState, RootCauseRequired, RulesMissing, Sod, SourceUnknown, StaleVersion, SubmissionNotApproved, SubmissionState, SubmissionUnverifiedDue, TaxonomyExists, TaxonomyPeriodOverlap, TaxonomyUnknown, TaxonomyUnverified, TransportUnavailable, Validation, ValidationBlocking];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
         [AiChecklistIncomplete] = 422,
         [AiProhibited] = 422,
-        [ApprovalRequired] = 422,
         [ApprovalSameUser] = 403,
         [BulkLimit] = 422,
         [ChangeState] = 422,
@@ -342,7 +353,10 @@ public static class ComplianceErrorCodes
         [SubmissionNotApproved] = 422,
         [SubmissionState] = 422,
         [SubmissionUnverifiedDue] = 422,
+        [TaxonomyExists] = 409,
+        [TaxonomyPeriodOverlap] = 422,
         [TaxonomyUnknown] = 422,
+        [TaxonomyUnverified] = 422,
         [TransportUnavailable] = 503,
         [Validation] = 422,
         [ValidationBlocking] = 422,

@@ -74,6 +74,24 @@ public static class BillingErrorCodes
     /// </remarks>
     public const string CommissionLineNotFound = "BIL-ERR-COMMISSION-LINE-NOT-FOUND";
 
+    /// <summary>BIL-ERR-COMMISSION-NOT-APPROVED (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): bil.Commission.runPayments.</para>
+    /// </remarks>
+    public const string CommissionNotApproved = "BIL-ERR-COMMISSION-NOT-APPROVED";
+
+    /// <summary>BIL-ERR-COMMISSION-NOTHING-TO-APPROVE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): bil.Commission.approve.</para>
+    /// </remarks>
+    public const string CommissionNothingToApprove = "BIL-ERR-COMMISSION-NOTHING-TO-APPROVE";
+
+    /// <summary>BIL-ERR-COMMISSION-SELF-APPROVAL (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): bil.Commission.approve.</para>
+    /// </remarks>
+    public const string CommissionSelfApproval = "BIL-ERR-COMMISSION-SELF-APPROVAL";
+
     /// <summary>BIL-ERR-COMMISSION-UNAVAILABLE (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): bil.Commission.calculate.</para>
@@ -136,7 +154,7 @@ public static class BillingErrorCodes
 
     /// <summary>BIL-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 58 operation(s): bil.AccountCurrent.dispute, bil.Allocation.allocate, bil.Allocation.reallocate, bil.Allocation.unallocate, bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.create, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Commission.calculate, ….</para>
+    /// <para>Declared by 59 operation(s): bil.AccountCurrent.dispute, bil.Allocation.allocate, bil.Allocation.reallocate, bil.Allocation.unallocate, bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.create, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Commission.approve, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "BIL-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -226,13 +244,13 @@ public static class BillingErrorCodes
 
     /// <summary>BIL-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 32 operation(s): bil.Allocation.allocate, bil.Allocation.reallocate, bil.Allocation.unallocate, bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.get, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Disbursement.approveRelease, bil.Disbursement.get, ….</para>
+    /// <para>Declared by 34 operation(s): bil.Allocation.allocate, bil.Allocation.reallocate, bil.Allocation.unallocate, bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.get, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Commission.approve, bil.Commission.runPayments, ….</para>
     /// </remarks>
     public const string NotFound = "BIL-ERR-NOT-FOUND";
 
     /// <summary>BIL-ERR-NOT-PERMITTED (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): bil.Disbursement.request, bil.PaymentPlan.change, bil.PaymentPlan.select.</para>
+    /// <para>Declared by 4 operation(s): bil.Commission.runPayments, bil.Disbursement.request, bil.PaymentPlan.change, bil.PaymentPlan.select.</para>
     /// </remarks>
     public const string NotPermitted = "BIL-ERR-NOT-PERMITTED";
 
@@ -414,7 +432,7 @@ public static class BillingErrorCodes
     public const string Prefix = "BIL-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AllocationRefunded, AlreadyDisputed, AlreadyReversed, AmountMismatch, ApprovalMismatch, ApprovalRequired, BalanceNotZero, Charset, CommissionAlreadyDisputed, CommissionInput, CommissionLineNotFound, CommissionUnavailable, CoolingOff, Currency, DayNotClosed, Duplicate, Entity, FiscalTreatmentOpen, HasAllocations, HeldItems, IbanInvalid, IdempotencyMismatch, InvoiceState, ItemNotFound, LegalHold, LevyUnsettled, LinesMismatch, LiveActivity, MandateState, MethodNotAllowed, MethodUnavailable, NoCollectAuthority, NoCredit, NoRule, NotAllocated, NotEligible, NotFound, NotPermitted, NotStoppable, NothingPayable, NoticeClockRunning, OpenObligation, OverAllocation, PayeeAccount, PayeeBlocked, PayeeUnverified, PayerMismatch, PayerRole, PeriodLocked, Plan, RedressRoute, RefundBelowMinimum, RefundOpen, RefundState, ReportInvalid, ScreeningUnavailable, Sod, Source, Stale, StatementConflict, StatementId, StatementInvalid, SuspenseState, Validation, VopHold, VopUnavailable, WriteOffState];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AllocationRefunded, AlreadyDisputed, AlreadyReversed, AmountMismatch, ApprovalMismatch, ApprovalRequired, BalanceNotZero, Charset, CommissionAlreadyDisputed, CommissionInput, CommissionLineNotFound, CommissionNotApproved, CommissionNothingToApprove, CommissionSelfApproval, CommissionUnavailable, CoolingOff, Currency, DayNotClosed, Duplicate, Entity, FiscalTreatmentOpen, HasAllocations, HeldItems, IbanInvalid, IdempotencyMismatch, InvoiceState, ItemNotFound, LegalHold, LevyUnsettled, LinesMismatch, LiveActivity, MandateState, MethodNotAllowed, MethodUnavailable, NoCollectAuthority, NoCredit, NoRule, NotAllocated, NotEligible, NotFound, NotPermitted, NotStoppable, NothingPayable, NoticeClockRunning, OpenObligation, OverAllocation, PayeeAccount, PayeeBlocked, PayeeUnverified, PayerMismatch, PayerRole, PeriodLocked, Plan, RedressRoute, RefundBelowMinimum, RefundOpen, RefundState, ReportInvalid, ScreeningUnavailable, Sod, Source, Stale, StatementConflict, StatementId, StatementInvalid, SuspenseState, Validation, VopHold, VopUnavailable, WriteOffState];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -430,6 +448,9 @@ public static class BillingErrorCodes
         [CommissionAlreadyDisputed] = 409,
         [CommissionInput] = 400,
         [CommissionLineNotFound] = 422,
+        [CommissionNotApproved] = 409,
+        [CommissionNothingToApprove] = 422,
+        [CommissionSelfApproval] = 403,
         [CommissionUnavailable] = 422,
         [CoolingOff] = 409,
         [Currency] = 422,
