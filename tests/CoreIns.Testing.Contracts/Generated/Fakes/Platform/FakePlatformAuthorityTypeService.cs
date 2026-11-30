@@ -14,5 +14,5 @@ public sealed class FakePlatformAuthorityTypeService : global::CoreIns.Testing.C
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RegisterAsync(global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.AuthorityType.register", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterResponse> RegisterAsync(global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterResponse>("plt.AuthorityType.register", [request, options], cancellationToken);
 }

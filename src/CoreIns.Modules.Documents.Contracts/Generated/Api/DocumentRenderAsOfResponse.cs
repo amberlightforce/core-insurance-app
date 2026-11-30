@@ -4,12 +4,26 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Document.renderAsOf result. PRD outputs: "document id"</summary>
+/// <summary>doc.Document.renderAsOf result (BO-DOC-09).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DocumentRenderAsOfResponse
 {
-    /// <summary>PRD: "document id"</summary>
+    /// <summary>Contract member 'documentId'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("documentId")]
+    public required global::CoreIns.SharedKernel.Identifiers.DocumentId DocumentId { get; init; }
+
+    /// <summary>Contract member 'documentNumber'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("documentNumber")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.DocumentId? DocumentId { get; init; }
+    public global::CoreIns.SharedKernel.Identifiers.DocumentNumber? DocumentNumber { get; init; }
+
+    /// <summary>Contract member 'templateVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("templateVersion")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? TemplateVersion { get; init; }
+
+    /// <summary>Contract member 'duplicate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("duplicate")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Duplicate { get; init; }
 }

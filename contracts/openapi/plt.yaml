@@ -1163,6 +1163,7 @@ paths:
       - internal
       x-consumers:
       - PFC
+      x-typed: 'BO-PLT-03 (RBAC from the permission catalogue plus a legal-entity attribute rule)'
       x-permission: plt.Policy.evaluate
       x-error-codes: []
       x-source:
@@ -1413,6 +1414,7 @@ paths:
       - PFC
       - PTY
       - RAT
+      x-typed: 'BO-PLT-03 (administrator only; audited; runtime registration lives in memory until the next restart)'
       x-permission: plt.AuthorityType.register
       x-error-codes:
       - code: PLT-ERR-TYPE-EXISTS
@@ -1472,7 +1474,7 @@ paths:
       - W1-PLT-02
       x-status: full
       x-maturity: pre-release
-      x-typed: REQ-PLT-003, REQ-PLT-103
+      x-typed: REQ-PLT-003, REQ-PLT-103, BO-PLT-03
       x-operation-kind: query
       x-idempotency: none
       x-dry-run: false
@@ -1556,10 +1558,15 @@ paths:
       x-in-process: true
       x-exposure:
       - internal
+      x-typed: 'BO-PLT-03 (a check can be attached once, within one hour of the check)'
       x-permission: plt.Authority.attachDecision
       x-error-codes:
       - code: PLT-ERR-CHECK-EXPIRED
         status: 422
+      - code: PLT-ERR-NOT-FOUND
+        status: 404
+      - code: PLT-ERR-CHECK-ATTACHED
+        status: 409
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -1588,6 +1595,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -1618,15 +1627,29 @@ paths:
       x-dry-run-note: 'PRD: Yes; classified query by the contract builder (PRD purpose is a read or pure computation)'
       x-exposure:
       - ui
+      x-typed: 'BO-PLT-03 (the holders of grants of an authority type; with an approval request the maker, editors and their principals are left out)'
       x-permission: plt.Authority.whoCanApprove
       x-error-codes:
-      - code: PLT-ERR-GRANT-ABOVE-OWN
-        status: 403
+      - code: PLT-ERR-UNKNOWN-TYPE
+        status: 400
       x-source:
       - PRD-14 §9.1 l.1964
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/ValidAt
+      - name: authorityType
+        in: query
+        required: true
+        description: Registered authority type, e.g. CLM.PAYMENT
+        schema:
+          $ref: '../events/common.schema.json#/$defs/Code'
+      - name: approvalRequestId
+        in: query
+        required: false
+        description: An approval request of the caller's legal entity; limits the answer to holders whose grant covers its authority dimensions and leaves out the maker, editors and their principals
+        schema:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
       responses:
         '200':
           description: Success
@@ -7626,29 +7649,41 @@ components:
     PolicyEvaluateRequest:
       type: object
       description: 'plt.Policy.evaluate request. PRD inputs: "principal, action, resource attributes"'
+      required:
+      - principal
+      - action
       properties:
         principal:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "principal"'
+          $ref: ../events/common.schema.json#/$defs/Actor
+          description: Who would act; the caller's own token roles are used when it is the caller, otherwise the roles of the user directory
         action:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "action"'
+          type: string
+          maxLength: 128
+          description: Permission name, the x-permission of an operation, e.g. plt.Approval.decide
         resourceAttributes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "resource attributes"'
+          type: object
+          additionalProperties:
+            $ref: ../events/common.schema.json#/$defs/OpenValue
+          description: Attributes of the resource; legalEntity, when given, must be the caller's legal entity
     PolicyEvaluateResponse:
       type: object
       description: 'plt.Policy.evaluate result. PRD outputs: "permit/deny, reason, policy version"'
+      required:
+      - decision
+      - reason
+      - policyVersion
       properties:
-        permitDeny:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "permit/deny"'
+        decision:
+          type: string
+          enum:
+          - PERMIT
+          - DENY
         reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reason"'
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: PERMISSION_HELD, NO_PERMISSION, UNKNOWN_PERMISSION, PRINCIPAL_UNKNOWN, PRINCIPAL_NOT_ACTIVE, LEGAL_ENTITY_MISMATCH
         policyVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "policy version"'
+          type: string
+          description: Fingerprint (SHA-256 prefix) of the roles that hold the action; changes when the permission catalogue changes it
     PrivilegedAccessRequestRequest:
       type: object
       description: 'plt.PrivilegedAccess.request request. PRD inputs: "per op"'
@@ -7676,14 +7711,60 @@ components:
     AuthorityTypeRegisterRequest:
       type: object
       description: 'plt.AuthorityType.register request. PRD inputs: "type definition"'
+      required:
+      - code
+      - owningModule
+      - nameEl
+      - nameEn
+      - dimensions
       properties:
-        typeDefinition:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type definition"'
+        code:
+          type: string
+          description: Authority type code, e.g. CLM.PAYMENT (upper case, MOD.NAME)
+        owningModule:
+          $ref: ../events/common.schema.json#/$defs/ModuleCode
+        nameEl:
+          type: string
+          minLength: 1
+          maxLength: 200
+        nameEn:
+          type: string
+          minLength: 1
+          maxLength: 200
+        dimensions:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required:
+            - name
+            - kind
+            properties:
+              name:
+                type: string
+                description: Dimension name, lower camel case
+              kind:
+                type: string
+                enum:
+                - MONEY
+                - NUMBER
+                - CODE
+                - FLAG
     AuthorityTypeRegisterResponse:
       type: object
       description: 'plt.AuthorityType.register result. PRD outputs: "—"'
-      x-status: minimal
+      required:
+      - code
+      - owningModule
+      - alreadyRegistered
+      properties:
+        code:
+          type: string
+        owningModule:
+          $ref: ../events/common.schema.json#/$defs/ModuleCode
+        alreadyRegistered:
+          type: boolean
+          description: True when the identical definition was already registered (nothing changed)
     AuthorityCheckRequest:
       type: object
       properties:
@@ -7745,21 +7826,65 @@ components:
     AuthorityAttachDecisionRequest:
       type: object
       description: 'plt.Authority.attachDecision request. PRD inputs: "check id, decision ref"'
+      required:
+      - checkId
+      - decisionRef
       properties:
         checkId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "check id"'
+          description: Id returned by plt.Authority.check
         decisionRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decision ref"'
+          $ref: ../events/common.schema.json#/$defs/ObjectRef
+          description: The executed decision (the object that was approved, paid, bound, ...)
     AuthorityAttachDecisionResponse:
       type: object
       description: 'plt.Authority.attachDecision result. PRD outputs: "—"'
-      x-status: minimal
+      required:
+      - checkId
+      - decisionRef
+      - attachedAt
+      properties:
+        checkId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        decisionRef:
+          $ref: ../events/common.schema.json#/$defs/ObjectRef
+        attachedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
     AuthorityWhoCanApproveResponse:
       type: object
-      description: 'plt.Authority.whoCanApprove result. PRD outputs: "—"'
-      x-status: minimal
+      description: 'plt.Authority.whoCanApprove result: the people whose grants of the type cover the request (all grants of the type without a request)'
+      required:
+      - authorityType
+      - approvers
+      - referralRoles
+      properties:
+        authorityType:
+          type: string
+        approvers:
+          type: array
+          items:
+            type: object
+            required:
+            - userId
+            - displayName
+            - grantId
+            properties:
+              userId:
+                type: string
+                description: Entra object id (the actor id of the user)
+              displayName:
+                type: string
+              grantId:
+                type: string
+                description: Grant that covers the user
+              roleCode:
+                type: string
+                description: Role through which the grant applies; absent for a grant to the user
+        referralRoles:
+          type: array
+          description: Roles that hold a covering grant (the referral targets), also when the directory lists no active user for them
+          items:
+            type: string
     ApprovalTypeRegisterRequest:
       type: object
       description: 'plt.ApprovalType.register request: registers (or updates, idempotently by type) an approval type definition. Administrator only.'

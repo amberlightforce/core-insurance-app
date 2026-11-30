@@ -8,27 +8,16 @@ namespace CoreIns.Platform.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PolicyEvaluateRequest
 {
-    /// <summary>PRD: "principal"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Who would act; the caller's own token roles are used when it is the caller, otherwise the roles of the user directory</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("principal")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Principal { get; init; }
+    public required global::CoreIns.Platform.Contracts.Common.Actor Principal { get; init; }
 
-    /// <summary>PRD: "action"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Permission name, the x-permission of an operation, e.g. plt.Approval.decide</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("action")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Action { get; init; }
+    public required string Action { get; init; }
 
-    /// <summary>PRD: "resource attributes"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Attributes of the resource; legalEntity, when given, must be the caller's legal entity</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("resourceAttributes")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ResourceAttributes { get; init; }
+    public global::System.Collections.Generic.IReadOnlyDictionary<string, global::System.Text.Json.JsonElement>? ResourceAttributes { get; init; }
 }

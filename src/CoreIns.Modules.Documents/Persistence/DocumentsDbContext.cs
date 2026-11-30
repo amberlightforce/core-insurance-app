@@ -23,6 +23,8 @@ internal sealed class DocumentsDbContext(DbContextOptions<DocumentsDbContext> op
 
     public DbSet<ClauseRow> Clauses => Set<ClauseRow>();
 
+    public DbSet<BatchRow> Batches => Set<BatchRow>();
+
     protected override string Schema => DocumentsModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -166,6 +168,22 @@ internal sealed class DocumentsDbContext(DbContextOptions<DocumentsDbContext> op
             entity.Property(e => e.TitleEn).HasColumnName("title_en");
             entity.Property(e => e.TextEn).HasColumnName("text_en");
             entity.HasIndex(e => e.Code).IsUnique().HasDatabaseName("ux_clause_code");
+        });
+
+        // Document request batches (BO-DOC-09): one row per batch key; the stored outcomes make a replay return the same answer.
+        modelBuilder.Entity<BatchRow>(entity =>
+        {
+            entity.ToTable("batch");
+            entity.HasKey(e => e.BatchId).HasName("pk_batch");
+            entity.Property(e => e.BatchId).HasColumnName("batch_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.BatchKey).HasColumnName("batch_key");
+            entity.Property(e => e.RequestHash).HasColumnName("request_hash").HasColumnType("char(64)");
+            entity.Property(e => e.ItemCount).HasColumnName("item_count");
+            entity.Property(e => e.Outcomes).HasColumnName("outcomes").HasColumnType("jsonb");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.HasIndex(e => new { e.LegalEntityId, e.BatchKey }).IsUnique().HasDatabaseName("ux_batch_key");
         });
 
         modelBuilder.Entity<ArchiveRow>(entity =>
@@ -316,6 +334,27 @@ internal sealed class ArchiveRow
 
     /// <summary>Retention class from the market pack list; null until set (durations are not invented, D-REG-07).</summary>
     public string? RetentionClass { get; set; }
+}
+
+internal sealed class BatchRow
+{
+    public Guid BatchId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public string BatchKey { get; set; } = string.Empty;
+
+    /// <summary>SHA-256 of the batch content, so a repeated key with other content is refused.</summary>
+    public string RequestHash { get; set; } = string.Empty;
+
+    public int ItemCount { get; set; }
+
+    /// <summary>Per-item outcomes as JSON, in request order.</summary>
+    public string Outcomes { get; set; } = "[]";
+
+    public Instant CreatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
 }
 
 internal sealed class DocumentTypeRow

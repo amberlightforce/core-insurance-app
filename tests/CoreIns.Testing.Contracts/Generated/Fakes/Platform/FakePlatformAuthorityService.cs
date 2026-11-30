@@ -14,7 +14,7 @@ public sealed class FakePlatformAuthorityService : global::CoreIns.Testing.Contr
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> AttachDecisionAsync(global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::System.Text.Json.JsonElement>("plt.Authority.attachDecision", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionResponse> AttachDecisionAsync(global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionResponse>("plt.Authority.attachDecision", [request, options], cancellationToken);
 
     /// <inheritdoc />
     public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.AuthorityCheckResponse> CheckAsync(global::CoreIns.Platform.Contracts.Api.AuthorityCheckRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.AuthorityCheckResponse>("plt.Authority.check", [request, validAt], cancellationToken);

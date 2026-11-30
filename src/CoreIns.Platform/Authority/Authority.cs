@@ -170,6 +170,20 @@ public interface IAuthorityService
     Task<AuthorityCheckResult> CheckAsync(AuthorityCheckRequest request, CancellationToken cancellationToken);
 }
 
+/// <summary>One configured grant as <c>plt.Authority.whoCanApprove</c> sees it (BO-PLT-03).</summary>
+/// <param name="Id">Grant id.</param>
+/// <param name="Role">Grantee role, or null.</param>
+/// <param name="User">Grantee user id, or null.</param>
+/// <param name="Limits">The grant's limits.</param>
+internal sealed record AuthorityGrantInfo(string Id, string? Role, string? User, IReadOnlyList<AuthorityLimit> Limits);
+
+/// <summary>Reads the grants of a type (BO-PLT-03): the ones valid at an instant whose limits cover the dimensions (all when none are given).</summary>
+internal interface IAuthorityGrantReader
+{
+    /// <summary>The covering grants, ordered by id.</summary>
+    IReadOnlyList<AuthorityGrantInfo> GrantsOf(AuthorityTypeCode type, Instant validAt, IReadOnlyDictionary<string, DimensionValue>? dimensions);
+}
+
 /// <summary>Registered authority types (<c>plt.AuthorityType.register</c>).</summary>
 public interface IAuthorityTypeRegistry
 {
@@ -298,8 +312,16 @@ public sealed class AuthorityLimitOptions
 /// until then a monetary limit in another currency refers (<c>CURRENCY_NOT_CONVERTIBLE</c>). AI agents are never
 /// granted authority (REQ-PLT-111).
 /// </summary>
-internal sealed class ConfiguredAuthorityService(IAuthorityTypeRegistry registry, IOptions<AuthorityOptions> options, IClock clock) : IAuthorityService
+internal sealed class ConfiguredAuthorityService(IAuthorityTypeRegistry registry, IOptions<AuthorityOptions> options, IClock clock) : IAuthorityService, IAuthorityGrantReader
 {
+    public IReadOnlyList<AuthorityGrantInfo> GrantsOf(AuthorityTypeCode type, Instant validAt, IReadOnlyDictionary<string, DimensionValue>? dimensions) =>
+    [
+        .. Grants()
+            .Where(g => g.Type == type && g.IsValidAt(validAt) && (dimensions is null || g.Evaluate(dimensions) is null))
+            .OrderBy(g => g.Id, StringComparer.Ordinal)
+            .Select(g => new AuthorityGrantInfo(g.Id, g.Role, g.User, g.Limits)),
+    ];
+
     public Task<AuthorityCheckResult> CheckAsync(AuthorityCheckRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
