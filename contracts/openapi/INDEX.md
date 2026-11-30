@@ -19,13 +19,13 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
 | [CMP](#cmp) | 107 | 66 | 41 | 76 | 31 | 20 | 0 | 3 |
-| [CHN](#chn) | 110 | 62 | 48 | 68 | 42 | 3 | 25 | 2 |
+| [CHN](#chn) | 111 | 63 | 48 | 69 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1265 | 1035 | 230 | 801 | 464 | 126 | 69 | 63 |
+| **Total** | 1266 | 1036 | 230 | 802 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -1025,6 +1025,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `chn.Client.request` | POST `/api/chn/v1/clients/request` | C |  | ui |  | W4 | full | REQ-CHN-223, REQ-CHN-224, REQ-CHN-240 |
 | `chn.Client.revoke` | POST `/api/chn/v1/clients/revoke` | C |  | ui |  | W4 | full | REQ-CHN-223, REQ-CHN-224, REQ-CHN-240 |
 | `chn.Client.suspend` | POST `/api/chn/v1/clients/suspend` | C |  | ui |  | W4 | full | REQ-CHN-223, REQ-CHN-224, REQ-CHN-240 |
+| `chn.CoView.consent` | POST `/api/chn/v1/co-view/consent` | C |  | ui |  | unscheduled | full | REQ-CHN-307 |
 | `chn.CoView.end` | POST `/api/chn/v1/co-view/end` | C |  | ui |  | unscheduled | full | REQ-CHN-307 |
 | `chn.CoView.start` | POST `/api/chn/v1/co-view/start` | C |  | ui |  | unscheduled | full | REQ-CHN-307 |
 | `chn.DeepLink.open` | POST `/api/chn/v1/deep-links/open` | C |  | ui |  | unscheduled | full | REQ-CHN-249, REQ-CHN-255 |
