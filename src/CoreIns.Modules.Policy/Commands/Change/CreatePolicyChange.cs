@@ -144,6 +144,7 @@ internal sealed class CreatePolicyChangeHandler(
             UpdatedAt = now,
             TargetTermId = term.TermId,
             BaseTransactionId = term.HeadTransactionId,
+            BaseRiskTree = segment.Snapshot,
         };
         db.Jobs.Add(job);
         db.QuoteVersions.Add(new QuoteVersionRow

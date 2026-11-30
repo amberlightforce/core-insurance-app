@@ -193,25 +193,58 @@
       "comparisonId": "019226fe-0bf6-7046-8236-ab13ce54ee5a",
       "asyncResults": "unspecified"
     },
+    "DayCountPeriod": {
+      "segmentId": "sample",
+      "period": {
+        "from": "2026-01-01",
+        "to": "2027-01-01"
+      }
+    },
+    "DayCountYearFraction": {
+      "segmentId": "sample",
+      "period": {
+        "from": "2026-01-01",
+        "to": "2027-01-01"
+      },
+      "days": 1,
+      "fraction": "12.50"
+    },
     "DayCountYearFractionRequest": {
-      "annualRates": "unspecified",
-      "periods": "unspecified",
-      "term": "unspecified",
-      "convention": "unspecified",
-      "configurationHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-      "orderOperations": "unspecified",
+      "term": {
+        "from": "2026-01-01",
+        "to": "2027-01-01"
+      },
+      "periods": [
+        {
+          "segmentId": "sample",
+          "period": {
+            "from": "2026-01-01",
+            "to": "2027-01-01"
+          }
+        }
+      ],
+      "convention": "TERM_RATIO",
+      "productArtefactHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
       "explain": true
     },
     "DayCountYearFractionResponse": {
-      "amounts": [
+      "fractions": [
         {
-          "amount": "120.50",
-          "currency": "EUR"
+          "segmentId": "sample",
+          "period": {
+            "from": "2026-01-01",
+            "to": "2027-01-01"
+          },
+          "days": 1,
+          "fraction": "12.50"
         }
       ],
-      "fractions": "unspecified",
-      "residuals": "unspecified",
-      "explanation": "unspecified"
+      "convention": "TERM_RATIO",
+      "termDays": 1,
+      "termMonths": 1,
+      "explanation": {
+        "note": "sample"
+      }
     },
     "DsarExportRequest": {
       "partySPolicy": "unspecified",

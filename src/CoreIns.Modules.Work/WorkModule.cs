@@ -91,6 +91,7 @@ public static class WorkModule
         services.AddCommand<BulkReassignActivities, ActivityBulkReassignResponse, BulkReassignActivitiesHandler>(
             CommandDescriptor.For("wrk.Activity.bulkReassign") with { SupportsDryRun = true });
         services.AddScoped<IWorkActivityService, WorkActivityService>();
+        services.AddScoped<IWorkInboundDocumentService, WorkInboundDocumentService>();
 
         // BO-WRK-07: notes on business objects.
         services.AddScoped<NoteService>();

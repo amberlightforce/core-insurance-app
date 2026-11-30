@@ -4,23 +4,44 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Job.compareVersions result. PRD outputs: "new version; comparison"</summary>
+/// <summary>pol.Job.compareVersions result: the field-level difference of the two versions, the charge-line differences and the totals (REQ-POL-151).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobCompareVersionsResponse
 {
-    /// <summary>PRD: "new version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("newVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? NewVersion { get; init; }
+    /// <summary>Contract member 'jobId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jobId")]
+    public required global::CoreIns.SharedKernel.Identifiers.JobId JobId { get; init; }
 
-    /// <summary>PRD: "comparison"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("comparison")]
+    /// <summary>Contract member 'sourceVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("sourceVersion")]
+    public required int SourceVersion { get; init; }
+
+    /// <summary>Contract member 'targetVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("targetVersion")]
+    public required int TargetVersion { get; init; }
+
+    /// <summary>True when neither the risk trees nor the charge lines differ</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("identical")]
+    public required bool Identical { get; init; }
+
+    /// <summary>Contract member 'riskChanges'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("riskChanges")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.JobFieldChange> RiskChanges { get; init; }
+
+    /// <summary>Contract member 'chargeChanges'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("chargeChanges")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.JobChargeChange> ChargeChanges { get; init; }
+
+    /// <summary>Contract member 'source'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("source")]
+    public required global::CoreIns.Modules.Policy.Contracts.Api.JobVersionTotals Source { get; init; }
+
+    /// <summary>Contract member 'target'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("target")]
+    public required global::CoreIns.Modules.Policy.Contracts.Api.JobVersionTotals Target { get; init; }
+
+    /// <summary>target minus source, per member priced on both sides</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("difference")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Comparison { get; init; }
+    public global::CoreIns.Modules.Policy.Contracts.Api.JobVersionTotals? Difference { get; init; }
 }

@@ -1583,8 +1583,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Commission
-         * @description Commission
+         * Commission calculation lines (commission earned, clawbacks)
+         * @description Commission calculation lines (commission earned, clawbacks)
          *
          *     PRD inputs: intermediary, period
          *     PRD outputs: lines, statements, run
@@ -1615,6 +1615,29 @@ export interface paths {
         get: operations["bil.Commission.statements"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bil/v1/commission/calculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calculate the commission of an intermediary for a month (idempotent, lines already calculated are kept)
+         * @description Calculate the commission of an intermediary for a month (idempotent, lines already calculated are kept)
+         *
+         *     PRD inputs: intermediary, period
+         *     PRD outputs: lines, statements
+         */
+        post: operations["bil.Commission.calculate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1654,13 +1677,36 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Commission
-         * @description Commission
+         * Pay the approved commission of an intermediary month through a BIL_COMMISSION disbursement, netted against the account current
+         * @description Pay the approved commission of an intermediary month through a BIL_COMMISSION disbursement, netted against the account current
          *
          *     PRD inputs: intermediary, period
          *     PRD outputs: lines, statements, run
          */
         post: operations["bil.Commission.runPayments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bil/v1/commission/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve a commission statement for payment (a second person; the maker of the calculation cannot approve)
+         * @description Approve a commission statement for payment (a second person; the maker of the calculation cannot approve)
+         *
+         *     PRD inputs: statement id
+         *     PRD outputs: statement
+         */
+        post: operations["bil.Commission.approve"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1677,8 +1723,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Draft agreement simulation
-         * @description Draft agreement simulation
+         * Draft agreement simulation (the month collected premium re-priced at a draft rate, nothing is stored)
+         * @description Draft agreement simulation (the month collected premium re-priced at a draft rate, nothing is stored)
          *
          *     PRD inputs: draft version, period
          *     PRD outputs: totals
@@ -2201,37 +2247,46 @@ export interface components {
             balancesByState: components["schemas"]["BillingAccountBalances"];
             previousPayerPartyId?: components["schemas"]["Uuid"];
         };
-        /** @description bil.BillingAccount.attachTerm request. PRD inputs: "term ref, target account, billed-items choice" */
+        /** @description bil.BillingAccount.attachTerm request (BO-BIL-02). Attaches a policy term that has no billing history yet (no invoice, no ledger line) to another account of the same legal entity and currency; a term with history goes through bil.BillingAccount.moveTerm. */
         BillingAccountAttachTermRequest: {
-            /** @description PRD: "term ref" */
-            termRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "target account" */
-            targetAccount?: components["schemas"]["Unspecified"];
-            /** @description PRD: "billed-items choice" */
-            billedItemsChoice?: components["schemas"]["Unspecified"];
+            termId: components["schemas"]["Uuid"];
+            targetBillingAccountId: components["schemas"]["Uuid"];
+            /** @description Why; kept in the audit record */
+            reason?: string;
         };
-        /** @description bil.BillingAccount.attachTerm result. PRD outputs: "plan instance, preview" */
-        BillingAccountAttachTermResponse: {
-            /** @description PRD: "plan instance" */
-            planInstance?: components["schemas"]["Unspecified"];
-            /** @description PRD: "preview" */
-            preview?: components["schemas"]["Unspecified"];
-        };
-        /** @description bil.BillingAccount.moveTerm request. PRD inputs: "term ref, target account, billed-items choice" */
+        /** @description bil.BillingAccount.moveTerm request (BO-BIL-02). Moves the term, its invoices and its ledger balances to another account of the same legal entity and currency. Refused while the term has allocated receipts (unallocate first), credit applications, write-offs or a pending direct debit. Moving a term to the account it is already on is a no-op success. */
         BillingAccountMoveTermRequest: {
-            /** @description PRD: "term ref" */
-            termRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "target account" */
-            targetAccount?: components["schemas"]["Unspecified"];
-            /** @description PRD: "billed-items choice" */
-            billedItemsChoice?: components["schemas"]["Unspecified"];
+            termId: components["schemas"]["Uuid"];
+            targetBillingAccountId: components["schemas"]["Uuid"];
+            /**
+             * @description MOVE (default) takes the invoices and the ledger balances of the term along; LEAVE_ON_SOURCE moves only the plan instance, for a term that has nothing unbilled on the source
+             * @enum {string}
+             */
+            billedItems?: "MOVE" | "LEAVE_ON_SOURCE";
+            /** @description Why; kept in the audit record */
+            reason?: string;
         };
-        /** @description bil.BillingAccount.moveTerm result. PRD outputs: "plan instance, preview" */
-        BillingAccountMoveTermResponse: {
-            /** @description PRD: "plan instance" */
-            planInstance?: components["schemas"]["Unspecified"];
-            /** @description PRD: "preview" */
-            preview?: components["schemas"]["Unspecified"];
+        /** @description One ledger account balance of the term carried to the target account */
+        TermMovedBalance: {
+            account: components["schemas"]["Code"];
+            amount: components["schemas"]["Money"];
+            /**
+             * @description Side of the balance on the source account
+             * @enum {string}
+             */
+            sourceSide: "DEBIT" | "CREDIT";
+        };
+        /** @description Result of bil.BillingAccount.attachTerm and moveTerm (BO-BIL-02) */
+        BillingAccountTermMoveResult: {
+            termId: components["schemas"]["Uuid"];
+            sourceBillingAccountId: components["schemas"]["Uuid"];
+            targetBillingAccountId: components["schemas"]["Uuid"];
+            /** @description False when the term was on the target account already (nothing changed) */
+            moved: boolean;
+            invoicesMoved: number;
+            balances: components["schemas"]["TermMovedBalance"][];
+            /** @description The TERM_MOVED entry; absent when no balance moved */
+            ledgerEntryId?: components["schemas"]["Uuid"];
         };
         /** @description Typed from REQ-BIL-003, REQ-BIL-047. PRD outputs: "plans, exclusions with reasons" */
         PaymentPlanListResponse: {
@@ -2461,41 +2516,50 @@ export interface components {
         InvoiceListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["InvoiceListItem"][];
         };
-        /** @description bil.Invoice.sendCopy request. PRD inputs: "ids, filters" */
+        /** @description bil.Invoice.sendCopy request (BO-BIL-05). Asks DOC for a copy of an issued invoice to the payer of its billing account; the invoice does not change. Every call asks for one more copy. */
         InvoiceSendCopyRequest: {
-            /** @description PRD: "ids" */
-            ids?: components["schemas"]["Uuid"][];
-            /** @description PRD: "filters" */
-            filters?: components["schemas"]["Unspecified"];
+            invoiceId: components["schemas"]["Uuid"];
+            /**
+             * @description Language of the copy; el when absent
+             * @enum {string}
+             */
+            language?: "el" | "en";
+            /**
+             * @description Delivery medium; the template default when absent
+             * @enum {string}
+             */
+            medium?: "EMAIL" | "REGISTERED_POST";
         };
-        /** @description bil.Invoice.sendCopy result. PRD outputs: "invoice with items, allocations, fiscal and delivery status" */
+        /** @description bil.Invoice.sendCopy result (BO-BIL-05): the document DOC rendered */
         InvoiceSendCopyResponse: {
-            /** @description PRD: "invoice with items" */
-            invoiceItems?: components["schemas"]["Unspecified"];
-            /** @description PRD: "allocations" */
-            allocations?: components["schemas"]["Unspecified"];
-            /** @description PRD: "fiscal and delivery status" */
-            fiscalStatus?: components["schemas"]["Unspecified"];
-            /** @description PRD: "fiscal and delivery status" */
-            deliveryStatus?: components["schemas"]["Unspecified"];
+            invoiceId: components["schemas"]["Uuid"];
+            documentId: components["schemas"]["Uuid"];
+            documentNumber: string;
+            /** @description Document state (Rendered or Failed) */
+            status: string;
+            /** @description The medium DOC used after its statutory rules */
+            medium: string;
         };
-        /** @description bil.Invoice.dispute request. PRD inputs: "ids, filters" */
+        /** @description bil.Invoice.dispute request (BO-BIL-05). Flags the whole invoice (no itemIds) or some of its items as disputed, or lifts the flag (release). Disputed amounts are left out of the arrears the non-payment process chases, and a delinquency case of the term is put on hold (its clock pauses) until the last dispute of the term is released. */
         InvoiceDisputeRequest: {
-            /** @description PRD: "ids" */
-            ids?: components["schemas"]["Uuid"][];
-            /** @description PRD: "filters" */
-            filters?: components["schemas"]["Unspecified"];
+            invoiceId: components["schemas"]["Uuid"];
+            /** @description Invoice items disputed (or released); the whole invoice when absent */
+            itemIds?: components["schemas"]["Uuid"][];
+            /** @description Why the customer disputes; required to open a dispute */
+            reasonCode?: string;
+            comment?: string;
+            /** @description True lifts the open disputes of the named items (or of the invoice) instead of opening one */
+            release?: boolean;
         };
-        /** @description bil.Invoice.dispute result. PRD outputs: "invoice with items, allocations, fiscal and delivery status" */
+        /** @description bil.Invoice.dispute result (BO-BIL-05) */
         InvoiceDisputeResponse: {
-            /** @description PRD: "invoice with items" */
-            invoiceItems?: components["schemas"]["Unspecified"];
-            /** @description PRD: "allocations" */
-            allocations?: components["schemas"]["Unspecified"];
-            /** @description PRD: "fiscal and delivery status" */
-            fiscalStatus?: components["schemas"]["Unspecified"];
-            /** @description PRD: "fiscal and delivery status" */
-            deliveryStatus?: components["schemas"]["Unspecified"];
+            invoiceId: components["schemas"]["Uuid"];
+            /** @description Open disputes on the invoice afterwards (the whole-invoice flag counts as one) */
+            openDisputes: number;
+            /** @description Disputes opened or released by this call */
+            changed: number;
+            /** @description True when a delinquency case of the term is on hold because of a dispute */
+            delinquencyOnHold: boolean;
         };
         /** @description Typed from REQ-BIL-103 (BO-BIL-06a). PRD inputs: "IBAN and holder, or card token". The IBAN is P2: stored field-encrypted with a blind index, never returned, logged or published. A card token is not supported yet. */
         PaymentInstrumentAddRequest: {
@@ -2924,47 +2988,134 @@ export interface components {
             item: components["schemas"]["SuspenseListItem"];
             refund: components["schemas"]["RefundView"];
         };
-        /** @description bil.IntermediaryCollection.report request. PRD inputs: "producer code, items, receipt data" */
+        /** @description bil.IntermediaryCollection.report request (BO-BIL-15a, agency bill): an intermediary reports the premiums it collected from policyholders, one item per invoice. The producer code must carry the collect-premium authority. The report reference is the own number of the report; one report per producer code and reference. */
         IntermediaryCollectionReportRequest: {
-            /** @description PRD: "producer code" */
-            producerCode?: components["schemas"]["Unspecified"];
-            /** @description PRD: "items" */
-            items?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "receipt data" */
-            receiptData?: components["schemas"]["Unspecified"];
+            producerCode: string;
+            /** @description The intermediary's own reference of this report; a second report with the same reference is refused (BIL-ERR-DUPLICATE). */
+            reportRef: string;
+            reportDate?: components["schemas"]["LocalDate"];
+            items: components["schemas"]["IntermediaryCollectionItem"][];
+            receiptData?: components["schemas"]["IntermediaryCollectionReceiptData"];
         };
-        /** @description bil.IntermediaryCollection.report result. PRD outputs: "per-line outcome" */
+        /** @description One premium the intermediary collected, matched to an invoice by its number. */
+        IntermediaryCollectionItem: {
+            invoiceNumber: string;
+            amount: components["schemas"]["Money"];
+            collectedOn?: components["schemas"]["LocalDate"];
+            insuredReference?: string;
+        };
+        /** @description The remittance that goes with the report. When a total is given it must equal the sum of the lines (BIL-ERR-AMOUNT-MISMATCH). */
+        IntermediaryCollectionReceiptData: {
+            totalAmount?: components["schemas"]["Money"];
+            bankReference?: string;
+            valueDate?: components["schemas"]["LocalDate"];
+        };
+        /** @description bil.IntermediaryCollection.report result: the stored report with the outcome of every line. */
         IntermediaryCollectionReportResponse: {
-            /** @description PRD: "per-line outcome" */
-            perLineOutcome?: components["schemas"]["Unspecified"];
+            collection: components["schemas"]["IntermediaryCollectionView"];
+            perLineOutcome: components["schemas"]["IntermediaryCollectionLineOutcome"][];
         };
-        /** @description bil.IntermediaryCollection.reportFile request. PRD inputs: "producer code, items, receipt data" */
+        /** @description bil.IntermediaryCollection.reportFile request (BO-BIL-15a): the report as a CSV file with the header "invoiceNumber,amount,currency,collectedOn,insuredReference" (collectedOn and insuredReference may be empty). A bad line is rejected on its own; the good lines are applied. At most 2000 lines. */
         IntermediaryCollectionReportFileRequest: {
-            /** @description PRD: "producer code" */
-            producerCode?: components["schemas"]["Unspecified"];
-            /** @description PRD: "items" */
-            items?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "receipt data" */
-            receiptData?: components["schemas"]["Unspecified"];
+            producerCode: string;
+            reportRef: string;
+            reportDate?: components["schemas"]["LocalDate"];
+            /** @description The CSV text. */
+            content: string;
+            receiptData?: components["schemas"]["IntermediaryCollectionReceiptData"];
         };
-        /** @description bil.IntermediaryCollection.reportFile result. PRD outputs: "per-line outcome" */
+        /** @description bil.IntermediaryCollection.reportFile result: the stored report with the outcome of every line, parse errors included. */
         IntermediaryCollectionReportFileResponse: {
-            /** @description PRD: "per-line outcome" */
-            perLineOutcome?: components["schemas"]["Unspecified"];
+            collection: components["schemas"]["IntermediaryCollectionView"];
+            perLineOutcome: components["schemas"]["IntermediaryCollectionLineOutcome"][];
+        };
+        /** @description A stored intermediary collection report (BO-BIL-15a). */
+        IntermediaryCollectionView: {
+            collectionId: components["schemas"]["Uuid"];
+            producerCode: string;
+            reportRef: string;
+            /** @enum {string} */
+            source: "REPORT" | "FILE";
+            /**
+             * @description APPLIED when every line was allocated to its invoice; PARTIAL when a line waits in suspense or was rejected.
+             * @enum {string}
+             */
+            status: "APPLIED" | "PARTIAL";
+            reportDate?: components["schemas"]["LocalDate"];
+            currency: string;
+            lineCount: number;
+            appliedCount: number;
+            suspenseCount: number;
+            rejectedCount: number;
+            appliedAmount?: components["schemas"]["Money"];
+            suspenseAmount?: components["schemas"]["Money"];
+            bankReference?: string;
+            reportedBy?: string;
+            reportedAt?: components["schemas"]["Instant"];
+        };
+        IntermediaryCollectionLineOutcome: {
+            lineNo: number;
+            invoiceNumber?: string;
+            amount?: components["schemas"]["Money"];
+            /**
+             * @description APPLIED to the invoice; SUSPENSE when the invoice is unknown or the amount is not the open amount; REJECTED when the line is invalid or the payment could not be recorded.
+             * @enum {string}
+             */
+            status: "APPLIED" | "SUSPENSE" | "REJECTED";
+            receiptId?: components["schemas"]["Uuid"];
+            suspenseItemId?: components["schemas"]["Uuid"];
+            errorCode?: string;
+            message?: string;
+        };
+        /** @description A statement of an intermediary (producer code) for one month and currency (BO-BIL-15b): premiums billed on the invoices the intermediary collected, commission, collections and the balance. Derived live while the FIN period is open; frozen (stored, immutable) once the period is closed. */
+        AccountCurrentStatement: {
+            /** @description Frozen statements carry a UUID; an open period is addressed as <producerCode>~<yyyy-MM>~<currency>. */
+            statementId: string;
+            producerCode: string;
+            /** @description Month, yyyy-MM. */
+            period: string;
+            periodFrom?: components["schemas"]["LocalDate"];
+            periodTo?: components["schemas"]["LocalDate"];
+            currency: string;
+            /**
+             * @description OPEN while the FIN period can still post (figures move); FROZEN once it is closed (the stored figures never change).
+             * @enum {string}
+             */
+            state: "OPEN" | "FROZEN";
+            frozenAt?: components["schemas"]["Instant"];
+            /** @description Gross of the invoices the collected items are matched to. */
+            premiumBilled: components["schemas"]["Money"];
+            /** @description Commission retained, from the commission calculation (BO-BIL-16); zero until the month is calculated. */
+            commission: components["schemas"]["Money"];
+            /** @description Premium the intermediary reported collected (applied and in suspense). */
+            collected: components["schemas"]["Money"];
+            /** @description premiumBilled minus commission minus collected; positive is what the intermediary still owes. */
+            balance: components["schemas"]["Money"];
+            itemCount: number;
+            disputedCount?: number;
+        };
+        /** @description One collected line of a statement. */
+        AccountCurrentItem: {
+            itemId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "COLLECTION";
+            invoiceNumber?: string;
+            collectedOn?: components["schemas"]["LocalDate"];
+            billed?: components["schemas"]["Money"];
+            collected: components["schemas"]["Money"];
+            /** @enum {string} */
+            status: "APPLIED" | "SUSPENSE";
+            /** @description True while an open dispute holds the item. */
+            disputed: boolean;
         };
         /** @description bil.AccountCurrent.get result. PRD outputs: "statement, items" */
         AccountCurrentGetResponse: {
-            /** @description PRD: "statement" */
-            statement?: components["schemas"]["Unspecified"];
-            /** @description PRD: "items" */
-            items?: components["schemas"]["Unspecified"][];
+            statement: components["schemas"]["AccountCurrentStatement"];
+            items: components["schemas"]["AccountCurrentItem"][];
         };
-        /** @description bil.AccountCurrent.list result. PRD outputs: "statement, items" */
+        /** @description bil.AccountCurrent.list result: the statement header (the items are read with bil.AccountCurrent.get). */
         AccountCurrentListItem: {
-            /** @description PRD: "statement" */
-            statement?: components["schemas"]["Unspecified"];
-            /** @description PRD: "items" */
-            items?: components["schemas"]["Unspecified"][];
+            statement: components["schemas"]["AccountCurrentStatement"];
         };
         /** @description Page of bil.AccountCurrent.list results (cursor pagination, contract §3.5.5) */
         AccountCurrentListPage: components["schemas"]["PageEnvelope"] & {
@@ -2972,19 +3123,28 @@ export interface components {
         };
         /** @description bil.AccountCurrent.dispute request. PRD inputs: "statement id, item ids, reason" */
         AccountCurrentDisputeRequest: {
-            /** @description PRD: "statement id" */
-            statementId?: components["schemas"]["Uuid"];
-            /** @description PRD: "item ids" */
-            itemIds?: components["schemas"]["Uuid"][];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
+            /** @description A frozen statement id, or <producerCode>~<yyyy-MM>~<currency> for an open period. */
+            statementId: string;
+            itemIds: components["schemas"]["Uuid"][];
+            reason: string;
+        };
+        AccountCurrentDispute: {
+            disputeId: components["schemas"]["Uuid"];
+            statementId: string;
+            producerCode: string;
+            period: string;
+            reason: string;
+            /** @enum {string} */
+            state: "OPEN";
+            /** @description The review task in the Work queue; absent when Work could not be reached (the dispute stands). */
+            workActivityId?: components["schemas"]["Uuid"];
+            openedBy?: string;
+            openedAt?: components["schemas"]["Instant"];
         };
         /** @description bil.AccountCurrent.dispute result. PRD outputs: "dispute, held items" */
         AccountCurrentDisputeResponse: {
-            /** @description PRD: "dispute" */
-            dispute?: components["schemas"]["Unspecified"];
-            /** @description PRD: "held items" */
-            heldItems?: components["schemas"]["Unspecified"];
+            dispute: components["schemas"]["AccountCurrentDispute"];
+            heldItems: components["schemas"]["Uuid"][];
         };
         /** @description bil.Delinquency.get result. PRD outputs: "process" */
         DelinquencyGetResponse: {
@@ -3552,71 +3712,163 @@ export interface components {
             total: components["schemas"]["Money"];
             ledgerEntryId: components["schemas"]["Uuid"];
         };
-        /** @description bil.Commission.calculations result. PRD outputs: "lines, statements, run" */
+        /** @description One commission calculation line (BO-BIL-16), the commission earned on a collected invoice item (COMMISSION) or taken back on a cancellation (CLAWBACK, negative). */
+        CommissionLine: {
+            lineId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "COMMISSION" | "CLAWBACK";
+            producerCode: string;
+            /** @description Month, yyyy-MM. */
+            period: string;
+            currency: string;
+            policyId?: components["schemas"]["Uuid"];
+            invoiceNumber?: string;
+            /** @description The collection line (COMMISSION) or the credit note (CLAWBACK) the line comes from. */
+            sourceId?: components["schemas"]["Uuid"];
+            /** @description The premium the commission is calculated on (COMMISSION) or the premium credited (CLAWBACK). */
+            base: components["schemas"]["Money"];
+            sharePct: components["schemas"]["Decimal"];
+            ratePct: components["schemas"]["Decimal"];
+            /** @description Positive for COMMISSION, negative for CLAWBACK. */
+            commission: components["schemas"]["Money"];
+            agreementVersionId?: components["schemas"]["Uuid"];
+            explanation?: string[];
+            disputed: boolean;
+        };
+        /** @description The commission statement of an intermediary (producer code) for one month and currency; its total feeds the account-current commission figure. */
+        CommissionStatement: {
+            statementId: components["schemas"]["Uuid"];
+            producerCode: string;
+            period: string;
+            currency: string;
+            /** @description Sum of the lines (earned minus clawed back). */
+            commission: components["schemas"]["Money"];
+            earned: components["schemas"]["Money"];
+            clawedBack: components["schemas"]["Money"];
+            lineCount: number;
+            /**
+             * @description A new line on an approved statement sets it back to CALCULATED (it needs a new approval).
+             * @enum {string}
+             */
+            state: "CALCULATED" | "APPROVED";
+            calculatedAt?: components["schemas"]["Instant"];
+            approvedBy?: string;
+            approvedAt?: components["schemas"]["Instant"];
+            /** @description Commission settled by payment runs (disbursed plus set off). */
+            paid?: components["schemas"]["Money"];
+        };
+        /** @description bil.Commission.calculations result: one calculation line */
         CommissionCalculationsItem: {
-            /** @description PRD: "lines" */
-            lines?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "statements" */
-            statements?: components["schemas"]["Unspecified"];
-            /** @description PRD: "run" */
-            run?: components["schemas"]["Unspecified"];
+            line: components["schemas"]["CommissionLine"];
         };
         /** @description Page of bil.Commission.calculations results (cursor pagination, contract §3.5.5) */
         CommissionCalculationsPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["CommissionCalculationsItem"][];
         };
-        /** @description bil.Commission.statements result. PRD outputs: "statements with lines" */
+        /** @description bil.Commission.statements result: a statement with its lines */
         CommissionStatementsItem: {
-            /** @description PRD: "statements with lines" */
-            statementsLines?: components["schemas"]["Unspecified"];
+            statement: components["schemas"]["CommissionStatement"];
+            lines: components["schemas"]["CommissionLine"][];
         };
         /** @description Page of bil.Commission.statements results (cursor pagination, contract §3.5.5) */
         CommissionStatementsPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["CommissionStatementsItem"][];
         };
+        /** @description bil.Commission.calculate request: the intermediary and month whose collected items are calculated */
+        CommissionCalculateRequest: {
+            producerCode: string;
+            period: string;
+            currency: string;
+        };
+        /** @description bil.Commission.calculate result: the statements touched and the lines added by this run */
+        CommissionCalculateResponse: {
+            statements: components["schemas"]["CommissionStatement"][];
+            addedLines: components["schemas"]["CommissionLine"][];
+            /** @description Collected items that carry no commission, with the reason (no invoice, no agreement, no producer code). */
+            skipped: string[];
+        };
         /** @description bil.Commission.dispute request. PRD inputs: "statement id, line ids, reason" */
         CommissionDisputeRequest: {
-            /** @description PRD: "statement id" */
-            statementId?: components["schemas"]["Uuid"];
-            /** @description PRD: "line ids" */
-            lineIds?: components["schemas"]["Uuid"][];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
+            statementId: components["schemas"]["Uuid"];
+            lineIds: components["schemas"]["Uuid"][];
+            reason: string;
         };
-        /** @description bil.Commission.dispute result. PRD outputs: "dispute; adjustment line when accepted" */
+        CommissionDispute: {
+            disputeId: components["schemas"]["Uuid"];
+            statementId: components["schemas"]["Uuid"];
+            reason: string;
+            /** @enum {string} */
+            state: "OPEN";
+            openedBy?: string;
+            openedAt?: components["schemas"]["Instant"];
+        };
+        /** @description bil.Commission.dispute result: the dispute and the lines it holds (an adjustment line is added when a dispute is accepted; acceptance is not built yet) */
         CommissionDisputeResponse: {
-            /** @description PRD: "dispute" */
-            dispute?: components["schemas"]["Unspecified"];
-            /** @description PRD: "adjustment line when accepted" */
-            adjustmentLineWhenAccepted?: components["schemas"]["Unspecified"];
+            dispute: components["schemas"]["CommissionDispute"];
+            heldLines: components["schemas"]["Uuid"][];
         };
-        /** @description bil.Commission.runPayments request. PRD inputs: "intermediary, period" */
+        /** @description bil.Commission.approve request: the statement approved for payment */
+        CommissionApproveRequest: {
+            statementId: components["schemas"]["Uuid"];
+        };
+        /** @description bil.Commission.approve result: the approved statement */
+        CommissionApproveResponse: {
+            statement: components["schemas"]["CommissionStatement"];
+        };
+        /** @description One payment run of a commission statement. gross is the unpaid commission of the lines that are not held, offset what the intermediary still owes on the account current, net what is paid. */
+        CommissionPayment: {
+            commissionPaymentId: components["schemas"]["Uuid"];
+            statementId: components["schemas"]["Uuid"];
+            disbursementId: components["schemas"]["Uuid"];
+            disbursementNumber?: components["schemas"]["BusinessNumber"];
+            gross: components["schemas"]["Money"];
+            offset: components["schemas"]["Money"];
+            net: components["schemas"]["Money"];
+            lineCount: number;
+            paidAt?: components["schemas"]["Instant"];
+        };
+        /** @description bil.Commission.runPayments request: the intermediary month to pay and the payee (a verified COMMISSION payee account) */
         CommissionRunPaymentsRequest: {
-            /** @description PRD: "intermediary" */
-            intermediary?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            producerCode: string;
+            period: string;
+            currency: string;
+            payeePartyId: components["schemas"]["Uuid"];
+            payeeAccountId: components["schemas"]["Uuid"];
         };
-        /** @description bil.Commission.runPayments result. PRD outputs: "lines, statements, run" */
+        /** @description bil.Commission.runPayments result: the statement, the payment (absent when nothing was paid), the lines it settled and the lines held back */
         CommissionRunPaymentsResponse: {
-            /** @description PRD: "lines" */
-            lines?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "statements" */
-            statements?: components["schemas"]["Unspecified"];
-            /** @description PRD: "run" */
-            run?: components["schemas"]["Unspecified"];
+            /**
+             * @description PAID when a disbursement was requested; NOTHING_PAYABLE when no unpaid, undisputed commission is left (also a repeat run); ZERO_NET when the commission is wholly set off against what the intermediary owes (nothing is requested, the lines stay unpaid).
+             * @enum {string}
+             */
+            outcome: "PAID" | "NOTHING_PAYABLE" | "ZERO_NET";
+            statement: components["schemas"]["CommissionStatement"];
+            payment?: components["schemas"]["CommissionPayment"];
+            paidLines: components["schemas"]["Uuid"][];
+            /** @description Disputed lines left out of the payment. */
+            heldLines: components["schemas"]["Uuid"][];
+            gross: components["schemas"]["Money"];
+            offset: components["schemas"]["Money"];
+            net: components["schemas"]["Money"];
         };
-        /** @description bil.Commission.simulate request. PRD inputs: "draft version, period" */
+        /** @description bil.Commission.simulate request: re-prices the month's collected premium of an intermediary at a draft rate */
         CommissionSimulateRequest: {
-            /** @description PRD: "draft version" */
-            draftVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            producerCode: string;
+            period: string;
+            currency: string;
+            /** @description The draft commission rate in percent, applied to the producer's share of every collected item. */
+            draftRatePct: components["schemas"]["Decimal"];
         };
-        /** @description bil.Commission.simulate result. PRD outputs: "totals" */
+        /** @description bil.Commission.simulate result: totals; nothing is stored */
         CommissionSimulateResponse: {
-            /** @description PRD: "totals" */
-            totals?: components["schemas"]["Unspecified"];
+            /** @description Premium collected in the month on invoices that carry a producer share. */
+            base: components["schemas"]["Money"];
+            /** @description The commission calculated at the agreed rates (as the calculation would store it). */
+            currentCommission: components["schemas"]["Money"];
+            draftCommission: components["schemas"]["Money"];
+            /** @description draftCommission minus currentCommission. */
+            difference: components["schemas"]["Money"];
+            itemCount: number;
         };
         /** @description bil.TaxLevy.periods result. PRD outputs: "totals, detail" */
         TaxLevyPeriodsResponse: {
@@ -3876,6 +4128,14 @@ export interface components {
         ImportConvertCurrencyRequest: {
             /** @description PRD: "plan id" */
             planId?: components["schemas"]["Uuid"];
+            /** @description Slice addition (BO-BIL-18): the currency being left (ISO 4217) */
+            fromCurrency?: string;
+            /** @description Slice addition (BO-BIL-18): the currency being adopted (ISO 4217) */
+            toCurrency?: string;
+            /** @description Slice addition (BO-BIL-18): the migration (changeover) rate, units of toCurrency per unit of fromCurrency */
+            rate?: components["schemas"]["Decimal"];
+            /** @description Slice addition (BO-BIL-18): restrict the plan to one migration batch (optional) */
+            batchId?: components["schemas"]["Uuid"];
         };
         /** @description bil.Import.convertCurrency result. PRD outputs: "conversion report, residuals" */
         ImportConvertCurrencyResponse: {
@@ -4559,7 +4819,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BillingAccountAttachTermResponse"];
+                    "application/json": components["schemas"]["BillingAccountTermMoveResult"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -4610,7 +4870,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BillingAccountMoveTermResponse"];
+                    "application/json": components["schemas"]["BillingAccountTermMoveResult"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -6278,7 +6538,7 @@ export interface operations {
                 "Accept-Language"?: components["parameters"]["AcceptLanguage"];
             };
             path: {
-                /** @description Identifier of the AccountCurrent */
+                /** @description Identifier of the statement: the id of a frozen statement, or <producerCode>~<yyyy-MM>~<currency> for a period that is still open (the statement is then derived live) */
                 id: string;
             };
             cookie?: never;
@@ -6309,6 +6569,10 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Only the statements of this producer code (the intermediary) */
+                producerCode?: string;
+                /** @description Only the statements of this month (yyyy-MM) */
+                period?: string;
             };
             header?: {
                 /**
@@ -6378,6 +6642,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -7516,6 +7781,10 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Only this producer code (the intermediary) */
+                producerCode?: string;
+                /** @description Only this month (yyyy-MM) */
+                period?: string;
             };
             header?: {
                 /**
@@ -7543,6 +7812,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -7553,9 +7823,9 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
-                /** @description PRD: "intermediary" */
-                intermediary?: string;
-                /** @description PRD: "period" */
+                /** @description Only this producer code (the intermediary) */
+                producerCode?: string;
+                /** @description Only this month (yyyy-MM) */
                 period?: string;
             };
             header?: {
@@ -7584,6 +7854,51 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "bil.Commission.calculate": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionCalculateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionCalculateResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -7633,14 +7948,7 @@ export interface operations {
     };
     "bil.Commission.runPayments": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -7682,6 +7990,51 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    "bil.Commission.approve": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommissionApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommissionApproveResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     "bil.Commission.simulate": {
         parameters: {
             query?: never;
@@ -7715,6 +8068,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };

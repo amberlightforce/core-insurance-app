@@ -40,3 +40,32 @@ internal sealed class ProrationController : ControllerBase
         }
     }
 }
+
+/// <summary>Permission of the day-count operation (the contract's <c>x-permission</c>).</summary>
+internal static class DayCountPermissions
+{
+    public const string YearFraction = "rat.DayCount.yearFraction";
+}
+
+/// <summary>REST facade of <c>rat.DayCount.yearFraction</c> (a pure query, POST because of the body).</summary>
+[ApiController]
+[Route("api/rat/v1")]
+internal sealed class DayCountController : ControllerBase
+{
+    /// <summary>rat.DayCount.yearFraction.</summary>
+    [HttpPost("day-count/year-fraction")]
+    [SkipIdempotency]
+    [Authorize(Policy = DayCountPermissions.YearFraction)]
+    public async Task<IResult> YearFractionAsync(
+        [FromBody] DayCountYearFractionRequest request, [FromServices] IRatingDayCountService service, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Results.Ok(await service.YearFractionAsync(request, cancellationToken).ConfigureAwait(false));
+        }
+        catch (DomainException ex)
+        {
+            return HttpContext.RequestServices.GetRequiredService<ProblemDetailsMapper>().ToResult(ex.Error, HttpContext);
+        }
+    }
+}

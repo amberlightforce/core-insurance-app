@@ -62,7 +62,7 @@ public static class PolicyModule
             appRole =>
             [
                 $"REVOKE ALL ON ALL TABLES IN SCHEMA {Schema} FROM {appRole}",
-                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.job, {Schema}.quote_version, {Schema}.policy_term, {Schema}.segment, {Schema}.pack_rollback_exception, {Schema}.dsar_restriction, {Schema}.nonpay_cancellation, {Schema}.scheduled_cancellation, {Schema}.psr_exception, {Schema}.non_renewal, {Schema}.renewal_run, {Schema}.renewal_run_item TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.job, {Schema}.quote_version, {Schema}.policy_term, {Schema}.segment, {Schema}.pack_rollback_exception, {Schema}.dsar_restriction, {Schema}.nonpay_cancellation, {Schema}.scheduled_cancellation, {Schema}.psr_exception, {Schema}.non_renewal, {Schema}.renewal_run, {Schema}.renewal_run_item, {Schema}.job_lease, {Schema}.job_conflict TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.policy, {Schema}.policy_transaction, {Schema}.charge_line, {Schema}.oos_correction, {Schema}.withdrawal, {Schema}.migration_import, {Schema}.policy_account_move TO {appRole}",
                 // The policy row is frozen (trigger); the one thing a command changes is the record-time watermark (D-SL3-03).
                 $"GRANT UPDATE (last_recorded_at, record_version) ON {Schema}.policy TO {appRole}",
@@ -149,6 +149,21 @@ public static class PolicyModule
         services.AddScoped<IValidator<NotTaken>, NotTakenValidator>();
         services.AddCommandAuditor<NotTaken, JobNotTakenResponse, NotTakenAuditor>();
         services.AddCommand<NotTaken, JobNotTakenResponse, NotTakenHandler>(CommandDescriptor.For("pol.Job.notTaken"));
+        // BO-POL-04: compare, rebase, conflict resolution and the edit lease.
+        services.AddScoped<VersionComparer>();
+        services.AddScoped<JobLeases>();
+        services.AddScoped<IValidator<Rebase>, RebaseValidator>();
+        services.AddCommandAuditor<Rebase, JobRebaseResponse, RebaseAuditor>();
+        services.AddCommand<Rebase, JobRebaseResponse, RebaseHandler>(CommandDescriptor.For("pol.Job.rebase") with { SupportsDryRun = true });
+        services.AddScoped<IValidator<ResolveConflicts>, ResolveConflictsValidator>();
+        services.AddCommandAuditor<ResolveConflicts, JobResolveConflictsResponse, ResolveConflictsAuditor>();
+        services.AddCommand<ResolveConflicts, JobResolveConflictsResponse, ResolveConflictsHandler>(CommandDescriptor.For("pol.Job.resolveConflicts"));
+        services.AddScoped<IValidator<LeaseJob>, LeaseJobValidator>();
+        services.AddCommandAuditor<LeaseJob, JobLeaseResponse, LeaseJobAuditor>();
+        services.AddCommand<LeaseJob, JobLeaseResponse, LeaseJobHandler>(CommandDescriptor.For("pol.Job.lease"));
+        services.AddScoped<IValidator<ReleaseLease>, ReleaseLeaseValidator>();
+        services.AddCommandAuditor<ReleaseLease, JobReleaseLeaseResponse, ReleaseLeaseAuditor>();
+        services.AddCommand<ReleaseLease, JobReleaseLeaseResponse, ReleaseLeaseHandler>(CommandDescriptor.For("pol.Job.releaseLease"));
         services.AddErrorDefinitions(ChangeErrors.Definitions);
 
         // In-process contracts other modules call (D-ARC-16).
@@ -254,6 +269,12 @@ public static class PolicyModule
             .Describe("Η ενέργεια ισχύει από ημερομηνία πριν από την τελευταία δεσμευμένη συναλλαγή του όρου. Επιλέξτε μεταγενέστερη ημερομηνία ή ξεκινήστε από τη νεότερη κατάσταση.", "The action takes effect before the term's latest bound transaction. Choose a later date or start again from the latest state."),
         ErrorDefinition.For(ModuleCode.POL, "OPEN-JOB", 422, "Υπάρχει ανοιχτή εργασία στο συμβόλαιο", "The policy has an open job")
             .Describe("Μια πρόταση, προσφορά ή προγραμματισμένη αλλαγή είναι ακόμη ανοιχτή· ολοκληρώστε ή αποσύρετέ την πρώτα.", "A draft, quote or scheduled change is still open; finish or withdraw it first."),
+        ErrorDefinition.For(ModuleCode.POL, "LOCKED", 409, "Η πρόταση επεξεργάζεται από άλλον χρήστη", "The draft is being edited by someone else")
+            .Describe("Άλλος χρήστης κρατά το δικαίωμα επεξεργασίας (lease)· περιμένετε τη λήξη ή ζητήστε την αποδέσμευση.", "Another user holds the edit lease; wait for it to expire or ask for it to be released."),
+        ErrorDefinition.For(ModuleCode.POL, "NOT-PREEMPTED", 409, "Η εργασία δεν έχει προηγηθεί από άλλη συναλλαγή", "The job was not preempted")
+            .Describe("Η αλλαγή βασίζεται ακόμη στην τρέχουσα κατάσταση του όρου· δεν χρειάζεται rebase.", "The change still rests on the term's current head; no rebase is needed."),
+        ErrorDefinition.For(ModuleCode.POL, "CONFLICTS-OPEN", 409, "Υπάρχουν ανοιχτές συγκρούσεις", "There are open conflicts")
+            .Describe("Η εργασία έχει συγκρούσεις rebase που δεν έχουν επιλυθεί· επιλύστε τες πριν τη σύναψη.", "The job has rebase conflicts that are not decided; resolve them before binding."),
         ErrorDefinition.For(ModuleCode.POL, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];

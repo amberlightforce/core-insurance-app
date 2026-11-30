@@ -33,6 +33,8 @@
     "claimCertificates": "Πιστοποιητικά ζημιών",
     "bankReconciliation": "Συμφωνία τράπεζας",
     "writeOffs": "Διαγραφές οφειλών",
+    "accountCurrents": "Τρεχούμενοι λογαριασμοί",
+    "commission": "Προμήθειες",
     "withdrawals": "Αιτήματα υπαναχώρησης",
     "packRollback": "Εξαιρέσεις επαναφοράς",
     "ruleSets": "Σύνολα κανόνων",

@@ -132,6 +132,15 @@ internal static class ProrationCalculator
             : throw Error("PERIOD", $"Under TERM_RATIO the term [{from}, {to}) must be a whole number of calendar months.");
     }
 
+    /// <summary>
+    /// The year fraction of a period of <paramref name="days"/> days as an exact ratio: TERM_RATIO is days x months / (termDays x 12), ACT_365F is
+    /// days / 365. Shared by proration and <c>rat.DayCount.yearFraction</c> so the two can never disagree.
+    /// </summary>
+    internal static (decimal Numerator, decimal Denominator) FractionParts(DayCountConvention convention, int days, int termDays, int months) =>
+        convention == DayCountConvention.TermRatio
+            ? (ExactDecimal.Multiply(days, months), ExactDecimal.Multiply(termDays, 12))
+            : (days, 365m);
+
     private static PlannedLine PlanLine(CalcInput input, CalcSegment segment, CalcLine line, int termDays, int months)
     {
         var days = segment.To.DaysSince(segment.From);
@@ -150,22 +159,8 @@ internal static class ProrationCalculator
         var magnitude = Math.Abs(line.Annual);
         try
         {
-            decimal numerator;
-            decimal fractionNumerator;
-            decimal denominator;
-            if (input.Convention == DayCountConvention.TermRatio)
-            {
-                fractionNumerator = ExactDecimal.Multiply(days, months);
-                numerator = ExactDecimal.Multiply(magnitude, fractionNumerator);
-                denominator = ExactDecimal.Multiply(termDays, 12);
-            }
-            else
-            {
-                fractionNumerator = days;
-                numerator = ExactDecimal.Multiply(magnitude, days);
-                denominator = 365;
-            }
-
+            var (fractionNumerator, denominator) = FractionParts(input.Convention, days, termDays, months);
+            var numerator = ExactDecimal.Multiply(magnitude, fractionNumerator);
             var unrounded = ExactDecimal.Divide(numerator, denominator, Places, MidpointRounding.ToZero);
             var fraction = ExactDecimal.Divide(fractionNumerator, denominator, Places, MidpointRounding.ToZero);
             return new PlannedLine(segment, line, days, fraction, line.Annual < 0m ? -unrounded : unrounded);
@@ -220,7 +215,7 @@ internal sealed class RatingProrationEngine(IMarketRoundingService rounding, IPr
     public async Task<ProrationProrateResponse> ProrateAsync(ProrationProrateRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var (declared, provisional, note) = await DeclaredConventionAsync(request, cancellationToken).ConfigureAwait(false);
+        var (declared, provisional, note) = await ProductDayCount.ReadAsync(products, request.ProductArtefactHash.Value, cancellationToken).ConfigureAwait(false);
         if (request.Convention != declared)
         {
             throw ProrationCalculator.Error("CONVENTION", $"The product artefact declares {declared}; the request asks for {request.Convention} (REQ-RAT-165).");
@@ -301,38 +296,6 @@ internal sealed class RatingProrationEngine(IMarketRoundingService rounding, IPr
         };
     }
 
-    /// <summary>The convention the product artefact declares, whether it is provisional, and the artefact's note.</summary>
-    private async Task<(DayCountConvention Convention, bool Provisional, string? Note)> DeclaredConventionAsync(ProrationProrateRequest request, CancellationToken cancellationToken)
-    {
-        JsonElement? artefact;
-        try
-        {
-            artefact = (await products.GetAsync(request.ProductArtefactHash.Value, cancellationToken: cancellationToken).ConfigureAwait(false)).CanonicalJsonArtefact;
-        }
-        catch (DomainException)
-        {
-            throw ProrationCalculator.Error("INPUT", "The product artefact is unknown.");
-        }
-
-        if (artefact is not { ValueKind: JsonValueKind.Object } json
-            || !json.TryGetProperty("dayCount", out var dayCount) || dayCount.ValueKind != JsonValueKind.String)
-        {
-            throw ProrationCalculator.Error("CONVENTION", "The product artefact declares no day-count convention (REQ-RAT-165).");
-        }
-
-        var declared = dayCount.GetString()?.Trim().ToUpperInvariant().Replace('/', '_') switch
-        {
-            "TERM_RATIO" => DayCountConvention.TermRatio,
-            "ACT_365F" => DayCountConvention.Act365f,
-            "ACT_ACT" => DayCountConvention.ActAct,
-            "30E_360" or "THIRTY_E_360" => DayCountConvention.ThirtyE360,
-            _ => throw ProrationCalculator.Error("CONVENTION", "The product artefact declares a day-count convention RAT does not know."),
-        };
-        var provisional = json.TryGetProperty("dayCountProvisional", out var flag) && flag.ValueKind == JsonValueKind.True;
-        var note = json.TryGetProperty("dayCountNote", out var text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
-        return (declared, provisional, note);
-    }
-
     private static CalcInput Map(ProrationProrateRequest request)
     {
         if (request.Term.End is not { } termEnd || request.Periods.Any(p => p.Period.End is null))
@@ -358,5 +321,42 @@ internal sealed class RatingProrationEngine(IMarketRoundingService rounding, IPr
             request.Convention,
             [.. request.Periods.Select(p => new CalcSegment(p.SegmentId, p.Period.Start, p.Period.End!.Value, p.Reverse == true))],
             [.. request.AnnualRates.Select(r => new CalcLine(r.SegmentId, r.ElementLocator, r.CoverageCode, r.ChargeType, r.ChargeCategory, r.AnnualAmount.Amount, r.Handling))]);
+    }
+}
+
+/// <summary>Reads the day-count convention a product artefact declares (<c>dayCount</c>); shared by proration and the year-fraction endpoint.</summary>
+internal static class ProductDayCount
+{
+    /// <summary>The convention the product artefact declares, whether it is provisional, and the artefact's note.</summary>
+    public static async Task<(DayCountConvention Convention, bool Provisional, string? Note)> ReadAsync(
+        IProductArtifactService products, string productArtefactHash, CancellationToken cancellationToken)
+    {
+        JsonElement? artefact;
+        try
+        {
+            artefact = (await products.GetAsync(productArtefactHash, cancellationToken: cancellationToken).ConfigureAwait(false)).CanonicalJsonArtefact;
+        }
+        catch (DomainException)
+        {
+            throw ProrationCalculator.Error("INPUT", "The product artefact is unknown.");
+        }
+
+        if (artefact is not { ValueKind: JsonValueKind.Object } json
+            || !json.TryGetProperty("dayCount", out var dayCount) || dayCount.ValueKind != JsonValueKind.String)
+        {
+            throw ProrationCalculator.Error("CONVENTION", "The product artefact declares no day-count convention (REQ-RAT-165).");
+        }
+
+        var declared = dayCount.GetString()?.Trim().ToUpperInvariant().Replace('/', '_') switch
+        {
+            "TERM_RATIO" => DayCountConvention.TermRatio,
+            "ACT_365F" => DayCountConvention.Act365f,
+            "ACT_ACT" => DayCountConvention.ActAct,
+            "30E_360" or "THIRTY_E_360" => DayCountConvention.ThirtyE360,
+            _ => throw ProrationCalculator.Error("CONVENTION", "The product artefact declares a day-count convention RAT does not know."),
+        };
+        var provisional = json.TryGetProperty("dayCountProvisional", out var flag) && flag.ValueKind == JsonValueKind.True;
+        var note = json.TryGetProperty("dayCountNote", out var text) && text.ValueKind == JsonValueKind.String ? text.GetString() : null;
+        return (declared, provisional, note);
     }
 }
