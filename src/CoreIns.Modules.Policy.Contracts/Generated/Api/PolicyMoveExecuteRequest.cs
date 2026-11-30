@@ -4,25 +4,36 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.PolicyMove.execute request. PRD inputs: "policyIds, targetAccountId, requestRef"</summary>
+/// <summary>pol.PolicyMove.execute request (BO-POL-15). PRD inputs: "policyIds, targetAccountId, requestRef"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PolicyMoveExecuteRequest
 {
-    /// <summary>PRD: "policyIds"</summary>
+    /// <summary>PRD: "policyIds"; all or none move</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("policyIds")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.PolicyId>? PolicyIds { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.PolicyId> PolicyIds { get; init; }
 
-    /// <summary>PRD: "targetAccountId"</summary>
+    /// <summary>PRD: "targetAccountId"; must be a PTY account that is not withdrawn</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("targetAccountId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.AccountId? TargetAccountId { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.AccountId TargetAccountId { get; init; }
 
-    /// <summary>PRD: "requestRef"</summary>
+    /// <summary>PRD: "requestRef"; the PTY restructure request id, echoed on the history row</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'requestRef' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("requestRef")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RequestRef { get; init; }
+    public global::System.Guid? RequestRef { get; init; }
+
+    /// <summary>The BIL billing account the policies' terms move to (bil.BillingAccount.moveTerm, MOVE). Absent leaves billing as it is.</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'targetBillingAccountId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("targetBillingAccountId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Guid? TargetBillingAccountId { get; init; }
+
+    /// <summary>Contract member 'reason'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Reason { get; init; }
 }

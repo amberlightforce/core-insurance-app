@@ -8,7 +8,7 @@ namespace CoreIns.Modules.Policy.Contracts.Events;
 /// <remarks>
 /// <para>Schema contracts/events/pol/PolicyMoved.v1.schema.json; aggregate Policy (ordering key policy_id); trigger: Policy moved between accounts.</para>
 /// <para>Payload status full.</para>
-/// <para>Required business keys (D-CON-28): policyId. Consumers: BIL, CMP, DAT.</para>
+/// <para>Required business keys (D-CON-28): policyId. Consumers: BIL, CMP, DAT, PTY.</para>
 /// </remarks>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PolicyMovedV1 : global::CoreIns.Platform.Contracts.Events.IEventPayload<PolicyMovedV1>
@@ -39,7 +39,7 @@ public sealed record PolicyMovedV1 : global::CoreIns.Platform.Contracts.Events.I
         OrderingKey = "policy_id",
         PayloadStatus = global::CoreIns.Platform.Contracts.Events.PayloadStatus.Full,
         PersonalDataFields = ["oldAccountId", "newAccountId"],
-        Consumers = [global::CoreIns.SharedKernel.Identifiers.ModuleCode.BIL, global::CoreIns.SharedKernel.Identifiers.ModuleCode.CMP, global::CoreIns.SharedKernel.Identifiers.ModuleCode.DAT],
+        Consumers = [global::CoreIns.SharedKernel.Identifiers.ModuleCode.BIL, global::CoreIns.SharedKernel.Identifiers.ModuleCode.CMP, global::CoreIns.SharedKernel.Identifiers.ModuleCode.DAT, global::CoreIns.SharedKernel.Identifiers.ModuleCode.PTY],
         SchemaPath = "pol/PolicyMoved.v1.schema.json",
     };
 
