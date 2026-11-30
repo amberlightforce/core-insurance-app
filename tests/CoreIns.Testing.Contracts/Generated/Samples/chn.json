@@ -54,44 +54,156 @@
       "ipidLink": "unspecified",
       "deepLink": "unspecified"
     },
+    "ApiProduct": {
+      "productId": "0192a36e-6160-7aa1-8e87-426c36054aeb",
+      "code": "sample",
+      "name": "sample",
+      "description": "sample",
+      "version": "sample",
+      "scopes": [
+        "sample"
+      ],
+      "rateLimitPerMinute": 1,
+      "state": "DRAFT",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "updatedAt": "2026-10-07T09:00:00Z"
+    },
     "ApiProductCreateRequest": {
-      "productDefinition": "unspecified"
+      "code": "sample",
+      "name": "sample",
+      "description": "sample",
+      "version": "sample",
+      "scopes": [
+        "sample"
+      ],
+      "rateLimitPerMinute": 1
     },
     "ApiProductCreateResponse": {
-      "product": "unspecified"
+      "product": {
+        "productId": "0192063f-8716-7c94-80b0-08da196db336",
+        "code": "sample",
+        "name": "sample",
+        "description": "sample",
+        "version": "sample",
+        "scopes": [
+          "sample"
+        ],
+        "rateLimitPerMinute": 1,
+        "state": "DRAFT",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ApiProductDeprecateRequest": {
-      "productDefinition": "unspecified"
+      "productId": "01923c99-2244-7957-81e7-dd1f0356d20a"
     },
     "ApiProductDeprecateResponse": {
-      "product": "unspecified"
+      "product": {
+        "productId": "01923ee8-5df1-7c3b-8720-969d5c856673",
+        "code": "sample",
+        "name": "sample",
+        "description": "sample",
+        "version": "sample",
+        "scopes": [
+          "sample"
+        ],
+        "rateLimitPerMinute": 1,
+        "state": "DRAFT",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ApiProductGetResponse": {
-      "product": "unspecified"
+      "product": {
+        "productId": "01922031-515c-76b5-82ea-559c787b0844",
+        "code": "sample",
+        "name": "sample",
+        "description": "sample",
+        "version": "sample",
+        "scopes": [
+          "sample"
+        ],
+        "rateLimitPerMinute": 1,
+        "state": "DRAFT",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ApiProductListItem": {
-      "product": "unspecified"
+      "product": {
+        "productId": "0192fc32-0354-715e-8b8b-8b2ad7210ef3",
+        "code": "sample",
+        "name": "sample",
+        "description": "sample",
+        "version": "sample",
+        "scopes": [
+          "sample"
+        ],
+        "rateLimitPerMinute": 1,
+        "state": "DRAFT",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ApiProductListPage": {
       "items": [
         {
-          "product": "unspecified"
+          "product": {
+            "productId": "01926290-dbec-7efd-85fe-348aa1b9eed2",
+            "code": "sample",
+            "name": "sample",
+            "description": "sample",
+            "version": "sample",
+            "scopes": [
+              "sample"
+            ],
+            "rateLimitPerMinute": 1,
+            "state": "DRAFT",
+            "createdAt": "2026-10-07T09:00:00Z",
+            "updatedAt": "2026-10-07T09:00:00Z"
+          }
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "ApiProductPublishRequest": {
-      "productDefinition": "unspecified"
+      "productId": "0192201f-20ed-7f58-8ca8-b4eb78967d82"
     },
     "ApiProductPublishResponse": {
-      "product": "unspecified"
+      "product": {
+        "productId": "01920a27-e1f8-7a8a-8a2f-21f9e1305262",
+        "code": "sample",
+        "name": "sample",
+        "description": "sample",
+        "version": "sample",
+        "scopes": [
+          "sample"
+        ],
+        "rateLimitPerMinute": 1,
+        "state": "DRAFT",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ApiProductRetireRequest": {
-      "productDefinition": "unspecified"
+      "productId": "0192cd85-73df-7c8a-8ef5-592dac422837"
     },
     "ApiProductRetireResponse": {
-      "product": "unspecified"
+      "product": {
+        "productId": "0192290a-32e8-745b-8cf4-ae2e63a1c2be",
+        "code": "sample",
+        "name": "sample",
+        "description": "sample",
+        "version": "sample",
+        "scopes": [
+          "sample"
+        ],
+        "rateLimitPerMinute": 1,
+        "state": "DRAFT",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ChangeConfirmRequest": {
       "changeId": "019244f4-6ca2-73a3-8822-efd2b8699a09",
@@ -181,40 +293,88 @@
       "ticketId": "0192b58c-bccc-7599-8807-b00225a9fca1"
     },
     "ClientApproveRequest": {
-      "organisation": "unspecified",
-      "checklist": "unspecified",
-      "keys": "unspecified"
+      "clientId": "0192ae78-d1df-76a0-8972-11ca2ff7e9e5"
     },
     "ClientApproveResponse": {
-      "client": "unspecified",
-      "status": "unspecified"
+      "client": {
+        "clientId": "019248e0-2415-70cd-88c6-8726631e3a2e",
+        "partnerId": "0192438a-93fd-7445-82ba-78cb86e49270",
+        "name": "sample",
+        "actorSubject": "sample",
+        "certificateThumbprint": "sample",
+        "productIds": [
+          "0192661f-41cd-7b4f-827b-17d5c7222aaa"
+        ],
+        "state": "REQUESTED",
+        "stateReason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ClientRequestRequest": {
-      "organisation": "unspecified",
-      "checklist": "unspecified",
-      "keys": "unspecified"
+      "partnerId": "0192e15d-07f2-7d10-8403-8b699758d375",
+      "name": "sample",
+      "actorSubject": "sample",
+      "certificateThumbprint": "sample",
+      "productIds": [
+        "01923af2-da44-767b-8ee6-8f314478ff25"
+      ]
     },
     "ClientRequestResponse": {
-      "client": "unspecified",
-      "status": "unspecified"
+      "client": {
+        "clientId": "0192a0c3-4a67-799c-816c-bb8d5645eeba",
+        "partnerId": "0192172b-6ffa-7b82-8226-dd516ecd0531",
+        "name": "sample",
+        "actorSubject": "sample",
+        "certificateThumbprint": "sample",
+        "productIds": [
+          "01926640-6d16-78f4-873a-cdffef077987"
+        ],
+        "state": "REQUESTED",
+        "stateReason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ClientRevokeRequest": {
-      "organisation": "unspecified",
-      "checklist": "unspecified",
-      "keys": "unspecified"
+      "clientId": "0192d5f4-2f8d-7ba3-8bee-a4a905aba77a",
+      "reason": "sample"
     },
     "ClientRevokeResponse": {
-      "client": "unspecified",
-      "status": "unspecified"
+      "client": {
+        "clientId": "0192fd8e-4a5d-7b4c-8daa-0ed57eb8ced5",
+        "partnerId": "0192b85c-1b19-780a-872d-bcea5e0be5a6",
+        "name": "sample",
+        "actorSubject": "sample",
+        "certificateThumbprint": "sample",
+        "productIds": [
+          "0192351f-928e-7c69-8567-7d8b8742d55e"
+        ],
+        "state": "REQUESTED",
+        "stateReason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ClientSuspendRequest": {
-      "organisation": "unspecified",
-      "checklist": "unspecified",
-      "keys": "unspecified"
+      "clientId": "0192a6b0-6b6b-776c-8819-4b7b6f7fbac5",
+      "reason": "sample"
     },
     "ClientSuspendResponse": {
-      "client": "unspecified",
-      "status": "unspecified"
+      "client": {
+        "clientId": "019256bb-9b7f-780a-80f4-25c7bcbb0bfd",
+        "partnerId": "0192a9b6-39dd-7036-84f9-2d465631db32",
+        "name": "sample",
+        "actorSubject": "sample",
+        "certificateThumbprint": "sample",
+        "productIds": [
+          "01920a11-c643-70a1-8302-1ff3f1200e46"
+        ],
+        "state": "REQUESTED",
+        "stateReason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "CoViewEndRequest": {
       "consentCode": "unspecified"
@@ -475,6 +635,18 @@
         }
       ]
     },
+    "Partner": {
+      "partnerId": "019251c5-7ddf-7e8f-8a05-2090830590ab",
+      "partnerCode": "sample",
+      "legalName": "sample",
+      "countryCode": "sa",
+      "producerCodes": [
+        "sample"
+      ],
+      "contactEmail": "sample",
+      "state": "ACTIVE",
+      "createdAt": "2026-10-07T09:00:00Z"
+    },
     "PartnerBookChangesPage": {
       "items": [
         {
@@ -512,6 +684,20 @@
         "sample"
       ]
     },
+    "PartnerClient": {
+      "clientId": "01925c99-188b-76a6-81ab-8feafa8ccd2e",
+      "partnerId": "019210e7-ca15-7edf-8e2f-0cedb6b87349",
+      "name": "sample",
+      "actorSubject": "sample",
+      "certificateThumbprint": "sample",
+      "productIds": [
+        "01925ff7-693b-7159-8b26-645a66a7ce08"
+      ],
+      "state": "REQUESTED",
+      "stateReason": "sample",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "updatedAt": "2026-10-07T09:00:00Z"
+    },
     "PartnerCommissionStatementListPage": {
       "items": [
         {
@@ -531,13 +717,27 @@
       "limit": 1
     },
     "PartnerRegisterRequest": {
-      "organisation": "unspecified",
-      "checklist": "unspecified",
-      "keys": "unspecified"
+      "partnerCode": "sample",
+      "legalName": "sample",
+      "countryCode": "sa",
+      "producerCodes": [
+        "sample"
+      ],
+      "contactEmail": "sample"
     },
     "PartnerRegisterResponse": {
-      "client": "unspecified",
-      "status": "unspecified"
+      "partner": {
+        "partnerId": "01924c5c-54c0-7ef4-8dec-37b1aec3f770",
+        "partnerCode": "sample",
+        "legalName": "sample",
+        "countryCode": "sa",
+        "producerCodes": [
+          "sample"
+        ],
+        "contactEmail": "sample",
+        "state": "ACTIVE",
+        "createdAt": "2026-10-07T09:00:00Z"
+      }
     },
     "PermissionEvaluateRequest": {
       "raiseTicket": true,
@@ -1266,50 +1466,136 @@
       "preFilledFields": "unspecified"
     },
     "WebhookDeliveriesItem": {
-      "subscription": "unspecified",
-      "deliveries": "unspecified"
+      "delivery": {
+        "deliveryId": "019247c0-c80d-7b4d-8a6a-48462960c8f6",
+        "subscriptionId": "01923bf5-da6d-7cf6-8428-16135546682c",
+        "eventId": "01929430-841e-796b-82bf-85d93c49c797",
+        "eventType": "sample",
+        "state": "PENDING",
+        "attempts": 1,
+        "lastStatusCode": 1,
+        "lastError": "sample",
+        "nextAttemptAt": "2026-10-07T09:00:00Z",
+        "deliveredAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z"
+      }
     },
     "WebhookDeliveriesPage": {
       "items": [
         {
-          "subscription": "unspecified",
-          "deliveries": "unspecified"
+          "delivery": {
+            "deliveryId": "0192a43e-2586-790e-8111-7781b6d9a493",
+            "subscriptionId": "0192ac1c-c4bc-7c61-88e2-22ea9856e9a2",
+            "eventId": "0192f9d0-1ba9-7cd8-86e7-7a1a2800a342",
+            "eventType": "sample",
+            "state": "PENDING",
+            "attempts": 1,
+            "lastStatusCode": 1,
+            "lastError": "sample",
+            "nextAttemptAt": "2026-10-07T09:00:00Z",
+            "deliveredAt": "2026-10-07T09:00:00Z",
+            "createdAt": "2026-10-07T09:00:00Z"
+          }
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
+    "WebhookDelivery": {
+      "deliveryId": "0192ce97-203d-7b33-8c51-92e6b01924d4",
+      "subscriptionId": "019212dd-b8be-72f3-8c66-23b8440570fa",
+      "eventId": "01926bae-5586-7149-8a0a-841a6c708fdc",
+      "eventType": "sample",
+      "state": "PENDING",
+      "attempts": 1,
+      "lastStatusCode": 1,
+      "lastError": "sample",
+      "nextAttemptAt": "2026-10-07T09:00:00Z",
+      "deliveredAt": "2026-10-07T09:00:00Z",
+      "createdAt": "2026-10-07T09:00:00Z"
+    },
     "WebhookPauseRequest": {
-      "endpoint": "unspecified",
-      "eventTypes": "unspecified"
+      "subscriptionId": "0192e07c-1e6e-73df-8047-40922bd55da6",
+      "paused": true
     },
     "WebhookPauseResponse": {
-      "subscription": "unspecified",
-      "deliveries": "unspecified"
+      "subscription": {
+        "subscriptionId": "01924b06-9973-7241-8a8d-a7188ba80193",
+        "clientId": "01928f41-26ce-79a5-85db-105c41d2e7b0",
+        "endpoint": "sample",
+        "eventTypes": [
+          "sample"
+        ],
+        "state": "PENDING_VERIFICATION",
+        "verifiedAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z"
+      }
     },
     "WebhookReplayRequest": {
-      "endpoint": "unspecified",
-      "eventTypes": "unspecified"
+      "deliveryId": "0192fb19-7485-7bfd-8fed-361af8c9d297"
     },
     "WebhookReplayResponse": {
-      "subscription": "unspecified",
-      "deliveries": "unspecified"
+      "delivery": {
+        "deliveryId": "01924681-a8bb-7548-85ba-ca0903b1011d",
+        "subscriptionId": "0192c892-9185-769c-869c-2aff6aeba0a0",
+        "eventId": "01928b13-9606-7e40-8791-43225a261a02",
+        "eventType": "sample",
+        "state": "PENDING",
+        "attempts": 1,
+        "lastStatusCode": 1,
+        "lastError": "sample",
+        "nextAttemptAt": "2026-10-07T09:00:00Z",
+        "deliveredAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z"
+      }
     },
     "WebhookSubscribeRequest": {
-      "endpoint": "unspecified",
-      "eventTypes": "unspecified"
+      "clientId": "0192fe90-5139-73ae-86d1-35ad34f4b8a2",
+      "endpoint": "sample",
+      "eventTypes": [
+        "sample"
+      ]
     },
     "WebhookSubscribeResponse": {
-      "subscription": "unspecified",
-      "deliveries": "unspecified"
+      "subscription": {
+        "subscriptionId": "0192b1e9-1b2a-7370-8631-0fe6de9e214d",
+        "clientId": "0192d827-923b-7a63-83b8-6311cd572eb7",
+        "endpoint": "sample",
+        "eventTypes": [
+          "sample"
+        ],
+        "state": "PENDING_VERIFICATION",
+        "verifiedAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z"
+      },
+      "signingSecret": "sample"
+    },
+    "WebhookSubscription": {
+      "subscriptionId": "01925194-6d1d-76b7-8fc6-41ef197f8155",
+      "clientId": "01927252-dcbf-7699-84de-67342f5c60e7",
+      "endpoint": "sample",
+      "eventTypes": [
+        "sample"
+      ],
+      "state": "PENDING_VERIFICATION",
+      "verifiedAt": "2026-10-07T09:00:00Z",
+      "createdAt": "2026-10-07T09:00:00Z"
     },
     "WebhookVerifyRequest": {
-      "endpoint": "unspecified",
-      "eventTypes": "unspecified"
+      "subscriptionId": "019279cc-44cc-7b07-8d6b-e7c67cb73749"
     },
     "WebhookVerifyResponse": {
-      "subscription": "unspecified",
-      "deliveries": "unspecified"
+      "subscription": {
+        "subscriptionId": "01927c73-0acb-77ee-8578-dc0a7f61fce9",
+        "clientId": "0192755b-39ab-7d16-8a4f-7e56a91fa376",
+        "endpoint": "sample",
+        "eventTypes": [
+          "sample"
+        ],
+        "state": "PENDING_VERIFICATION",
+        "verifiedAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z"
+      }
     },
     "WithdrawalCloseRequest": {
       "outcome": "PROCESSED"

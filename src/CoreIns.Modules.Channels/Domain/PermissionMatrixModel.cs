@@ -161,6 +161,11 @@ internal static class MatrixBaseline
         }
 
         list.Add(Row("policy.cancel", "AGENCY", "AGENT", "*", MatrixOutcomes.Refer));
+        foreach (var t in new[] { "claim.notify", "quote.start", "document.download" })
+        {
+            list.Add(Row(t, "API", "PARTNER", "*", MatrixOutcomes.Allow));
+        }
+
         list.Add(Row("quote.start", "*", "AI_AGENT", "*", MatrixOutcomes.Allow));
         list.Add(Row("policy.bind", "*", "AI_AGENT", "*", MatrixOutcomes.Refer, level: MatrixLevels.Eu));
         list.Add(Row("policy.cancel", "*", "AI_AGENT", "*", MatrixOutcomes.Refer, level: MatrixLevels.Eu));

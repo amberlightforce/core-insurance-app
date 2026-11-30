@@ -96,6 +96,40 @@ public static class ChannelsModule
         services.AddScoped<IValidator<ProposeClaimPayee>, ProposeClaimPayeeValidator>();
         services.AddCommandAuditor<ProposeClaimPayee, PortalClaimPayeeProposalResponse, ProposeClaimPayeeAuditor>();
         services.AddCommand<ProposeClaimPayee, PortalClaimPayeeProposalResponse, ProposeClaimPayeeHandler>(CommandDescriptor.For("chn.PortalClaim.proposePayee"));
+        services.AddSingleton<IPartnerRateLimiter, FixedWindowPartnerRateLimiter>();
+        services.AddScoped<PartnerAdminAccess>();
+        services.AddScoped<PartnerFoundationReader>();
+        services.AddScoped<ApiProductTransition>();
+        services.AddScoped<ClientTransition>();
+        services.TryAddSingleton<IWebhookTransport, HttpWebhookTransport>();
+        services.AddScoped<WebhookSender>();
+        services.AddScoped<WebhookEnqueuer>();
+        services.AddSingleton<WebhookDeliveryRunner>();
+        services.AddScoped<IValidator<CreateApiProduct>, CreateApiProductValidator>();
+        services.AddCommand<CreateApiProduct, ApiProductCreateResponse, CreateApiProductHandler>(CommandDescriptor.For("chn.ApiProduct.create"));
+        services.AddCommand<PublishApiProduct, ApiProductPublishResponse, PublishApiProductHandler>(CommandDescriptor.For("chn.ApiProduct.publish"));
+        services.AddCommand<DeprecateApiProduct, ApiProductDeprecateResponse, DeprecateApiProductHandler>(CommandDescriptor.For("chn.ApiProduct.deprecate"));
+        services.AddCommand<RetireApiProduct, ApiProductRetireResponse, RetireApiProductHandler>(CommandDescriptor.For("chn.ApiProduct.retire"));
+        services.AddScoped<IValidator<RegisterPartner>, RegisterPartnerValidator>();
+        services.AddCommand<RegisterPartner, PartnerRegisterResponse, RegisterPartnerHandler>(CommandDescriptor.For("chn.Partner.register"));
+        services.AddScoped<IValidator<RequestClient>, RequestClientValidator>();
+        services.AddCommand<RequestClient, ClientRequestResponse, RequestClientHandler>(CommandDescriptor.For("chn.Client.request"));
+        services.AddCommand<ApproveClient, ClientApproveResponse, ApproveClientHandler>(CommandDescriptor.For("chn.Client.approve"));
+        services.AddScoped<IValidator<SuspendClient>, SuspendClientValidator>();
+        services.AddCommand<SuspendClient, ClientSuspendResponse, SuspendClientHandler>(CommandDescriptor.For("chn.Client.suspend"));
+        services.AddScoped<IValidator<RevokeClient>, RevokeClientValidator>();
+        services.AddCommand<RevokeClient, ClientRevokeResponse, RevokeClientHandler>(CommandDescriptor.For("chn.Client.revoke"));
+        services.AddScoped<IValidator<SubscribeWebhook>, SubscribeWebhookValidator>();
+        services.AddCommand<SubscribeWebhook, WebhookSubscribeResponse, SubscribeWebhookHandler>(CommandDescriptor.For("chn.Webhook.subscribe"));
+        services.AddCommand<VerifyWebhook, WebhookVerifyResponse, VerifyWebhookHandler>(CommandDescriptor.For("chn.Webhook.verify"));
+        services.AddCommand<PauseWebhook, WebhookPauseResponse, PauseWebhookHandler>(CommandDescriptor.For("chn.Webhook.pause"));
+        services.AddCommand<ReplayWebhook, WebhookReplayResponse, ReplayWebhookHandler>(CommandDescriptor.For("chn.Webhook.replay"));
+        services.AddEventHandler<RenewalOfferedV1, RenewalOfferedWebhookHandler>(EventDescriptor.From(RenewalOfferedV1.Descriptor), RenewalOfferedWebhookHandler.Name, ModuleCode.CHN);
+        if (string.Equals(configuration["APP_ROLE"], "worker", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHostedService<WebhookDispatcher>();
+        }
+
         services.AddScoped<PortalContactReader>();
         services.AddScoped<IValidator<PreviewChange>, PreviewChangeValidator>();
         services.AddCommandAuditor<PreviewChange, ChangePreviewResponse, PreviewChangeAuditor>();
@@ -170,6 +204,16 @@ public static class ChannelsModule
             .Describe("Δεν μπορείτε να συνδέσετε τη δική σας ταυτότητα με πελάτη.", "You cannot link your own sign-in identity to a party."),
         ErrorDefinition.For(ModuleCode.CHN, "NOT-PERMITTED", 403, "Δεν επιτρέπεται", "Not permitted")
             .Describe("Δεν έχετε δικαίωμα να κάνετε αυτή την ενέργεια.", "You are not permitted to do this."),
+        ErrorDefinition.For(ModuleCode.CHN, "CODE-TAKEN", 409, "Ο κωδικός χρησιμοποιείται ήδη", "The code is already taken")
+            .Describe("Υπάρχει ήδη εγγραφή με αυτόν τον κωδικό ή το ίδιο υποκείμενο διακριτικού.", "A record with this code or token subject already exists."),
+        ErrorDefinition.For(ModuleCode.CHN, "ENDPOINT-NOT-HTTPS", 422, "Μη αποδεκτό σημείο webhook", "The webhook endpoint is not acceptable")
+            .Describe("Το σημείο webhook πρέπει να είναι διεύθυνση https σε δημόσιο διακομιστή.", "The webhook endpoint must be an https address on a public host."),
+        ErrorDefinition.For(ModuleCode.CHN, "VERIFY-FAILED", 422, "Η επαλήθευση του webhook απέτυχε", "Webhook verification failed")
+            .Describe("Το σημείο δεν απάντησε στο δοκιμαστικό αίτημα με κατάσταση 2xx.", "The endpoint did not answer the verification ping with a 2xx status."),
+        ErrorDefinition.For(ModuleCode.CHN, "CERTIFICATE-INVALID", 422, "Μη έγκυρο πιστοποιητικό", "The certificate is not valid")
+            .Describe("Το αποτύπωμα πιστοποιητικού πρέπει να είναι τιμή SHA-256 (64 δεκαεξαδικοί χαρακτήρες).", "The certificate thumbprint must be a SHA-256 value (64 hex characters)."),
+        ErrorDefinition.For(ModuleCode.CHN, "RATE-LIMITED", 429, "Υπέρβαση ορίου αιτημάτων", "Rate limit exceeded", retryable: true)
+            .Describe("Ο πελάτης ξεπέρασε το όριο αιτημάτων του προϊόντος API ανά λεπτό.", "The client exceeded the per-minute request limit of its API product."),
         ErrorDefinition.For(ModuleCode.CHN, "HUMAN-REQUIRED", 403, "Απαιτείται άνθρωπος", "A person is required")
             .Describe("Μόνο φυσικό πρόσωπο μπορεί να κάνει αυτή την ενέργεια.", "Only a person can do this."),
     ];
