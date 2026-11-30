@@ -4,15 +4,15 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Import.reverse result. PRD outputs: "per-object outcome (reversed, blocked with reason)"</summary>
+/// <summary>pty.Import.reverse result: one outcome per object; a blocked object (DSAR restriction, intermediary record, change since import) stays and carries the reason.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ImportReverseResponse
 {
-    /// <summary>PRD: "per-object outcome (reversed, blocked with reason)"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("perObjectOutcome")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PerObjectOutcome { get; init; }
+    /// <summary>Contract member 'dryRun'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dryRun")]
+    public required bool DryRun { get; init; }
+
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Party.Contracts.Api.ImportReverseOutcome> Outcomes { get; init; }
 }

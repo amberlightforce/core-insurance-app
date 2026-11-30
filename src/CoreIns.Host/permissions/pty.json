@@ -9,6 +9,12 @@
         "pty.Party.approveMerge": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "pty.Party.unmerge": [ "Staff.UnderwritingManager", "Platform.Admin" ],
         "pty.Party.explainDuplicate": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],
+        // BO-PTY-14: DSAR (CMP fan-out acts as the compliance officer, or the DPO) and migration reversal.
+        "pty.Dsar.export": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "pty.Dsar.evaluateErasure": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "pty.Dsar.restrict": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "pty.Dsar.liftRestriction": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "pty.Import.reverse": [ "Staff.MigrationManager", "Platform.Admin" ],
         "pty.Party.create": [ "Staff.Underwriter", "Staff.Billing" ],
         "pty.Party.update": [ "Staff.Underwriter", "Staff.Billing" ],
         "pty.Location.add": [ "Staff.Underwriter", "Staff.Billing", "Platform.Admin" ],

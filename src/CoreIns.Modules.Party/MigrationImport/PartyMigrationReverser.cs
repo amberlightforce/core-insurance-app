@@ -1,6 +1,7 @@
 using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Modules.Party.Persistence;
 using CoreIns.Platform.Context;
+using CoreIns.SharedKernel.Identifiers;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoreIns.Modules.Party.MigrationImport;
@@ -47,6 +48,64 @@ internal sealed class PartyMigrationReverser(PartyDbContext db, RequestContext c
         }
 
         return outcomes;
+    }
+
+    /// <summary>
+    /// Reverses named parties and contact points (<c>pty.Import.reverse</c> with object ids): each must be an object a migration created, else
+    /// it is listed as <c>PTY-ERR-NOT-MIGRATED</c>. Party activity rules are those of <see cref="ReverseAsync"/>; a contact of a named party goes with it.
+    /// </summary>
+    public async Task<IReadOnlyList<ReversalOutcome>> ReverseObjectsAsync(IReadOnlyList<Guid> objectIds, bool dryRun, CancellationToken cancellationToken)
+    {
+        var legalEntity = legalEntities.Resolve(context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity."));
+        var ids = objectIds.Distinct().ToList();
+        var partyIds = ids.Select(id => new PartyId(id)).ToList();
+        var parties = await db.Parties.AsNoTracking()
+            .Where(p => p.LegalEntityId == legalEntity && partyIds.Contains(p.PartyId))
+            .Select(p => new { p.PartyId, p.RecordVersion, p.PartyType, p.SourceChannel }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var contacts = await db.ContactPoints.AsNoTracking()
+            .Where(c => c.LegalEntityId == legalEntity && ids.Contains(c.ContactPointId) && c.RecordedTo == null)
+            .Select(c => new { c.ContactPointId, c.PartyId, c.Source }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var restricted = await db.DsarRestrictions.AsNoTracking().Where(r => partyIds.Contains(r.PartyId)).Select(r => r.PartyId).Distinct()
+            .ToListAsync(cancellationToken).ConfigureAwait(false);
+
+        var outcomes = new List<ReversalOutcome>();
+        foreach (var id in ids)
+        {
+            var party = parties.FirstOrDefault(p => p.PartyId.Value == id);
+            var contact = contacts.FirstOrDefault(c => c.ContactPointId == id);
+            if (party is not null && TryBatch(party.SourceChannel, ':', out var partyBatch))
+            {
+                var activity = restricted.Contains(party.PartyId) ? "The party is under a DSAR restriction and must be retained."
+                    : party.RecordVersion > 1 ? "The party has been changed since the import."
+                    : null;
+                outcomes.Add(await ReverseOneAsync(party.PartyType == "PERSON" ? PartyImportTypes.Person : PartyImportTypes.Organisation, "PARTY", partyBatch, id, activity, dryRun, cancellationToken).ConfigureAwait(false));
+            }
+            else if (contact is not null && TryBatch(contact.Source, null, out var contactBatch))
+            {
+                outcomes.Add(await ReverseOneAsync(PartyImportTypes.Contact, "CONTACT", contactBatch, id, null, dryRun, cancellationToken).ConfigureAwait(false));
+            }
+            else
+            {
+                outcomes.Add(new ReversalOutcome(party is not null ? PartyImportTypes.Person : contact is not null ? PartyImportTypes.Contact : "Unknown", id, false, "NOT-MIGRATED", "The object was not created by a migration."));
+            }
+        }
+
+        return outcomes;
+    }
+
+    /// <summary>Reads the batch id out of <c>MIGRATION:{batch}[:{legacyId}]</c>.</summary>
+    private static bool TryBatch(string? mark, char? legacySeparator, out Guid batch)
+    {
+        batch = Guid.Empty;
+        const string Prefix = "MIGRATION:";
+        if (mark is null || !mark.StartsWith(Prefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var rest = mark[Prefix.Length..];
+        var end = legacySeparator is { } separator ? rest.IndexOf(separator, StringComparison.Ordinal) : rest.Length;
+        return end > 0 && Guid.TryParse(rest.AsSpan(0, end), out batch);
     }
 
     private async Task<ReversalOutcome> ReverseOneAsync(string objectType, string kind, Guid batchId, Guid id, string? activity, bool dryRun, CancellationToken cancellationToken)

@@ -4,23 +4,37 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Dsar.restrict request. PRD inputs: "party, request id"</summary>
+/// <summary>pty.Dsar.restrict request (BO-PTY-14)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarRestrictRequest
 {
-    /// <summary>PRD: "party"</summary>
+    /// <summary>The data subject (party id)</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'party' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("party")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Party { get; init; }
+    public required global::System.Guid Party { get; init; }
 
-    /// <summary>PRD: "request id"</summary>
+    /// <summary>The DSAR case id (optional)</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'requestId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("requestId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? RequestId { get; init; }
+
+    /// <summary>Why the processing is restricted (default DSAR_RESTRICTION)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Reason { get; init; }
+
+    /// <summary>Legal basis recorded on the restriction</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalBasis")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? LegalBasis { get; init; }
+
+    /// <summary>Retention end date; left out = UNSET_F404</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("retentionEnd")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.BusinessDate? RetentionEnd { get; init; }
 }

@@ -272,22 +272,92 @@
       }
     },
     "pty.Dsar.evaluateErasure": {
-      "erased": "unspecified",
-      "restrictedRetentionConflictAndObligation": "unspecified"
+      "dryRun": true,
+      "erased": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ],
+      "restricted": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ],
+      "notHeld": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "pty.Dsar.export": {
-      "fileRef": "unspecified",
-      "outcome": "unspecified"
+      "outcome": "EXPORTED",
+      "fileRef": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "unspecified"
     },
     "pty.Dsar.liftRestriction": {
-      "fileRef": "unspecified",
-      "outcome": "unspecified"
+      "outcome": "LIFTED",
+      "liftedClasses": [
+        "sample"
+      ],
+      "retainedClasses": [
+        "sample"
+      ],
+      "fileRef": "sample"
     },
     "pty.Dsar.restrict": {
-      "statusRestricted": "unspecified"
+      "status": "RESTRICTED",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "pty.Import.reverse": {
-      "perObjectOutcome": "unspecified"
+      "dryRun": true,
+      "outcomes": [
+        {
+          "objectId": "0192b2d1-f15c-72a2-8ad7-08a6763bf56c",
+          "objectType": "sample",
+          "reversed": true,
+          "reasonCode": "sample",
+          "reason": "sample"
+        }
+      ]
     },
     "pty.Location.add": {
       "locationId": "01922ded-3002-7738-8ca7-29973d4271b5",
@@ -2113,35 +2183,108 @@
       "verificationStatus": "UNVERIFIED"
     },
     "DsarEvaluateErasureRequest": {
-      "party": "unspecified",
+      "party": "01922103-d302-7ac9-894e-21be2c32a200",
       "requestId": "01927481-e3e3-7641-85e0-3ba24441a84d"
     },
     "DsarEvaluateErasureResponse": {
-      "erased": "unspecified",
-      "restrictedRetentionConflictAndObligation": "unspecified"
+      "dryRun": true,
+      "erased": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ],
+      "restricted": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ],
+      "notHeld": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "DsarExportRequest": {
-      "party": "unspecified",
+      "party": "0192c1cf-1157-7330-880e-5590834619ef",
       "requestId": "019205cb-6fbc-789b-8c14-a595d7723117"
     },
     "DsarExportResponse": {
-      "fileRef": "unspecified",
-      "outcome": "unspecified"
+      "outcome": "EXPORTED",
+      "fileRef": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "unspecified"
     },
     "DsarLiftRestrictionRequest": {
-      "party": "unspecified",
+      "party": "0192b281-78cb-7208-8152-42be78ab6e68",
       "requestId": "0192c1f7-78be-7dad-8dd4-9bb3eecd1947"
     },
     "DsarLiftRestrictionResponse": {
-      "fileRef": "unspecified",
-      "outcome": "unspecified"
+      "outcome": "LIFTED",
+      "liftedClasses": [
+        "sample"
+      ],
+      "retainedClasses": [
+        "sample"
+      ],
+      "fileRef": "sample"
+    },
+    "DsarRecordOutcome": {
+      "recordClass": "sample",
+      "outcome": "NOT_HELD",
+      "recordCount": 1,
+      "legalBasis": "sample",
+      "retentionEnd": "sample",
+      "obligationReference": "sample",
+      "detail": "sample"
     },
     "DsarRestrictRequest": {
-      "party": "unspecified",
-      "requestId": "0192a340-6559-7c34-8cd1-6ebc565cec4c"
+      "party": "019254f5-7dce-7017-8b76-37f03bfb0d99",
+      "requestId": "0192a340-6559-7c34-8cd1-6ebc565cec4c",
+      "reason": "sample",
+      "legalBasis": "sample",
+      "retentionEnd": "2026-10-07"
     },
     "DsarRestrictResponse": {
-      "statusRestricted": "unspecified"
+      "status": "RESTRICTED",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "outcome": "NOT_HELD",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "obligationReference": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "DuplicateCandidate": {
       "candidateKey": "sample",
@@ -2245,11 +2388,27 @@
         "sample"
       ]
     },
+    "ImportReverseOutcome": {
+      "objectId": "01926e88-4ad9-7471-8e7a-1bd44b596109",
+      "objectType": "sample",
+      "reversed": true,
+      "reasonCode": "sample",
+      "reason": "sample"
+    },
     "ImportReverseRequest": {
       "importBatchId": "0192c333-a46b-7a05-8239-0eb6b029d777"
     },
     "ImportReverseResponse": {
-      "perObjectOutcome": "unspecified"
+      "dryRun": true,
+      "outcomes": [
+        {
+          "objectId": "01929998-12a0-783a-818d-7eafbe9bf1bf",
+          "objectType": "sample",
+          "reversed": true,
+          "reasonCode": "sample",
+          "reason": "sample"
+        }
+      ]
     },
     "IntermediaryCreateRequest": {
       "partyId": "0192a7d3-57d6-74bd-8ad2-c23a5e463b28",

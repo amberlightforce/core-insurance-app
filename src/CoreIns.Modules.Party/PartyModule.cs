@@ -251,6 +251,14 @@ public static class PartyModule
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(PartyModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationReverser, MigrationImport.PartyMigrationReverser>();
 
+        // BO-PTY-14: DSAR routes and pty.Import.reverse.
+        services.AddScoped<Services.Dsar.PartyDsarWork>();
+        services.AddCommand<Services.Dsar.DsarExport, DsarExportResponse, Services.Dsar.DsarExportHandler>(CommandDescriptor.For("pty.Dsar.export"));
+        services.AddCommand<Services.Dsar.DsarEvaluateErasure, DsarEvaluateErasureResponse, Services.Dsar.DsarEvaluateErasureHandler>(CommandDescriptor.For("pty.Dsar.evaluateErasure") with { SupportsDryRun = true });
+        services.AddCommand<Services.Dsar.DsarRestrict, DsarRestrictResponse, Services.Dsar.DsarRestrictHandler>(CommandDescriptor.For("pty.Dsar.restrict"));
+        services.AddCommand<Services.Dsar.DsarLiftRestriction, DsarLiftRestrictionResponse, Services.Dsar.DsarLiftRestrictionHandler>(CommandDescriptor.For("pty.Dsar.liftRestriction"));
+        services.AddCommand<MigrationImport.ImportReverse, ImportReverseResponse, MigrationImport.ImportReverseHandler>(CommandDescriptor.For("pty.Import.reverse") with { SupportsDryRun = true });
+
         // BO-POL-15: pol.PolicyMoved completes the restructure request that asked for the move (and withdraws a merged source).
         services.AddEventHandler<PolicyMovedV1, PolicyMovedHandler>(EventDescriptor.From(PolicyMovedV1.Descriptor), PolicyMovedHandler.Name, ModuleCode.PTY);
         services.AddErrorDefinitions(Errors);
@@ -266,6 +274,10 @@ public static class PartyModule
             .Describe("Χρησιμοποιήστε το υπάρχον πρόσωπο (existingPartyId) αντί να δημιουργήσετε διπλότυπο.", "Use the existing party (existingPartyId) instead of creating a duplicate."),
         ErrorDefinition.For(ModuleCode.PTY, "STALE", 409, "Η εγγραφή άλλαξε στο μεταξύ", "The record changed meanwhile")
             .Describe("Κάποιος άλλος άλλαξε την εγγραφή. Φορτώστε τη νεότερη έκδοση και επαναλάβετε.", "Someone else changed the record. Load the newer version and try again."),
+        ErrorDefinition.For(ModuleCode.PTY, "LIVE-DEPENDANT", 422, "Η αναίρεση μπλοκάρεται από ζωντανή δραστηριότητα", "The reversal is blocked by live activity")
+            .Describe("Κανένα αντικείμενο δεν μπορεί να αναιρεθεί: περιορισμός DSAR, εγγραφή διαμεσολαβητή ή αλλαγή μετά τη μεταφορά.", "No object can be reversed: DSAR restriction, intermediary record or a change since the migration."),
+        ErrorDefinition.For(ModuleCode.PTY, "NOT-MIGRATED", 404, "Δεν δημιουργήθηκε από μεταφορά", "Not created by a migration")
+            .Describe("Το αντικείμενο ή η παρτίδα δεν δημιούργησε πρόσωπα ή επαφές με μεταφορά δεδομένων.", "The object or batch did not create parties or contact points through a data migration."),
         ErrorDefinition.For(ModuleCode.PTY, "NOT-FOUND", 404, "Δεν βρέθηκε", "Not found")
             .Describe("Η εγγραφή δεν υπάρχει στη νομική σας οντότητα.", "The record does not exist in your legal entity."),
         ErrorDefinition.For(ModuleCode.PTY, "MERGED", 409, "Το πρόσωπο έχει συγχωνευθεί", "The party was merged")

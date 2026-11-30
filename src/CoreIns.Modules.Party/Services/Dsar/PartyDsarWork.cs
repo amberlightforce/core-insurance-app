@@ -20,6 +20,9 @@ internal sealed class PartyDsarWork(DbSession session, DsarRetentionPolicy polic
     public const string ContactPointOther = "CONTACT_POINT";
     public const string Intermediary = "INTERMEDIARY";
 
+    /// <summary>Reason of a restriction written because an erase request met a retention obligation; such a restriction is not lifted before its retention end.</summary>
+    public const string RetainedReason = "erase request: retained";
+
     /// <summary>Value written over an erased contact point.</summary>
     public const string ErasedMarker = "[erased]";
 
@@ -107,13 +110,61 @@ internal sealed class PartyDsarWork(DbSession session, DsarRetentionPolicy polic
             }
             else
             {
-                await DsarSql.RestrictAsync(session, id, recordClass, Basis, DsarRetention.UnsetF404, "erase request: retained", context.RequestedBy, ct).ConfigureAwait(false);
+                await DsarSql.RestrictAsync(session, id, recordClass, Basis, DsarRetention.UnsetF404, RetainedReason, context.RequestedBy, ct).ConfigureAwait(false);
                 outcomes.Add(DsarRecordOutcome.Restricted(recordClass, Basis, count) with { Detail = DsarRetentionPolicy.NotErasedDetail(Basis) });
             }
         }
 
         await tx.CommitAsync(ct).ConfigureAwait(false);
         return new DsarModuleResult(Module, outcomes);
+    }
+
+    /// <summary>
+    /// Evaluates an erasure without writing (dry run): a contact point outside the mandatory classes would be anonymised, every other held
+    /// class would be restricted, with the retention basis as the obligation reference.
+    /// </summary>
+    public async Task<DsarModuleResult> EvaluateErasureAsync(SubjectRef subject, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(subject);
+        var outcomes = new List<DsarRecordOutcome>();
+        foreach (var (recordClass, count) in await CountsAsync(subject.PartyId.Value, ct).ConfigureAwait(false))
+        {
+            if (count == 0)
+            {
+                outcomes.Add(DsarRecordOutcome.NotHeld(recordClass));
+            }
+            else if (recordClass == ContactPointOther && !IsRetained(recordClass))
+            {
+                outcomes.Add(new DsarRecordOutcome(recordClass, DsarOutcomeKind.Anonymised, count));
+            }
+            else
+            {
+                outcomes.Add(DsarRecordOutcome.Restricted(recordClass, Basis, count) with { Detail = DsarRetentionPolicy.NotErasedDetail(Basis) });
+            }
+        }
+
+        return new DsarModuleResult(Module, outcomes);
+    }
+
+    /// <summary>
+    /// Lifts the subject's restrictions (<c>pty.lift_dsar_restriction</c>, SECURITY DEFINER: the app role has no DELETE). A restriction written
+    /// because an erase request met a retention obligation stays until its retention end has passed; the classes lifted and kept are returned.
+    /// </summary>
+    public async Task<(IReadOnlyList<string> Lifted, IReadOnlyList<string> Retained)> LiftRestrictionAsync(SubjectRef subject, DateOnly today, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(subject);
+        var id = subject.PartyId.Value;
+        var connection = await session.OpenConnectionAsync(ct).ConfigureAwait(false);
+        await using var tx = await session.BeginTransactionAsync(ct).ConfigureAwait(false);
+        await using var command = new Npgsql.NpgsqlCommand("SELECT pty.lift_dsar_restriction(@p, @t)", connection, session.Transaction);
+        command.Parameters.AddWithValue("p", NpgsqlTypes.NpgsqlDbType.Uuid, id);
+        command.Parameters.AddWithValue("t", today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        var lifted = (string[])(await command.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
+        await using var remaining = new Npgsql.NpgsqlCommand("SELECT COALESCE(array_agg(record_class ORDER BY record_class), '{}') FROM pty.dsar_restriction WHERE party_id = @p", connection, session.Transaction);
+        remaining.Parameters.AddWithValue("p", NpgsqlTypes.NpgsqlDbType.Uuid, id);
+        var kept = (string[])(await remaining.ExecuteScalarAsync(ct).ConfigureAwait(false))!;
+        await tx.CommitAsync(ct).ConfigureAwait(false);
+        return (lifted, kept);
     }
 
     /// <summary>Reads feeding marketing or notification must skip a party whose contact points are restricted.</summary>

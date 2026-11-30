@@ -82,7 +82,9 @@ internal sealed class PartySearch(
             Add(await ByNameAsync(legalEntity, text, cancellationToken).ConfigureAwait(false));
         }
 
-        var ordered = await OrderAsync(legalEntity, hits.Values, cancellationToken).ConfigureAwait(false);
+        // A party whose record is restricted by a DSAR is hidden from search (REQ-PTY-165); reads by id still answer.
+        var restricted = await RestrictedAsync(hits.Keys, cancellationToken).ConfigureAwait(false);
+        var ordered = await OrderAsync(legalEntity, hits.Values.Where(h => !restricted.Contains(h.PartyId)), cancellationToken).ConfigureAwait(false);
         var page = ordered.Skip(criteria.Offset).Take(criteria.Limit + 1).ToList();
         var items = await reader.HydrateAsync(legalEntity, page.Take(criteria.Limit).ToList(), cancellationToken).ConfigureAwait(false);
         return new PartySearchPage
@@ -91,6 +93,21 @@ internal sealed class PartySearch(
             NextCursor = page.Count > criteria.Limit ? EncodeCursor(criteria.Offset + criteria.Limit) : null,
             Limit = criteria.Limit,
         };
+    }
+
+    private async Task<HashSet<Guid>> RestrictedAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
+    {
+        var list = ids.ToArray();
+        if (list.Length == 0)
+        {
+            return [];
+        }
+
+        var connection = await session.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
+        var found = await connection.QueryAsync<Guid>(new CommandDefinition(
+            "SELECT DISTINCT party_id FROM pty.dsar_restriction WHERE party_id = ANY(@ids) AND record_class = 'PARTY_RECORD'",
+            new { ids = list }, session.Transaction, cancellationToken: cancellationToken)).ConfigureAwait(false);
+        return [.. found];
     }
 
     /// <summary>Opaque offset cursor (ranked results have no stable key range).</summary>
