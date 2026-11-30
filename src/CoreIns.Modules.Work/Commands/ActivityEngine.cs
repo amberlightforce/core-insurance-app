@@ -444,6 +444,53 @@ internal sealed class ActivityEngine(WorkDbContext db, RequestContext context, I
         return row;
     }
 
+    /// <summary>
+    /// Closes the activity of a module-owned object (a back-office request, BO-WRK-09) on behalf of the owner's own rules: no assignee check, because the
+    /// owner already decided who may act. An activity that is already closed is returned unchanged.
+    /// </summary>
+    public async Task<Result<ActivityRow>> CloseForOwnerAsync(Guid id, string newState, string? outcome, string? reason, CancellationToken cancellationToken)
+    {
+        var legalEntity = LegalEntity;
+        var row = await db.Activities.SingleOrDefaultAsync(a => a.ActivityId == id && a.LegalEntityId == legalEntity, cancellationToken).ConfigureAwait(false);
+        if (row is null)
+        {
+            return WorkErrors.NotFound();
+        }
+
+        if (row.State != ActivityRow.Open)
+        {
+            return row;
+        }
+
+        var now = clock.Now;
+        row.State = newState;
+        row.ClosedAt = now;
+        row.ClosedBy = context.Actor.ToString();
+        row.Outcome = outcome;
+        row.CloseReason = reason;
+        row.UpdatedAt = now;
+        row.RecordVersion++;
+        var wasBreached = row.BreachedAt is not null;
+        if (!wasBreached && row.TargetAt is { } target && now > target)
+        {
+            row.BreachedAt = now;
+        }
+
+        var saved = await SaveAsync(row, cancellationToken).ConfigureAwait(false);
+        if (saved.IsFailure)
+        {
+            return saved;
+        }
+
+        if (!wasBreached && row.BreachedAt is not null)
+        {
+            PublishBreach(row, now);
+        }
+
+        PublishClosed(row, now);
+        return row;
+    }
+
     /// <summary>Takes the most urgent open activity of the actor's visible queues (all, or the one named) and assigns it to them.</summary>
     public async Task<Result<ActivityRow>> ClaimNextAsync(string? queueCode, CancellationToken cancellationToken)
     {

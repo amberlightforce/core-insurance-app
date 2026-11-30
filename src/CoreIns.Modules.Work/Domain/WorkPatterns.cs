@@ -43,6 +43,7 @@ internal static class WorkCatalog
     public const string CmpOpsQueue = "CMP-OPS";
     public const string DocOpsQueue = "DOC-OPS";
     public const string FinOpsQueue = "FIN-OPS";
+    public const string RequestsQueue = "REQUESTS";
 
     public const string UwReferralInformation = "WRK-UW-REFERRAL-INFORMATION";
     public const string UwReferralReferUp = "WRK-UW-REFERRAL-REFER-UP";
@@ -62,8 +63,16 @@ internal static class WorkCatalog
     public const string CmpFiscalRejected = "WRK-CMP-FISCAL-REJECTED";
     public const string CmpDsarTaskFailed = "WRK-CMP-DSAR-TASK-FAILED";
 
+    public const string RequestHandle = "WRK-REQ-HANDLE";
+
     /// <summary>Roles of the PSR (policy service) queue: the same people who see POL's PSR queue.</summary>
     private static readonly string[] PsrRoles = ["Staff.UnderwritingManager", "Staff.Underwriter", "Platform.Admin"];
+
+    private static readonly string[] RequestRoles =
+    [
+        "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager",
+        "Staff.ComplianceOfficer", "Platform.Admin",
+    ];
 
     public static IReadOnlyList<WorkQueue> SeedQueues { get; } =
     [
@@ -78,6 +87,8 @@ internal static class WorkCatalog
         new(CmpOpsQueue, "Compliance operations", ["Staff.ComplianceOfficer", "Platform.Admin"]),
         new(DocOpsQueue, "Document operations", ["Staff.ComplianceOfficer", "Staff.UnderwritingManager", "Platform.Admin"]),
         new(FinOpsQueue, "Finance operations", ["Staff.Finance", "Staff.ComplianceOfficer", "Platform.Admin"]),
+        // BO-WRK-09: back-office requests are handled by the staff of the operational areas.
+        new(RequestsQueue, "Back-office requests", RequestRoles),
     ];
 
     public static IReadOnlyList<ActivityPattern> SeedPatterns { get; } =
@@ -112,6 +123,9 @@ internal static class WorkCatalog
             TargetMinutes: 24 * 60, EscalationMinutes: 2 * 24 * 60, GateBlocking: false, [ModuleCode.CMP]),
         new(CmpDsarTaskFailed, "1", "A data subject request task failed in a module", "REVIEW", "HIGH", CmpOpsQueue, "WRK-SLA-CMP-OPS",
             TargetMinutes: 24 * 60, EscalationMinutes: 2 * 24 * 60, GateBlocking: false, [ModuleCode.CMP]),
+        // BO-WRK-09: one activity per back-office request; its SLA is the request's SLA (two business days, escalation after three).
+        new(RequestHandle, "1", "Handle a back-office request", "REVIEW", "NORMAL", RequestsQueue, "WRK-SLA-REQUEST",
+            TargetMinutes: 2 * 24 * 60, EscalationMinutes: 3 * 24 * 60, GateBlocking: false, [ModuleCode.WRK]),
     ];
 }
 

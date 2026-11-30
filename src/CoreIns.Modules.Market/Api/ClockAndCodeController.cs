@@ -44,3 +44,32 @@ internal sealed class RegimeCodesController : ControllerBase
     [Authorize(Policy = "mkt.RegimeCode.validate")]
     public IActionResult Validate([FromBody] RegimeCodeValidateRequest request) => Ok(StatutoryClockAndCodeService.Validate(request));
 }
+
+/// <summary><c>mkt.Currency.rule</c> and <c>mkt.Currency.convertFixed</c> (REQ-MKT-190, REQ-MKT-199).</summary>
+[ApiController]
+[Route("api/mkt/v1/currencies")]
+internal sealed class CurrenciesController(MarketCurrencyService service) : ControllerBase
+{
+    [HttpGet("rule")]
+    [Authorize(Policy = "mkt.Currency.rule")]
+    public async Task<IActionResult> Rule([FromQuery] string? entity, [FromQuery] string? purpose, CancellationToken cancellationToken) =>
+        Ok(await service.RuleAsync(entity, purpose, cancellationToken));
+
+    /// <summary>A pure read sent as POST, so it takes no Idempotency-Key.</summary>
+    [HttpPost("convert-fixed")]
+    [SkipIdempotency]
+    [Authorize(Policy = "mkt.Currency.convertFixed")]
+    public async Task<IActionResult> ConvertFixed([FromBody] CurrencyConvertFixedRequest request, CancellationToken cancellationToken) =>
+        Ok(await service.ConvertFixedAsync(request, cancellationToken));
+}
+
+/// <summary><c>mkt.Changeover.configuration</c> (REQ-MKT-198).</summary>
+[ApiController]
+[Route("api/mkt/v1/changeover")]
+internal sealed class ChangeoverController(MarketCurrencyService service) : ControllerBase
+{
+    [HttpGet("configuration")]
+    [Authorize(Policy = "mkt.Changeover.configuration")]
+    public async Task<IActionResult> Configuration([FromQuery] Guid? planId, CancellationToken cancellationToken) =>
+        Ok(await service.ConfigurationAsync(planId, cancellationToken));
+}

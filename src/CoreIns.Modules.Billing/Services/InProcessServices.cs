@@ -36,8 +36,10 @@ internal static class InProcess
         new(DomainError.Of(ModuleCode.BIL, "NOT-AVAILABLE", $"{operation} is not built yet (SL-BIL builds account get, invoice get/list, payment take and receipt get)."));
 }
 
-/// <summary><see cref="IBillingBillingAccountService"/>: <c>get</c> (REQ-BIL-001); attachTerm runs from PolicyBound, not as a call.</summary>
-internal sealed class BillingAccountService(RequestContext context, ILegalEntityDirectory legalEntities, BillingReader reader) : IBillingBillingAccountService
+/// <summary><see cref="IBillingBillingAccountService"/>: <c>get</c> (REQ-BIL-001), attachTerm and moveTerm (BO-BIL-02).</summary>
+internal sealed class BillingAccountService(
+    RequestContext context, ILegalEntityDirectory legalEntities, BillingReader reader,
+    ICommandHandler<AttachTermToAccount, BillingAccountTermMoveResult> attach, ICommandHandler<MoveTerm, BillingAccountTermMoveResult> move) : IBillingBillingAccountService
 {
     public async Task<BillingAccountGetResponse> GetAsync(string id, CancellationToken cancellationToken = default) =>
         InProcess.Found(
@@ -46,11 +48,11 @@ internal sealed class BillingAccountService(RequestContext context, ILegalEntity
                 : null,
             "billing account");
 
-    public Task<BillingAccountAttachTermResponse> AttachTermAsync(BillingAccountAttachTermRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
-        throw InProcess.NotAvailable("bil.BillingAccount.attachTerm (as a call; terms attach from PolicyBound)");
+    public Task<BillingAccountTermMoveResult> AttachTermAsync(BillingAccountAttachTermRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
+        InProcess.RunAsync(context, attach, new AttachTermToAccount(request), options, cancellationToken);
 
-    public Task<BillingAccountMoveTermResponse> MoveTermAsync(BillingAccountMoveTermRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
-        throw InProcess.NotAvailable("bil.BillingAccount.moveTerm");
+    public Task<BillingAccountTermMoveResult> MoveTermAsync(BillingAccountMoveTermRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
+        InProcess.RunAsync(context, move, new MoveTerm(request), options, cancellationToken);
 }
 
 /// <summary><see cref="IBillingInvoiceService"/>: <c>get</c> and <c>list</c> (REQ-BIL-086…088).</summary>

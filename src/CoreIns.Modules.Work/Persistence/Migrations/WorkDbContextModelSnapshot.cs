@@ -749,6 +749,223 @@ namespace CoreIns.Modules.Work.Persistence.Migrations
                     b.ToTable("queue", "wrk");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Work.Requests.RequestMessageRow", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("author");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.HasKey("MessageId")
+                        .HasName("pk_request_message");
+
+                    b.HasIndex("RequestId", "At")
+                        .HasDatabaseName("ix_request_message_request");
+
+                    b.ToTable("request_message", "wrk", t =>
+                        {
+                            t.HasCheckConstraint("ck_request_message_kind", "kind IN ('SUBMITTED', 'REPLY', 'INFO_REQUEST', 'INFO_PROVIDED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Work.Requests.RequestRow", b =>
+                {
+                    b.Property<Guid>("RequestId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<Guid>("ActivityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("activity_id");
+
+                    b.Property<string>("ActivityNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("activity_number");
+
+                    b.Property<DateTime?>("AnsweredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("answered_at");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("channel");
+
+                    b.Property<string>("CloseReason")
+                        .HasColumnType("text")
+                        .HasColumnName("close_reason");
+
+                    b.Property<DateTime?>("ClosedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("closed_at");
+
+                    b.Property<Guid?>("ComplaintId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("complaint_id");
+
+                    b.Property<string>("ComplaintNumber")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("complaint_number");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("FinalStatus")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("final_status");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("number");
+
+                    b.Property<string>("ObjectId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("object_id");
+
+                    b.Property<string>("ObjectModule")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("object_module");
+
+                    b.Property<string>("ObjectType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("object_type");
+
+                    b.Property<string>("QueueCode")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("queue_code");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("RequestType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("request_type");
+
+                    b.Property<string>("RequesterRealm")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("requester_realm");
+
+                    b.Property<string>("RequesterRef")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("requester_ref");
+
+                    b.Property<string>("SlaPolicy")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("sla_policy");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("subject");
+
+                    b.Property<DateTime>("TargetAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("target_at");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("RequestId")
+                        .HasName("pk_request");
+
+                    b.HasIndex("ActivityId")
+                        .HasDatabaseName("ix_request_activity");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasDatabaseName("ux_request_number");
+
+                    b.HasIndex("LegalEntityId", "Status", "CreatedAt")
+                        .HasDatabaseName("ix_request_status");
+
+                    b.HasIndex("LegalEntityId", "ObjectModule", "ObjectType", "ObjectId")
+                        .HasDatabaseName("ix_request_object");
+
+                    b.ToTable("request", "wrk", t =>
+                        {
+                            t.HasCheckConstraint("ck_request_final", "(status IN ('WITHDRAWN', 'CLOSED', 'CONVERTED')) = (closed_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_request_final_status", "final_status IS NULL OR final_status IN ('CLOSED', 'WITHDRAWN', 'REJECTED')");
+
+                            t.HasCheckConstraint("ck_request_status", "status IN ('OPEN', 'INFO_REQUESTED', 'ANSWERED', 'WITHDRAWN', 'CLOSED', 'CONVERTED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Work.Search.RecentItemRow", b =>
                 {
                     b.Property<Guid>("LegalEntityId")
@@ -846,6 +1063,16 @@ namespace CoreIns.Modules.Work.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_note_version_note");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Work.Requests.RequestMessageRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Work.Requests.RequestRow", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_request_message_request");
                 });
 #pragma warning restore 612, 618
         }

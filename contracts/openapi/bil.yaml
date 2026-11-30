@@ -598,9 +598,19 @@ paths:
       - POL
       x-permission: bil.BillingAccount.attachTerm
       x-error-codes:
+      - code: BIL-ERR-NOT-FOUND
+        status: 404
       - code: BIL-ERR-CURRENCY
         status: 422
       - code: BIL-ERR-ENTITY
+        status: 422
+      - code: BIL-ERR-NOT-ELIGIBLE
+        status: 422
+      - code: BIL-ERR-HAS-ALLOCATIONS
+        status: 422
+      - code: BIL-ERR-STALE
+        status: 409
+      - code: BIL-ERR-NO-RULE
         status: 422
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
@@ -624,7 +634,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BillingAccountAttachTermResponse'
+                $ref: '#/components/schemas/BillingAccountTermMoveResult'
         '400':
           $ref: common.yaml#/components/responses/BadRequest
         '401':
@@ -667,9 +677,19 @@ paths:
       - POL
       x-permission: bil.BillingAccount.moveTerm
       x-error-codes:
+      - code: BIL-ERR-NOT-FOUND
+        status: 404
       - code: BIL-ERR-CURRENCY
         status: 422
       - code: BIL-ERR-ENTITY
+        status: 422
+      - code: BIL-ERR-NOT-ELIGIBLE
+        status: 422
+      - code: BIL-ERR-HAS-ALLOCATIONS
+        status: 422
+      - code: BIL-ERR-STALE
+        status: 409
+      - code: BIL-ERR-NO-RULE
         status: 422
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
@@ -694,7 +714,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BillingAccountMoveTermResponse'
+                $ref: '#/components/schemas/BillingAccountTermMoveResult'
         '400':
           $ref: common.yaml#/components/responses/BadRequest
         '401':
@@ -7161,50 +7181,88 @@ components:
       - balancesByState
     BillingAccountAttachTermRequest:
       type: object
-      description: 'bil.BillingAccount.attachTerm request. PRD inputs: "term ref, target account, billed-items choice"'
+      description: 'bil.BillingAccount.attachTerm request (BO-BIL-02). Attaches a policy term that has no billing history yet (no invoice, no ledger line) to another account of the same legal entity and currency; a term with history goes through bil.BillingAccount.moveTerm.'
       properties:
-        termRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "term ref"'
-        targetAccount:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target account"'
-        billedItemsChoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "billed-items choice"'
-    BillingAccountAttachTermResponse:
-      type: object
-      description: 'bil.BillingAccount.attachTerm result. PRD outputs: "plan instance, preview"'
-      properties:
-        planInstance:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "plan instance"'
-        preview:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "preview"'
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetBillingAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          maxLength: 200
+          description: Why; kept in the audit record
+      required:
+      - termId
+      - targetBillingAccountId
     BillingAccountMoveTermRequest:
       type: object
-      description: 'bil.BillingAccount.moveTerm request. PRD inputs: "term ref, target account, billed-items choice"'
+      description: 'bil.BillingAccount.moveTerm request (BO-BIL-02). Moves the term, its invoices and its ledger balances to another account of the same legal entity and currency. Refused while the term has allocated receipts (unallocate first), credit applications, write-offs or a pending direct debit. Moving a term to the account it is already on is a no-op success.'
       properties:
-        termRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "term ref"'
-        targetAccount:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "target account"'
-        billedItemsChoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "billed-items choice"'
-    BillingAccountMoveTermResponse:
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetBillingAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        billedItems:
+          type: string
+          enum:
+          - MOVE
+          - LEAVE_ON_SOURCE
+          description: 'MOVE (default) takes the invoices and the ledger balances of the term along; LEAVE_ON_SOURCE moves only the plan instance, for a term that has nothing unbilled on the source'
+        reason:
+          type: string
+          maxLength: 200
+          description: Why; kept in the audit record
+      required:
+      - termId
+      - targetBillingAccountId
+    TermMovedBalance:
       type: object
-      description: 'bil.BillingAccount.moveTerm result. PRD outputs: "plan instance, preview"'
+      description: One ledger account balance of the term carried to the target account
       properties:
-        planInstance:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "plan instance"'
-        preview:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "preview"'
+        account:
+          $ref: ../events/common.schema.json#/$defs/Code
+        amount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        sourceSide:
+          type: string
+          enum:
+          - DEBIT
+          - CREDIT
+          description: Side of the balance on the source account
+      required:
+      - account
+      - amount
+      - sourceSide
+    BillingAccountTermMoveResult:
+      type: object
+      description: 'Result of bil.BillingAccount.attachTerm and moveTerm (BO-BIL-02)'
+      properties:
+        termId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        sourceBillingAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        targetBillingAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        moved:
+          type: boolean
+          description: False when the term was on the target account already (nothing changed)
+        invoicesMoved:
+          type: integer
+          minimum: 0
+        balances:
+          type: array
+          items:
+            $ref: '#/components/schemas/TermMovedBalance'
+        ledgerEntryId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The TERM_MOVED entry; absent when no balance moved
+      required:
+      - termId
+      - sourceBillingAccountId
+      - targetBillingAccountId
+      - moved
+      - invoicesMoved
+      - balances
     PaymentPlanListResponse:
       type: object
       properties:

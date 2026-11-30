@@ -136,6 +136,83 @@
           "Staff.ClaimsManager",
           "Platform.Admin"
         ],
+        "wrk.Request.submit": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.get": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.list": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.reply": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.requestInfo": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.withdraw": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.close": [
+          "Staff.Underwriter",
+          "Staff.UnderwritingManager",
+          "Staff.Billing",
+          "Staff.BillingManager",
+          "Staff.ClaimsHandler",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
+        "wrk.Request.toComplaint": [
+          "Staff.UnderwritingManager",
+          "Staff.BillingManager",
+          "Staff.ClaimsManager",
+          "Staff.ComplianceOfficer",
+          "Platform.Admin"
+        ],
         "wrk.Note.create": [
           "Staff.Underwriter",
           "Staff.UnderwritingManager",
