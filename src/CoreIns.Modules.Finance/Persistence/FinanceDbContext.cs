@@ -70,6 +70,12 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
 
     public DbSet<GlExtractLineRow> GlExtractLines => Set<GlExtractLineRow>();
 
+    public DbSet<FxRateRow> FxRates => Set<FxRateRow>();
+
+    public DbSet<FxRunRow> FxRuns => Set<FxRunRow>();
+
+    public DbSet<FxRunLineRow> FxRunLines => Set<FxRunLineRow>();
+
     public DbSet<MigrationImport.MigrationImportRow> MigrationImports => Set<MigrationImport.MigrationImportRow>();
 
     protected override string Schema => FinanceModule.Schema;
@@ -345,6 +351,7 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
         TaxReturnModel.Configure(modelBuilder);
         LevyReturnModel.Configure(modelBuilder);
         GlExtractModel.Configure(modelBuilder);
+        FxModel.Configure(modelBuilder);
 
         modelBuilder.Entity<JournalEntryRow>(entity =>
         {

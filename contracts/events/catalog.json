@@ -4386,6 +4386,11 @@
           "module": "DAT",
           "handler": "PRD-15 §8.2",
           "reaction": "Ingest into report store (REQ-DAT-001; rpt_raw per D-ARC-06)"
+        },
+        {
+          "module": "PTY",
+          "handler": "PRD-03 §8.2",
+          "reaction": "Complete the account restructure request that asked for the move; withdraw the merged source account"
         }
       ]
     },
@@ -14045,11 +14050,6 @@
       {
         "event": "PolicyMoved",
         "module": "CHN",
-        "reason": "PRD-18 §8.2 lists it without a handler (R3-002 residue)"
-      },
-      {
-        "event": "PolicyMoved",
-        "module": "PTY",
         "reason": "PRD-18 §8.2 lists it without a handler (R3-002 residue)"
       },
       {

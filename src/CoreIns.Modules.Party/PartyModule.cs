@@ -8,7 +8,10 @@ using CoreIns.Modules.Party.Queries;
 using CoreIns.Modules.Party.Services;
 using CoreIns.Platform;
 using CoreIns.Platform.Approvals;
+using CoreIns.Modules.Party.Events;
+using CoreIns.Modules.Policy.Contracts.Events;
 using CoreIns.Platform.Commands;
+using CoreIns.Platform.Events;
 using CoreIns.Platform.Errors;
 using CoreIns.Platform.Persistence;
 using CoreIns.SharedKernel.Identifiers;
@@ -248,6 +251,8 @@ public static class PartyModule
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp => CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(PartyModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
         services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationReverser, MigrationImport.PartyMigrationReverser>();
 
+        // BO-POL-15: pol.PolicyMoved completes the restructure request that asked for the move (and withdraws a merged source).
+        services.AddEventHandler<PolicyMovedV1, PolicyMovedHandler>(EventDescriptor.From(PolicyMovedV1.Descriptor), PolicyMovedHandler.Name, ModuleCode.PTY);
         services.AddErrorDefinitions(Errors);
         return services;
     }

@@ -22,14 +22,34 @@
       "evidencePack": "unspecified"
     },
     "AgentLogQueryItem": {
-      "logEntries": "unspecified",
-      "evidencePack": "unspecified"
+      "ticketId": "01920066-6b30-78dd-86a2-6017737bc6d4",
+      "tool": "sample",
+      "status": "PENDING",
+      "requestedBy": "sample",
+      "interactionId": "sample",
+      "argumentKeys": [
+        "sample"
+      ],
+      "createdAt": "2026-10-07T09:00:00Z",
+      "decidedAt": "2026-10-07T09:00:00Z",
+      "decidedBy": "sample",
+      "executedCommandRef": "sample"
     },
     "AgentLogQueryPage": {
       "items": [
         {
-          "logEntries": "unspecified",
-          "evidencePack": "unspecified"
+          "ticketId": "0192b858-6d55-7921-874f-b788f5d95e3d",
+          "tool": "sample",
+          "status": "PENDING",
+          "requestedBy": "sample",
+          "interactionId": "sample",
+          "argumentKeys": [
+            "sample"
+          ],
+          "createdAt": "2026-10-07T09:00:00Z",
+          "decidedAt": "2026-10-07T09:00:00Z",
+          "decidedBy": "sample",
+          "executedCommandRef": "sample"
         }
       ],
       "nextCursor": "sample",
@@ -375,6 +395,10 @@
         "createdAt": "2026-10-07T09:00:00Z",
         "updatedAt": "2026-10-07T09:00:00Z"
       }
+    },
+    "CoViewConsentResponse": {
+      "consentCode": "sample",
+      "expiresAt": "2026-10-07T09:00:00Z"
     },
     "CoViewEndRequest": {
       "consentCode": "unspecified"

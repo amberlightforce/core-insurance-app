@@ -3,6 +3,7 @@ using CoreIns.Modules.Policy.Api;
 using CoreIns.Modules.Policy.Commands;
 using CoreIns.Modules.Policy.Commands.Cancellation;
 using CoreIns.Modules.Policy.Commands.Reinstatement;
+using CoreIns.Modules.Policy.Commands.PolicyMove;
 using CoreIns.Modules.Policy.Commands.Suspension;
 using CoreIns.Modules.Policy.Commands.Cancellation.NonPayment;
 using CoreIns.Modules.Policy.Commands.Withdrawal;
@@ -50,7 +51,7 @@ public static class PolicyModule
     /// <summary>
     /// The module database for the migrate job. Least privilege per table: working rows (job, quote version) and the
     /// policy rows that are end-dated (term, segment: only their record period closes, enforced by trigger) get SELECT, INSERT,
-    /// UPDATE; the policy row, the append-only transaction log and charge deltas get SELECT, INSERT only (REQ-POL-075). Nothing gets DELETE.
+    /// UPDATE; the policy row, the append-only transaction log and charge deltas get SELECT, INSERT only (REQ-POL-075); the account move history is append-only too (BO-POL-15). Nothing gets DELETE.
     /// </summary>
     public static IReadOnlyList<ModuleDatabaseDefinition> Databases { get; } =
     [
@@ -62,7 +63,7 @@ public static class PolicyModule
             [
                 $"REVOKE ALL ON ALL TABLES IN SCHEMA {Schema} FROM {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.job, {Schema}.quote_version, {Schema}.policy_term, {Schema}.segment, {Schema}.pack_rollback_exception, {Schema}.dsar_restriction, {Schema}.nonpay_cancellation, {Schema}.scheduled_cancellation, {Schema}.psr_exception, {Schema}.non_renewal, {Schema}.renewal_run, {Schema}.renewal_run_item TO {appRole}",
-                $"GRANT SELECT, INSERT ON {Schema}.policy, {Schema}.policy_transaction, {Schema}.charge_line, {Schema}.oos_correction, {Schema}.withdrawal, {Schema}.migration_import TO {appRole}",
+                $"GRANT SELECT, INSERT ON {Schema}.policy, {Schema}.policy_transaction, {Schema}.charge_line, {Schema}.oos_correction, {Schema}.withdrawal, {Schema}.migration_import, {Schema}.policy_account_move TO {appRole}",
                 // The policy row is frozen (trigger); the one thing a command changes is the record-time watermark (D-SL3-03).
                 $"GRANT UPDATE (last_recorded_at, record_version) ON {Schema}.policy TO {appRole}",
                 $"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {Schema} TO {appRole}",
@@ -162,6 +163,7 @@ public static class PolicyModule
 
         // BO-POL-08: suspension and reactivation of a term's cover.
         services.AddSuspensionCommands();
+        services.AddPolicyMoveCommands();
 
         // BO-POL-07: reinstatement and rewrite of a cancelled term.
         services.AddLifecycleCommands();
@@ -244,6 +246,8 @@ public static class PolicyModule
             .Describe("Η λειτουργία χρειάζεται υπηρεσία άλλης ενότητας που δεν έχει ακόμη συνδεθεί.", "The operation needs another module's service that is not wired yet."),
         ErrorDefinition.For(ModuleCode.POL, PolicyErrorNames.OutOfSequence, 422, "Η ενέργεια προηγείται της τελευταίας δεσμευμένης συναλλαγής του όρου", "The effective time is earlier than the term's latest bound transaction")
             .Describe("Η ενέργεια ισχύει από ημερομηνία πριν από την τελευταία δεσμευμένη συναλλαγή του όρου. Επιλέξτε μεταγενέστερη ημερομηνία ή ξεκινήστε από τη νεότερη κατάσταση.", "The action takes effect before the term's latest bound transaction. Choose a later date or start again from the latest state."),
+        ErrorDefinition.For(ModuleCode.POL, "OPEN-JOB", 422, "Υπάρχει ανοιχτή εργασία στο συμβόλαιο", "The policy has an open job")
+            .Describe("Μια πρόταση, προσφορά ή προγραμματισμένη αλλαγή είναι ακόμη ανοιχτή· ολοκληρώστε ή αποσύρετέ την πρώτα.", "A draft, quote or scheduled change is still open; finish or withdraw it first."),
         ErrorDefinition.For(ModuleCode.POL, "NOT-AVAILABLE", 501, "Η λειτουργία δεν είναι ακόμη διαθέσιμη", "The operation is not available yet")
             .Describe("Η λειτουργία ανήκει σε επόμενο πακέτο εργασιών.", "The operation belongs to a later work package."),
     ];

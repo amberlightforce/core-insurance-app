@@ -11055,6 +11055,20 @@ components:
         planId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "plan id"'
+        fromCurrency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: 'Slice addition (BO-BIL-18): the currency being left (ISO 4217)'
+        toCurrency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          description: 'Slice addition (BO-BIL-18): the currency being adopted (ISO 4217)'
+        rate:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+          description: 'Slice addition (BO-BIL-18): the migration (changeover) rate, units of toCurrency per unit of fromCurrency'
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'Slice addition (BO-BIL-18): restrict the plan to one migration batch (optional)'
     ImportConvertCurrencyResponse:
       type: object
       description: 'bil.Import.convertCurrency result. PRD outputs: "conversion report, residuals"'

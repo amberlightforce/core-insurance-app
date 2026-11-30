@@ -102,6 +102,11 @@ public static class BillingModule
         services.AddScoped<IValidator<RegisterReceivable>, RegisterReceivableValidator>();
         services.AddCommandAuditor<RegisterReceivable, ReceivableRegisterResponse, RegisterReceivableAuditor>();
         services.AddCommand<RegisterReceivable, ReceivableRegisterResponse, RegisterReceivableHandler>(CommandDescriptor.For("bil.Receivable.register") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportReverse, ImportReverseResponse, MigrationImport.ImportReverseHandler>(CommandDescriptor.For("bil.Import.reverse") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.ImportConvertCurrency, ImportConvertCurrencyResponse, MigrationImport.ImportConvertCurrencyHandler>(CommandDescriptor.For("bil.Import.convertCurrency") with { SupportsDryRun = true });
+        services.AddCommand<MigrationImport.DsarExport, DsarExportResponse, MigrationImport.DsarExportHandler>(CommandDescriptor.For("bil.Dsar.export") with { RequiresIdempotencyKey = false, Idempotent = false });
+        services.AddCommand<MigrationImport.DsarRestrict, DsarRestrictResponse, MigrationImport.DsarRestrictHandler>(CommandDescriptor.For("bil.Dsar.restrict"));
+        services.AddCommand<MigrationImport.DsarErase, DsarEraseResponse, MigrationImport.DsarEraseHandler>(CommandDescriptor.For("bil.Dsar.erase"));
 
         // Internal commands run by the event handlers (audited; no Idempotency-Key: they are idempotent on the charge,
         // term and fiscal document themselves).
@@ -511,6 +516,10 @@ public static class BillingModule
             .Describe("Ο κωδικός παραγωγού δεν είναι έγκυρος ή δεν έχει την εξουσιοδότηση είσπραξης ασφαλίστρων.", "The producer code is not valid or has no authority to collect premium."),
         ErrorDefinition.For(ModuleCode.BIL, "STATEMENT-CONFLICT", 409, "Σύγκρουση αντιγράφου κίνησης", "Bank statement conflict")
             .Describe("Αντίγραφο με την ίδια αναφορά έχει ήδη εισαχθεί με διαφορετικό περιεχόμενο.", "A statement with this reference was imported before with different content."),
+        ErrorDefinition.For(ModuleCode.BIL, "LIVE-ACTIVITY", 422, "Η αναίρεση της δέσμης μπλοκάρεται από δραστηριότητα", "Live activity blocks the batch reversal")
+            .Describe("Μια εισαγμένη απαίτηση ή εντολή έχει κίνηση από την εισαγωγή· δεν αφαιρείται τίποτα.", "A migrated receivable or mandate has activity since the import; nothing is removed."),
+        ErrorDefinition.For(ModuleCode.BIL, "PLAN", 422, "Μη έγκυρο σχέδιο μετατροπής νομίσματος", "The currency changeover plan is not valid")
+            .Describe("Το σχέδιο χρειάζεται νόμισμα προέλευσης, διαφορετικό νόμισμα προορισμού και θετική ισοτιμία.", "The plan needs a source currency, a different target currency and a positive rate."),
         ErrorDefinition.For(ModuleCode.BIL, "METHOD-UNAVAILABLE", 503, "Η τράπεζα δεν είναι διαθέσιμη", "Bank channel unavailable")
             .Describe("Δεν έχει συνδεθεί τραπεζικό κανάλι ή αποθήκη αρχείων τράπεζας· η πληρωμή δεν γίνεται (fail closed).", "No bank channel or bank-file store is bound; nothing is prepared or released (fail closed)."),
     ];
