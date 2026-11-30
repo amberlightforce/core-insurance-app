@@ -48,6 +48,12 @@ internal sealed class PolicyOptions
     public int WithdrawalDays { get; set; } = 14;
 
     /// <summary>
+    /// Minutes an edit lease on a job's draft lasts (REQ-POL-055 default 30), renewed by the holder's activity (BO-POL-04).
+    /// </summary>
+    [Range(1, 1440)]
+    public int LeaseMinutes { get; set; } = 30;
+
+    /// <summary>
     /// Days after the cancellation during which a term can be reinstated (BO-POL-07). ILLUSTRATIVE default 30 until the pack publishes it.
     /// TODO(hardening): serve it from the MKT pack configuration with its legal status, per cancellation source.
     /// </summary>

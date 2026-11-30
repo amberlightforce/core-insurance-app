@@ -4,15 +4,11 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Job.lease result. PRD outputs: "lease"</summary>
+/// <summary>pol.Job.lease result: the lease the caller now holds.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JobLeaseResponse
 {
-    /// <summary>PRD: "lease"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'lease'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("lease")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Lease { get; init; }
+    public required global::CoreIns.Modules.Policy.Contracts.Api.JobLease Lease { get; init; }
 }

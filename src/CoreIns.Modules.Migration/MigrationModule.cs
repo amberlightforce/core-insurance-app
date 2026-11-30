@@ -1,5 +1,6 @@
 using CoreIns.Modules.Migration.Services.Dsar;
 using CoreIns.SharedKernel.Dsar;
+using CoreIns.Modules.Billing.Contracts.Events;
 using CoreIns.Modules.Migration.Authority;
 using CoreIns.Modules.Migration.Commands;
 using CoreIns.Modules.Migration.Contracts;
@@ -10,6 +11,7 @@ using CoreIns.Modules.Migration.Services.Reconciliation;
 using CoreIns.Modules.Migration.Services.SignOff;
 using CoreIns.Modules.Migration.Services.Mapping;
 using CoreIns.Modules.Migration.Services.Waves;
+using CoreIns.Modules.Migration.Services.Coexistence;
 using CoreIns.Modules.Migration.Services.Cutover;
 using CoreIns.Modules.Migration.Services.Quality;
 using CoreIns.Modules.Migration.Services.Staging;
@@ -17,6 +19,7 @@ using CoreIns.Platform;
 using CoreIns.Platform.Approvals;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Errors;
+using CoreIns.Platform.Events;
 using CoreIns.Platform.Persistence;
 using CoreIns.SharedKernel.Identifiers;
 using FluentValidation;
@@ -119,6 +122,11 @@ public static class MigrationModule
         services.AddCommand<StartCutoverStep, CutoverPlanView, CutoverCommandHandler>(CommandDescriptor.For("mig.Cutover.startStep"));
         services.AddCommand<CompleteCutoverStep, CutoverPlanView, CutoverCommandHandler>(CommandDescriptor.For("mig.Cutover.completeStep"));
         services.AddCommand<RollbackCutover, CutoverPlanView, CutoverCommandHandler>(CommandDescriptor.For("mig.Cutover.rollback"));
+
+        services.AddScoped<PaymentRerouting>();
+        services.AddCommand<HandoffMisdirectedPayments, HandoffView, MisdirectedPaymentCommandHandler>(CommandDescriptor.For("mig.MisdirectedPayment.handoff"));
+        services.AddCommand<AcknowledgeMisdirectedPayment, MisdirectedPaymentView, MisdirectedPaymentCommandHandler>(CommandDescriptor.For("mig.MisdirectedPayment.acknowledge"));
+        services.AddEventHandler<PaymentReceivedV1, PaymentReceivedRerouteHandler>(EventDescriptor.From(PaymentReceivedV1.Descriptor), PaymentReceivedRerouteHandler.Name, ModuleCode.MIG);
 
         services.AddScoped<IMigrationXrefService, MigrationXrefService>();
         services.AddScoped<IMigrationRoutingService, MigrationRoutingService>();

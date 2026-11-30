@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CoreIns.Modules.Migration.Contracts\CoreIns.Modules.Migration.Contracts.csproj" />
+    <!-- Misdirected-payment rerouting (BO-MIG-13): BIL PaymentReceived and the billing account read, contracts only. -->
+    <ProjectReference Include="..\CoreIns.Modules.Billing.Contracts\CoreIns.Modules.Billing.Contracts.csproj" />
     <!-- Baseline configuration hash (mkt.Configuration.currentHash): contracts only. -->
     <ProjectReference Include="..\CoreIns.Modules.Market.Contracts\CoreIns.Modules.Market.Contracts.csproj" />
     <ProjectReference Include="..\CoreIns.Platform\CoreIns.Platform.csproj" />

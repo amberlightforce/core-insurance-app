@@ -638,6 +638,81 @@
       "value": "sample",
       "count": 1
     },
+    "MisdirectedPayment": {
+      "id": "01925597-58fd-7882-8c8c-1dad7b679f6e",
+      "receiptId": "0192c500-3ad1-7532-8d8c-313ea2c0a567",
+      "receiptNumber": "sample",
+      "billingAccountId": "01927b2e-972b-76c7-8bc4-4da3adb90448",
+      "policyKey": "sample",
+      "masterState": "LegacyMaster",
+      "routeId": "0192ecd4-aa31-7425-85b3-cbc2021d996b",
+      "amount": "12.50",
+      "currency": "EUR",
+      "valueDate": "2026-10-07",
+      "status": "HELD",
+      "handoffId": "sample",
+      "legacyReference": "sample",
+      "detectedAt": "2026-10-07T09:00:00Z",
+      "handedOffAt": "2026-10-07T09:00:00Z",
+      "acknowledgedAt": "2026-10-07T09:00:00Z"
+    },
+    "MisdirectedPaymentAcknowledgeRequest": {
+      "id": "0192b104-0139-737e-81a1-79baf208cd87",
+      "legacyReference": "sample"
+    },
+    "MisdirectedPaymentHandoff": {
+      "handoffId": "sample",
+      "fileName": "sample",
+      "format": "sample",
+      "count": 1,
+      "content": "sample",
+      "items": [
+        {
+          "id": "019217fd-f253-7448-8442-6fab7e601d89",
+          "receiptId": "0192e484-7f32-74e9-890f-ac1468bb6ef5",
+          "receiptNumber": "sample",
+          "billingAccountId": "019221f6-dd70-7aa3-8f29-e47a81db2d05",
+          "policyKey": "sample",
+          "masterState": "LegacyMaster",
+          "routeId": "0192f7db-ae5f-737b-8e1a-4facc2e3ccf1",
+          "amount": "12.50",
+          "currency": "EUR",
+          "valueDate": "2026-10-07",
+          "status": "HELD",
+          "handoffId": "sample",
+          "legacyReference": "sample",
+          "detectedAt": "2026-10-07T09:00:00Z",
+          "handedOffAt": "2026-10-07T09:00:00Z",
+          "acknowledgedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
+    "MisdirectedPaymentHandoffRequest": {
+      "note": "sample"
+    },
+    "MisdirectedPaymentList": {
+      "total": 1,
+      "items": [
+        {
+          "id": "0192921d-ac1e-7d66-828c-4fca3ef19474",
+          "receiptId": "0192949b-3262-7dde-887e-8c8254f84926",
+          "receiptNumber": "sample",
+          "billingAccountId": "0192f3e2-944f-7460-8d4c-2082263c0f54",
+          "policyKey": "sample",
+          "masterState": "LegacyMaster",
+          "routeId": "019243a7-0de7-7898-899e-66edd473e89a",
+          "amount": "12.50",
+          "currency": "EUR",
+          "valueDate": "2026-10-07",
+          "status": "HELD",
+          "handoffId": "sample",
+          "legacyReference": "sample",
+          "detectedAt": "2026-10-07T09:00:00Z",
+          "handedOffAt": "2026-10-07T09:00:00Z",
+          "acknowledgedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
     "ProfileRunRequest": {
       "snapshotId": "0192f451-90b0-731e-83e5-75a4bc89bb5d",
       "source": "sample",

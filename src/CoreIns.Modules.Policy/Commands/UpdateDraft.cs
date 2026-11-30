@@ -49,7 +49,8 @@ internal sealed class UpdateDraftHandler(
     RequestContext context,
     ILegalEntityDirectory legalEntities,
     IClock clock,
-    RiskTrees riskTrees) : ICommandHandler<UpdateDraft, JobUpdateDraftResponse>
+    RiskTrees riskTrees,
+    CoreIns.Modules.Policy.Commands.Quotes.JobLeases leases) : ICommandHandler<UpdateDraft, JobUpdateDraftResponse>
 {
     private const int MaxVersions = 20;
 
@@ -67,6 +68,12 @@ internal sealed class UpdateDraftHandler(
         if (version.VersionNo != job.CurrentVersionNo || version.DraftVersion != request.ExpectedDraftVersion)
         {
             return JobSupport.Stale();
+        }
+
+        // Another user's edit lease refuses the edit; the holder's own lease is renewed by it (REQ-POL-055).
+        if (await leases.GuardAsync(job.JobId, context.Actor, now, cancellationToken).ConfigureAwait(false) is { } locked)
+        {
+            return locked;
         }
 
         var target = version;

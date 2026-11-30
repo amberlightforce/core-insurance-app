@@ -223,6 +223,145 @@ namespace CoreIns.Modules.Policy.Persistence.Migrations
                     b.ToTable("dsar_restriction", "pol");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Policy.Persistence.JobConflictRow", b =>
+                {
+                    b.Property<Guid>("ConflictId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("conflict_id");
+
+                    b.Property<Guid>("BaseTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("base_transaction_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("ElementKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("element_key");
+
+                    b.Property<string>("Field")
+                        .HasColumnType("text")
+                        .HasColumnName("field");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Original")
+                        .HasColumnType("text")
+                        .HasColumnName("original");
+
+                    b.Property<string>("Rule")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rule");
+
+                    b.Property<string>("Section")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("section");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Theirs")
+                        .HasColumnType("text")
+                        .HasColumnName("theirs");
+
+                    b.Property<int>("VersionNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_no");
+
+                    b.Property<string>("Yours")
+                        .HasColumnType("text")
+                        .HasColumnName("yours");
+
+                    b.HasKey("ConflictId")
+                        .HasName("pk_job_conflict");
+
+                    b.HasIndex("JobId", "State")
+                        .HasDatabaseName("ix_job_conflict_job_state");
+
+                    b.HasIndex("JobId", "VersionNo", "BaseTransactionId", "Section", "ElementKey", "Field")
+                        .IsUnique()
+                        .HasDatabaseName("ux_job_conflict_path");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("JobId", "VersionNo", "BaseTransactionId", "Section", "ElementKey", "Field"), false);
+
+                    b.ToTable("job_conflict", "pol", t =>
+                        {
+                            t.HasCheckConstraint("ck_job_conflict_kind", "kind IN ('FIELD_CHANGED', 'ELEMENT_REMOVED_BY_OTHER', 'ELEMENT_REMOVED_BY_YOU')");
+
+                            t.HasCheckConstraint("ck_job_conflict_section", "section IN ('vehicles', 'drivers', 'coverages', 'questionSets')");
+
+                            t.HasCheckConstraint("ck_job_conflict_state", "state IN ('OPEN', 'ACCEPT_YOURS', 'DISCARD_YOURS', 'SUPERSEDED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Policy.Persistence.JobLeaseRow", b =>
+                {
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<DateTime>("AcquiredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("acquired_at");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Holder")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("holder");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime?>("ReleasedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("released_at");
+
+                    b.HasKey("JobId")
+                        .HasName("pk_job_lease");
+
+                    b.ToTable("job_lease", "pol", t =>
+                        {
+                            t.HasCheckConstraint("ck_job_lease_period", "expires_at > acquired_at");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Policy.Persistence.JobRow", b =>
                 {
                     b.Property<Guid>("JobId")
@@ -249,6 +388,10 @@ namespace CoreIns.Modules.Policy.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("artefact_hash");
+
+                    b.Property<string>("BaseRiskTree")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("base_risk_tree");
 
                     b.Property<Guid?>("BaseTransactionId")
                         .HasColumnType("uuid")

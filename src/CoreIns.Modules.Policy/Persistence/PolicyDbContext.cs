@@ -53,6 +53,10 @@ internal sealed class PolicyDbContext(DbContextOptions<PolicyDbContext> options)
 
     public DbSet<PolicyAccountMoveRow> AccountMoves => Set<PolicyAccountMoveRow>();
 
+    public DbSet<JobLeaseRow> JobLeases => Set<JobLeaseRow>();
+
+    public DbSet<JobConflictRow> JobConflicts => Set<JobConflictRow>();
+
     protected override string Schema => PolicyModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -73,6 +77,50 @@ internal sealed class PolicyDbContext(DbContextOptions<PolicyDbContext> options)
             entity.Property(e => e.MovedAt).HasColumnName("moved_at").HasColumnType("timestamptz");
             entity.Property(e => e.MovedBy).HasColumnName("moved_by");
             entity.HasIndex(e => new { e.PolicyId, e.MovedAt }).HasDatabaseName("ix_policy_account_move_policy");
+        });
+
+        modelBuilder.Entity<JobLeaseRow>(entity =>
+        {
+            entity.ToTable("job_lease", table => table.HasCheckConstraint("ck_job_lease_period", "expires_at > acquired_at"));
+            entity.HasKey(e => e.JobId).HasName("pk_job_lease");
+            entity.Property(e => e.JobId).HasColumnName("job_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Holder).HasColumnName("holder");
+            entity.Property(e => e.AcquiredAt).HasColumnName("acquired_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ReleasedAt).HasColumnName("released_at").HasColumnType("timestamptz");
+        });
+
+        modelBuilder.Entity<JobConflictRow>(entity =>
+        {
+            entity.ToTable("job_conflict", table =>
+            {
+                table.HasCheckConstraint("ck_job_conflict_state", "state IN ('OPEN', 'ACCEPT_YOURS', 'DISCARD_YOURS', 'SUPERSEDED')");
+                table.HasCheckConstraint("ck_job_conflict_kind", "kind IN ('FIELD_CHANGED', 'ELEMENT_REMOVED_BY_OTHER', 'ELEMENT_REMOVED_BY_YOU')");
+                table.HasCheckConstraint("ck_job_conflict_section", "section IN ('vehicles', 'drivers', 'coverages', 'questionSets')");
+            });
+            entity.HasKey(e => e.ConflictId).HasName("pk_job_conflict");
+            entity.Property(e => e.ConflictId).HasColumnName("conflict_id");
+            entity.Property(e => e.JobId).HasColumnName("job_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.VersionNo).HasColumnName("version_no");
+            entity.Property(e => e.BaseTransactionId).HasColumnName("base_transaction_id");
+            entity.Property(e => e.Section).HasColumnName("section");
+            entity.Property(e => e.ElementKey).HasColumnName("element_key");
+            entity.Property(e => e.Field).HasColumnName("field");
+            entity.Property(e => e.Kind).HasColumnName("kind");
+            entity.Property(e => e.Original).HasColumnName("original");
+            entity.Property(e => e.Yours).HasColumnName("yours");
+            entity.Property(e => e.Theirs).HasColumnName("theirs");
+            entity.Property(e => e.Rule).HasColumnName("rule");
+            entity.Property(e => e.State).HasColumnName("state");
+            entity.Property(e => e.DecidedBy).HasColumnName("decided_by");
+            entity.Property(e => e.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            // One conflict per field (or element) per version and head: a rebase never writes the same one twice.
+            entity.HasIndex(e => new { e.JobId, e.VersionNo, e.BaseTransactionId, e.Section, e.ElementKey, e.Field }).IsUnique().HasDatabaseName("ux_job_conflict_path").AreNullsDistinct(false);
+            entity.HasIndex(e => new { e.JobId, e.State }).HasDatabaseName("ix_job_conflict_job_state");
         });
 
         modelBuilder.Entity<DsarRestrictionRow>(entity =>
@@ -143,6 +191,7 @@ internal sealed class PolicyDbContext(DbContextOptions<PolicyDbContext> options)
             entity.Property(e => e.RefundMethod).HasColumnName("refund_method");
             entity.Property(e => e.ReasonCode).HasColumnName("reason_code");
             entity.Property(e => e.BaseTransactionId).HasColumnName("base_transaction_id");
+            entity.Property(e => e.BaseRiskTree).HasColumnName("base_risk_tree").HasColumnType("jsonb");
             entity.Property(e => e.ExpiringTermId).HasColumnName("expiring_term_id");
             entity.Property(e => e.AcceptanceChannel).HasColumnName("acceptance_channel");
             entity.Property(e => e.AcceptedAt).HasColumnName("accepted_at").HasColumnType("timestamptz");

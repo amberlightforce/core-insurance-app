@@ -555,12 +555,11 @@ paths:
   /api/pol/v1/jobs/compare-versions:
     post:
       operationId: pol.Job.compareVersions
-      summary: Versions
+      summary: Compare two quote versions
       description: |-
-        Versions
+        Compare two quote versions of a job (BO-POL-04, REQ-POL-151).
 
-        PRD inputs: jobId, sourceVersion
-        PRD outputs: new version; comparison
+        Field-level difference of the two risk trees (vehicles, drivers, coverage selections and question sets, elements matched by locator or coverage code) and of the rated charge lines, plus the premium, taxes and total of each version. Read-only; swapping the two versions mirrors the result (ADDED becomes REMOVED, before and after swap, the difference changes sign).
       tags:
       - Job
       x-requirement:
@@ -571,7 +570,6 @@ paths:
       - W4-POL-04
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 3
       x-operation-kind: query
       x-idempotency: none
       x-dry-run: false
@@ -579,7 +577,12 @@ paths:
       x-exposure:
       - ui
       x-permission: pol.Job.compareVersions
-      x-error-codes: []
+      x-error-codes:
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-VALIDATION
+        note: 'a version number outside 1..20'
+        status: 422
       x-source:
       - PRD-05 §9.1 l.1777
       parameters:
@@ -604,6 +607,10 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/pol/v1/jobs/bind:
@@ -856,21 +863,16 @@ paths:
   /api/pol/v1/jobs/rebase:
     post:
       operationId: pol.Job.rebase
-      summary: Handle preemption
+      summary: Handle preemption (rebase a change onto the new head)
       description: |-
-        Handle preemption
+        Rebase a preempted policy change job onto the term's new head (BO-POL-04, REQ-POL-064).
 
-        PRD inputs: jobId
-        PRD outputs: rebased draft, conflicts
+        Three-way merge of the job's draft (yours) with the term's current risk at the effective date (theirs) against the risk the job started from (original): a field only you changed applies silently, a field only the other transaction changed is taken over, a field both changed differently and an element the other side removed (or you removed while the other side changed it) become open conflicts, never silently dropped. Until a conflict is resolved the draft holds the other side's value. A Quoted job is branched into a new Draft version first (the old quote is superseded). Bind refuses a job with open conflicts (POL-ERR-CONFLICTS-OPEN).
       tags:
       - Job
       x-requirement:
       - REQ-POL-006
       - REQ-POL-064
-      x-anchor:
-      - REQ-POL-006
-      x-anchor-mapped:
-      - REQ-POL-006
       x-wave: W4
       x-work-packages:
       - W4-POL-01
@@ -886,12 +888,24 @@ paths:
       x-permission: pol.Job.rebase
       x-error-codes:
       - code: POL-ERR-NOT-PREEMPTED
+        note: 'the job is not preempted: its base transaction is still the term''s head'
         status: 409
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-STALE
+        note: 'expectedRecordVersion no longer matches the job, or the version is not the current one'
+        status: 409
+      - code: POL-ERR-ILLEGAL-TRANSITION
+        note: 'not a policy change job, or not Draft or Quoted'
+        status: 409
+      - code: POL-ERR-AFTER-CANCELLATION
+        note: 'the term was cancelled meanwhile'
+        status: 422
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
+        note: 'contract §3.5.3 (replay with a different payload)'
         status: 409
       x-source:
-      - PRD-05 §9.1 l.1780
+      - PRD-05 §9.1 l.1777
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -916,6 +930,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -927,19 +943,12 @@ paths:
       operationId: pol.Job.resolveConflicts
       summary: Resolve conflicts
       description: |-
-        Resolve conflicts
-
-        PRD inputs: jobId, resolutions[]
-        PRD outputs: conflicts state
+        Decide open rebase conflicts of a job's current draft (BO-POL-04, REQ-POL-102): per conflict ACCEPT_YOURS (the draft keeps your value, or re-adds your element) or DISCARD_YOURS (the draft keeps the other transaction's value). Every decision is recorded with the actor and time. Resolutions are applied together or not at all.
       tags:
       - Job
       x-requirement:
       - REQ-POL-006
       - REQ-POL-100..REQ-POL-102
-      x-anchor:
-      - REQ-POL-006
-      x-anchor-mapped:
-      - REQ-POL-006
       x-wave: W4
       x-work-packages:
       - W4-POL-02
@@ -960,11 +969,22 @@ paths:
       x-error-codes:
       - code: POL-ERR-AUTHORITY-REQUIRED
         status: 403
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-STALE
+        note: 'expectedRecordVersion no longer matches the job, or the version is not the current one'
+        status: 409
+      - code: POL-ERR-ILLEGAL-TRANSITION
+        note: 'the job is not an open Draft'
+        status: 409
+      - code: POL-ERR-VALIDATION
+        note: 'unknown or repeated conflict id, or a conflict that is no longer open'
+        status: 422
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
+        note: 'contract §3.5.3 (replay with a different payload)'
         status: 409
       x-source:
-      - PRD-05 §9.1 l.1781
+      - PRD-05 §9.1 l.1777
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -988,6 +1008,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -997,12 +1019,9 @@ paths:
   /api/pol/v1/jobs/lease:
     post:
       operationId: pol.Job.lease
-      summary: Edit lease
+      summary: Take or renew the edit lease
       description: |-
-        Edit lease
-
-        PRD inputs: jobId
-        PRD outputs: lease
+        Take the edit lease of a job's draft (BO-POL-04, REQ-POL-055). The lease lasts 30 minutes by default (Policy:LeaseMinutes); the holder calling again renews it, and pol.Job.updateDraft by the holder renews it too. A second user gets 409 POL-ERR-LOCKED while it is held; an expired or released lease can be taken.
       tags:
       - Job
       x-requirement:
@@ -1012,7 +1031,6 @@ paths:
       - W4-POL-01
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 2
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
@@ -1022,12 +1040,18 @@ paths:
       x-permission: pol.Job.lease
       x-error-codes:
       - code: POL-ERR-LOCKED
+        note: 'another user holds an unexpired lease; the holder and expiry are in the error metadata'
+        status: 409
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-ILLEGAL-TRANSITION
+        note: 'the job is not Draft or Quoted'
         status: 409
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
+        note: 'contract §3.5.3 (replay with a different payload)'
         status: 409
       x-source:
-      - PRD-05 §9.1 l.1782
+      - PRD-05 §9.1 l.1777
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -1051,6 +1075,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -1060,12 +1086,9 @@ paths:
   /api/pol/v1/jobs/release-lease:
     post:
       operationId: pol.Job.releaseLease
-      summary: Edit lease
+      summary: Release the edit lease
       description: |-
-        Edit lease
-
-        PRD inputs: jobId
-        PRD outputs: lease
+        Release the edit lease (BO-POL-04, REQ-POL-055). The holder may release it; so may a supervisor holding pol.Job.releaseAnyLease. A lease that is already released or expired is returned as it is; a job that never had a lease is not found.
       tags:
       - Job
       x-requirement:
@@ -1075,7 +1098,6 @@ paths:
       - W4-POL-01
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 2
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
@@ -1085,12 +1107,15 @@ paths:
       x-permission: pol.Job.releaseLease
       x-error-codes:
       - code: POL-ERR-LOCKED
+        note: 'the lease is held by someone else and the caller is not a supervisor'
         status: 409
+      - code: POL-ERR-NOT-FOUND
+        status: 404
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
+        note: 'contract §3.5.3 (replay with a different payload)'
         status: 409
       x-source:
-      - PRD-05 §9.1 l.1782
+      - PRD-05 §9.1 l.1777
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -1114,6 +1139,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -5038,24 +5065,133 @@ components:
       - recordVersion
     JobCompareVersionsRequest:
       type: object
-      description: 'pol.Job.compareVersions request. PRD inputs: "jobId, sourceVersion"'
+      description: 'pol.Job.compareVersions request: two versions of one job (BO-POL-04). sourceVersion is the "before" side, targetVersion the "after" side.'
       properties:
         jobId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "jobId"'
         sourceVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "sourceVersion"'
+          type: integer
+          minimum: 1
+          maximum: 20
+        targetVersion:
+          type: integer
+          minimum: 1
+          maximum: 20
+      required:
+      - jobId
+      - sourceVersion
+      - targetVersion
+    JobFieldChange:
+      type: object
+      description: 'One field-level difference of two risk trees. path is a stable key such as vehicles[<locator>].use, drivers[<locator>].yearFirstLicensed, coverages[<coverageCode>@<elementLocator>].selected or questionSets[<code>]; an ADDED or REMOVED element has no field. before/after are the JSON text of the value (absent when the side has no value).'
+      properties:
+        path:
+          type: string
+        section:
+          type: string
+          enum:
+          - vehicles
+          - drivers
+          - coverages
+          - questionSets
+        elementKey:
+          type: string
+          description: The element's locator, coverage key or question-set code
+        field:
+          type: string
+        change:
+          type: string
+          enum:
+          - ADDED
+          - REMOVED
+          - CHANGED
+        before:
+          type: string
+        after:
+          type: string
+      required:
+      - path
+      - section
+      - elementKey
+      - change
+    JobChargeChange:
+      type: object
+      description: 'One difference of the rated charge lines of two versions, keyed by element locator, coverage and charge type. Amounts are absent on the side that has no such line.'
+      properties:
+        elementLocator:
+          type: string
+        coverageCode:
+          type: string
+        chargeType:
+          type: string
+        change:
+          type: string
+          enum:
+          - ADDED
+          - REMOVED
+          - CHANGED
+        beforeAmount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        afterAmount:
+          $ref: ../events/common.schema.json#/$defs/Money
+        beforeAnnualRate:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+        afterAnnualRate:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+      required:
+      - elementLocator
+      - coverageCode
+      - chargeType
+      - change
+    JobVersionTotals:
+      type: object
+      description: 'Premium, taxes and total of a version; absent members when the version was not priced (a Draft).'
+      properties:
+        premium:
+          $ref: ../events/common.schema.json#/$defs/Money
+        taxes:
+          $ref: ../events/common.schema.json#/$defs/Money
+        total:
+          $ref: ../events/common.schema.json#/$defs/Money
     JobCompareVersionsResponse:
       type: object
-      description: 'pol.Job.compareVersions result. PRD outputs: "new version; comparison"'
+      description: 'pol.Job.compareVersions result: the field-level difference of the two versions, the charge-line differences and the totals (REQ-POL-151).'
       properties:
-        newVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "new version"'
-        comparison:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "comparison"'
+        jobId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        sourceVersion:
+          type: integer
+          minimum: 1
+        targetVersion:
+          type: integer
+          minimum: 1
+        identical:
+          type: boolean
+          description: True when neither the risk trees nor the charge lines differ
+        riskChanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobFieldChange'
+        chargeChanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobChargeChange'
+        source:
+          $ref: '#/components/schemas/JobVersionTotals'
+        target:
+          $ref: '#/components/schemas/JobVersionTotals'
+        difference:
+          $ref: '#/components/schemas/JobVersionTotals'
+          description: target minus source, per member priced on both sides
+      required:
+      - jobId
+      - sourceVersion
+      - targetVersion
+      - identical
+      - riskChanges
+      - chargeChanges
+      - source
+      - target
     JobBindRequest:
       type: object
       properties:
@@ -5565,70 +5701,259 @@ components:
       - reasonCode
       - recordVersion
       - replayed
+    JobConflict:
+      type: object
+      description: 'A rebase conflict (REQ-POL-064, REQ-POL-100): the original value (the risk the job started from), yours (the draft) and theirs (the term now), as JSON text; absent where the side has no value (an element that was removed or never existed). rule is MANUAL: a person decides (the product conflict rule of REQ-PFC-136 is not wired yet).'
+      properties:
+        conflictId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        path:
+          type: string
+        section:
+          type: string
+          enum:
+          - vehicles
+          - drivers
+          - coverages
+          - questionSets
+        elementKey:
+          type: string
+        field:
+          type: string
+        kind:
+          type: string
+          enum:
+          - FIELD_CHANGED
+          - ELEMENT_REMOVED_BY_OTHER
+          - ELEMENT_REMOVED_BY_YOU
+        original:
+          type: string
+        yours:
+          type: string
+        theirs:
+          type: string
+        rule:
+          type: string
+        state:
+          type: string
+          enum:
+          - OPEN
+          - ACCEPT_YOURS
+          - DISCARD_YOURS
+          - SUPERSEDED
+        decidedBy:
+          type: string
+        decidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - conflictId
+      - path
+      - section
+      - elementKey
+      - kind
+      - rule
+      - state
     JobRebaseRequest:
       type: object
-      description: 'pol.Job.rebase request. PRD inputs: "jobId"'
+      description: 'pol.Job.rebase request: the preempted policy change job and the version to rebase (BO-POL-04).'
       properties:
         jobId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "jobId"'
+        versionNo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        expectedRecordVersion:
+          type: integer
+          minimum: 1
+          description: The job's record version as read
+      required:
+      - jobId
+      - versionNo
+      - expectedRecordVersion
+    JobRebasedDraft:
+      type: object
+      description: 'The draft version that holds the rebased risk tree. A Quoted job is branched, so this can be a new version.'
+      properties:
+        versionNo:
+          type: integer
+          minimum: 1
+        quoteId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        draftVersion:
+          type: integer
+          minimum: 0
+          description: expectedDraftVersion for pol.Job.updateDraft
+        riskTree:
+          $ref: '#/components/schemas/RiskTree'
+      required:
+      - versionNo
+      - quoteId
+      - draftVersion
+      - riskTree
     JobRebaseResponse:
       type: object
-      description: 'pol.Job.rebase result. PRD outputs: "rebased draft, conflicts"'
-      properties:
-        rebasedDraft:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "rebased draft"'
-        conflicts:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "conflicts"'
-    JobResolveConflictsRequest:
-      type: object
-      description: 'pol.Job.resolveConflicts request. PRD inputs: "jobId, resolutions[]"'
+      description: 'pol.Job.rebase result: the rebased draft and its conflicts. Until a conflict is resolved the draft holds the other side value; the job base transaction is the new head.'
       properties:
         jobId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "jobId"'
-        resolutions:
+        state:
+          $ref: '#/components/schemas/JobStateCode'
+        recordVersion:
+          type: integer
+          minimum: 1
+        previousBaseTransactionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        baseTransactionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        appliedChanges:
+          type: integer
+          minimum: 0
+          description: Fields and elements of the draft that applied without a conflict
+        rebasedDraft:
+          $ref: '#/components/schemas/JobRebasedDraft'
+        conflicts:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "resolutions[]"'
+            $ref: '#/components/schemas/JobConflict'
+        openConflicts:
+          type: integer
+          minimum: 0
+      required:
+      - jobId
+      - state
+      - recordVersion
+      - previousBaseTransactionId
+      - baseTransactionId
+      - appliedChanges
+      - rebasedDraft
+      - conflicts
+      - openConflicts
+    JobConflictResolution:
+      type: object
+      description: 'One decision of pol.Job.resolveConflicts.'
+      properties:
+        conflictId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        decision:
+          type: string
+          enum:
+          - ACCEPT_YOURS
+          - DISCARD_YOURS
+      required:
+      - conflictId
+      - decision
+    JobResolveConflictsRequest:
+      type: object
+      description: 'pol.Job.resolveConflicts request: decisions for open conflicts of the job current draft version (BO-POL-04).'
+      properties:
+        jobId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        versionNo:
+          type: integer
+          minimum: 1
+          maximum: 20
+        expectedRecordVersion:
+          type: integer
+          minimum: 1
+        resolutions:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/JobConflictResolution'
+      required:
+      - jobId
+      - versionNo
+      - expectedRecordVersion
+      - resolutions
     JobResolveConflictsResponse:
       type: object
-      description: 'pol.Job.resolveConflicts result. PRD outputs: "conflicts state"'
+      description: 'pol.Job.resolveConflicts result: the conflicts of the draft with their state, the draft after the decisions and how many are still open (bind needs 0).'
       properties:
-        conflictsState:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "conflicts state"'
+        jobId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        versionNo:
+          type: integer
+          minimum: 1
+        draftVersion:
+          type: integer
+          minimum: 0
+        recordVersion:
+          type: integer
+          minimum: 1
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobConflict'
+        openConflicts:
+          type: integer
+          minimum: 0
+      required:
+      - jobId
+      - versionNo
+      - draftVersion
+      - recordVersion
+      - conflicts
+      - openConflicts
+    JobLease:
+      type: object
+      description: 'The edit lease of a job (REQ-POL-055). held is true while it is unreleased and unexpired.'
+      properties:
+        jobId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        holder:
+          type: string
+          description: The actor that holds (or held) the lease
+        acquiredAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        expiresAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        releasedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        held:
+          type: boolean
+        renewed:
+          type: boolean
+          description: True when the caller already held the lease and this call extended it
+      required:
+      - jobId
+      - holder
+      - acquiredAt
+      - expiresAt
+      - held
     JobLeaseRequest:
       type: object
-      description: 'pol.Job.lease request. PRD inputs: "jobId"'
+      description: 'pol.Job.lease request.'
       properties:
         jobId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "jobId"'
+      required:
+      - jobId
     JobLeaseResponse:
       type: object
-      description: 'pol.Job.lease result. PRD outputs: "lease"'
+      description: 'pol.Job.lease result: the lease the caller now holds.'
       properties:
         lease:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "lease"'
+          $ref: '#/components/schemas/JobLease'
+      required:
+      - lease
     JobReleaseLeaseRequest:
       type: object
-      description: 'pol.Job.releaseLease request. PRD inputs: "jobId"'
+      description: 'pol.Job.releaseLease request.'
       properties:
         jobId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "jobId"'
+      required:
+      - jobId
     JobReleaseLeaseResponse:
       type: object
-      description: 'pol.Job.releaseLease result. PRD outputs: "lease"'
+      description: 'pol.Job.releaseLease result: the lease after the release (held false).'
       properties:
         lease:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "lease"'
+          $ref: '#/components/schemas/JobLease'
+      required:
+      - lease
     JobListItem:
       type: object
       description: 'One job of pol.Job.list (REQ-POL-331). Newest first (created_at desc, job_id desc, keyset). `jobs` is the slim legacy object of the in-process caller (jobId, jobType, state, createdAt).'

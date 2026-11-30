@@ -23,9 +23,9 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 102 | 68 | 34 | 64 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
-| [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
+| [MIG](#mig) | 53 | 53 | 0 | 35 | 18 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1272 | 1043 | 229 | 808 | 464 | 126 | 69 | 63 |
+| **Total** | 1275 | 1046 | 229 | 810 | 465 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -1432,6 +1432,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mig.Mapping.list` | GET `/api/mig/v1/mapping/specs` | Q |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
 | `mig.Mapping.preview` | POST `/api/mig/v1/mapping/preview` | Q |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
 | `mig.Mapping.publish` | POST `/api/mig/v1/mapping/publish` | C |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
+| `mig.MisdirectedPayment.acknowledge` | POST `/api/mig/v1/misdirected-payments/acknowledge` | C |  | ui |  | W9 | full | REQ-MIG-157, REQ-MIG-158 |
+| `mig.MisdirectedPayment.handoff` | POST `/api/mig/v1/misdirected-payments/handoff` | C |  | ui |  | W9 | full | REQ-MIG-157, REQ-MIG-158 |
+| `mig.MisdirectedPayment.list` | GET `/api/mig/v1/misdirected-payments` | Q |  | ui |  | W9 | full | REQ-MIG-157, REQ-MIG-158 |
 | `mig.Profile.run` | POST `/api/mig/v1/quality/profile/run` | C |  | ui |  | W9 | full | REQ-MIG-047..REQ-MIG-050 |
 | `mig.Recon.loadControlTotals` | POST `/api/mig/v1/reconciliation/control-totals/load` | C |  | ui |  | W9 | full | REQ-MIG-171..REQ-MIG-177 |
 | `mig.Recon.results` | GET `/api/mig/v1/reconciliation/results` | Q |  | ui |  | W9 | full | REQ-MIG-171..REQ-MIG-177 |

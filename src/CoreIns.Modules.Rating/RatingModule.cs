@@ -100,6 +100,7 @@ public static class RatingModule
         services.AddScoped<IRatingBreakdownService>(sp => sp.GetRequiredService<BreakdownService>());
         services.AddScoped<IRatingChangeExplanationService, ChangeExplanationService>();
         services.AddScoped<IRatingProrationEngine, RatingProrationEngine>(); // SL3-RAT-PRORATE
+        services.AddScoped<IRatingDayCountService, RatingDayCountService>(); // BO-RAT-08
         services.AddScoped<IRatingServicingTax, RatingServicingTax>();
 
         services.AddSingleton<CoreIns.SharedKernel.Dsar.IDsarParticipant, CoreIns.Modules.Rating.Services.Dsar.RatingDsarParticipant>();

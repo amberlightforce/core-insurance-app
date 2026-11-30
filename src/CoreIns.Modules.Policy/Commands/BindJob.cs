@@ -80,6 +80,15 @@ internal sealed class BindJobHandler(
     public async Task<Result<JobBindResponse>> HandleAsync(BindJob command, CancellationToken cancellationToken)
     {
         var request = command.Request;
+        // Open rebase conflicts of the current version block the bind until each is decided (REQ-POL-064, BO-POL-04).
+        var conflictLegalEntity = JobSupport.LegalEntity(context, legalEntities);
+        if (await db.JobConflicts.AnyAsync(
+                c => c.JobId == request.JobId && c.LegalEntityId == conflictLegalEntity && c.State == "OPEN"
+                     && db.Jobs.Any(j => j.JobId == c.JobId && j.CurrentVersionNo == c.VersionNo), cancellationToken).ConfigureAwait(false))
+        {
+            return DomainError.Of(ModuleCode.POL, "CONFLICTS-OPEN", "The job has open rebase conflicts; resolve them with pol.Job.resolveConflicts first.");
+        }
+
         if (await changeBind.IsChangeJobAsync(request.JobId, cancellationToken).ConfigureAwait(false))
         {
             // A mid-term change job binds through SL3-POL-CHANGE: lock first, then stamp (it takes the policy lock itself).
