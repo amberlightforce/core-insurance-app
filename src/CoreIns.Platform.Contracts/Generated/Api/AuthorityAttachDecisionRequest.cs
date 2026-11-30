@@ -8,19 +8,14 @@ namespace CoreIns.Platform.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AuthorityAttachDecisionRequest
 {
-    /// <summary>PRD: "check id"</summary>
+    /// <summary>Id returned by plt.Authority.check</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'checkId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("checkId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? CheckId { get; init; }
+    public required global::System.Guid CheckId { get; init; }
 
-    /// <summary>PRD: "decision ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The executed decision (the object that was approved, paid, bound, ...)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("decisionRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DecisionRef { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.ObjectRef DecisionRef { get; init; }
 }

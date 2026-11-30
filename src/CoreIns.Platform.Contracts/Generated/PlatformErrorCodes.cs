@@ -92,6 +92,12 @@ public static class PlatformErrorCodes
     /// </remarks>
     public const string CalendarNotPublished = "PLT-ERR-CALENDAR-NOT-PUBLISHED";
 
+    /// <summary>PLT-ERR-CHECK-ATTACHED (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Authority.attachDecision.</para>
+    /// </remarks>
+    public const string CheckAttached = "PLT-ERR-CHECK-ATTACHED";
+
     /// <summary>PLT-ERR-CHECK-EXPIRED (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): plt.Authority.attachDecision.</para>
@@ -166,7 +172,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-GRANT-ABOVE-OWN (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): plt.Authority.whoCanApprove, plt.Import.authorityGrants, plt.Import.identityInvitations, plt.Import.roleAssignments, plt.Import.users.</para>
+    /// <para>Declared by 4 operation(s): plt.Import.authorityGrants, plt.Import.identityInvitations, plt.Import.roleAssignments, plt.Import.users.</para>
     /// </remarks>
     public const string GrantAboveOwn = "PLT-ERR-GRANT-ABOVE-OWN";
 
@@ -238,7 +244,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 8 operation(s): plt.Approval.decide, plt.Approval.get, plt.Approval.verifyForExecution, plt.Approval.withdraw, plt.Consumer.replay, plt.DeadLetter.discard, plt.DeadLetter.get, plt.DeadLetter.replay.</para>
+    /// <para>Declared by 9 operation(s): plt.Approval.decide, plt.Approval.get, plt.Approval.verifyForExecution, plt.Approval.withdraw, plt.Authority.attachDecision, plt.Consumer.replay, plt.DeadLetter.discard, plt.DeadLetter.get, plt.DeadLetter.replay.</para>
     /// </remarks>
     public const string NotFound = "PLT-ERR-NOT-FOUND";
 
@@ -400,7 +406,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-UNKNOWN-TYPE (HTTP 400).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): plt.Approval.request, plt.ApprovalType.register, plt.Authority.check.</para>
+    /// <para>Declared by 4 operation(s): plt.Approval.request, plt.ApprovalType.register, plt.Authority.check, plt.Authority.whoCanApprove.</para>
     /// </remarks>
     public const string UnknownType = "PLT-ERR-UNKNOWN-TYPE";
 
@@ -456,7 +462,7 @@ public static class PlatformErrorCodes
     public const string Prefix = "PLT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AgentClientNotRegistered, AiDataClass, AiDisabled, AiNotRegistered, AiOff, ApprovalHashMismatch, ApprovalStale, ApprovalSubjectMismatch, AssignmentExists, AuditInvalid, Authority, AuthorityDenied, AuthorityReferralRequired, CalendarNotPublished, CheckExpired, CheckerMustBeHuman, CircuitOpen, ControlNotFlaggable, DeadLetterResolved, DiscardApprovalRequired, EditorCannotApprove, EventTypeNotAllowed, ExpressionCost, ExpressionEvaluation, ExpressionType, GateFailed, GrantAboveOwn, Held, IdempotencyInProgress, IdempotencyKeyInvalid, IdempotencyKeyRequired, IdempotencyMismatch, ImportCredential, Incompatible, Internal, InvalidStateTransition, InvalidTransition, NoRate, NotFound, NotOwner, NotRetryable, NotRunnable, NumberAlreadyVoided, NumberFormat, NumberInUse, NumberNotIssued, NumberVoidNotAllowed, NumberingSchemeUnknown, OutOfOrgScope, OwnerDecided, RangeExhausted, RangeTooLarge, ReplayInProgress, ReviewerConflict, Schema, SchemaPii, SelfApproval, SharedSecret, Sod, TableNotActive, TemplateInvalid, TestTenantOnly, TypeExists, UnknownKey, UnknownRole, UnknownType, UnsupportedLanguage, UserDisabled, UserExists, UserSuspended, Validation, VerificationFailed, WorkflowExists, WorkflowNotFound];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AgentClientNotRegistered, AiDataClass, AiDisabled, AiNotRegistered, AiOff, ApprovalHashMismatch, ApprovalStale, ApprovalSubjectMismatch, AssignmentExists, AuditInvalid, Authority, AuthorityDenied, AuthorityReferralRequired, CalendarNotPublished, CheckAttached, CheckExpired, CheckerMustBeHuman, CircuitOpen, ControlNotFlaggable, DeadLetterResolved, DiscardApprovalRequired, EditorCannotApprove, EventTypeNotAllowed, ExpressionCost, ExpressionEvaluation, ExpressionType, GateFailed, GrantAboveOwn, Held, IdempotencyInProgress, IdempotencyKeyInvalid, IdempotencyKeyRequired, IdempotencyMismatch, ImportCredential, Incompatible, Internal, InvalidStateTransition, InvalidTransition, NoRate, NotFound, NotOwner, NotRetryable, NotRunnable, NumberAlreadyVoided, NumberFormat, NumberInUse, NumberNotIssued, NumberVoidNotAllowed, NumberingSchemeUnknown, OutOfOrgScope, OwnerDecided, RangeExhausted, RangeTooLarge, ReplayInProgress, ReviewerConflict, Schema, SchemaPii, SelfApproval, SharedSecret, Sod, TableNotActive, TemplateInvalid, TestTenantOnly, TypeExists, UnknownKey, UnknownRole, UnknownType, UnsupportedLanguage, UserDisabled, UserExists, UserSuspended, Validation, VerificationFailed, WorkflowExists, WorkflowNotFound];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -475,6 +481,7 @@ public static class PlatformErrorCodes
         [AuthorityDenied] = 403,
         [AuthorityReferralRequired] = 403,
         [CalendarNotPublished] = 422,
+        [CheckAttached] = 409,
         [CheckExpired] = 422,
         [CheckerMustBeHuman] = 422,
         [CircuitOpen] = 503,

@@ -178,6 +178,7 @@ public static class FinanceModule
         // BO-FIN-10: levy returns per levy type (authority); payment through a BIL_LEVY disbursement.
         Commands.LevyReturnRegistration.AddLevyReturns(services);
         Commands.GlExtractRegistration.AddGlExtracts(services);
+        Commands.EvidencePackRegistration.AddEvidencePacks(services);
 
         // BO-FIN-14b: actuarial inputs (policy and claim extract) and results (submit, validate, maker-checker approve posting IBNR and LIC adjustments, reject).
         Commands.ActuarialRegistration.AddActuarial(services);
