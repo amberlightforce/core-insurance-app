@@ -4,20 +4,16 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Subject.erase request. PRD inputs: "party id, scope"</summary>
+/// <summary>doc.Subject.erase request (BO-DOC-11): DOC records are statutory, so erase restricts them (a tombstone, never a delete); idempotent.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SubjectEraseRequest
 {
-    /// <summary>PRD: "party id"</summary>
+    /// <summary>Contract member 'partyId'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("partyId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.PartyId? PartyId { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PartyId { get; init; }
 
-    /// <summary>PRD: "scope"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'scope'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("scope")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Scope { get; init; }
+    public global::CoreIns.Modules.Documents.Contracts.Api.SubjectScope? Scope { get; init; }
 }

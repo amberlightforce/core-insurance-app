@@ -142,13 +142,44 @@
       "envelope": "unspecified"
     },
     "doc.Subject.erase": {
-      "perItemOutcomes": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "doc.Subject.export": {
-      "perItemOutcomes": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
     },
     "doc.Subject.restrict": {
-      "perItemOutcomes": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
     }
   },
   "schemas": {
@@ -819,24 +850,88 @@
     },
     "SubjectEraseRequest": {
       "partyId": "01923393-d4d7-779e-83cf-384a35719eca",
-      "scope": "unspecified"
+      "scope": {
+        "caseId": "0192d857-2747-7923-8ca6-71633eb780c9",
+        "approvedBy": "sample",
+        "reason": "sample",
+        "legalBasis": "sample",
+        "retentionEnd": "2026-10-07"
+      }
     },
     "SubjectEraseResponse": {
-      "perItemOutcomes": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "SubjectExportRequest": {
       "partyId": "0192ab4f-b7fa-75cf-8d02-ab254863cee0",
-      "scope": "unspecified"
+      "scope": {
+        "caseId": "0192c483-bac6-7aef-8e0c-16caafffa988",
+        "approvedBy": "sample",
+        "reason": "sample",
+        "legalBasis": "sample",
+        "retentionEnd": "2026-10-07"
+      }
     },
     "SubjectExportResponse": {
-      "perItemOutcomes": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
+    },
+    "SubjectOutcome": {
+      "recordClass": "sample",
+      "kind": "Erased",
+      "recordCount": 1,
+      "legalBasis": "sample",
+      "retentionEnd": "sample",
+      "detail": "sample"
     },
     "SubjectRestrictRequest": {
       "partyId": "0192f09d-03fa-744e-864d-fd15c4d9403e",
-      "scope": "unspecified"
+      "scope": {
+        "caseId": "0192ed66-c723-7307-8ec3-603f300264db",
+        "approvedBy": "sample",
+        "reason": "sample",
+        "legalBasis": "sample",
+        "retentionEnd": "2026-10-07"
+      }
     },
     "SubjectRestrictResponse": {
-      "perItemOutcomes": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
+    },
+    "SubjectScope": {
+      "caseId": "0192033b-2ad0-718a-8d5d-0a645f9441b6",
+      "approvedBy": "sample",
+      "reason": "sample",
+      "legalBasis": "sample",
+      "retentionEnd": "2026-10-07"
     },
     "TemplateListItem": {
       "templateId": "0192b5cf-2b5d-7961-88b2-80208abaf928",

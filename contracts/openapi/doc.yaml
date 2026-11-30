@@ -3088,6 +3088,8 @@ paths:
       - CMP
       x-permission: doc.Subject.export
       x-error-codes:
+      - code: DOC-ERR-SUBJECT-INVALID
+        status: 422
       - code: DOC-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3153,6 +3155,8 @@ paths:
       - CMP
       x-permission: doc.Subject.restrict
       x-error-codes:
+      - code: DOC-ERR-SUBJECT-INVALID
+        status: 422
       - code: DOC-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3218,6 +3222,8 @@ paths:
       - CMP
       x-permission: doc.Subject.erase
       x-error-codes:
+      - code: DOC-ERR-SUBJECT-INVALID
+        status: 422
       - code: DOC-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4572,57 +4578,119 @@ components:
           type: boolean
           description: True when the cap on checked documents was reached; narrow the range.
       required: [from, to, periods, truncated]
+    SubjectScope:
+      type: object
+      description: 'Optional scope of a subject-rights call (BO-DOC-11). caseId is the DSAR case (generated when absent); approvedBy is the DPO approving an erase; reason, legalBasis and retentionEnd apply to restrict only.'
+      properties:
+        caseId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        approvedBy:
+          type: string
+        reason:
+          type: string
+        legalBasis:
+          type: string
+        retentionEnd:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+    SubjectOutcome:
+      type: object
+      description: 'The outcome for one DOC record class of the subject (documents, deliveries, delivery proof). DOC records are statutory: they are restricted, never deleted.'
+      properties:
+        recordClass:
+          type: string
+        kind:
+          type: string
+          enum:
+          - Erased
+          - Anonymised
+          - Restricted
+          - NotHeld
+          - NotBuilt
+        recordCount:
+          type: integer
+        legalBasis:
+          type: string
+        retentionEnd:
+          type: string
+          description: A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set.
+        detail:
+          type: string
+      required:
+      - recordClass
+      - kind
+      - recordCount
     SubjectExportRequest:
       type: object
-      description: 'doc.Subject.export request. PRD inputs: "party id, scope"'
+      description: 'doc.Subject.export request (BO-DOC-11): the DOC data package of a party (read only).'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "party id"'
         scope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scope"'
+          $ref: '#/components/schemas/SubjectScope'
+      required:
+      - partyId
     SubjectExportResponse:
       type: object
-      description: 'doc.Subject.export result. PRD outputs: "per-item outcomes"'
+      description: 'doc.Subject.export result: one outcome per record class.'
       properties:
-        perItemOutcomes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "per-item outcomes"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectOutcome'
+        exportPayload:
+          type: string
+          description: Portable export of the DOC records (JSON text).
+      required:
+      - module
+      - outcomes
     SubjectRestrictRequest:
       type: object
-      description: 'doc.Subject.restrict request. PRD inputs: "party id, scope"'
+      description: 'doc.Subject.restrict request (BO-DOC-11): blocks the party documents, deliveries and delivery proof from further processing, one restriction row per class.'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "party id"'
         scope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scope"'
+          $ref: '#/components/schemas/SubjectScope'
+      required:
+      - partyId
     SubjectRestrictResponse:
       type: object
-      description: 'doc.Subject.restrict result. PRD outputs: "per-item outcomes"'
+      description: 'doc.Subject.restrict result: one outcome per record class.'
       properties:
-        perItemOutcomes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "per-item outcomes"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectOutcome'
+      required:
+      - module
+      - outcomes
     SubjectEraseRequest:
       type: object
-      description: 'doc.Subject.erase request. PRD inputs: "party id, scope"'
+      description: 'doc.Subject.erase request (BO-DOC-11): DOC records are statutory, so erase restricts them (a tombstone, never a delete); idempotent.'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "party id"'
         scope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scope"'
+          $ref: '#/components/schemas/SubjectScope'
+      required:
+      - partyId
     SubjectEraseResponse:
       type: object
-      description: 'doc.Subject.erase result. PRD outputs: "per-item outcomes"'
+      description: 'doc.Subject.erase result: one outcome per record class.'
       properties:
-        perItemOutcomes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "per-item outcomes"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubjectOutcome'
+      required:
+      - module
+      - outcomes
     DocumentImportRequest:
       type: object
       description: 'doc.Document.import request (BO-DOC-09): an external file from a legacy system becomes an archive entry and a document row. legacyRef is the idempotency key (one import per document type and reference). Nothing is sent and no template is used.'
