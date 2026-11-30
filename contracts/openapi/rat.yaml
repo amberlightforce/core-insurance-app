@@ -3352,7 +3352,7 @@ components:
                 $ref: ../events/common.schema.json#/$defs/DatePeriod
               riskTree:
                 $ref: ../events/common.schema.json#/$defs/OpenObject
-                description: Risk tree snapshot; validated against the artefact's input schema (REQ-RAT-031)
+                description: 'Risk tree snapshot; validated against the artefact''s input schema (REQ-RAT-031). Either vehicle + driver (one vehicle), or vehicles[] + drivers[] (BO-RAT-10): each vehicle is rated with its own drivers (a driver''s vehicleElementId assigns it to one vehicle, none means every vehicle), optional per-vehicle coverages, else the shared coverages list'
             required:
             - segmentId
             - validPeriod
@@ -3426,6 +3426,9 @@ components:
             properties:
               segmentId:
                 type: string
+              elementId:
+                type: string
+                description: The vehicle element the line belongs to (the risk element id; with several vehicles in a segment, one line per vehicle and coverage; BO-RAT-10)
               coverageCode:
                 $ref: ../events/common.schema.json#/$defs/Code
               chargeType:
