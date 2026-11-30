@@ -45,6 +45,18 @@ const routes: RouteObject[] = [
         }),
       },
       {
+        path: 'tracking',
+        lazy: async () => ({
+          Component: (await import('../claims/tracking/TrackingPage')).TrackingPage,
+        }),
+      },
+      {
+        path: 'cat-events',
+        lazy: async () => ({
+          Component: (await import('../claims/tracking/CatEventsPage')).CatEventsPage,
+        }),
+      },
+      {
         path: ':claimId',
         lazy: async () => ({
           Component: (await import('../claims/ClaimViewPage')).ClaimViewPage,

@@ -19,5 +19,19 @@ export default {
       icon: 'claimCertificates',
       roles: claimsRoles,
     },
+    {
+      id: 'claims',
+      to: '/claims/tracking',
+      label: 'claimTracking',
+      icon: 'claimTracking',
+      roles: claimsRoles,
+    },
+    {
+      id: 'claims',
+      to: '/claims/cat-events',
+      label: 'catEvents',
+      icon: 'catEvents',
+      roles: claimsRoles,
+    },
   ],
 } satisfies ModuleNav;
