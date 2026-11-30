@@ -69,14 +69,14 @@ public sealed class ProofOfCoverTests(PostgresFixture database) : IClassFixture<
     }
 
     [Fact]
-    public async Task The_service_refuses_a_party_that_is_not_the_policyholder()
+    public async Task The_command_refuses_a_party_that_is_not_the_policyholder()
     {
-        using var client = CreateClient();
-        using var scope = client.Services.CreateScope();
-        await using var _ = scope.ServiceProvider as IAsyncDisposable;
-        var requests = scope.ServiceProvider.GetRequiredService<IDocumentRequestService>();
-        var ex = await Should.ThrowAsync<CoreIns.Platform.Errors.DomainException>(() => requests.IssueProofOfCoverAsync(_bound, new PartyId(Guid.CreateVersion7()), TestContext.Current.CancellationToken));
-        ex.Error.Code.ToString().ShouldContain("FORBIDDEN");
+        var handler = new CoreIns.Modules.Documents.Commands.IssueProofOfCoverHandler(
+            new StubCoverReader(this), null!, new CoreIns.Platform.Context.RequestContext(), new CoreIns.Platform.Time.SystemClock(),
+            Microsoft.Extensions.Options.Options.Create(new CoreIns.Modules.Documents.Commands.DocumentsOptions()));
+        var result = await handler.HandleAsync(new CoreIns.Modules.Documents.Commands.IssueProofOfCover(_bound, new PartyId(Guid.CreateVersion7())), TestContext.Current.CancellationToken);
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Code.ToString().ShouldContain("FORBIDDEN");
     }
 
     [Fact]
