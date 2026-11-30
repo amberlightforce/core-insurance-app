@@ -4,39 +4,28 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.ExternalReport.order request. PRD inputs: "type, subject, provider, consent ref"</summary>
+/// <summary>uw.ExternalReport.order request (BO-UW-10): order an external report on a subject for a job from a provider. The customer's consent must be on file (consentRef); an inactive provider is refused.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ExternalReportOrderRequest
 {
-    /// <summary>PRD: "type"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("type")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Type { get; init; }
+    /// <summary>Job the report is for</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jobRef")]
+    public required global::CoreIns.SharedKernel.Identifiers.JobId JobRef { get; init; }
 
-    /// <summary>PRD: "subject"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("subject")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Subject { get; init; }
+    /// <summary>Report type code, e.g. MVR, CLAIMS_HISTORY, CREDIT, VEHICLE_HISTORY</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reportType")]
+    public required string ReportType { get; init; }
 
-    /// <summary>PRD: "provider"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Reference of the subject the report is about (a party reference, plate or VIN)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("subjectRef")]
+    public required string SubjectRef { get; init; }
+
+    /// <summary>Provider code; it must be active</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("provider")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Provider { get; init; }
+    public required string Provider { get; init; }
 
-    /// <summary>PRD: "consent ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Reference of the customer's consent to the enquiry. Missing is UW-ERR-CONSENT-MISSING.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("consentRef")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ConsentRef { get; init; }
+    public string? ConsentRef { get; init; }
 }
