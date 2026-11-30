@@ -1,13 +1,67 @@
 {
   "responses": {
     "bil.AccountCurrent.dispute": {
-      "dispute": "unspecified",
-      "heldItems": "unspecified"
+      "dispute": {
+        "disputeId": "0192c28f-d4d9-762d-8708-55584c23f056",
+        "statementId": "sample",
+        "producerCode": "sample",
+        "period": "sample",
+        "reason": "sample",
+        "state": "OPEN",
+        "workActivityId": "01929351-cab6-78ed-8714-bb7cdfd2e8d3",
+        "openedBy": "sample",
+        "openedAt": "2026-10-07T09:00:00Z"
+      },
+      "heldItems": [
+        "01924540-0517-751d-8e6e-399dc7e826c0"
+      ]
     },
     "bil.AccountCurrent.get": {
-      "statement": "unspecified",
+      "statement": {
+        "statementId": "sample",
+        "producerCode": "sample",
+        "period": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "currency": "sample",
+        "state": "OPEN",
+        "frozenAt": "2026-10-07T09:00:00Z",
+        "premiumBilled": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "collected": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "balance": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "itemCount": 1,
+        "disputedCount": 1
+      },
       "items": [
-        "unspecified"
+        {
+          "itemId": "01929444-46b5-7fcf-851b-52a5ca1199a3",
+          "kind": "COLLECTION",
+          "invoiceNumber": "sample",
+          "collectedOn": "2026-10-07",
+          "billed": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "collected": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "APPLIED",
+          "disputed": true
+        }
       ]
     },
     "bil.BillingAccount.attachTerm": {
@@ -1200,40 +1254,197 @@
     }
   },
   "schemas": {
+    "AccountCurrentDispute": {
+      "disputeId": "019262d7-fcbb-7f1f-8a5a-2dd9c815e068",
+      "statementId": "sample",
+      "producerCode": "sample",
+      "period": "sample",
+      "reason": "sample",
+      "state": "OPEN",
+      "workActivityId": "01923f65-ccfa-7a22-87e4-feca48dcf0d5",
+      "openedBy": "sample",
+      "openedAt": "2026-10-07T09:00:00Z"
+    },
     "AccountCurrentDisputeRequest": {
-      "statementId": "01929e1a-0a38-7487-88ef-9efbe0f55c94",
+      "statementId": "sample",
       "itemIds": [
         "0192b7ee-7887-7d82-8540-8ad201a6e6e2"
       ],
-      "reason": "unspecified"
+      "reason": "sample"
     },
     "AccountCurrentDisputeResponse": {
-      "dispute": "unspecified",
-      "heldItems": "unspecified"
+      "dispute": {
+        "disputeId": "0192a269-d586-784f-82e0-e6883205e371",
+        "statementId": "sample",
+        "producerCode": "sample",
+        "period": "sample",
+        "reason": "sample",
+        "state": "OPEN",
+        "workActivityId": "01929474-c14a-7730-8e01-50cf027283e3",
+        "openedBy": "sample",
+        "openedAt": "2026-10-07T09:00:00Z"
+      },
+      "heldItems": [
+        "0192128a-e621-7db7-89b5-0b9828870d44"
+      ]
     },
     "AccountCurrentGetResponse": {
-      "statement": "unspecified",
+      "statement": {
+        "statementId": "sample",
+        "producerCode": "sample",
+        "period": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "currency": "sample",
+        "state": "OPEN",
+        "frozenAt": "2026-10-07T09:00:00Z",
+        "premiumBilled": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "collected": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "balance": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "itemCount": 1,
+        "disputedCount": 1
+      },
       "items": [
-        "unspecified"
+        {
+          "itemId": "0192c0c9-91d7-7df3-8500-a46b7653300c",
+          "kind": "COLLECTION",
+          "invoiceNumber": "sample",
+          "collectedOn": "2026-10-07",
+          "billed": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "collected": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "APPLIED",
+          "disputed": true
+        }
       ]
     },
+    "AccountCurrentItem": {
+      "itemId": "019269f1-39c7-7f25-882e-5ce5a1ecf64a",
+      "kind": "COLLECTION",
+      "invoiceNumber": "sample",
+      "collectedOn": "2026-10-07",
+      "billed": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "collected": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "status": "APPLIED",
+      "disputed": true
+    },
     "AccountCurrentListItem": {
-      "statement": "unspecified",
-      "items": [
-        "unspecified"
-      ]
+      "statement": {
+        "statementId": "sample",
+        "producerCode": "sample",
+        "period": "sample",
+        "periodFrom": "2026-10-07",
+        "periodTo": "2026-10-07",
+        "currency": "sample",
+        "state": "OPEN",
+        "frozenAt": "2026-10-07T09:00:00Z",
+        "premiumBilled": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "collected": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "balance": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "itemCount": 1,
+        "disputedCount": 1
+      }
     },
     "AccountCurrentListPage": {
       "items": [
         {
-          "statement": "unspecified",
-          "items": [
-            "unspecified"
-          ]
+          "statement": {
+            "statementId": "sample",
+            "producerCode": "sample",
+            "period": "sample",
+            "periodFrom": "2026-10-07",
+            "periodTo": "2026-10-07",
+            "currency": "sample",
+            "state": "OPEN",
+            "frozenAt": "2026-10-07T09:00:00Z",
+            "premiumBilled": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "commission": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "collected": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "balance": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "itemCount": 1,
+            "disputedCount": 1
+          }
         }
       ],
       "nextCursor": "sample",
       "limit": 1
+    },
+    "AccountCurrentStatement": {
+      "statementId": "sample",
+      "producerCode": "sample",
+      "period": "sample",
+      "periodFrom": "2026-10-07",
+      "periodTo": "2026-10-07",
+      "currency": "sample",
+      "state": "OPEN",
+      "frozenAt": "2026-10-07T09:00:00Z",
+      "premiumBilled": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "commission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "collected": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "balance": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "itemCount": 1,
+      "disputedCount": 1
     },
     "AllocationAllocateRequest": {
       "receiptId": "0192d1dc-77d0-7972-893d-584c44ca3dd9",

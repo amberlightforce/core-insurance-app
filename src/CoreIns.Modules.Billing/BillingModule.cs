@@ -67,6 +67,8 @@ public static class BillingModule
                 $"GRANT SELECT, INSERT ON {Schema}.bank_statement, {Schema}.bank_statement_line TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.intermediary_collection TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.intermediary_collection_line TO {appRole}",
+                $"GRANT SELECT, INSERT ON {Schema}.account_current, {Schema}.account_current_item, {Schema}.account_current_dispute_item TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.account_current_dispute TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.write_off TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.write_off_line TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.invoice_dispute TO {appRole}",
@@ -264,6 +266,12 @@ public static class BillingModule
         services.AddCommandAuditor<ReportIntermediaryCollectionFile, IntermediaryCollectionReportFileResponse, IntermediaryCollectionAuditor<ReportIntermediaryCollectionFile, IntermediaryCollectionReportFileResponse>>();
         services.AddCommand<ReportIntermediaryCollectionFile, IntermediaryCollectionReportFileResponse, ReportIntermediaryCollectionFileHandler>(
             CommandDescriptor.For("bil.IntermediaryCollection.reportFile") with { SupportsDryRun = false });
+        // BO-BIL-15b: account current (statements of an intermediary) and the dispute of its items.
+        services.AddScoped<Queries.AccountCurrentReader>();
+        services.AddScoped<IValidator<DisputeAccountCurrent>, DisputeAccountCurrentValidator>();
+        services.AddCommandAuditor<DisputeAccountCurrent, AccountCurrentDisputeResponse, DisputeAccountCurrentAuditor>();
+        services.AddCommand<DisputeAccountCurrent, AccountCurrentDisputeResponse, DisputeAccountCurrentHandler>(
+            CommandDescriptor.For("bil.AccountCurrent.dispute") with { SupportsDryRun = false });
         services.AddScoped<IValidator<CreatePayeeAccount>, CreatePayeeAccountValidator>();
         services.AddCommandAuditor<CreatePayeeAccount, PayeeAccountCreateResponse, CreatePayeeAccountAuditor>();
         services.AddCommand<CreatePayeeAccount, PayeeAccountCreateResponse, CreatePayeeAccountHandler>(
@@ -514,6 +522,12 @@ public static class BillingModule
             .Describe("Το αρχείο δεν είναι CSV με τις αναμενόμενες στήλες· δεν καταχωρείται τίποτα.", "The file is not a CSV report with the expected header columns; nothing is recorded."),
         ErrorDefinition.For(ModuleCode.BIL, "NO-COLLECT-AUTHORITY", 403, "Ο διαμεσολαβητής δεν έχει εξουσιοδότηση είσπραξης", "The intermediary may not collect premium")
             .Describe("Ο κωδικός παραγωγού δεν είναι έγκυρος ή δεν έχει την εξουσιοδότηση είσπραξης ασφαλίστρων.", "The producer code is not valid or has no authority to collect premium."),
+        ErrorDefinition.For(ModuleCode.BIL, "STATEMENT-ID", 400, "Μη έγκυρο αναγνωριστικό κατάστασης", "The statement id is not valid")
+            .Describe("Το αναγνωριστικό δεν είναι κατάσταση ούτε της μορφής κωδικός~εεεε-μμ~νόμισμα.", "The id is neither a statement id nor producerCode~yyyy-MM~CUR."),
+        ErrorDefinition.For(ModuleCode.BIL, "ITEM-NOT-FOUND", 422, "Η γραμμή δεν ανήκει στην κατάσταση", "The item is not on the statement")
+            .Describe("Μία γραμμή της αμφισβήτησης δεν είναι γραμμή της κατάστασης· δεν κρατείται τίποτα.", "An item of the dispute is not an item of the statement; nothing is held."),
+        ErrorDefinition.For(ModuleCode.BIL, "ALREADY-DISPUTED", 409, "Η γραμμή αμφισβητείται ήδη", "The item is already disputed")
+            .Describe("Μία γραμμή κρατείται ήδη από ανοιχτή αμφισβήτηση.", "An item is held by an open dispute already."),
         ErrorDefinition.For(ModuleCode.BIL, "STATEMENT-CONFLICT", 409, "Σύγκρουση αντιγράφου κίνησης", "Bank statement conflict")
             .Describe("Αντίγραφο με την ίδια αναφορά έχει ήδη εισαχθεί με διαφορετικό περιεχόμενο.", "A statement with this reference was imported before with different content."),
         ErrorDefinition.For(ModuleCode.BIL, "LIVE-ACTIVITY", 422, "Η αναίρεση της δέσμης μπλοκάρεται από δραστηριότητα", "Live activity blocks the batch reversal")
