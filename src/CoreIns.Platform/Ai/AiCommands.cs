@@ -87,7 +87,7 @@ internal sealed class AiKillSwitchAuditor : ICommandAuditor<AiKillSwitch, AiKill
 /// </summary>
 internal sealed record InvokeAi(AiInvokeRequest Request) : ICommand<AiInvokeResponse>;
 
-/// <summary>Per-feature allow-list of top-level input field names (PLT-220). A feature not listed here is checked for size and shape only.</summary>
+/// <summary>Per-feature allow-list of top-level input field names (PLT-220, BO-PLT-10). Fails closed: a feature without an entry accepts no input at all.</summary>
 internal static class AllowedInputs
 {
     private static readonly Dictionary<string, string[]> ByFeature = new(StringComparer.Ordinal)
@@ -99,14 +99,18 @@ internal static class AllowedInputs
         ["AI-CHN-02"] = ["method", "params"],
     };
 
-    public static bool IsAllowed(string featureId, System.Text.Json.JsonElement inputs)
+    /// <summary>Allowed when the inputs are an object and every top-level field is listed for the feature (built-in list, then <c>Platform:Ai:AllowedInputs:&lt;feature&gt;</c> additions).</summary>
+    public static bool IsAllowed(string featureId, System.Text.Json.JsonElement inputs, IReadOnlyDictionary<string, string[]>? configured = null)
     {
-        if (inputs.ValueKind != System.Text.Json.JsonValueKind.Object || !ByFeature.TryGetValue(featureId, out var allowed))
+        if (inputs.ValueKind != System.Text.Json.JsonValueKind.Object)
         {
-            return true;
+            return false;
         }
 
-        return inputs.EnumerateObject().All(p => allowed.Contains(p.Name, StringComparer.Ordinal));
+        ByFeature.TryGetValue(featureId, out var builtIn);
+        string[]? extra = null;
+        configured?.TryGetValue(featureId, out extra);
+        return inputs.EnumerateObject().All(p => (builtIn?.Contains(p.Name, StringComparer.Ordinal) ?? false) || (extra?.Contains(p.Name, StringComparer.Ordinal) ?? false));
     }
 }
 
@@ -114,14 +118,15 @@ internal sealed class InvokeAiValidator : AbstractValidator<InvokeAi>
 {
     public const int MaxInputBytes = 32 * 1024;
 
-    public InvokeAiValidator()
+    public InvokeAiValidator(Microsoft.Extensions.Options.IOptions<AiGateOptions> options)
     {
+        var configured = options.Value.AllowedInputs;
         RuleFor(c => c.Request.Inputs)
             .Must(i => i.ValueKind == JsonValueKind.Object && i.GetRawText().Length <= MaxInputBytes)
             .WithMessage("inputs must be a JSON object of at most 32 KB.");
         RuleFor(c => c.Request)
-            .Must(r => AllowedInputs.IsAllowed(r.FeatureId.Value, r.Inputs))
-            .WithMessage("inputs contain a field that the feature does not accept.");
+            .Must(r => AllowedInputs.IsAllowed(r.FeatureId.Value, r.Inputs, configured))
+            .WithMessage("inputs contain a field that the feature does not accept (or the feature has no input allow-list).");
     }
 }
 

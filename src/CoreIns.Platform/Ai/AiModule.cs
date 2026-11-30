@@ -29,10 +29,11 @@ internal static class AiPermissions
     public const string ToggleSet = "plt.AiToggle.set";
     public const string ToggleResolve = "plt.AiToggle.resolve";
     public const string FlagEvaluate = "plt.FeatureFlag.evaluate";
+    public const string FlagSet = "plt.FeatureFlag.set";
 }
 
 /// <summary>Reads of the control plane: the effective state of a feature and feature flags.</summary>
-internal sealed class AiQueries(NpgsqlDataSource dataSource, DbAiGate gate, IConfiguration configuration, Context.RequestContext requestContext)
+internal sealed class AiQueries(NpgsqlDataSource dataSource, DbAiGate gate, FeatureFlagStore flags, IConfiguration configuration, Context.RequestContext requestContext)
 {
     public async Task<AiToggleResolveResponse> ResolveAsync(AiToggleResolveRequest request, CancellationToken cancellationToken)
     {
@@ -79,11 +80,24 @@ internal sealed class AiQueries(NpgsqlDataSource dataSource, DbAiGate gate, ICon
             return new FeatureFlagEvaluateResponse { State = decision.IsAllowed, Reason = decision.Reason };
         }
 
-        // Most specific first: legal entity (Platform:FeatureFlagScopes:<flag>:LegalEntity:<code>), then role from the request context
-        // (Platform:FeatureFlagScopes:<flag>:Role:<role>), then the global Platform:FeatureFlags:<flag>. (Configuration-backed; a table is a later step.)
+        // The plt.feature_flag table first (most specific of legal entity + role, legal entity, role, global; BO-PLT-10). Without a row,
+        // the deployment defaults from configuration: Platform:FeatureFlagScopes:<flag>:LegalEntity:<code>, then :Role:<role>, then Platform:FeatureFlags:<flag>.
         var scoped = configuration.GetSection($"Platform:FeatureFlagScopes:{request.Flag}");
         var entity = requestContext.LegalEntity?.ToString();
         var role = request.Context is { ValueKind: System.Text.Json.JsonValueKind.Object } ctx && ctx.TryGetProperty("role", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String ? r.GetString() : null;
+        try
+        {
+            if (await flags.ResolveAsync(request.Flag, entity, role, cancellationToken).ConfigureAwait(false) is { } stored)
+            {
+                return new FeatureFlagEvaluateResponse { State = stored };
+            }
+        }
+        catch (NpgsqlException)
+        {
+            // Fail closed: an unreadable flag table is "off", never a guess from configuration.
+            return new FeatureFlagEvaluateResponse { State = false, Reason = "STATE_UNREADABLE" };
+        }
+
         var configured = (entity is null ? null : scoped[$"LegalEntity:{entity}"])
             ?? (role is null ? null : scoped[$"Role:{role}"])
             ?? configuration.GetSection("Platform:FeatureFlags")[request.Flag];
@@ -124,6 +138,11 @@ internal sealed class AiController : ControllerBase
     [Authorize(Policy = AiPermissions.RecordOutcome)]
     public async Task<IResult> RecordOutcomeAsync([FromBody] AiRecordOutcomeRequest body, [FromServices] ICommandHandler<RecordAiOutcome, AiRecordOutcomeResponse> handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new RecordAiOutcome(body), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    [HttpPost("feature-flags/set")]
+    [Authorize(Policy = AiPermissions.FlagSet)]
+    public async Task<IResult> SetFlagAsync([FromBody] FeatureFlagSetRequest body, [FromServices] ICommandHandler<SetFeatureFlag, FeatureFlagSetResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new SetFeatureFlag(body), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     [SkipIdempotency]
     [HttpPost("feature-flags/evaluate")]
@@ -222,10 +241,14 @@ internal static class AiRegistration
         services.TryAddScoped<IAiRegisterLookup, DenyAllAiRegisterLookup>();
         services.TryAddScoped<IAiProvider, FakeAiProvider>();
         services.TryAddScoped<AiControlPlane>();
+        services.TryAddScoped<FeatureFlagStore>();
         services.TryAddScoped<AiQueries>();
 
         services.AddScoped<IValidator<AiKillSwitch>, AiKillSwitchValidator>();
         services.AddScoped<IValidator<InvokeAi>, InvokeAiValidator>();
+        services.AddScoped<IValidator<SetFeatureFlag>, SetFeatureFlagValidator>();
+        services.AddCommandAuditor<SetFeatureFlag, FeatureFlagSetResponse, SetFeatureFlagAuditor>();
+        services.AddCommand<SetFeatureFlag, FeatureFlagSetResponse, SetFeatureFlagHandler>(CommandDescriptor.For("plt.FeatureFlag.set"));
         services.AddCommandAuditor<SetAiToggle, AiToggleSetResponse, SetAiToggleAuditor>();
         services.AddCommand<SetAiToggle, AiToggleSetResponse, SetAiToggleHandler>(CommandDescriptor.For("plt.AiToggle.set"));
         services.AddCommandAuditor<AiKillSwitch, AiKillSwitchResponse, AiKillSwitchAuditor>();
@@ -251,6 +274,9 @@ internal static class AiRegistration
             EventDescriptor.From(AiKillSwitchActivatedV1.Descriptor), "PLT.AiKillSwitchActivated.InvalidateGate", ModuleCode.PLT);
 
         services.AddErrorDefinitions(
+            ErrorDefinition.For(ModuleCode.PLT, FeatureFlagScopes.NotFlaggable, 422, "Η λειτουργία δεν μπορεί να ρυθμιστεί ως σημαία", "The control cannot be set as a feature flag")
+                .Describe("Οι λειτουργίες τεχνητής νοημοσύνης ενεργοποιούνται από τον διακόπτη ΤΝ, όχι από σημαία λειτουργίας.",
+                    "AI features are switched with the AI toggle, not with a feature flag."),
             ErrorDefinition.For(ModuleCode.PLT, AiErrors.Disabled, 503, "Η λειτουργία τεχνητής νοημοσύνης δεν είναι διαθέσιμη", "The AI feature is not available", retryable: true)
                 .Describe("Η λειτουργία έχει απενεργοποιηθεί (διακόπτης έκτακτης ανάγκης ή ρύθμιση). Συνεχίστε με τη χειροκίνητη διαδικασία.",
                     "The feature is switched off (kill switch or toggle). Continue on the manual path; nothing was changed."),
