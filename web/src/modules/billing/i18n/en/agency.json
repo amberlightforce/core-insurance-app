@@ -1,0 +1,171 @@
+{
+  "accountCurrents": {
+    "columns": {
+      "premiumBilled": "Premium billed",
+      "commission": "Commission",
+      "collected": "Collected",
+      "balance": "Balance",
+      "items": "Items"
+    },
+    "itemsDisputed": "{count} ({disputed} disputed)",
+    "emptyTitle": "No statements found",
+    "emptyBody": "Statements appear once an intermediary has collected premium in a month. Change the filter or pick another month."
+  },
+  "agency": {
+    "filter": {
+      "label": "Filter statements",
+      "producerCode": "Producer code",
+      "period": "Month",
+      "periodHelp": "yyyy-MM, e.g. 2026-10",
+      "apply": "Apply filter"
+    },
+    "periodInvalid": "Enter the month as yyyy-MM, for example 2026-10.",
+    "required": "This field is required.",
+    "columns": {
+      "producerCode": "Producer code",
+      "period": "Month",
+      "state": "Status"
+    },
+    "statementState": {
+      "OPEN": "Open",
+      "FROZEN": "Frozen"
+    },
+    "dispute": {
+      "title": "Dispute on behalf of the intermediary",
+      "leadItems": "{count, plural, one {# collected item will be held} other {# collected items will be held}} until the dispute is resolved. Say why they are disputed.",
+      "leadLines": "{count, plural, one {# commission line will be held} other {# commission lines will be held}}: it is not paid until the dispute is resolved. Say why it is disputed.",
+      "submit": "Open dispute",
+      "failed": "The dispute could not be opened",
+      "reason": "Reason",
+      "reasonRequired": "Give a reason for the dispute.",
+      "done": "Dispute opened"
+    }
+  },
+  "accountCurrent": {
+    "columns": {
+      "invoice": "Invoice",
+      "collectedOn": "Collected on",
+      "billed": "Billed",
+      "collected": "Collected",
+      "status": "Status",
+      "disputed": "Disputed"
+    },
+    "itemStatus": {
+      "APPLIED": "Applied",
+      "SUSPENSE": "In suspense"
+    },
+    "dispute": {
+      "open": "Dispute selected",
+      "held": "{count, plural, one {# item held by the dispute} other {# items held by the dispute}}"
+    },
+    "itemsTitle": "Collected items",
+    "itemsEmptyTitle": "No collected items",
+    "itemsEmptyBody": "The intermediary has not collected any premium in this month.",
+    "disputedLock": "Held by an open dispute",
+    "facts": {
+      "period": "Period",
+      "frozenAt": "Frozen"
+    },
+    "back": "All statements",
+    "openNote": "The month is still open: the figures are derived live and change until the period is closed.",
+    "summaryTitle": "Statement",
+    "balanceNote": "A positive balance is what the intermediary still owes: premium billed minus commission minus collected.",
+    "notFound": "This statement does not exist."
+  },
+  "commission": {
+    "open": "Commission",
+    "title": "Commission",
+    "subtitle": "Calculate, approve and pay the commission of intermediaries, net of what they owe on the account-current",
+    "currency": "Currency",
+    "statementsTitle": "Commission statements",
+    "emptyTitle": "No commission statements",
+    "emptyBody": "Calculate a month for an intermediary to create its statement.",
+    "state": {
+      "CALCULATED": "To approve",
+      "APPROVED": "Approved"
+    },
+    "columns": {
+      "earned": "Earned",
+      "clawedBack": "Clawed back",
+      "commission": "Commission",
+      "paid": "Paid",
+      "actions": "Actions"
+    },
+    "calculate": {
+      "title": "Calculate a month",
+      "lead": "Calculates the commission on the collected items of one intermediary and month. Lines already calculated are kept, so repeating it is safe.",
+      "submit": "Calculate",
+      "done": "Commission calculated",
+      "failed": "The commission could not be calculated",
+      "result": "{count, plural, one {# line added} other {# lines added}}",
+      "skipped": "{count, plural, one {# collected item has no commission:} other {# collected items have no commission:}}",
+      "kept": "Nothing was skipped."
+    },
+    "approve": {
+      "open": "Approve",
+      "title": "Approve commission for payment",
+      "lead": "Approve {amount} commission for {producer}, {period}. A second person approves: the person who calculated the lines is refused.",
+      "submit": "Approve",
+      "failed": "The statement could not be approved",
+      "done": "Statement approved"
+    },
+    "payments": {
+      "open": "Pay",
+      "title": "Pay approved commission",
+      "lead": "Pays the unpaid, undisputed commission of {producer}, {period}, set off against what the intermediary owes on the account-current.",
+      "submit": "Pay commission",
+      "failed": "The payment could not be run",
+      "payeeParty": "Payee party id",
+      "payeeAccount": "Payee bank account id",
+      "idInvalid": "Enter the id as a UUID.",
+      "amounts": "Gross {gross}, set off {offset}, net {net}.",
+      "heldNote": "{count, plural, one {# disputed line was held back.} other {# disputed lines were held back.}}",
+      "outcome": {
+        "PAID": {
+          "title": "Commission paid",
+          "body": "Disbursement {number} was requested."
+        },
+        "NOTHING_PAYABLE": {
+          "title": "Nothing to pay",
+          "body": "No unpaid, undisputed commission is left (this also happens when the run is repeated)."
+        },
+        "ZERO_NET": {
+          "title": "Set off in full",
+          "body": "The commission is wholly set off against what the intermediary owes. Nothing is paid and the lines stay unpaid."
+        }
+      }
+    },
+    "lines": {
+      "show": "Lines",
+      "title": "Lines of {producer}, {period}",
+      "invoice": "Invoice",
+      "kind": "Kind",
+      "kinds": {
+        "COMMISSION": "Commission",
+        "CLAWBACK": "Clawback"
+      },
+      "base": "Base",
+      "share": "Share",
+      "rate": "Rate",
+      "commission": "Commission",
+      "disputed": "Disputed",
+      "dispute": "Dispute selected",
+      "disputedLock": "Held by an open dispute",
+      "emptyTitle": "No lines",
+      "emptyBody": "This statement has no calculation lines.",
+      "held": "{count, plural, one {# line held by the dispute} other {# lines held by the dispute}}"
+    },
+    "simulate": {
+      "title": "Simulate a draft rate",
+      "lead": "Shows what a draft commission rate would pay on the collected items of a month, next to the commission at the agreed rates. Nothing is stored.",
+      "rate": "Draft rate",
+      "submit": "Simulate",
+      "failed": "The simulation failed",
+      "base": "Commission base",
+      "current": "Commission at agreed rates",
+      "draft": "Commission at draft rate",
+      "difference": "Difference",
+      "itemCount": "Collected items"
+    }
+  }
+}

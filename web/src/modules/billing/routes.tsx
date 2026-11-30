@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 
 import { RequireRole } from '../../auth/RequireRole';
 import { billingRoles } from '../../auth/roles';
+import { agencyViewRoles } from './agency/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -96,13 +97,33 @@ const routes: RouteObject[] = [
     ],
   },
   {
+    // BO-BIL-21: intermediary statements and commission (billing staff, finance and the platform admin read).
     path: 'billing/account-currents',
-    element: <RequireRole roles={billingRoles} />,
+    element: <RequireRole roles={agencyViewRoles} />,
     children: [
       {
         index: true,
         lazy: async () => ({
-          Component: (await import('../billing/ops/AccountCurrentsPage')).AccountCurrentsPage,
+          Component: (await import('../billing/agency/AccountCurrentsPage')).AccountCurrentsPage,
+        }),
+      },
+      {
+        path: ':statementId',
+        lazy: async () => ({
+          Component: (await import('../billing/agency/AccountCurrentDetailPage'))
+            .AccountCurrentDetailPage,
+        }),
+      },
+    ],
+  },
+  {
+    path: 'billing/commission',
+    element: <RequireRole roles={agencyViewRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../billing/agency/CommissionPage')).CommissionPage,
         }),
       },
     ],
@@ -196,5 +217,11 @@ const routes: RouteObject[] = [
 export default {
   order: 80,
   routes,
-  implemented: ['/billing', '/billing/reconciliation', '/billing/write-offs'],
+  implemented: [
+    '/billing',
+    '/billing/reconciliation',
+    '/billing/write-offs',
+    '/billing/account-currents',
+    '/billing/commission',
+  ],
 } satisfies ModuleRoutes;

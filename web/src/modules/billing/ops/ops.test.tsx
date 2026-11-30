@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { mockApi, renderScreen } from '../../../test/mockApi';
-import { AccountCurrentsPage } from './AccountCurrentsPage';
 import { PlansPage } from './PlansPage';
 import { SuspensePage } from './SuspensePage';
 
@@ -160,14 +159,5 @@ describe('payment plans, mandates, account-currents', () => {
     const grid = await screen.findByRole('grid');
     expect(within(grid).getByText('POL-100')).toBeInTheDocument();
     expect(within(grid).getByText('MONTHLY')).toBeInTheDocument();
-  });
-
-  it('says account-currents are not available', async () => {
-    mockApi([]);
-    renderScreen(<AccountCurrentsPage />, {
-      path: '/billing/account-currents',
-      url: '/billing/account-currents',
-    });
-    expect(await screen.findByText('Δεν είναι ακόμη διαθέσιμο')).toBeInTheDocument();
   });
 });

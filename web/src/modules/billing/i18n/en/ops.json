@@ -232,9 +232,7 @@
     "title": "Account-currents",
     "open": "Account-currents",
     "subtitle": "Intermediary statements and disputes",
-    "listTitle": "Statements",
-    "unavailableTitle": "Not available yet",
-    "unavailableBody": "Intermediary account-currents are not served by the billing service yet, so there is nothing to show."
+    "listTitle": "Statements"
   },
   "instruments": {
     "title": "Payer bank accounts",

@@ -35,6 +35,8 @@ describe('module registry', () => {
       '/billing',
       '/billing/reconciliation',
       '/billing/write-offs',
+      '/billing/account-currents',
+      '/billing/commission',
       '/reinsurance',
       '/finance',
       '/documents',
