@@ -227,8 +227,10 @@ internal static class WorksheetReader
         try
         {
             var lines = new JsonArray();
-            var premiums = new Dictionary<(string Segment, string Coverage), decimal>();
+            var premiums = new Dictionary<(string Segment, string Element, string Coverage), decimal>();
             var rebuiltInputs = new JsonArray();
+            // A segment with several vehicles has several inputs; its tax lines then carry the vehicle's element id.
+            var inputsPerSegment = inputs.GroupBy(i => Text(i, "segmentId"), StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
             foreach (var input in inputs)
             {
                 var segmentId = Text(input, "segmentId");
@@ -237,7 +239,7 @@ internal static class WorksheetReader
                 foreach (var coverage in risk.Coverages)
                 {
                     var premium = RatingEngine.RateCoverage(artefact, risk, coverage, basis);
-                    premiums[(segmentId, coverage)] = premium.Premium;
+                    premiums[(segmentId, inputsPerSegment[segmentId] > 1 ? risk.VehicleElementId : string.Empty, coverage)] = premium.Premium;
                     lines.Add(LineJson(artefact, segmentId, risk, premium));
                 }
             }
@@ -249,11 +251,11 @@ internal static class WorksheetReader
             var taxTotal = new List<Money>();
             foreach (var tax in Items(reproduced, "taxes").OfType<JsonObject>())
             {
-                var key = (Text(tax, "segmentId"), Text(tax, "coverageCode"));
+                var key = (Text(tax, "segmentId"), Text(tax, "elementId"), Text(tax, "coverageCode"));
                 var plan = artefact.Definition.TaxPlan.FirstOrDefault(p => p.ChargeType == Text(tax, "chargeType"));
                 if (plan is null || !premiums.TryGetValue(key, out var premium))
                 {
-                    Add(drift, $"taxes[{key.Item1}/{key.Item2}/{Text(tax, "chargeType")}]", "present", "not produced by the pinned artefact");
+                    Add(drift, $"taxes[{key.Item1}/{(key.Item2.Length == 0 ? string.Empty : key.Item2 + "/")}{key.Item3}/{Text(tax, "chargeType")}]", "present", "not produced by the pinned artefact");
                     taxTotal.Add(new Money(ParseDecimal(Text(tax, "amount")), currency));
                     continue;
                 }

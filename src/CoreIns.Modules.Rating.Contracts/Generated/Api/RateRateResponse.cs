@@ -147,6 +147,11 @@ public sealed record RateRateResponse
         [global::System.Text.Json.Serialization.JsonPropertyName("segmentId")]
         public required string SegmentId { get; init; }
 
+        /// <summary>The vehicle element the line belongs to (the risk element id; with several vehicles in a segment, one line per vehicle and coverage; BO-RAT-10)</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("elementId")]
+        [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public string? ElementId { get; init; }
+
         /// <summary>Contract member 'coverageCode'.</summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("coverageCode")]
         public required string CoverageCode { get; init; }

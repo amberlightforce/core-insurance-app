@@ -35,6 +35,7 @@ internal static class BreakdownBuilder
         var order = new List<string>();
         var premiumSum = 0m;
         var taxSum = 0m;
+        var multi = MultiVehicleKeys(worksheet);
 
         foreach (var line in Items(worksheet, "lines"))
         {
@@ -43,7 +44,8 @@ internal static class BreakdownBuilder
             var premium = Amount(line, "annualPremium");
             var lineTaxes = new JsonArray();
             var lineTax = 0m;
-            foreach (var tax in taxes.Where(t => Text(t, "segmentId") == segment && Text(t, "coverageCode") == coverage))
+            foreach (var tax in taxes.Where(t => Text(t, "segmentId") == segment && Text(t, "coverageCode") == coverage
+                && (Text(t, "elementId").Length == 0 || Text(t, "elementId") == Text(line, "elementId"))))
             {
                 lineTax += Amount(tax, "amount");
                 lineTaxes.Add(new JsonObject
@@ -70,6 +72,11 @@ internal static class BreakdownBuilder
                 ["tax"] = Format(lineTax),
                 ["total"] = Format(premium + lineTax),
             };
+            if (multi.Contains(PlainKey(line)))
+            {
+                group["elementId"] = Text(line, "elementId");
+            }
+
             if (intermediary)
             {
                 group["steps"] = StepsOf(line, language);
@@ -146,15 +153,17 @@ internal static class BreakdownBuilder
         var effects = new Dictionary<string, Effect>(StringComparer.Ordinal);
         var order = new List<string>();
         var coverageChanges = new JsonArray();
-        var keys = Items(after, "lines").Concat(Items(before, "lines")).Select(Key).Distinct().ToList();
+        var multi = MultiVehicleKeys(before);
+        multi.UnionWith(MultiVehicleKeys(after));
+        var keys = Items(after, "lines").Concat(Items(before, "lines")).Select(l => Key(l, multi)).Distinct().ToList();
         foreach (var key in keys)
         {
-            var b = Items(before, "lines").FirstOrDefault(l => Key(l) == key);
-            var a = Items(after, "lines").FirstOrDefault(l => Key(l) == key);
+            var b = Items(before, "lines").FirstOrDefault(l => Key(l, multi) == key);
+            var a = Items(after, "lines").FirstOrDefault(l => Key(l, multi) == key);
             var beforePremium = b is null ? 0m : Amount(b, "annualPremium");
             var afterPremium = a is null ? 0m : Amount(a, "annualPremium");
             var coverage = Text(a ?? b, "coverageCode");
-            coverageChanges.Add(new JsonObject
+            var changed = new JsonObject
             {
                 ["segmentId"] = Text(a ?? b, "segmentId"),
                 ["coverageCode"] = coverage,
@@ -162,7 +171,13 @@ internal static class BreakdownBuilder
                 ["before"] = b is null ? null : Format(beforePremium),
                 ["after"] = a is null ? null : Format(afterPremium),
                 ["change"] = Format(afterPremium - beforePremium),
-            });
+            };
+            if (multi.Contains(PlainKey(a ?? b)))
+            {
+                changed["elementId"] = Text(a ?? b, "elementId");
+            }
+
+            coverageChanges.Add(changed);
 
             // Per step: the effect in the new line minus the effect in the old one (a missing line counts as nothing). A line's step
             // effects telescope to its premium, so the step changes sum to the premium change.
@@ -222,7 +237,14 @@ internal static class BreakdownBuilder
         };
     }
 
-    private static string Key(JsonNode? line) => Text(line, "segmentId") + "/" + Text(line, "coverageCode");
+    private static string PlainKey(JsonNode? line) => Text(line, "segmentId") + "/" + Text(line, "coverageCode");
+
+    /// <summary>A line is keyed by segment and coverage; when a segment has several vehicles the vehicle's element id is part of the key.</summary>
+    private static string Key(JsonNode? line, HashSet<string> multi) => multi.Contains(PlainKey(line)) ? PlainKey(line) + "/" + Text(line, "elementId") : PlainKey(line);
+
+    /// <summary>The segment/coverage pairs that occur on more than one line (one per vehicle) in the worksheet.</summary>
+    private static HashSet<string> MultiVehicleKeys(JsonNode? worksheet) =>
+        [.. Items(worksheet, "lines").GroupBy(PlainKey, StringComparer.Ordinal).Where(g => g.Count() > 1).Select(g => g.Key)];
 
     private static void InputDiff(JsonNode? before, JsonNode? after, string path, JsonArray changes)
     {
