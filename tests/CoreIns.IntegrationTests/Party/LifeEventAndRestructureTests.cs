@@ -1,5 +1,12 @@
 using System.Net;
 using System.Text.Json.Nodes;
+using CoreIns.Modules.Party.Events;
+using CoreIns.Modules.Policy.Contracts.Events;
+using CoreIns.Platform.Context;
+using CoreIns.Platform.Events;
+using CoreIns.SharedKernel;
+using CoreIns.SharedKernel.Identifiers;
+using Microsoft.Extensions.DependencyInjection;
 using static CoreIns.IntegrationTests.Party.PartyApi;
 
 namespace CoreIns.IntegrationTests.Party;
@@ -154,5 +161,46 @@ public sealed class LifeEventAndRestructureTests(PostgresFixture database) : ICl
         body.Text("request.status").ShouldBe("REQUESTED");
         (await SendAsync(client, HttpMethod.Post, "/api/pty/v1/accounts/request-policy-move", new { sourceAccountId = source, targetAccountId = source, policyIds = new[] { Guid.NewGuid() } }))
             .Response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task PolicyMoved_completes_the_request_and_withdraws_a_merged_source_once_every_policy_moved()
+    {
+        var client = _factory.CreateClient();
+        var source = await AccountAsync(client, await PartyAsync(client, "Π", "Πηγή"), "INDIVIDUAL");
+        var target = await AccountAsync(client, await PartyAsync(client, "Π", "Στόχος"), "INDIVIDUAL");
+        var (first, second) = (Guid.NewGuid(), Guid.NewGuid());
+        var (merged, body) = await SendAsync(client, HttpMethod.Post, "/api/pty/v1/accounts/merge", new { sourceAccountId = source, targetAccountId = target, policyIds = new[] { first, second } });
+        merged.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        body.Text("request.status").ShouldBe("REQUESTED");
+
+        await DeliverAsync(first, source, target);
+        await DeliverAsync(first, source, target); // redelivery
+        (await SendAsync(client, HttpMethod.Get, $"/api/pty/v1/accounts/{source}")).Body.Text("account.status").ShouldNotBe("WITHDRAWN");
+        await DeliverAsync(Guid.NewGuid(), source, target); // a policy of no request
+        (await SendAsync(client, HttpMethod.Get, $"/api/pty/v1/accounts/{source}")).Body.Text("account.status").ShouldNotBe("WITHDRAWN");
+        await DeliverAsync(second, source, target);
+        (await SendAsync(client, HttpMethod.Get, $"/api/pty/v1/accounts/{source}")).Body.Text("account.status").ShouldBe("WITHDRAWN");
+    }
+
+    private async Task DeliverAsync(Guid policy, string source, string target)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<RequestContext>();
+        context.Actor = ActorRef.Service("test-events");
+        context.LegalEntity = LegalEntityCode.Parse("GR-TEST");
+        context.Jurisdiction = Jurisdiction.Parse("GR");
+        var handler = ActivatorUtilities.CreateInstance<PolicyMovedHandler>(scope.ServiceProvider);
+        var id = policy.ToString("D");
+        var envelope = new EventEnvelope
+        {
+            EventId = EventId.New(), EventType = EventTypeName.Parse("PolicyMoved"), SchemaVersion = "1.0", Producer = ModuleCode.POL, AggregateType = "Policy", AggregateId = id,
+            OccurredAt = Instant.FromUtcDateTime(DateTime.UtcNow), RecordedAt = Instant.FromUtcDateTime(DateTime.UtcNow), LegalEntity = LegalEntityCode.Parse("GR-TEST"),
+            Jurisdiction = Jurisdiction.Parse("GR"), ConfigurationHash = ConfigurationHash.Parse(new string('a', 64)), BusinessKeys = BusinessKeys.Empty.With("policyId", id),
+            CorrelationId = CorrelationId.New(), Actor = ActorRef.Service("test-events"), Origin = EventOrigin.Live, DataClassification = DataClassification.P1,
+            Payload = new JsonObject(),
+        };
+        await handler.HandleAsync(
+            envelope, new PolicyMovedV1 { OldAccountId = new AccountId(Guid.Parse(source)), NewAccountId = new AccountId(Guid.Parse(target)), RepointMap = [] }, TestContext.Current.CancellationToken);
     }
 }

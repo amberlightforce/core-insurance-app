@@ -377,6 +377,7 @@ internal sealed class PartyDbContext(DbContextOptions<PartyDbContext> options) :
             entity.Property(e => e.TargetAccountId).HasColumnName("target_account_id");
             entity.Property(e => e.PolicyIds).HasColumnName("policy_ids").HasColumnType("uuid[]");
             entity.Property(e => e.MovedPartyIds).HasColumnName("moved_party_ids").HasColumnType("uuid[]");
+            entity.Property(e => e.MovedPolicyIds).HasColumnName("moved_policy_ids").HasColumnType("uuid[]");
             entity.Property(e => e.WorkActivityRef).HasColumnName("work_activity_ref");
             entity.Property(e => e.RequestedOn).HasColumnName("requested_on");
             entity.Property(e => e.RequestedBy).HasColumnName("requested_by");

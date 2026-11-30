@@ -2701,6 +2701,10 @@ paths:
       x-error-codes:
       - code: POL-ERR-OPEN-JOB
         status: 422
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      - code: POL-ERR-STALE
+        status: 409
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -6680,26 +6684,54 @@ components:
       - run
     PolicyMoveExecuteRequest:
       type: object
-      description: 'pol.PolicyMove.execute request. PRD inputs: "policyIds, targetAccountId, requestRef"'
+      description: 'pol.PolicyMove.execute request (BO-POL-15). PRD inputs: "policyIds, targetAccountId, requestRef"'
       properties:
         policyIds:
           type: array
+          minItems: 1
+          maxItems: 200
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "policyIds"'
+          description: 'PRD: "policyIds"; all or none move'
         targetAccountId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "targetAccountId"'
+          description: 'PRD: "targetAccountId"; must be a PTY account that is not withdrawn'
         requestRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "requestRef"'
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'PRD: "requestRef"; the PTY restructure request id, echoed on the history row'
+        targetBillingAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The BIL billing account the policies' terms move to (bil.BillingAccount.moveTerm, MOVE). Absent leaves billing as it is.
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - policyIds
+      - targetAccountId
     PolicyMoveExecuteResponse:
       type: object
       description: 'pol.PolicyMove.execute result. PRD outputs: "re-point map"'
       properties:
         rePointMap:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "re-point map"'
+          $ref: ../events/common.schema.json#/$defs/RepointMap
+          description: 'PRD: "re-point map"; one entry per policy that moved (from the old account id, to the new one)'
+        movedPolicyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        unchangedPolicyIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Policies already on the target account (nothing done)
+        billingTermsMoved:
+          type: integer
+          minimum: 0
+      required:
+      - rePointMap
+      - movedPolicyIds
+      - unchangedPolicyIds
+      - billingTermsMoved
     TermTimelineResponse:
       type: object
       description: 'pol.Term.timeline result (REQ-POL-002, REQ-POL-085): the term and its transactions in sequence order, as known at effectiveKnownAt.'

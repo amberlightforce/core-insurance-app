@@ -3,6 +3,7 @@ using CoreIns.Modules.Policy.Api;
 using CoreIns.Modules.Policy.Commands;
 using CoreIns.Modules.Policy.Commands.Cancellation;
 using CoreIns.Modules.Policy.Commands.Reinstatement;
+using CoreIns.Modules.Policy.Commands.PolicyMove;
 using CoreIns.Modules.Policy.Commands.Suspension;
 using CoreIns.Modules.Policy.Commands.Cancellation.NonPayment;
 using CoreIns.Modules.Policy.Commands.Withdrawal;
@@ -161,6 +162,7 @@ public static class PolicyModule
 
         // BO-POL-08: suspension and reactivation of a term's cover.
         services.AddSuspensionCommands();
+        services.AddPolicyMoveCommands();
 
         // BO-POL-07: reinstatement and rewrite of a cancelled term.
         services.AddLifecycleCommands();
