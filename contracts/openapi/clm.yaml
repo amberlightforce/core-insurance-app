@@ -34,6 +34,7 @@ tags:
 - name: VendorInvoice
 - name: Fraud
 - name: Conversation
+- name: Diary
 - name: Import
 - name: Dsar
 - name: PayeeAccount
@@ -4079,12 +4080,9 @@ paths:
   /api/clm/v1/conversations/send:
     post:
       operationId: clm.Conversation.send
-      summary: Claim messaging
+      summary: Send a message to a claim party
       description: |-
-        Claim messaging
-
-        PRD inputs: party, text, channel
-        PRD outputs: message status
+        Sends a message on a claim to a party of the claim now, by e-mail, SMS or letter, through the DOC template engine (BO-CLM-12). The text is stored encrypted and never appears in events.
       tags:
       - Conversation
       x-requirement:
@@ -4094,26 +4092,28 @@ paths:
       - W7-CLM-04
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 3
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: n/a; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD: n/a'
       x-exposure:
       - ui
-      x-consumers:
-      - CHN
       x-permission: clm.Conversation.send
       x-error-codes:
       - code: CLM-ERR-CONTACT-PROHIBITED
         status: 422
+        note: the claim file or the recipient is restricted; nothing is sent
       - code: CLM-ERR-NO-CONSENT
         status: 422
+        note: the recipient withdrew or objected to messages on that channel
+      - code: CLM-ERR-CONVERSATION-RECIPIENT
+        status: 422
+        note: the recipient is not a party of the claim, or the send time is not in the future
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
         status: 409
+        note: contract §3.5.3 (replay with a different payload)
       x-source:
-      - PRD-07 §9.1 l.1487
+      - BO-CLM-12
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -4137,21 +4137,22 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/clm/v1/conversations/schedule:
     post:
       operationId: clm.Conversation.schedule
-      summary: Claim messaging
+      summary: Schedule a message to a claim party
       description: |-
-        Claim messaging
-
-        PRD inputs: party, text, channel
-        PRD outputs: message status
+        Schedules the same message for a later time. The platform sweeper sends it once when it is due; a restricted claim at that time cancels it instead (BO-CLM-12).
       tags:
       - Conversation
       x-requirement:
@@ -4161,24 +4162,28 @@ paths:
       - W7-CLM-04
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 3
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: n/a; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD: n/a'
       x-exposure:
       - ui
       x-permission: clm.Conversation.schedule
       x-error-codes:
       - code: CLM-ERR-CONTACT-PROHIBITED
         status: 422
+        note: the claim file or the recipient is restricted; nothing is sent
       - code: CLM-ERR-NO-CONSENT
         status: 422
+        note: the recipient withdrew or objected to messages on that channel
+      - code: CLM-ERR-CONVERSATION-RECIPIENT
+        status: 422
+        note: the recipient is not a party of the claim, or the send time is not in the future
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
-        note: contract §3.5.3 (replay with a different payload)
         status: 409
+        note: contract §3.5.3 (replay with a different payload)
       x-source:
-      - PRD-07 §9.1 l.1487
+      - BO-CLM-12
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -4202,21 +4207,22 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/clm/v1/conversations:
     get:
       operationId: clm.Conversation.list
-      summary: Claim messaging
+      summary: List the messages of a claim
       description: |-
-        Claim messaging
-
-        PRD inputs: party, text, channel
-        PRD outputs: message status
+        The conversation of one claim, newest first, keyset-paged (BO-CLM-12). The text is left out (null) when the claim file is under a data-subject restriction.
       tags:
       - Conversation
       x-requirement:
@@ -4226,26 +4232,27 @@ paths:
       - W7-CLM-04
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 3
       x-operation-kind: query
       x-idempotency: none
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: n/a; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD: n/a'
       x-exposure:
       - ui
       x-permission: clm.Conversation.list
-      x-error-codes:
-      - code: CLM-ERR-CONTACT-PROHIBITED
-        status: 422
-      - code: CLM-ERR-NO-CONSENT
-        status: 422
+      x-error-codes: []
       x-source:
-      - PRD-07 §9.1 l.1487
+      - BO-CLM-12
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: claimId
+        in: query
+        required: true
+        description: Identifier of the Claim
+        schema:
+          type: string
       responses:
         '200':
           description: Success
@@ -4259,8 +4266,192 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/diary/create:
+    post:
+      operationId: clm.Diary.create
+      summary: Create a diary entry
+      description: |-
+        Creates a diary entry on a claim with a due date and an assignee; it appears as a task in the work queue (BO-CLM-12). The note is stored encrypted.
+      tags:
+      - Diary
+      x-requirement:
+      - REQ-CLM-181..REQ-CLM-184
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-permission: clm.Diary.create
+      x-error-codes:
+      - code: CLM-ERR-DIARY-STATE
+        status: 422
+        note: the due date is in the past
+      - code: CLM-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+        note: contract §3.5.3 (replay with a different payload)
+      x-source:
+      - BO-CLM-12
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryCreateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryCreateResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/diary/complete:
+    post:
+      operationId: clm.Diary.complete
+      summary: Complete a diary entry
+      description: |-
+        Marks a diary entry done and completes its work task (BO-CLM-12). Completing a done entry returns it unchanged.
+      tags:
+      - Diary
+      x-requirement:
+      - REQ-CLM-181..REQ-CLM-184
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-permission: clm.Diary.complete
+      x-error-codes:
+      - code: CLM-ERR-DIARY-STATE
+        status: 422
+        note: the entry cannot be completed
+      - code: CLM-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+        note: contract §3.5.3 (replay with a different payload)
+      x-source:
+      - BO-CLM-12
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaryCompleteRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryCompleteResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/claims/{id}/diary:
+    get:
+      operationId: clm.Diary.list
+      summary: Diary of a claim
+      description: |-
+        The diary entries of a claim, by due date (BO-CLM-12). The note is left out (null) when the claim file is under a data-subject restriction.
+      tags:
+      - Diary
+      x-requirement:
+      - REQ-CLM-181..REQ-CLM-184
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'PRD: n/a'
+      x-exposure:
+      - ui
+      x-bounded: 'Diary entries of one claim; no cursor'
+      x-permission: clm.Diary.list
+      x-error-codes: []
+      x-source:
+      - BO-CLM-12
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the Claim
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaryListPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/clm/v1/import/claim:
@@ -9452,51 +9643,155 @@ components:
           description: 'PRD: "case data"'
     ConversationSendRequest:
       type: object
-      description: 'clm.Conversation.send request. PRD inputs: "party, text, channel"'
+      description: 'clm.Conversation.send request: one message to a party of the claim'
       properties:
-        party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
-        text:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "text"'
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        recipientPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         channel:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "channel"'
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - LETTER
+        templateCode:
+          oneOf:
+          - type: string
+            enum:
+            - DT-CLM-MESSAGE
+          - type: 'null'
+        language:
+          type: string
+          enum:
+          - el
+          - en
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - claimId
+      - recipientPartyId
+      - channel
+      - language
+      - text
     ConversationSendResponse:
       type: object
-      description: 'clm.Conversation.send result. PRD outputs: "message status"'
       properties:
-        messageStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "message status"'
+        message:
+          $ref: '#/components/schemas/ConversationMessageView'
+      required:
+      - message
     ConversationScheduleRequest:
       type: object
-      description: 'clm.Conversation.schedule request. PRD inputs: "party, text, channel"'
+      description: 'clm.Conversation.schedule request: a message sent once when sendAt is due'
       properties:
-        party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
-        text:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "text"'
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        recipientPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         channel:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "channel"'
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - LETTER
+        templateCode:
+          oneOf:
+          - type: string
+            enum:
+            - DT-CLM-MESSAGE
+          - type: 'null'
+        language:
+          type: string
+          enum:
+          - el
+          - en
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        sendAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - claimId
+      - recipientPartyId
+      - channel
+      - language
+      - text
+      - sendAt
     ConversationScheduleResponse:
       type: object
-      description: 'clm.Conversation.schedule result. PRD outputs: "message status"'
       properties:
-        messageStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "message status"'
-    ConversationListItem:
+        message:
+          $ref: '#/components/schemas/ConversationMessageView'
+      required:
+      - message
+    ConversationMessageView:
       type: object
-      description: 'clm.Conversation.list result. PRD outputs: "message status"'
+      description: 'A message on a claim (BO-CLM-12). text is null when the claim file is under a data-subject restriction.'
       properties:
-        messageStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "message status"'
+        messageId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        recipientPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        channel:
+          type: string
+          enum:
+          - EMAIL
+          - SMS
+          - LETTER
+        templateCode:
+          type: string
+        language:
+          type: string
+          enum:
+          - el
+          - en
+        status:
+          type: string
+          enum:
+          - SCHEDULED
+          - SENT
+          - FAILED
+          - CANCELLED
+        text:
+          oneOf:
+          - type: string
+          - type: 'null'
+        scheduledFor:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        sentAt:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        documentId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        failureReason:
+          oneOf:
+          - type: string
+          - type: 'null'
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        createdBy:
+          type: string
+      required:
+      - messageId
+      - claimId
+      - recipientPartyId
+      - channel
+      - templateCode
+      - language
+      - status
+      - createdAt
+      - createdBy
     ConversationListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -9505,8 +9800,111 @@ components:
           items:
             type: array
             items:
-              $ref: '#/components/schemas/ConversationListItem'
-      description: Page of clm.Conversation.list results (cursor pagination, contract §3.5.5)
+              $ref: '#/components/schemas/ConversationMessageView'
+      description: Page of clm.Conversation.list results (keyset cursor, newest first, contract §3.5.5)
+    DiaryCreateRequest:
+      type: object
+      description: 'clm.Diary.create request: a follow-up due on a date, for an assignee'
+      properties:
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        dueDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        assignee:
+          oneOf:
+          - type: string
+            minLength: 1
+            maxLength: 128
+          - type: 'null'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        note:
+          oneOf:
+          - type: string
+            maxLength: 2000
+          - type: 'null'
+      required:
+      - claimId
+      - dueDate
+      - title
+    DiaryCreateResponse:
+      type: object
+      properties:
+        entry:
+          $ref: '#/components/schemas/DiaryEntryView'
+      required:
+      - entry
+    DiaryCompleteRequest:
+      type: object
+      properties:
+        diaryId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - diaryId
+    DiaryCompleteResponse:
+      type: object
+      properties:
+        entry:
+          $ref: '#/components/schemas/DiaryEntryView'
+      required:
+      - entry
+    DiaryEntryView:
+      type: object
+      description: 'A diary entry on a claim (BO-CLM-12). note is null when the claim file is under a data-subject restriction. activityId is the work task that carries it.'
+      properties:
+        diaryId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        dueDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        assignee:
+          oneOf:
+          - type: string
+          - type: 'null'
+        title:
+          type: string
+        note:
+          oneOf:
+          - type: string
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - OPEN
+          - DONE
+        activityId:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Uuid
+          - type: 'null'
+        completedAt:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/Instant
+          - type: 'null'
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        createdBy:
+          type: string
+      required:
+      - diaryId
+      - claimId
+      - dueDate
+      - title
+      - status
+      - createdAt
+      - createdBy
+    DiaryListPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/DiaryEntryView'
+      description: Page of clm.Diary.list results (one claim, no cursor in practice)
     ImportClaimRequest:
       type: object
       description: 'clm.Import.claim request. PRD inputs: "legacy claim"'

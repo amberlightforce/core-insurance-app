@@ -52,7 +52,8 @@ internal sealed class ComplianceClockService(
     /// <c>cmp.Clock.import</c> (CMP-009): re-creates each running clock from its original start so the deadline equals the legacy one.
     /// <c>legacyRecords</c> is an array of <c>{ clockCode, subjectRef: { module, type, id }, key?, startedAt, variant? }</c>. Idempotent on
     /// (definition, subject, key): a repeat returns the clock that exists. A deadline already in the past is kept; the sweeper breaches it.
-    /// TODO(hardening): <c>handOverDates</c> (bureau handover) is recorded by the CMP migration importer, not here.
+    /// <c>handOverDates</c> maps a clock's <c>key</c> (or, without one, its subject id) to the date the legacy system handed the clock over; it is the start of a
+    /// record that has no <c>startedAt</c>. (Bureau hand-over dates are recorded by <c>cmp.Bureau.handover</c>.)
     /// </summary>
     public async Task<JsonElement> ImportAsync(ClockImportRequest request, CommandOptions options, CancellationToken cancellationToken = default)
     {
@@ -69,12 +70,13 @@ internal sealed class ComplianceClockService(
         var imported = new List<object>(records.Count);
         foreach (var record in records)
         {
-            if (string.IsNullOrWhiteSpace(record.ClockCode) || record.SubjectRef is null || record.StartedAt is null)
+            var startedAt = record.StartedAt ?? HandOverDate(request.HandOverDates, record);
+            if (string.IsNullOrWhiteSpace(record.ClockCode) || record.SubjectRef is null || startedAt is null)
             {
-                throw new DomainException(DomainError.Of(ModuleCode.CMP, "VALIDATION", "Every legacy clock needs clockCode, subjectRef and startedAt."));
+                throw new DomainException(DomainError.Of(ModuleCode.CMP, "VALIDATION", "Every legacy clock needs clockCode, subjectRef and startedAt (or a handOverDates entry)."));
             }
 
-            if (record.StartedAt.Value > engineClock.Now)
+            if (startedAt.Value > engineClock.Now)
             {
                 throw new DomainException(DomainError.Of(ModuleCode.CMP, "VALIDATION", "A running legacy clock cannot start in the future."));
             }
@@ -83,13 +85,24 @@ internal sealed class ComplianceClockService(
                 new ClockStartRequest
                 {
                     ClockCode = ClockCode.Parse(record.ClockCode), SubjectRef = record.SubjectRef, Key = record.Key, Variant = record.Variant,
-                    StartTime = record.StartedAt, Reason = "Imported from legacy",
+                    StartTime = startedAt, Reason = "Imported from legacy",
                 },
                 options.DryRun ? CommandOptions.New() with { DryRun = true } : CommandOptions.New(), cancellationToken).ConfigureAwait(false);
             imported.Add(new { instanceId = started.InstanceId, status = started.Status.ToString().ToUpperInvariant(), deadline = started.Deadline.ToString() });
         }
 
         return JsonSerializer.SerializeToElement(new { instances = imported }, SharedKernelJson.Options);
+    }
+
+    private static Instant? HandOverDate(JsonElement? map, LegacyClockRecord record)
+    {
+        if (map is not { ValueKind: JsonValueKind.Object } dates)
+        {
+            return null;
+        }
+
+        var name = !string.IsNullOrWhiteSpace(record.Key) ? record.Key : record.SubjectRef?.Id;
+        return name is not null && dates.TryGetProperty(name, out var value) ? MigrationImport.ImportDates.Read(value) : null;
     }
 
     public async Task<ClockGetResponse> GetAsync(

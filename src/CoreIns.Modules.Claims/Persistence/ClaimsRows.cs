@@ -416,3 +416,73 @@ internal sealed class VendorRefRow : ClaimsRow
 
     public Instant UpdatedAt { get; set; }
 }
+
+/// <summary>
+/// <c>clm.conversation</c>: a message on a claim to one of its parties (BO-CLM-12, REQ-CLM-181..184). The text is a P2 envelope bound to message_id
+/// (D-SL2-11); it never appears in events, audit or logs. SCHEDULED rows are sent once by the sweeper when scheduled_for is due.
+/// </summary>
+internal sealed class ConversationRow : ClaimsRow
+{
+    public const string Scheduled = "SCHEDULED";
+    public const string Sent = "SENT";
+    public const string Failed = "FAILED";
+    public const string Cancelled = "CANCELLED";
+
+    public Guid MessageId { get; set; }
+
+    public ClaimId ClaimId { get; set; }
+
+    public PartyId RecipientPartyId { get; set; }
+
+    /// <summary>EMAIL, SMS or LETTER.</summary>
+    public string Channel { get; set; } = string.Empty;
+
+    public string TemplateCode { get; set; } = string.Empty;
+
+    /// <summary>el or en.</summary>
+    public string Language { get; set; } = string.Empty;
+
+    public string Status { get; set; } = Scheduled;
+
+    public byte[] TextEncrypted { get; set; } = [];
+
+    public Instant? ScheduledFor { get; set; }
+
+    public Instant? SentAt { get; set; }
+
+    public Guid? DocumentId { get; set; }
+
+    public string? FailureReason { get; set; }
+
+    public Instant UpdatedAt { get; set; }
+}
+
+/// <summary>
+/// <c>clm.diary_entry</c>: a follow-up on a claim with a due date and an assignee (BO-CLM-12). Each entry is carried by a WRK activity (activity_id)
+/// that shows in the assignee's task list. The note is a P2 envelope bound to diary_id.
+/// </summary>
+internal sealed class DiaryEntryRow : ClaimsRow
+{
+    public const string Open = "OPEN";
+    public const string Done = "DONE";
+
+    public Guid DiaryId { get; set; }
+
+    public ClaimId ClaimId { get; set; }
+
+    public BusinessDate DueDate { get; set; }
+
+    public string? Assignee { get; set; }
+
+    public string Title { get; set; } = string.Empty;
+
+    public byte[]? NoteEncrypted { get; set; }
+
+    public string Status { get; set; } = Open;
+
+    public Guid? ActivityId { get; set; }
+
+    public Instant? CompletedAt { get; set; }
+
+    public Instant UpdatedAt { get; set; }
+}

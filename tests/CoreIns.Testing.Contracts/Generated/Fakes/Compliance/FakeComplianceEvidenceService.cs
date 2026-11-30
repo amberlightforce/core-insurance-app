@@ -14,5 +14,5 @@ public sealed class FakeComplianceEvidenceService : global::CoreIns.Testing.Cont
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse> SubmitAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse>("cmp.Evidence.submit", [request, options], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse> SubmitAsync(global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Compliance.Contracts.Api.EvidenceSubmitResponse>("cmp.Evidence.submit", [request, options], cancellationToken);
 }
