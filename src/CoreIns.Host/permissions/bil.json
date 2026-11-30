@@ -106,6 +106,10 @@
         // BO-BIL-15a: intermediary collection reports record money (billing staff; the partner channel arrives with CHN).
         "bil.IntermediaryCollection.report": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.IntermediaryCollection.reportFile": [ "Staff.Billing", "Staff.BillingManager" ],
+        // BO-BIL-15b: intermediary statements; billing staff read them and dispute items on the intermediary's behalf (CHN calls with its own grant).
+        "bil.AccountCurrent.get": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
+        "bil.AccountCurrent.list": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],
+        "bil.AccountCurrent.dispute": [ "Staff.Billing", "Staff.BillingManager" ],
         // BO-BIL-11: the statement import records money (billing staff); the invariant report is read-only (billing, finance).
         "bil.Reconciliation.bank": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Reconciliation.invariants": [ "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Platform.Admin" ],

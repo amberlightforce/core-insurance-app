@@ -366,6 +366,86 @@ namespace CoreIns.Modules.Channels.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Channels.Domain.CoViewSessionRow", b =>
+                {
+                    b.Property<Guid>("SessionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code_hash");
+
+                    b.Property<string>("ConsentMethod")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("consent_method");
+
+                    b.Property<DateTime?>("EndedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("EndedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("ended_by");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("OfferExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("offer_expires_at");
+
+                    b.Property<DateTime>("OfferedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("offered_at");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<string>("StaffActor")
+                        .HasColumnType("text")
+                        .HasColumnName("staff_actor");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("SessionId")
+                        .HasName("pk_co_view_session");
+
+                    b.HasIndex("LegalEntityId", "CodeHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_co_view_session_offer")
+                        .HasFilter("state = 'OFFERED'");
+
+                    b.HasIndex("LegalEntityId", "CodeHash", "State")
+                        .HasDatabaseName("ix_co_view_session_code");
+
+                    b.HasIndex("LegalEntityId", "PartyId", "State")
+                        .HasDatabaseName("ix_co_view_session_party");
+
+                    b.ToTable("co_view_session", "chn", t =>
+                        {
+                            t.HasCheckConstraint("ck_co_view_session_started", "state IN ('OFFERED', 'WITHDRAWN') OR (staff_actor IS NOT NULL AND started_at IS NOT NULL AND expires_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_co_view_session_state", "state IN ('OFFERED', 'ACTIVE', 'ENDED', 'WITHDRAWN')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Channels.Domain.DocumentOpenRow", b =>
                 {
                     b.Property<Guid>("DocumentOpenId")

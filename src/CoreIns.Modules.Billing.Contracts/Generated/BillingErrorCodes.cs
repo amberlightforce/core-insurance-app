@@ -14,6 +14,12 @@ public static class BillingErrorCodes
     /// </remarks>
     public const string AllocationRefunded = "BIL-ERR-ALLOCATION-REFUNDED";
 
+    /// <summary>BIL-ERR-ALREADY-DISPUTED (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): bil.AccountCurrent.dispute.</para>
+    /// </remarks>
+    public const string AlreadyDisputed = "BIL-ERR-ALREADY-DISPUTED";
+
     /// <summary>BIL-ERR-ALREADY-REVERSED (HTTP 409).</summary>
     /// <remarks>
     /// <para>Declared by 2 operation(s): bil.Allocation.reallocate, bil.Allocation.unallocate.</para>
@@ -115,6 +121,12 @@ public static class BillingErrorCodes
     /// <para>Declared by 1 operation(s): bil.WriteOff.propose.</para>
     /// </remarks>
     public const string InvoiceState = "BIL-ERR-INVOICE-STATE";
+
+    /// <summary>BIL-ERR-ITEM-NOT-FOUND (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): bil.AccountCurrent.dispute.</para>
+    /// </remarks>
+    public const string ItemNotFound = "BIL-ERR-ITEM-NOT-FOUND";
 
     /// <summary>BIL-ERR-LEGAL-HOLD (HTTP 422).</summary>
     /// <remarks>
@@ -332,6 +344,12 @@ public static class BillingErrorCodes
     /// </remarks>
     public const string StatementConflict = "BIL-ERR-STATEMENT-CONFLICT";
 
+    /// <summary>BIL-ERR-STATEMENT-ID (HTTP 400).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): bil.AccountCurrent.dispute, bil.AccountCurrent.get.</para>
+    /// </remarks>
+    public const string StatementId = "BIL-ERR-STATEMENT-ID";
+
     /// <summary>BIL-ERR-STATEMENT-INVALID (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): bil.Reconciliation.bank.</para>
@@ -372,12 +390,13 @@ public static class BillingErrorCodes
     public const string Prefix = "BIL-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AllocationRefunded, AlreadyReversed, AmountMismatch, ApprovalMismatch, ApprovalRequired, BalanceNotZero, Charset, CoolingOff, Currency, DayNotClosed, Duplicate, Entity, FiscalTreatmentOpen, HasAllocations, HeldItems, IbanInvalid, IdempotencyMismatch, InvoiceState, LegalHold, LevyUnsettled, LinesMismatch, LiveActivity, MandateState, MethodNotAllowed, MethodUnavailable, NoCollectAuthority, NoCredit, NoRule, NotAllocated, NotEligible, NotFound, NotPermitted, NotStoppable, NothingPayable, NoticeClockRunning, OpenObligation, OverAllocation, PayeeAccount, PayeeBlocked, PayeeUnverified, PayerMismatch, PayerRole, PeriodLocked, Plan, RedressRoute, RefundBelowMinimum, RefundOpen, RefundState, ReportInvalid, ScreeningUnavailable, Sod, Source, Stale, StatementConflict, StatementInvalid, SuspenseState, Validation, VopHold, VopUnavailable, WriteOffState];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AllocationRefunded, AlreadyDisputed, AlreadyReversed, AmountMismatch, ApprovalMismatch, ApprovalRequired, BalanceNotZero, Charset, CoolingOff, Currency, DayNotClosed, Duplicate, Entity, FiscalTreatmentOpen, HasAllocations, HeldItems, IbanInvalid, IdempotencyMismatch, InvoiceState, ItemNotFound, LegalHold, LevyUnsettled, LinesMismatch, LiveActivity, MandateState, MethodNotAllowed, MethodUnavailable, NoCollectAuthority, NoCredit, NoRule, NotAllocated, NotEligible, NotFound, NotPermitted, NotStoppable, NothingPayable, NoticeClockRunning, OpenObligation, OverAllocation, PayeeAccount, PayeeBlocked, PayeeUnverified, PayerMismatch, PayerRole, PeriodLocked, Plan, RedressRoute, RefundBelowMinimum, RefundOpen, RefundState, ReportInvalid, ScreeningUnavailable, Sod, Source, Stale, StatementConflict, StatementId, StatementInvalid, SuspenseState, Validation, VopHold, VopUnavailable, WriteOffState];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
         [AllocationRefunded] = 422,
+        [AlreadyDisputed] = 409,
         [AlreadyReversed] = 409,
         [AmountMismatch] = 422,
         [ApprovalMismatch] = 422,
@@ -395,6 +414,7 @@ public static class BillingErrorCodes
         [IbanInvalid] = 422,
         [IdempotencyMismatch] = 409,
         [InvoiceState] = 422,
+        [ItemNotFound] = 422,
         [LegalHold] = 422,
         [LevyUnsettled] = 422,
         [LinesMismatch] = 422,
@@ -431,6 +451,7 @@ public static class BillingErrorCodes
         [Source] = 422,
         [Stale] = 409,
         [StatementConflict] = 409,
+        [StatementId] = 400,
         [StatementInvalid] = 422,
         [SuspenseState] = 409,
         [Validation] = 422,

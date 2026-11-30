@@ -197,6 +197,226 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AccountCurrentDisputeItemRow", b =>
+                {
+                    b.Property<Guid>("ItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<Guid>("DisputeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dispute_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.HasKey("ItemId")
+                        .HasName("pk_account_current_dispute_item");
+
+                    b.HasIndex("DisputeId")
+                        .HasDatabaseName("ix_account_current_dispute_item_dispute");
+
+                    b.ToTable("account_current_dispute_item", "bil");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AccountCurrentDisputeRow", b =>
+                {
+                    b.Property<Guid>("DisputeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("dispute_id");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("OpenedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("opened_at");
+
+                    b.Property<string>("OpenedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("opened_by");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasColumnType("char(7)")
+                        .HasColumnName("period");
+
+                    b.Property<string>("ProducerCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("producer_code");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("StatementRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("statement_ref");
+
+                    b.Property<Guid?>("WorkActivityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_activity_id");
+
+                    b.HasKey("DisputeId")
+                        .HasName("pk_account_current_dispute");
+
+                    b.HasIndex("LegalEntityId", "ProducerCode", "Period")
+                        .HasDatabaseName("ix_account_current_dispute_producer");
+
+                    b.ToTable("account_current_dispute", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_account_current_dispute_period", "period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
+
+                            t.HasCheckConstraint("ck_account_current_dispute_state", "state IN ('OPEN')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AccountCurrentItemRow", b =>
+                {
+                    b.Property<Guid>("ItemId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<decimal>("Billed")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("billed");
+
+                    b.Property<decimal>("Collected")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("collected");
+
+                    b.Property<DateOnly?>("CollectedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("collected_on");
+
+                    b.Property<string>("InvoiceNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_number");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<Guid>("StatementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("statement_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("ItemId")
+                        .HasName("pk_account_current_item");
+
+                    b.HasIndex("StatementId")
+                        .HasDatabaseName("ix_account_current_item_statement");
+
+                    b.ToTable("account_current_item", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_account_current_item_status", "status IN ('APPLIED', 'SUSPENSE')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AccountCurrentRow", b =>
+                {
+                    b.Property<Guid>("StatementId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("statement_id");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("balance");
+
+                    b.Property<decimal>("Collected")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("collected");
+
+                    b.Property<decimal>("Commission")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("commission");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTime>("FrozenAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("frozen_at");
+
+                    b.Property<string>("FrozenBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("frozen_by");
+
+                    b.Property<int>("ItemCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("item_count");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasColumnType("char(7)")
+                        .HasColumnName("period");
+
+                    b.Property<DateOnly>("PeriodFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("period_from");
+
+                    b.Property<DateOnly>("PeriodTo")
+                        .HasColumnType("date")
+                        .HasColumnName("period_to");
+
+                    b.Property<decimal>("PremiumBilled")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("premium_billed");
+
+                    b.Property<string>("ProducerCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("producer_code");
+
+                    b.HasKey("StatementId")
+                        .HasName("pk_account_current");
+
+                    b.HasIndex("LegalEntityId", "ProducerCode", "Period", "Currency")
+                        .IsUnique()
+                        .HasDatabaseName("ux_account_current_key");
+
+                    b.ToTable("account_current", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_account_current_balance", "balance = premium_billed - commission - collected");
+
+                            t.HasCheckConstraint("ck_account_current_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_account_current_period", "period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AllocationRow", b =>
                 {
                     b.Property<Guid>("AllocationId")
@@ -4202,6 +4422,26 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         .HasForeignKey("BillingAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AccountCurrentDisputeItemRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.AccountCurrentDisputeRow", null)
+                        .WithMany()
+                        .HasForeignKey("DisputeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_current_dispute_item_dispute");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AccountCurrentItemRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.AccountCurrentRow", null)
+                        .WithMany()
+                        .HasForeignKey("StatementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_current_item_statement");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.AllocationRow", b =>

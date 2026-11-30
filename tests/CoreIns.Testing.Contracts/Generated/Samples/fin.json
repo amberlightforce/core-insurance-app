@@ -553,37 +553,281 @@
       "legs": "unspecified",
       "breaks": "unspecified"
     },
+    "FxRateView": {
+      "rateId": "01925edb-ad8b-78f1-866c-3056ac8a1f66",
+      "baseCurrency": "sample",
+      "quoteCurrency": "sample",
+      "rateDate": "sample",
+      "rate": "sample",
+      "rateType": "SPOT",
+      "source": "sample",
+      "legalStatus": "Settled"
+    },
+    "FxRatesPage": {
+      "items": [
+        {
+          "rateId": "0192cc95-3f9e-7c8b-873e-95c02d64cfcf",
+          "baseCurrency": "sample",
+          "quoteCurrency": "sample",
+          "rateDate": "sample",
+          "rate": "sample",
+          "rateType": "SPOT",
+          "source": "sample",
+          "legalStatus": "Settled"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
+    "FxRecordRateRequest": {
+      "baseCurrency": "sample",
+      "quoteCurrency": "sample",
+      "rateDate": "sample",
+      "rate": "sample",
+      "rateType": "SPOT",
+      "source": "sample",
+      "legalStatus": "Settled"
+    },
+    "FxRecordRateResponse": {
+      "rate": {
+        "rateId": "01920a71-047f-7dae-8b71-bb47f8a74bca",
+        "baseCurrency": "sample",
+        "quoteCurrency": "sample",
+        "rateDate": "sample",
+        "rate": "sample",
+        "rateType": "SPOT",
+        "source": "sample",
+        "legalStatus": "Settled"
+      }
+    },
     "FxRevalueRequest": {
-      "entity": "unspecified",
-      "books": "unspecified",
-      "periodEnd": "unspecified"
+      "entity": "sample",
+      "books": [
+        "sample"
+      ],
+      "periodEnd": "sample"
     },
     "FxRevalueResponse": {
-      "run": "unspecified",
-      "journals": "unspecified"
+      "run": {
+        "id": "0192fea1-289f-7818-8458-f91754e96554",
+        "kind": "REVALUATION",
+        "period": "sample",
+        "books": [
+          "sample"
+        ],
+        "functionalCurrency": "sample",
+        "presentationCurrency": "sample",
+        "sequence": 1,
+        "lineCount": 1,
+        "netAmount": "sample",
+        "rates": [
+          {
+            "rateId": "0192490c-063d-7f23-8124-59de2fffa442",
+            "baseCurrency": "sample",
+            "quoteCurrency": "sample",
+            "rateDate": "sample",
+            "rate": "sample",
+            "rateType": "SPOT",
+            "source": "sample",
+            "legalStatus": "Settled"
+          }
+        ],
+        "journalIds": [
+          "01924c6f-06d8-728e-8e58-c6d69f4c8268"
+        ],
+        "legalStatus": "Settled",
+        "replayed": true,
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      },
+      "lines": [
+        {
+          "book": "sample",
+          "account": "sample",
+          "currency": "sample",
+          "original": "sample",
+          "rate": "sample",
+          "before": "sample",
+          "after": "sample",
+          "difference": "sample"
+        }
+      ],
+      "journals": [
+        "01920a70-319a-7be3-8ee7-b420d250355d"
+      ]
+    },
+    "FxRunLineView": {
+      "book": "sample",
+      "account": "sample",
+      "currency": "sample",
+      "original": "sample",
+      "rate": "sample",
+      "before": "sample",
+      "after": "sample",
+      "difference": "sample"
+    },
+    "FxRunView": {
+      "id": "01927f3f-2f6b-7148-8c40-75bcc82651bf",
+      "kind": "REVALUATION",
+      "period": "sample",
+      "books": [
+        "sample"
+      ],
+      "functionalCurrency": "sample",
+      "presentationCurrency": "sample",
+      "sequence": 1,
+      "lineCount": 1,
+      "netAmount": "sample",
+      "rates": [
+        {
+          "rateId": "01929eef-d4f7-79b1-83ea-d356368f5e5f",
+          "baseCurrency": "sample",
+          "quoteCurrency": "sample",
+          "rateDate": "sample",
+          "rate": "sample",
+          "rateType": "SPOT",
+          "source": "sample",
+          "legalStatus": "Settled"
+        }
+      ],
+      "journalIds": [
+        "01925d4f-7d25-776c-87d2-1dfcddf6359b"
+      ],
+      "legalStatus": "Settled",
+      "replayed": true,
+      "createdAt": "2026-10-07T09:00:00Z",
+      "createdBy": "sample"
     },
     "FxRunsItem": {
-      "run": "unspecified",
-      "journals": "unspecified"
+      "run": {
+        "id": "0192bd3f-58c6-74bb-8eb3-f098c5367cfe",
+        "kind": "REVALUATION",
+        "period": "sample",
+        "books": [
+          "sample"
+        ],
+        "functionalCurrency": "sample",
+        "presentationCurrency": "sample",
+        "sequence": 1,
+        "lineCount": 1,
+        "netAmount": "sample",
+        "rates": [
+          {
+            "rateId": "0192977d-3b75-7f0a-89bf-46ae46cb0235",
+            "baseCurrency": "sample",
+            "quoteCurrency": "sample",
+            "rateDate": "sample",
+            "rate": "sample",
+            "rateType": "SPOT",
+            "source": "sample",
+            "legalStatus": "Settled"
+          }
+        ],
+        "journalIds": [
+          "01923553-9ce4-7832-8295-7069c15d265f"
+        ],
+        "legalStatus": "Settled",
+        "replayed": true,
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      }
     },
     "FxRunsPage": {
       "items": [
         {
-          "run": "unspecified",
-          "journals": "unspecified"
+          "run": {
+            "id": "01928202-562c-78ff-8de4-bfb633eb68a7",
+            "kind": "REVALUATION",
+            "period": "sample",
+            "books": [
+              "sample"
+            ],
+            "functionalCurrency": "sample",
+            "presentationCurrency": "sample",
+            "sequence": 1,
+            "lineCount": 1,
+            "netAmount": "sample",
+            "rates": [
+              {
+                "rateId": "01923f18-49a1-7ac7-8359-fc01b42f8482",
+                "baseCurrency": "sample",
+                "quoteCurrency": "sample",
+                "rateDate": "sample",
+                "rate": "sample",
+                "rateType": "SPOT",
+                "source": "sample",
+                "legalStatus": "Settled"
+              }
+            ],
+            "journalIds": [
+              "0192cc87-427f-7401-8611-ce7cbf1b0b60"
+            ],
+            "legalStatus": "Settled",
+            "replayed": true,
+            "createdAt": "2026-10-07T09:00:00Z",
+            "createdBy": "sample"
+          }
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "FxTranslateRequest": {
-      "entity": "unspecified",
-      "books": "unspecified",
-      "periodEnd": "unspecified"
+      "entity": "sample",
+      "books": [
+        "sample"
+      ],
+      "periodEnd": "sample",
+      "currency": "sample"
     },
     "FxTranslateResponse": {
-      "run": "unspecified",
-      "journals": "unspecified"
+      "run": {
+        "id": "0192d3fd-ab22-7a3f-81ab-18472dfc7c5a",
+        "kind": "REVALUATION",
+        "period": "sample",
+        "books": [
+          "sample"
+        ],
+        "functionalCurrency": "sample",
+        "presentationCurrency": "sample",
+        "sequence": 1,
+        "lineCount": 1,
+        "netAmount": "sample",
+        "rates": [
+          {
+            "rateId": "01920396-b882-7af7-8ae0-dca567c89ae7",
+            "baseCurrency": "sample",
+            "quoteCurrency": "sample",
+            "rateDate": "sample",
+            "rate": "sample",
+            "rateType": "SPOT",
+            "source": "sample",
+            "legalStatus": "Settled"
+          }
+        ],
+        "journalIds": [
+          "01920297-fe7d-7074-8d41-ee34f886c639"
+        ],
+        "legalStatus": "Settled",
+        "replayed": true,
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      },
+      "lines": [
+        {
+          "book": "sample",
+          "account": "sample",
+          "currency": "sample",
+          "original": "sample",
+          "rate": "sample",
+          "before": "sample",
+          "after": "sample",
+          "difference": "sample"
+        }
+      ],
+      "journals": [
+        "01922f1e-e6b3-70e2-867e-a077842e6f29"
+      ]
     },
     "GLExtractAcknowledgeRequest": {
       "extractId": "01922f1b-a3cc-7255-8805-edde152e4f60",
@@ -786,7 +1030,7 @@
       "presentationCurrency": "sample",
       "rate": "sample",
       "translationDifference": "sample",
-      "legalStatus": "Unverified",
+      "legalStatus": "Settled",
       "files": [
         {
           "name": "sample",

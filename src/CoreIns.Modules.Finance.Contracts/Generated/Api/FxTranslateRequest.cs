@@ -4,31 +4,26 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Fx.translate request. PRD inputs: "entity, books, period end"</summary>
+/// <summary>fin.Fx.translate request. The trial balance of the period end is restated in the presentation currency (USD when absent) at the stored group month-end rate.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record FxTranslateRequest
 {
-    /// <summary>PRD: "entity"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The legal entity code; when given it must be the callers legal entity.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("entity")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Entity { get; init; }
+    public string? Entity { get; init; }
 
-    /// <summary>PRD: "books"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'books'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("books")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Books { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<string>? Books { get; init; }
 
-    /// <summary>PRD: "period end"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'periodEnd'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("periodEnd")]
+    public required string PeriodEnd { get; init; }
+
+    /// <summary>Presentation currency; USD when absent.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PeriodEnd { get; init; }
+    public string? Currency { get; init; }
 }

@@ -1514,6 +1514,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fin/v1/fx/rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stored FX rates
+         * @description Lists the stored FX rates, newest rate date first.
+         */
+        get: operations["fin.Fx.rates"];
+        put?: never;
+        /**
+         * Record an FX rate
+         * @description Records the FX rate that revaluation, translation and the group pack read (BO-FIN-12). Until the platform FX feed exists (BO-PLT-08) the rates are kept here.
+         */
+        post: operations["fin.Fx.recordRate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fin/v1/group-pack/export": {
         parameters: {
             query?: never;
@@ -2024,75 +2048,124 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description fin.Ifrs17Group.assignment result. PRD outputs: "group id and code, portfolio, cohort, profitability group, model, recognition date, version; or PENDING" */
+        /** @description One IFRS 17 group (BO-FIN-14a, REQ-FIN-011), portfolio, annual cohort, profitability group and measurement model; fixed at initial recognition. */
+        Ifrs17GroupView: {
+            groupId: components["schemas"]["Uuid"];
+            /** @description portfolio-cohort-profitability-model, upper case. */
+            groupCode: components["schemas"]["Code"];
+            /** @enum {string} */
+            kind: "ISSUED" | "REINSURANCE_HELD";
+            portfolio: components["schemas"]["Code"];
+            /** @description Cohort-calendar year containing the recognition date (calendar year by default, BR-FIN-030). */
+            cohort: components["schemas"]["Code"];
+            /** @enum {string} */
+            profitabilityGroup: "ONEROUS" | "NO_SIGNIFICANT_POSSIBILITY" | "REMAINING";
+            /** @enum {string} */
+            model: "PAA" | "GMM_REQUIRED";
+            /** @enum {string} */
+            state: "OPEN" | "CLOSED_TO_NEW_CONTRACTS" | "RUN_OFF" | "DERECOGNISED";
+            currency: components["schemas"]["CurrencyCode"];
+            /** @description Coverage of every contract is at most 12 months (BR-FIN-035). The 12 month threshold is an assumption no actuary has verified. */
+            paaEligible: boolean;
+            /**
+             * @description Fail-closed default Unverified until the entity's IFRS 17 policy elections and the PAA assessment are confirmed (PRD-09 OI-FIN-12).
+             * @enum {string}
+             */
+            legalStatus: "Unverified" | "Settled";
+            /** @description Terms (issued) or RI contracts (held) whose current assignment is in this group. */
+            termCount: number;
+            coverageStart?: components["schemas"]["LocalDate"] | null;
+            coverageEnd?: components["schemas"]["LocalDate"] | null;
+        };
+        /** @description A link between an issued group and a reinsurance-held group (REQ-FIN-139). */
+        Ifrs17GroupLink: {
+            /** @enum {string} */
+            kind: "ISSUED" | "REINSURANCE_HELD";
+            groupId: components["schemas"]["Uuid"];
+            groupCode: components["schemas"]["Code"];
+        };
+        /** @description One immutable version of the assignment of a term (or RI contract) to a group. */
+        Ifrs17AssignmentView: {
+            assignmentId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            subjectKind: "TERM" | "RI_CONTRACT";
+            termId?: components["schemas"]["Uuid"] | null;
+            riContractId?: components["schemas"]["Uuid"] | null;
+            groupId: components["schemas"]["Uuid"];
+            groupCode: components["schemas"]["Code"];
+            version: number;
+            /**
+             * @description A correction appends a REVERSAL of the current version and then a new ASSIGNMENT (versions are never edited).
+             * @enum {string}
+             */
+            entryKind: "ASSIGNMENT" | "REVERSAL";
+            recognitionDate: components["schemas"]["LocalDate"];
+            /** @description Decision-table rule that produced the assignment (default rule set, all NO_SIGNIFICANT_POSSIBILITY). */
+            ruleId?: string;
+            decisionTableVersion?: string;
+            correctionReason?: string | null;
+            correctionEvidence?: string | null;
+            recordedAt?: components["schemas"]["Instant"];
+        };
+        /** @description fin.Ifrs17Group.assignment result: the current assignment of the term (as at validAt), or pending = true while FIN has not assigned it. */
         Ifrs17GroupAssignmentResponse: {
-            /** @description PRD: "group id and code" */
+            pending: boolean;
+            termId?: components["schemas"]["Uuid"];
             groupId?: components["schemas"]["Uuid"];
-            /** @description PRD: "group id and code" */
-            groupCode?: components["schemas"]["Unspecified"];
-            /** @description PRD: "portfolio" */
-            portfolio?: components["schemas"]["Unspecified"];
-            /** @description PRD: "cohort" */
-            cohort?: components["schemas"]["Unspecified"];
-            /** @description PRD: "profitability group" */
-            profitabilityGroup?: components["schemas"]["Unspecified"];
-            /** @description PRD: "model" */
-            model?: components["schemas"]["Unspecified"];
-            /** @description PRD: "recognition date" */
+            groupCode?: components["schemas"]["Code"];
+            portfolio?: components["schemas"]["Code"];
+            cohort?: components["schemas"]["Code"];
+            profitabilityGroup?: string;
+            model?: string;
             recognitionDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "version" */
-            version?: components["schemas"]["Unspecified"];
-            /** @description PRD: "or PENDING" */
-            orPending?: components["schemas"]["Unspecified"];
+            version?: number;
+            assignment?: components["schemas"]["Ifrs17AssignmentView"];
         };
-        /** @description fin.Ifrs17Group.riHeldAssignment result. PRD outputs: "group, links to issued groups; or PENDING" */
+        /** @description fin.Ifrs17Group.riHeldAssignment result (R-52): the reinsurance-held group of an RI contract, the issued groups it covers, or pending = true. */
         Ifrs17GroupRiHeldAssignmentResponse: {
-            /** @description PRD: "group" */
-            group?: components["schemas"]["Unspecified"];
-            /** @description PRD: "links to issued groups" */
-            linksIssuedGroups?: components["schemas"]["Unspecified"];
-            /** @description PRD: "or PENDING" */
-            orPending?: components["schemas"]["Unspecified"];
+            pending: boolean;
+            group?: components["schemas"]["Ifrs17GroupView"];
+            assignment?: components["schemas"]["Ifrs17AssignmentView"];
+            linksIssuedGroups: components["schemas"]["Ifrs17GroupLink"][];
         };
-        /** @description fin.Ifrs17Group.get result. PRD outputs: "group, status, links" */
+        /** @description fin.Ifrs17Group.get result: the group, its state and links (issued to reinsurance-held). */
         Ifrs17GroupGetResponse: {
-            /** @description PRD: "group" */
-            group?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "links" */
-            links?: components["schemas"]["Unspecified"];
+            group: components["schemas"]["Ifrs17GroupView"];
+            status: string;
+            links: components["schemas"]["Ifrs17GroupLink"][];
         };
-        /** @description fin.Ifrs17Group.list result. PRD outputs: "group, status, links" */
+        /** @description fin.Ifrs17Group.list result: one group row. */
         Ifrs17GroupListItem: {
-            /** @description PRD: "group" */
-            group?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "links" */
-            links?: components["schemas"]["Unspecified"];
+            group: components["schemas"]["Ifrs17GroupView"];
+            status: string;
+            links: components["schemas"]["Ifrs17GroupLink"][];
         };
         /** @description Page of fin.Ifrs17Group.list results (cursor pagination, contract §3.5.5) */
         Ifrs17GroupListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["Ifrs17GroupListItem"][];
         };
-        /** @description fin.Ifrs17Group.correctAssignment request. PRD inputs: "term id, target group, reason, evidence" */
-        Ifrs17GroupCorrectAssignmentRequest: {
-            /** @description PRD: "term id" */
-            termId?: components["schemas"]["Uuid"];
-            /** @description PRD: "target group" */
-            targetGroup?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
-            /** @description PRD: "evidence" */
-            evidence?: components["schemas"]["Unspecified"];
+        /** @description The group a term is moved to; the group is created when it does not exist yet. */
+        Ifrs17GroupKey: {
+            portfolio: components["schemas"]["Code"];
+            cohort: components["schemas"]["Code"];
+            /** @enum {string} */
+            profitabilityGroup: "ONEROUS" | "NO_SIGNIFICANT_POSSIBILITY" | "REMAINING";
         };
-        /** @description fin.Ifrs17Group.correctAssignment result. PRD outputs: "new assignment version, approval ref" */
+        /** @description fin.Ifrs17Group.correctAssignment request: term id, target group, reason, evidence. */
+        Ifrs17GroupCorrectAssignmentRequest: {
+            termId: components["schemas"]["Uuid"];
+            targetGroup: components["schemas"]["Ifrs17GroupKey"];
+            reason: string;
+            evidence: string;
+        };
+        /** @description fin.Ifrs17Group.correctAssignment result: the reversal of the current version and the new version. With X-Dry-Run nothing is stored. */
         Ifrs17GroupCorrectAssignmentResponse: {
-            /** @description PRD: "new assignment version" */
-            newAssignmentVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "approval ref" */
-            approvalRef?: components["schemas"]["Unspecified"];
+            newAssignmentVersion: number;
+            reversedVersion: number;
+            dryRun: boolean;
+            assignment?: components["schemas"]["Ifrs17AssignmentView"];
+            /** @description Always null until the two-person approval of corrections (actuary and controller) is wired (TODO hardening). */
+            approvalRef?: components["schemas"]["Uuid"] | null;
         };
         /** @description fin.Journal.query result: one journal with its lines. PRD outputs: "journals with lines" */
         JournalQueryItem: {
@@ -3175,135 +3248,230 @@ export interface components {
         FiscalReconciliationResultsPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["FiscalReconciliationResultsItem"][];
         };
-        /** @description fin.Fx.revalue request. PRD inputs: "entity, books, period end" */
+        /** @description One stored FX rate (BO-FIN-12). The rate is units of the quote currency per one unit of the base currency; an Unverified rate is refused in Production. */
+        FxRateView: {
+            rateId: components["schemas"]["Uuid"];
+            baseCurrency: string;
+            quoteCurrency: string;
+            /** @description yyyy-MM-dd */
+            rateDate: string;
+            rate: string;
+            /** @enum {string} */
+            rateType: "SPOT" | "GROUP_MONTH_END" | "REFERENCE";
+            source: string;
+            /** @enum {string} */
+            legalStatus: "Settled" | "Unverified";
+        };
+        /** @description fin.Fx.recordRate request. A rate for one date is recorded once; a correction is a new rate on a later date. */
+        FxRecordRateRequest: {
+            baseCurrency: string;
+            quoteCurrency: string;
+            rateDate: string;
+            /** @description Positive decimal with at most 8 decimals. */
+            rate: string;
+            /** @enum {string} */
+            rateType: "SPOT" | "GROUP_MONTH_END" | "REFERENCE";
+            source: string;
+            /** @enum {string} */
+            legalStatus: "Settled" | "Unverified";
+        };
+        /** @description fin.Fx.recordRate result. */
+        FxRecordRateResponse: {
+            rate: components["schemas"]["FxRateView"];
+        };
+        /** @description Page of fin.Fx.rates results (cursor pagination, contract section 3.5.5) */
+        FxRatesPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["FxRateView"][];
+        };
+        /** @description One FX run (BO-FIN-12). A revaluation moves the foreign-currency monetary balances to the period-end rate and posts the difference; a translation restates the trial balance in the presentation currency and posts nothing. */
+        FxRunView: {
+            id: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "REVALUATION" | "TRANSLATION";
+            period: string;
+            books: string[];
+            functionalCurrency: string;
+            presentationCurrency?: string;
+            sequence: number;
+            lineCount: number;
+            /** @description Revaluation: the net unrealised gain (positive) or loss (negative) in the functional currency. Translation: the translation difference (translated debits less credits). */
+            netAmount: string;
+            rates: components["schemas"]["FxRateView"][];
+            journalIds: components["schemas"]["Uuid"][];
+            /** @enum {string} */
+            legalStatus: "Settled" | "Unverified";
+            /** @description True when the run was a repeat that found nothing more to do and the earlier run is returned. */
+            replayed?: boolean;
+            createdAt: components["schemas"]["Instant"];
+            createdBy: string;
+        };
+        /** @description One book and account of an FX run. Amounts are signed, debit positive. */
+        FxRunLineView: {
+            book: string;
+            account: string;
+            /** @description The foreign currency of a revaluation line, or the functional currency of a translation line. */
+            currency: string;
+            /** @description Revaluation only - the balance in the foreign currency. */
+            original?: string;
+            rate?: string;
+            /** @description The booked functional amount (revaluation) or the functional net (translation). */
+            before: string;
+            /** @description The functional amount at the period-end rate (revaluation) or the translated net (translation). */
+            after: string;
+            difference: string;
+        };
+        /** @description fin.Fx.revalue request. The period end is a calendar month; the journals are dated its last day and posted into an open period only. */
         FxRevalueRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "books" */
-            books?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period end" */
-            periodEnd?: components["schemas"]["Unspecified"];
+            /** @description The legal entity code; when given it must be the callers legal entity. */
+            entity?: string;
+            /** @description Books to revalue; all active books when absent. */
+            books?: string[];
+            /** @description Period code yyyy-MM. */
+            periodEnd: string;
         };
-        /** @description fin.Fx.revalue result. PRD outputs: "run, journals" */
+        /** @description fin.Fx.revalue result. */
         FxRevalueResponse: {
-            /** @description PRD: "run" */
-            run?: components["schemas"]["Unspecified"];
-            /** @description PRD: "journals" */
-            journals?: components["schemas"]["Unspecified"];
+            run: components["schemas"]["FxRunView"];
+            lines: components["schemas"]["FxRunLineView"][];
+            journals: components["schemas"]["Uuid"][];
         };
-        /** @description fin.Fx.translate request. PRD inputs: "entity, books, period end" */
+        /** @description fin.Fx.translate request. The trial balance of the period end is restated in the presentation currency (USD when absent) at the stored group month-end rate. */
         FxTranslateRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "books" */
-            books?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period end" */
-            periodEnd?: components["schemas"]["Unspecified"];
+            /** @description The legal entity code; when given it must be the callers legal entity. */
+            entity?: string;
+            books?: string[];
+            periodEnd: string;
+            /** @description Presentation currency; USD when absent. */
+            currency?: string;
         };
-        /** @description fin.Fx.translate result. PRD outputs: "run, journals" */
+        /** @description fin.Fx.translate result. */
         FxTranslateResponse: {
-            /** @description PRD: "run" */
-            run?: components["schemas"]["Unspecified"];
-            /** @description PRD: "journals" */
-            journals?: components["schemas"]["Unspecified"];
+            run: components["schemas"]["FxRunView"];
+            lines: components["schemas"]["FxRunLineView"][];
+            journals: components["schemas"]["Uuid"][];
         };
-        /** @description fin.Fx.runs result. PRD outputs: "run, journals" */
+        /** @description fin.Fx.runs result. */
         FxRunsItem: {
-            /** @description PRD: "run" */
-            run?: components["schemas"]["Unspecified"];
-            /** @description PRD: "journals" */
-            journals?: components["schemas"]["Unspecified"];
+            run: components["schemas"]["FxRunView"];
         };
         /** @description Page of fin.Fx.runs results (cursor pagination, contract §3.5.5) */
         FxRunsPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["FxRunsItem"][];
         };
-        /** @description fin.GroupPack.export request. PRD inputs: "entity, period" */
+        /** @description One file of the group pack (BO-FIN-13). The content is UTF-8 text; the hash is its SHA-256 (lower-case hex). */
+        GroupPackFileView: {
+            name: string;
+            contentType: string;
+            sha256: string;
+            content: string;
+        };
+        /** @description fin.GroupPack.export request: the presentation-currency pack of one LOCKED period. The rate is units of presentation currency per one unit of functional currency. */
         GroupPackExportRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
+            /** @description The legal entity code; when given it must be the callers legal entity. */
+            entity?: string;
+            period: string;
+            /** @description Presentation currency; USD when absent. */
+            currency?: string;
+            /** @description Positive decimal with at most 8 decimals. When absent the stored group month-end rate at the period end is used (BO-FIN-12); a caller rate makes the pack Unverified. */
+            rate?: string;
+            book?: string;
         };
-        /** @description fin.GroupPack.export result. PRD outputs: "files" */
+        /** @description fin.GroupPack.export result: the files of the pack. Amounts are translated line by line; the difference between translated debit and credit is reported, never hidden. */
         GroupPackExportResponse: {
-            /** @description PRD: "files" */
-            files?: components["schemas"]["Unspecified"];
+            period: string;
+            functionalCurrency: string;
+            presentationCurrency: string;
+            rate: string;
+            translationDifference: string;
+            /** @enum {string} */
+            legalStatus: "Settled" | "Unverified";
+            files: components["schemas"]["GroupPackFileView"][];
         };
-        /** @description fin.GLExtract.generate request. PRD inputs: "target, range / ack data" */
+        /** @description One GL extract (BO-FIN-13), a summarised GL file of a LOCKED period for a target. The content is present only when the file is returned (generate, replay, corrective). */
+        GLExtractView: {
+            extractId: components["schemas"]["Uuid"];
+            period: string;
+            /** @enum {string} */
+            target: "SUMMARY_CSV" | "ERP_JOURNAL_V1";
+            book?: string;
+            sequence: number;
+            /** @enum {string} */
+            kind: "INITIAL" | "CORRECTIVE";
+            /** @enum {string} */
+            status: "GENERATED" | "ACKNOWLEDGED" | "REJECTED";
+            currency: string;
+            lineCount: number;
+            totalDebit: string;
+            totalCredit: string;
+            fileName: string;
+            contentType: string;
+            sha256: string;
+            /** @enum {string} */
+            legalStatus: "NotExternal" | "Unverified";
+            reason?: string;
+            generatedAt: components["schemas"]["Instant"];
+            generatedBy: string;
+            ackReference?: string;
+            ackMessage?: string;
+            ackedAt?: components["schemas"]["Instant"];
+            ackedBy?: string;
+            content?: string;
+        };
+        /** @description fin.GLExtract.generate request: the summarised GL file of one LOCKED period for a target (idempotent: the current extract of the period, target and book is returned again). */
         GLExtractGenerateRequest: {
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "range" */
-            range?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ack data" */
-            ackData?: components["schemas"]["Unspecified"];
+            period: string;
+            /** @enum {string} */
+            target: "SUMMARY_CSV" | "ERP_JOURNAL_V1";
+            book?: string;
         };
-        /** @description fin.GLExtract.generate result. PRD outputs: "extract, status" */
+        /** @description fin.GLExtract.generate result: the extract and its status. */
         GLExtractGenerateResponse: {
-            /** @description PRD: "extract" */
-            extract?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            extract: components["schemas"]["GLExtractView"];
+            /** @enum {string} */
+            status: "GENERATED" | "ACKNOWLEDGED" | "REJECTED";
         };
-        /** @description fin.GLExtract.replay request. PRD inputs: "target, range / ack data" */
+        /** @description fin.GLExtract.replay request: returns the stored file of an extract unchanged (the same bytes and hash). */
         GLExtractReplayRequest: {
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "range" */
-            range?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ack data" */
-            ackData?: components["schemas"]["Unspecified"];
+            extractId: components["schemas"]["Uuid"];
         };
-        /** @description fin.GLExtract.replay result. PRD outputs: "extract, status" */
+        /** @description fin.GLExtract.replay result: the extract and its status. */
         GLExtractReplayResponse: {
-            /** @description PRD: "extract" */
-            extract?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            extract: components["schemas"]["GLExtractView"];
+            /** @enum {string} */
+            status: "GENERATED" | "ACKNOWLEDGED" | "REJECTED";
         };
-        /** @description fin.GLExtract.corrective request. PRD inputs: "target, range / ack data" */
+        /** @description fin.GLExtract.corrective request: the difference between the ledger and what the earlier extracts of the period carried; allowed only after the period was reopened and locked again. */
         GLExtractCorrectiveRequest: {
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "range" */
-            range?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ack data" */
-            ackData?: components["schemas"]["Unspecified"];
+            period: string;
+            /** @enum {string} */
+            target: "SUMMARY_CSV" | "ERP_JOURNAL_V1";
+            book?: string;
+            reason: string;
         };
-        /** @description fin.GLExtract.corrective result. PRD outputs: "extract, status" */
+        /** @description fin.GLExtract.corrective result: the extract and its status. */
         GLExtractCorrectiveResponse: {
-            /** @description PRD: "extract" */
-            extract?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            extract: components["schemas"]["GLExtractView"];
+            /** @enum {string} */
+            status: "GENERATED" | "ACKNOWLEDGED" | "REJECTED";
         };
-        /** @description fin.GLExtract.acknowledge request. PRD inputs: "target, range / ack data" */
+        /** @description fin.GLExtract.acknowledge request: the target system answers for an extract (ACCEPTED or REJECTED). */
         GLExtractAcknowledgeRequest: {
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "range" */
-            range?: components["schemas"]["Unspecified"];
-            /** @description PRD: "ack data" */
-            ackData?: components["schemas"]["Unspecified"];
+            extractId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            outcome: "ACCEPTED" | "REJECTED";
+            /** @description The target system reference; required for ACCEPTED. */
+            reference?: string;
+            message?: string;
         };
-        /** @description fin.GLExtract.acknowledge result. PRD outputs: "extract, status" */
+        /** @description fin.GLExtract.acknowledge result: the extract and its status. */
         GLExtractAcknowledgeResponse: {
-            /** @description PRD: "extract" */
-            extract?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            extract: components["schemas"]["GLExtractView"];
+            /** @enum {string} */
+            status: "GENERATED" | "ACKNOWLEDGED" | "REJECTED";
         };
-        /** @description fin.GLExtract.list result. PRD outputs: "extract, status" */
-        GLExtractListItem: {
-            /** @description PRD: "extract" */
-            extract?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-        };
-        /** @description Page of fin.GLExtract.list results (cursor pagination, contract §3.5.5) */
+        /** @description Page of fin.GLExtract.list results (cursor pagination, contract section 3.5.5); the content is left out. */
         GLExtractListPage: components["schemas"]["PageEnvelope"] & {
-            items?: components["schemas"]["GLExtractListItem"][];
+            items?: components["schemas"]["GLExtractView"][];
         };
         /** @description fin.ActuarialResults.submit request. PRD inputs: "result set" */
         ActuarialResultsSubmitRequest: {
@@ -3370,10 +3538,36 @@ export interface components {
             /** @description PRD: "extract with control totals" */
             extractControlTotals?: components["schemas"]["Unspecified"];
         };
-        /** @description fin.Ifrs17.movements result. PRD outputs: "tables" */
+        /** @description One movement of the LRC (excluding loss component) of a group in a period, in the functional currency of the book. */
+        Ifrs17MovementLine: {
+            /** @enum {string} */
+            code: "OPENING" | "PREMIUMS_WRITTEN" | "PREMIUM_ADJUSTMENTS" | "INSURANCE_REVENUE" | "CLOSING";
+            label: string;
+            amount: components["schemas"]["Money"];
+        };
+        /** @description LRC roll-forward of one group for one period. Opening plus movements equals closing. */
+        Ifrs17MovementTable: {
+            groupId: components["schemas"]["Uuid"];
+            groupCode: components["schemas"]["Code"];
+            portfolio: components["schemas"]["Code"];
+            cohort: components["schemas"]["Code"];
+            /** @description Accounting period, yyyy-MM. */
+            period: string;
+            lrcExcludingLossComponent: components["schemas"]["Ifrs17MovementLine"][];
+            /** @description Empty until onerous assessment exists (TODO hardening). */
+            lossComponent: components["schemas"]["Ifrs17MovementLine"][];
+            /** @description Empty until claims reserves are grouped (TODO hardening). */
+            lic: components["schemas"]["Ifrs17MovementLine"][];
+        };
+        /** @description fin.Ifrs17.movements result: LRC movement tables per group, derived from the IFRS17 book journals (GL-2110, earning run split off). */
         Ifrs17MovementsResponse: {
-            /** @description PRD: "tables" */
-            tables?: components["schemas"]["Unspecified"];
+            period: string;
+            book: string;
+            /** @description Configured LRC premium basis (D-CON-12 default PREMIUMS_RECEIVED). The ledger posts LRC at written premium; the presentation mapping is not built. */
+            lrcPremiumBasis: string;
+            /** @enum {string} */
+            legalStatus: "Unverified" | "Settled";
+            tables: components["schemas"]["Ifrs17MovementTable"][];
         };
         /** @description fin.Import.convertCurrency request. PRD inputs: "plan id" */
         ImportConvertCurrencyRequest: {
@@ -3481,12 +3675,8 @@ export interface components {
         Instant: string;
         /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
         Uuid: string;
-        /**
-         * @description Value whose shape the PRD row does not define (it gives only a name). The owning work package defines it in a
-         *     minor version of this contract, from its PRD, without inventing business rules. Callers must not depend on its
-         *     members until then.
-         */
-        Unspecified: unknown;
+        /** @description Code value from a configured code list. Values are owned by configuration, not by this schema. */
+        Code: string;
         ProblemFieldError: {
             /** @description JSON pointer or dotted path of the field. */
             path: string;
@@ -3530,6 +3720,8 @@ export interface components {
             /** @description Field-level errors. */
             errors?: components["schemas"]["ProblemFieldError"][];
         };
+        /** @description ISO 4217 alphabetic code. */
+        CurrencyCode: string;
         /** @description Cursor page (contract §3.5.5). Lists are filtered by the caller's legal entity and ABAC scope. */
         PageEnvelope: {
             items: unknown[];
@@ -3539,18 +3731,20 @@ export interface components {
         };
         /** @description Business number issued through PLT numbering (NumberingScheme); format is configuration. */
         BusinessNumber: string;
-        /** @description Code value from a configured code list. Values are owned by configuration, not by this schema. */
-        Code: string;
         Text: string;
         /** @description Decimal number as a string (no binary floating point for money or rates). */
         Decimal: string;
-        /** @description ISO 4217 alphabetic code. */
-        CurrencyCode: string;
         /** @description Amount as a decimal string plus ISO 4217 currency. */
         Money: {
             amount: components["schemas"]["Decimal"];
             currency: components["schemas"]["CurrencyCode"];
         };
+        /**
+         * @description Value whose shape the PRD row does not define (it gives only a name). The owning work package defines it in a
+         *     minor version of this contract, from its PRD, without inventing business rules. Callers must not depend on its
+         *     members until then.
+         */
+        Unspecified: unknown;
         /** @description SHA-256 hash, lower-case hex (canonical JSON RFC 8785 where the hashed object is JSON, D-ARC-12). */
         Sha256: string;
     };
@@ -6548,6 +6742,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                kind?: "REVALUATION" | "TRANSLATION";
+                period?: string;
             };
             header?: {
                 /**
@@ -6570,6 +6766,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FxRunsPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "fin.Fx.rates": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+                baseCurrency?: string;
+                rateType?: "SPOT" | "GROUP_MONTH_END" | "REFERENCE";
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxRatesPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "fin.Fx.recordRate": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FxRecordRateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxRecordRateResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -6814,6 +7093,10 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Calendar month, yyyy-MM */
+                period?: string;
+                target?: "SUMMARY_CSV" | "ERP_JOURNAL_V1";
+                status?: "GENERATED" | "ACKNOWLEDGED" | "REJECTED";
             };
             header?: {
                 /**

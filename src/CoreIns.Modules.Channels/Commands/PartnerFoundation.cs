@@ -422,7 +422,7 @@ internal sealed class SubscribeWebhookValidator : AbstractValidator<SubscribeWeb
 /// <c>chn.Webhook.subscribe</c>: registers an HTTPS endpoint for an approved client and returns the signing secret once. The subscription starts
 /// PENDING_VERIFICATION; no event is sent before <c>chn.Webhook.verify</c> succeeds.
 /// </summary>
-internal sealed class SubscribeWebhookHandler(ChannelsDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, PartnerAdminAccess access)
+internal sealed class SubscribeWebhookHandler(ChannelsDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, PartnerAdminAccess access, WebhookSecretProtector secrets)
     : ICommandHandler<SubscribeWebhook, WebhookSubscribeResponse>
 {
     public async Task<Result<WebhookSubscribeResponse>> HandleAsync(SubscribeWebhook command, CancellationToken cancellationToken)
@@ -450,14 +450,16 @@ internal sealed class SubscribeWebhookHandler(ChannelsDbContext db, RequestConte
             return DomainError.Of(ModuleCode.CHN, "ENDPOINT-NOT-HTTPS", "The webhook endpoint must be an https address on a public host.");
         }
 
+        var plainSecret = WebhookSigner.NewSecret();
+        var subscriptionId = Guid.CreateVersion7();
         var row = new WebhookSubscriptionRow
         {
-            SubscriptionId = Guid.CreateVersion7(), LegalEntityId = entity, ClientId = client.ClientId, Endpoint = uri.AbsoluteUri, EventTypes = [.. request.EventTypes.Distinct(StringComparer.Ordinal)],
-            Secret = WebhookSigner.NewSecret(), State = WebhookSubscriptionStates.PendingVerification, CreatedAt = clock.Now,
+            SubscriptionId = subscriptionId, LegalEntityId = entity, ClientId = client.ClientId, Endpoint = uri.AbsoluteUri, EventTypes = [.. request.EventTypes.Distinct(StringComparer.Ordinal)],
+            Secret = await secrets.ProtectAsync(entity, subscriptionId, plainSecret, cancellationToken).ConfigureAwait(false), State = WebhookSubscriptionStates.PendingVerification, CreatedAt = clock.Now,
         };
         db.WebhookSubscriptions.Add(row);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return new WebhookSubscribeResponse { Subscription = PartnerSupport.ToView(row), SigningSecret = row.Secret };
+        return new WebhookSubscribeResponse { Subscription = PartnerSupport.ToView(row), SigningSecret = plainSecret };
     }
 }
 
