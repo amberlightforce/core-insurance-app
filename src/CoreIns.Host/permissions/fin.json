@@ -42,6 +42,7 @@
         "fin.Close.lock": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Close.reopen": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Close.acceptBreak": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.Close.evidencePack": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Reconciliation.run": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Reconciliation.detail": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Reconciliation.breaks": [ "Staff.Finance", "Platform.Admin" ],

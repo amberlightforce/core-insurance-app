@@ -2750,6 +2750,8 @@ paths:
 
         PRD inputs: period, task, reason
         PRD outputs: state, impact, pack
+
+        BO-FIN-05: refused (FIN-ERR-GATES-FAILED) while the period is OPEN; the archive holds the trial balance, task sign-offs, reconciliation runs and breaks and manual journals of the period.
       tags:
       - Close
       x-requirement:
@@ -2775,7 +2777,7 @@ paths:
       x-error-codes:
       - code: FIN-ERR-GATES-FAILED
         status: 422
-      - code: FIN-ERR-APPROVAL-REQUIRED
+      - code: FIN-ERR-VALIDATION
         status: 422
       - code: FIN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
@@ -8050,30 +8052,73 @@ components:
           type: string
     CloseEvidencePackRequest:
       type: object
-      description: 'fin.Close.evidencePack request. PRD inputs: "period, task, reason"'
+      description: 'fin.Close.evidencePack request (BO-FIN-05): seals the evidence of one SOFT_CLOSED or LOCKED period into an archive (idempotent: unchanged evidence returns the pack that exists).'
+      required:
+      - period
       properties:
         period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
-        task:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "task"'
+          type: string
+          minLength: 7
+          maxLength: 7
+          description: Calendar month, yyyy-MM.
         reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reason"'
+          type: string
+          maxLength: 1000
+          description: Why the pack is made (audited).
+    CloseEvidencePackEntry:
+      type: object
+      description: One file inside the evidence archive, with its own SHA-256 (lower-case hex).
+      required: [name, sha256, rows]
+      properties:
+        name:
+          type: string
+        sha256:
+          type: string
+        rows:
+          type: integer
+    CloseEvidencePackView:
+      type: object
+      description: A sealed close evidence pack (BO-FIN-05). The bytes are in the document archive (archiveId); the hash is the SHA-256 of the archive bytes and is stable for unchanged evidence.
+      required: [packId, archiveId, period, fileName, contentType, sha256, sizeBytes, entries, createdAt, createdBy]
+      properties:
+        packId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        archiveId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        period:
+          type: string
+        fileName:
+          type: string
+        contentType:
+          type: string
+        sha256:
+          type: string
+        sizeBytes:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/CloseEvidencePackEntry'
+        reason:
+          type: string
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        createdBy:
+          type: string
     CloseEvidencePackResponse:
       type: object
-      description: 'fin.Close.evidencePack result. PRD outputs: "state, impact, pack"'
+      description: 'fin.Close.evidencePack result: the period state, and the pack (created is false when the pack of unchanged evidence existed already).'
+      required: [state, created, pack]
       properties:
         state:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "state"'
-        impact:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "impact"'
+          type: string
+          enum:
+          - SOFT_CLOSED
+          - LOCKED
+        created:
+          type: boolean
         pack:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "pack"'
+          $ref: '#/components/schemas/CloseEvidencePackView'
     ReconCurrencyTotal:
       type: object
       description: Source and ledger totals of one currency in a reconciliation run (decimal strings with 2 places; counts are items).
