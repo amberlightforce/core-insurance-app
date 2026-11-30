@@ -238,7 +238,6 @@ CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/lease
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/rebase
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/release-lease
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/resolve-conflicts
-CONTRACT_NOT_SERVED POST /api/pol/v1/policy-moves/execute
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/evaluate-erasure
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/lift-restriction

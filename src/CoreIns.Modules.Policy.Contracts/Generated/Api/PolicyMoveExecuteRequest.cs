@@ -12,7 +12,7 @@ public sealed record PolicyMoveExecuteRequest
     [global::System.Text.Json.Serialization.JsonPropertyName("policyIds")]
     public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.PolicyId> PolicyIds { get; init; }
 
-    /// <summary>PRD: "targetAccountId"; must be an active PTY account</summary>
+    /// <summary>PRD: "targetAccountId"; must be a PTY account that is not withdrawn</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("targetAccountId")]
     public required global::CoreIns.SharedKernel.Identifiers.AccountId TargetAccountId { get; init; }
 

@@ -44,7 +44,7 @@ internal sealed class ExecutePolicyMoveValidator : AbstractValidator<ExecutePoli
 }
 
 /// <summary>
-/// Executes a policy move (REQ-POL-233; PTY merge/split/move requests, BO-PTY-13): every listed policy gets the target account, nothing is
+/// Executes a policy move (REQ-POL-233; PTY merge/split/move requests, BO-PTY-13): every listed policy gets the target account (the policy row is frozen, so the move is a history row that the policy reads prefer over <c>policy.account_id</c>), nothing is
 /// charged or credited. All or none: a missing policy, a withdrawn target or any open job (draft, quoted or scheduled) on one policy refuses
 /// the whole request (<c>POL-ERR-OPEN-JOB</c>). Policies already on the target are reported unchanged (a replay is a no-op). Each move is kept
 /// in <c>pol.policy_account_move</c> (old account, new account, request) and publishes <c>PolicyMoved</c> (BIL, CMP, DAT, PTY). With a
@@ -65,6 +65,11 @@ internal sealed class ExecutePolicyMoveHandler(
     : ICommandHandler<ExecutePolicyMove, PolicyMoveExecuteResponse>
 {
     public async Task<Result<PolicyMoveExecuteResponse>> HandleAsync(ExecutePolicyMove command, CancellationToken cancellationToken)
+    {
+        return await ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Result<PolicyMoveExecuteResponse>> ExecuteAsync(ExecutePolicyMove command, CancellationToken cancellationToken)
     {
         var request = command.Request;
         var legalEntity = JobSupport.LegalEntity(context, legalEntities);
@@ -87,8 +92,12 @@ internal sealed class ExecutePolicyMoveHandler(
                 return locked.Error!;
             }
 
-            var policy = await db.Policies.SingleAsync(p => p.PolicyId == policyId && p.LegalEntityId == legalEntity, cancellationToken).ConfigureAwait(false);
-            if (policy.AccountId == targetAccount)
+            var policy = await db.Policies.AsNoTracking().SingleAsync(p => p.PolicyId == policyId && p.LegalEntityId == legalEntity, cancellationToken).ConfigureAwait(false);
+
+            // pol.policy is frozen (D-SL3-03): the account it was issued on stays, the current account is the latest move.
+            var current = await db.AccountMoves.AsNoTracking().Where(m => m.PolicyId == policyId).OrderByDescending(m => m.MovedAt).ThenByDescending(m => m.MoveId)
+                .Select(m => (AccountId?)m.ToAccountId).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false) ?? policy.AccountId;
+            if (current == targetAccount)
             {
                 unchanged.Add(policyId.Value);
                 continue;
@@ -99,8 +108,7 @@ internal sealed class ExecutePolicyMoveHandler(
                 return DomainError.Of(ModuleCode.POL, "OPEN-JOB", "The policy has an open job (draft, quote or scheduled change); finish or withdraw it before moving the policy.");
             }
 
-            var old = policy.AccountId;
-            policy.AccountId = targetAccount;
+            var old = current;
             db.AccountMoves.Add(new PolicyAccountMoveRow
             {
                 MoveId = Guid.CreateVersion7(), LegalEntityId = legalEntity, PolicyId = policyId, FromAccountId = old, ToAccountId = targetAccount,

@@ -4,6 +4,7 @@ using CoreIns.Modules.Party.Events;
 using CoreIns.Modules.Policy.Contracts.Events;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Events;
+using CoreIns.Platform.Persistence;
 using CoreIns.SharedKernel;
 using CoreIns.SharedKernel.Identifiers;
 using Microsoft.Extensions.DependencyInjection;
@@ -190,6 +191,7 @@ public sealed class LifeEventAndRestructureTests(PostgresFixture database) : ICl
         context.Actor = ActorRef.Service("test-events");
         context.LegalEntity = LegalEntityCode.Parse("GR-TEST");
         context.Jurisdiction = Jurisdiction.Parse("GR");
+        context.ConfigurationHash = ConfigurationHash.Parse(new string('a', 64)); // the event processor pins the envelope's hash
         var handler = ActivatorUtilities.CreateInstance<PolicyMovedHandler>(scope.ServiceProvider);
         var id = policy.ToString("D");
         var envelope = new EventEnvelope
@@ -200,7 +202,11 @@ public sealed class LifeEventAndRestructureTests(PostgresFixture database) : ICl
             CorrelationId = CorrelationId.New(), Actor = ActorRef.Service("test-events"), Origin = EventOrigin.Live, DataClassification = DataClassification.P1,
             Payload = new JsonObject(),
         };
+
+        // The event dispatcher runs a handler inside the unit of work (outbox); do the same.
+        await using var transaction = await scope.ServiceProvider.GetRequiredService<DbSession>().BeginTransactionAsync(TestContext.Current.CancellationToken);
         await handler.HandleAsync(
             envelope, new PolicyMovedV1 { OldAccountId = new AccountId(Guid.Parse(source)), NewAccountId = new AccountId(Guid.Parse(target)), RepointMap = [] }, TestContext.Current.CancellationToken);
+        await transaction.CommitAsync(TestContext.Current.CancellationToken);
     }
 }

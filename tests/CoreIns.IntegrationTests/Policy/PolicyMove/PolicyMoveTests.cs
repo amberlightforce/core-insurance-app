@@ -29,20 +29,26 @@ public sealed class PolicyMoveTests(PostgresFixture database) : IClassFixture<Po
         return body.Text("account.accountId");
     }
 
-    private Task<(HttpResponseMessage Response, JsonNode? Body)> MoveAsync(string target, bool dryRun = false, Guid? requestRef = null, string roles = RenewalHarness.Underwriter, string? policy = null) =>
+    private Task<(HttpResponseMessage Response, JsonNode? Body)> MoveAsync(string target, bool dryRun = false, Guid? requestRef = null, string roles = Underwriter, string? policy = null) =>
         _h.PostAsync(
             "/api/pol/v1/policy-moves/execute" + (dryRun ? "?dryRun=true" : string.Empty),
             new { policyIds = new[] { policy ?? _h.PolicyId }, targetAccountId = target, requestRef },
             roles: roles);
 
-    private Task<string> AccountOfAsync() => _h.ScalarAsync<string>($"SELECT coalesce(account_id::text, 'NONE') FROM pol.policy WHERE policy_id = '{_h.PolicyId}'");
+    /// <summary>The account the policy read returns (the latest move, else the account it was issued on).</summary>
+    private async Task<string> AccountOfAsync()
+    {
+        var (response, body) = await _h.GetAsync($"/api/pol/v1/policies/{_h.PolicyId}");
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
+        return body?["policy"]?["accountId"]?.GetValue<string>() ?? "NONE";
+    }
 
     private Task<long> HistoryAsync() => _h.ScalarAsync<long>($"SELECT count(*) FROM pol.policy_account_move WHERE policy_id = '{_h.PolicyId}'");
 
     [Fact]
     public async Task A_move_re_points_the_policy_keeps_history_and_publishes_PolicyMoved_once()
     {
-        var first = await AccountAsync("Πρώτος", "094259216");
+        var first = await AccountAsync("Πρώτος", null);
         var requestRef = Guid.NewGuid();
         var (response, body) = await MoveAsync(first, requestRef: requestRef);
         response.StatusCode.ShouldBe(HttpStatusCode.OK, body?.ToJsonString());
@@ -62,7 +68,7 @@ public sealed class PolicyMoveTests(PostgresFixture database) : IClassFixture<Po
     [Fact]
     public async Task A_second_move_keeps_both_history_rows_and_the_same_target_again_is_a_no_op()
     {
-        var first = await AccountAsync("Πρώτος", "094259216");
+        var first = await AccountAsync("Πρώτος", null);
         var second = await AccountAsync("Δεύτερος", null);
         (await MoveAsync(first)).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var (again, body) = await MoveAsync(first);
