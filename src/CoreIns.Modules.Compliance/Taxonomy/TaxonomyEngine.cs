@@ -476,7 +476,7 @@ internal sealed partial class TaxonomyEngine(
                     return "A monetary value is a decimal number with a dot, for example 1250.50.";
                 }
 
-                if (decimal.Round(money, 2) != money)
+                if (money * 100m % 1m != 0m)
                 {
                     return "A monetary value has at most 2 decimal places.";
                 }
