@@ -499,6 +499,223 @@ namespace CoreIns.Modules.Documents.Persistence.Migrations
                     b.ToTable("evidence", "doc");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.SignatureEnvelopeRow", b =>
+                {
+                    b.Property<Guid>("EnvelopeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("envelope_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime?>("Deadline")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("deadline");
+
+                    b.Property<string>("Documents")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("documents");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ProviderRef")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_ref");
+
+                    b.Property<int>("RowVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("row_version");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubjectId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_id");
+
+                    b.Property<string>("SubjectModule")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_module");
+
+                    b.Property<string>("SubjectType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_type");
+
+                    b.Property<string>("VoidReason")
+                        .HasColumnType("text")
+                        .HasColumnName("void_reason");
+
+                    b.Property<DateTime?>("VoidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("voided_at");
+
+                    b.HasKey("EnvelopeId")
+                        .HasName("pk_signature_envelope");
+
+                    b.HasIndex("LegalEntityId", "CreatedAt")
+                        .HasDatabaseName("ix_signature_envelope_created");
+
+                    b.HasIndex("SubjectModule", "SubjectType", "SubjectId")
+                        .HasDatabaseName("ix_signature_envelope_subject");
+
+                    b.ToTable("signature_envelope", "doc", t =>
+                        {
+                            t.HasCheckConstraint("ck_signature_envelope_status", "status IN ('Draft','Sent','Completed','Declined','Expired','Voided')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.SignatureEventRow", b =>
+                {
+                    b.Property<Guid>("SignatureEventId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("signature_event_id");
+
+                    b.Property<Guid>("EnvelopeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("envelope_id");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("event_type");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ProviderEventId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider_event_id");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("received_at");
+
+                    b.Property<Guid?>("SignerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("signer_id");
+
+                    b.HasKey("SignatureEventId")
+                        .HasName("pk_signature_event");
+
+                    b.HasIndex("EnvelopeId")
+                        .HasDatabaseName("ix_signature_event_envelope");
+
+                    b.HasIndex("Provider", "ProviderEventId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_signature_event_provider");
+
+                    b.ToTable("signature_event", "doc");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.SignerRow", b =>
+                {
+                    b.Property<Guid>("SignerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("signer_id");
+
+                    b.Property<Guid>("EnvelopeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("envelope_id");
+
+                    b.Property<string>("IdentifierHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("identifier_hash");
+
+                    b.Property<DateTime?>("LastRemindedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("last_reminded_at");
+
+                    b.Property<string>("MaskedIdentifier")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("masked_identifier");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("sign_order");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<int>("ReminderCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("reminder_count");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("role");
+
+                    b.Property<DateTime?>("SignedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("signed_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("SignerId")
+                        .HasName("pk_signer");
+
+                    b.HasIndex("EnvelopeId")
+                        .HasDatabaseName("ix_signer_envelope");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_signer_party");
+
+                    b.ToTable("signer", "doc", t =>
+                        {
+                            t.HasCheckConstraint("ck_signer_status", "status IN ('Pending','Notified','Viewed','Signed','Declined')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.TemplateRow", b =>
                 {
                     b.Property<Guid>("TemplateId")
@@ -626,6 +843,26 @@ namespace CoreIns.Modules.Documents.Persistence.Migrations
                         .HasDatabaseName("ux_dsar_restriction_subject_class");
 
                     b.ToTable("dsar_restriction", "doc");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.SignatureEventRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Documents.Persistence.SignatureEnvelopeRow", null)
+                        .WithMany()
+                        .HasForeignKey("EnvelopeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_signature_event_envelope");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Documents.Persistence.SignerRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Documents.Persistence.SignatureEnvelopeRow", null)
+                        .WithMany()
+                        .HasForeignKey("EnvelopeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_signer_envelope");
                 });
 #pragma warning restore 612, 618
         }

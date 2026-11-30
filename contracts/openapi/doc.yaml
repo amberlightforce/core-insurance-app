@@ -2176,6 +2176,8 @@ paths:
       - CHN
       x-permission: doc.Signature.createEnvelope
       x-error-codes:
+      - code: DOC-ERR-PAYLOAD-INVALID
+        status: 422
       - code: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING
         status: 422
       - code: DOC-ERR-PROVIDER-UNAVAILABLE
@@ -2251,6 +2253,12 @@ paths:
       - partner
       x-permission: doc.Signature.send
       x-error-codes:
+      - code: DOC-ERR-PAYLOAD-INVALID
+        status: 422
+      - code: DOC-ERR-INVALID-STATE-TRANSITION
+        status: 409
+      - code: DOC-ERR-NOT-FOUND
+        status: 404
       - code: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING
         status: 422
       - code: DOC-ERR-PROVIDER-UNAVAILABLE
@@ -2285,6 +2293,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -2326,6 +2336,12 @@ paths:
       - partner
       x-permission: doc.Signature.remind
       x-error-codes:
+      - code: DOC-ERR-PAYLOAD-INVALID
+        status: 422
+      - code: DOC-ERR-INVALID-STATE-TRANSITION
+        status: 409
+      - code: DOC-ERR-NOT-FOUND
+        status: 404
       - code: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING
         status: 422
       - code: DOC-ERR-PROVIDER-UNAVAILABLE
@@ -2360,6 +2376,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -2401,6 +2419,12 @@ paths:
       - partner
       x-permission: doc.Signature.void
       x-error-codes:
+      - code: DOC-ERR-PAYLOAD-INVALID
+        status: 422
+      - code: DOC-ERR-INVALID-STATE-TRANSITION
+        status: 409
+      - code: DOC-ERR-NOT-FOUND
+        status: 404
       - code: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING
         status: 422
       - code: DOC-ERR-PROVIDER-UNAVAILABLE
@@ -2435,6 +2459,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -2478,6 +2504,10 @@ paths:
       - CHN
       x-permission: doc.Signature.get
       x-error-codes:
+      - code: DOC-ERR-PAYLOAD-INVALID
+        status: 422
+      - code: DOC-ERR-NOT-FOUND
+        status: 404
       - code: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING
         status: 422
       - code: DOC-ERR-PROVIDER-UNAVAILABLE
@@ -4281,119 +4311,223 @@ components:
       required: [archiveId, hash, documentCount, excludedCount, entryCount]
     SignatureCreateEnvelopeRequest:
       type: object
-      description: 'doc.Signature.createEnvelope request. PRD inputs: "documents, signatories, level, deadline"'
+      description: 'doc.Signature.createEnvelope request (BO-DOC-10): an envelope of one or more issued documents of the same subject, with its signatories, a signature level and an optional deadline. The envelope starts as Draft; doc.Signature.send hands it to the provider. Only the stub provider stub-sign exists (level SIMPLE); any other level is refused (PROVIDER-UNAVAILABLE). AI agents cannot create or change envelopes (HUMAN-SIGNATURE-REQUIRED).'
       properties:
+        documentIds:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        signatories:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/SignatureSignatoryInput'
+        level:
+          type: string
+          enum:
+          - SIMPLE
+          - ADVANCED
+          - QUALIFIED
+          description: Defaults to SIMPLE.
+        deadline:
+          $ref: ../events/common.schema.json#/$defs/Instant
+          description: After this instant an unfinished envelope is Expired (checked when the envelope is read or a provider event arrives). Must lie in the future.
+      required:
+      - documentIds
+      - signatories
+    SignatureSignatoryInput:
+      type: object
+      properties:
+        role:
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: Signing role, e.g. POLICYHOLDER, INSURER.
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        identifier:
+          type: string
+          maxLength: 254
+          description: The signatory's email address for the stub provider. Shown masked and never put in events.
+        order:
+          type: integer
+          minimum: 1
+          description: Signing order; defaults to the position in the list. Equal orders sign in parallel.
+      required:
+      - role
+      - partyId
+      - identifier
+    SignatureEnvelope:
+      type: object
+      description: A signature envelope with its documents and signatories. Identifiers are masked.
+      properties:
+        envelopeId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        status:
+          type: string
+          enum:
+          - Draft
+          - Sent
+          - Completed
+          - Declined
+          - Expired
+          - Voided
+        level:
+          type: string
+        provider:
+          type: string
+        providerRef:
+          type: string
+        subject:
+          $ref: ../events/common.schema.json#/$defs/ObjectRef
+        deadline:
+          $ref: ../events/common.schema.json#/$defs/Instant
         documents:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "documents"'
+            $ref: '#/components/schemas/SignatureEnvelopeDocument'
         signatories:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "signatories"'
-        level:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "level"'
-        deadline:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deadline"'
+            $ref: '#/components/schemas/SignatureSignatory'
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        sentAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        completedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        voidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        voidReason:
+          type: string
+      required:
+      - envelopeId
+      - status
+      - level
+      - provider
+      - documents
+      - signatories
+    SignatureEnvelopeDocument:
+      type: object
+      properties:
+        documentId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        contentHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        signedArchiveId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The archive rendition holding the signed document; set when the envelope is Completed.
+      required:
+      - documentId
+      - contentHash
+    SignatureSignatory:
+      type: object
+      properties:
+        signerId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        role:
+          type: string
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        maskedIdentifier:
+          type: string
+        order:
+          type: integer
+        status:
+          type: string
+          enum:
+          - Pending
+          - Notified
+          - Viewed
+          - Signed
+          - Declined
+        reminderCount:
+          type: integer
+        lastRemindedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        signedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - signerId
+      - role
+      - partyId
+      - order
+      - status
     SignatureCreateEnvelopeResponse:
       type: object
-      description: 'doc.Signature.createEnvelope result. PRD outputs: "envelope"'
+      description: 'doc.Signature.createEnvelope result: the new envelope (Draft).'
       properties:
         envelope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "envelope"'
+          $ref: '#/components/schemas/SignatureEnvelope'
+      required:
+      - envelope
     SignatureSendRequest:
       type: object
-      description: 'doc.Signature.send request. PRD inputs: "documents, signatories, level, deadline"'
+      description: 'doc.Signature.send request (BO-DOC-10): hands a Draft envelope to the provider; the signatories whose turn it is become Notified. Repeating the call on a Sent envelope changes nothing.'
       properties:
-        documents:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "documents"'
-        signatories:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "signatories"'
-        level:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "level"'
-        deadline:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deadline"'
+        envelopeId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - envelopeId
     SignatureSendResponse:
       type: object
-      description: 'doc.Signature.send result. PRD outputs: "envelope"'
+      description: 'doc.Signature.send result.'
       properties:
         envelope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "envelope"'
+          $ref: '#/components/schemas/SignatureEnvelope'
+      required:
+      - envelope
     SignatureRemindRequest:
       type: object
-      description: 'doc.Signature.remind request. PRD inputs: "documents, signatories, level, deadline"'
+      description: 'doc.Signature.remind request (BO-DOC-10): reminds the notified signatories of a Sent envelope (or one signatory). At most one reminder per signatory per 24 hours and a limited number overall; a signatory who is not notified is skipped.'
       properties:
-        documents:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "documents"'
-        signatories:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "signatories"'
-        level:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "level"'
-        deadline:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deadline"'
+        envelopeId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        signerId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Remind only this signatory.
+      required:
+      - envelopeId
     SignatureRemindResponse:
       type: object
-      description: 'doc.Signature.remind result. PRD outputs: "envelope"'
+      description: 'doc.Signature.remind result.'
       properties:
         envelope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "envelope"'
+          $ref: '#/components/schemas/SignatureEnvelope'
+        remindedCount:
+          type: integer
+      required:
+      - envelope
     SignatureVoidRequest:
       type: object
-      description: 'doc.Signature.void request. PRD inputs: "documents, signatories, level, deadline"'
+      description: 'doc.Signature.void request (BO-DOC-10): cancels a Draft or Sent envelope. A reason is required. A finished envelope (Completed, Declined, Expired, Voided) cannot be voided.'
       properties:
-        documents:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "documents"'
-        signatories:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "signatories"'
-        level:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "level"'
-        deadline:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deadline"'
+        envelopeId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - envelopeId
+      - reason
     SignatureVoidResponse:
       type: object
-      description: 'doc.Signature.void result. PRD outputs: "envelope"'
+      description: 'doc.Signature.void result.'
       properties:
         envelope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "envelope"'
+          $ref: '#/components/schemas/SignatureEnvelope'
+      required:
+      - envelope
     SignatureGetResponse:
       type: object
-      description: 'doc.Signature.get result. PRD outputs: "envelope"'
+      description: 'doc.Signature.get result: the envelope in its current state (an overdue Sent envelope reads as Expired).'
       properties:
         envelope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "envelope"'
+          $ref: '#/components/schemas/SignatureEnvelope'
+      required:
+      - envelope
     ArchiveStoreRequest:
       type: object
       description: 'doc.Archive.store request. PRD inputs: "binary stream + declared hash, metadata"'
@@ -4749,4 +4883,4 @@ components:
     ProviderEventReceiveRequest:
       type: object
       x-status: minimal
-      description: Signed provider payload (email, SMS, signature providers); shape is provider-specific
+      description: Signed provider payload (email, SMS, signature providers); shape is provider-specific. stub-sign (BO-DOC-10) carries envelopeId, signerId and eventType (SIGNED, DECLINED, VIEWED) next to providerEventId, signed with an HMAC-SHA256 in the X-Provider-Signature header

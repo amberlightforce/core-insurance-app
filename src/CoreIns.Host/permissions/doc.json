@@ -37,6 +37,11 @@
         "doc.Document.requestBatch": [ "Staff.Billing", "Platform.Admin" ],
         "doc.Document.renderAsOf": [ "Staff.Billing", "Platform.Admin" ],
         "doc.Document.import": [ "Platform.Admin" ],
+        "doc.Signature.createEnvelope": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Signature.send": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Signature.remind": [ "Staff.Billing", "Platform.Admin" ],
+        "doc.Signature.void": [ "Platform.Admin" ],
+        "doc.Signature.get": [ "Staff.Billing", "Platform.Admin" ],
         "doc.Subject.export": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "doc.Subject.restrict": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "doc.Subject.erase": [ "Staff.ComplianceOfficer", "Platform.Admin" ]

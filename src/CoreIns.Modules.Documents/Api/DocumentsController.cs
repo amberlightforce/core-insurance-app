@@ -4,6 +4,7 @@ using CoreIns.Modules.Documents.Contracts;
 using CoreIns.Modules.Documents.Contracts.Api;
 using CoreIns.Modules.Documents.Persistence;
 using CoreIns.Modules.Documents.Queries;
+using CoreIns.Modules.Documents.Services;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Errors;
@@ -60,6 +61,11 @@ internal static class DocumentsPermissions
     public const string SubjectExport = "doc.Subject.export";
     public const string SubjectRestrict = "doc.Subject.restrict";
     public const string SubjectErase = "doc.Subject.erase";
+    public const string SignatureCreateEnvelope = "doc.Signature.createEnvelope";
+    public const string SignatureSend = "doc.Signature.send";
+    public const string SignatureRemind = "doc.Signature.remind";
+    public const string SignatureVoid = "doc.Signature.void";
+    public const string SignatureGet = "doc.Signature.get";
 }
 
 /// <summary>REST facade of the SL6-DOC-CORE operations (contracts/openapi/doc.yaml).</summary>
@@ -511,10 +517,67 @@ internal sealed class DocumentsController : ControllerBase
         string provider,
         [FromBody] ProviderEventBody body,
         [FromServices] ICommandHandler<ReceiveProviderEvent, ProviderEventResult> handler,
+        [FromServices] Microsoft.Extensions.Options.IOptions<DocumentsOptions> options,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(new ReceiveProviderEvent(provider, body), cancellationToken).ConfigureAwait(false);
+        var verified = false;
+        if (provider == StubSignatureProvider.ProviderCode)
+        {
+            // Fail closed: a signature provider callback needs the HMAC of its canonical fields; no configured secret refuses every callback.
+            verified = SignatureWebhook.Verify(options.Value.SignatureWebhookSecret, Request.Headers[SignatureWebhook.Header].ToString(), body);
+            if (!verified)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid provider signature", detail: "The provider signature is missing or invalid.");
+            }
+        }
+
+        var result = await handler.HandleAsync(new ReceiveProviderEvent(provider, body, verified), cancellationToken).ConfigureAwait(false);
         return result.IsFailure ? Problem(result.Error!) : Results.Json(result.Value, statusCode: StatusCodes.Status202Accepted);
+    }
+
+    /// <summary>doc.Signature.createEnvelope (BO-DOC-10).</summary>
+    [HttpPost("signatures/create-envelope")]
+    [Authorize(Policy = DocumentsPermissions.SignatureCreateEnvelope)]
+    public async Task<IResult> CreateEnvelopeAsync(
+        [FromBody] SignatureCreateEnvelopeRequest request,
+        [FromServices] ICommandHandler<CreateEnvelope, SignatureCreateEnvelopeResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new CreateEnvelope(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Signature.send: hands the envelope to the provider.</summary>
+    [HttpPost("signatures/send")]
+    [Authorize(Policy = DocumentsPermissions.SignatureSend)]
+    public async Task<IResult> SendEnvelopeAsync(
+        [FromBody] SignatureSendRequest request,
+        [FromServices] ICommandHandler<SendEnvelope, SignatureSendResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new SendEnvelope(request.EnvelopeId), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Signature.remind: reminds the notified signatories.</summary>
+    [HttpPost("signatures/remind")]
+    [Authorize(Policy = DocumentsPermissions.SignatureRemind)]
+    public async Task<IResult> RemindEnvelopeAsync(
+        [FromBody] SignatureRemindRequest request,
+        [FromServices] ICommandHandler<RemindEnvelope, SignatureRemindResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new RemindEnvelope(request.EnvelopeId, request.SignerId), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Signature.void: cancels a Draft or Sent envelope.</summary>
+    [HttpPost("signatures/void")]
+    [Authorize(Policy = DocumentsPermissions.SignatureVoid)]
+    public async Task<IResult> VoidEnvelopeAsync(
+        [FromBody] SignatureVoidRequest request,
+        [FromServices] ICommandHandler<VoidEnvelope, SignatureVoidResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new VoidEnvelope(request.EnvelopeId, request.Reason), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Signature.get: one envelope.</summary>
+    [HttpGet("signatures/{id}")]
+    [Authorize(Policy = DocumentsPermissions.SignatureGet)]
+    public async Task<IResult> GetEnvelopeAsync(string id, [FromServices] SignatureReader reader, CancellationToken cancellationToken)
+    {
+        var found = Guid.TryParse(id, out var guid) ? await reader.GetAsync(guid, cancellationToken).ConfigureAwait(false) : null;
+        return found is null ? NotFoundProblem("The signature envelope does not exist in your legal entity.") : Results.Ok(new SignatureGetResponse { Envelope = found });
     }
 
     /// <summary>doc.DocumentType.list: the document type catalogue (BO-DOC-05).</summary>

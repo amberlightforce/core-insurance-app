@@ -60,6 +60,21 @@ public sealed class DocumentsOptions
     /// <summary>Seconds before a Gotenberg call is abandoned.</summary>
     public int GotenbergTimeoutSeconds { get; set; } = 30;
 
+    /// <summary>Code of the e-signature provider new envelopes use (BO-DOC-10); only the stub <c>stub-sign</c> exists.</summary>
+    public string SignatureProvider { get; set; } = "stub-sign";
+
+    /// <summary>
+    /// Shared secret of the stub signature callbacks (HMAC-SHA256 in <c>X-Provider-Signature</c>). Empty by default: with no secret every
+    /// <c>stub-sign</c> callback is refused (fail closed). Set it only in dev and test; it is never used in Production.
+    /// </summary>
+    public string? SignatureWebhookSecret { get; set; }
+
+    /// <summary>Most reminders one signatory gets (BO-DOC-10).</summary>
+    public int SignatureMaxReminders { get; set; } = 3;
+
+    /// <summary>Hours that must pass before a signatory can be reminded again.</summary>
+    public int SignatureReminderIntervalHours { get; set; } = 24;
+
     internal TimeZoneInfo Zone => TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
 }
 
@@ -228,6 +243,12 @@ public sealed record ProviderEventBody
 
     /// <summary>The provider's proof reference.</summary>
     public string? ProofReference { get; init; }
+
+    /// <summary>E-signature callbacks (<c>stub-sign</c>): the envelope the event is about.</summary>
+    public Guid? EnvelopeId { get; init; }
+
+    /// <summary>E-signature callbacks: the signatory the event is about.</summary>
+    public Guid? SignerId { get; init; }
 }
 
 /// <summary>Result of a provider callback.</summary>
@@ -235,8 +256,8 @@ public sealed record ProviderEventBody
 /// <param name="DeliveryStatus">Delivery status after the callback.</param>
 public sealed record ProviderEventResult(string Outcome, string DeliveryStatus);
 
-/// <summary><c>doc.ProviderEvent.receive</c>: dev and stub provider callbacks (D-SL6-11); never served in Production.</summary>
-internal sealed record ReceiveProviderEvent(string Provider, ProviderEventBody Body) : ICommand<ProviderEventResult>;
+/// <summary><c>doc.ProviderEvent.receive</c>: dev and stub provider callbacks (D-SL6-11); never served in Production. <paramref name="SignatureVerified"/> is set by the controller after checking the HMAC (e-signature providers).</summary>
+internal sealed record ReceiveProviderEvent(string Provider, ProviderEventBody Body, bool SignatureVerified = false) : ICommand<ProviderEventResult>;
 
 internal sealed class ReceiveProviderEventValidator : AbstractValidator<ReceiveProviderEvent>
 {
@@ -244,8 +265,8 @@ internal sealed class ReceiveProviderEventValidator : AbstractValidator<ReceiveP
     {
         RuleFor(c => c.Provider).NotEmpty().MaximumLength(64);
         RuleFor(c => c.Body.ProviderEventId).NotEmpty().MaximumLength(200);
-        RuleFor(c => c.Body.DeliveryId).NotNull();
-        RuleFor(c => c.Body.EventType).Must(t => t is "SENT" or "DELIVERED" or "RETURNED" or "BOUNCED").WithMessage("eventType must be SENT, DELIVERED, RETURNED or BOUNCED.");
+        RuleFor(c => c.Body.DeliveryId).NotNull().When(c => c.Provider != StubSignatureProvider.ProviderCode);
+        RuleFor(c => c.Body.EventType).Must(t => t is "SENT" or "DELIVERED" or "RETURNED" or "BOUNCED").When(c => c.Provider != StubSignatureProvider.ProviderCode).WithMessage("eventType must be SENT, DELIVERED, RETURNED or BOUNCED.");
     }
 }
 
@@ -260,11 +281,17 @@ internal sealed class ReceiveProviderEventHandler(
     IEventPublisher events,
     IHostEnvironment environment,
     IOptions<DocumentsOptions> options,
-    DocWorkTasks workTasks) : ICommandHandler<ReceiveProviderEvent, ProviderEventResult>
+    DocWorkTasks workTasks,
+    ReceiveSignatureEventHandler signatureEvents) : ICommandHandler<ReceiveProviderEvent, ProviderEventResult>
 {
     public async Task<Result<ProviderEventResult>> HandleAsync(ReceiveProviderEvent command, CancellationToken cancellationToken)
     {
         var body = command.Body;
+        if (command.Provider == StubSignatureProvider.ProviderCode)
+        {
+            return await signatureEvents.HandleAsync(command.Provider, body, command.SignatureVerified, cancellationToken).ConfigureAwait(false);
+        }
+
         if (environment.IsProduction() || !Media.IsStubProvider(command.Provider))
         {
             return DomainError.Of(ModuleCode.DOC, "NOT-FOUND", $"Provider '{command.Provider}' is not available.");

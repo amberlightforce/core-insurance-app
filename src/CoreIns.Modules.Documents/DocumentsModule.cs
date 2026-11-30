@@ -63,6 +63,13 @@ public static class DocumentsModule
         services.AddCommand<RestrictSubject, SubjectRestrictResponse, RestrictSubjectHandler>(CommandDescriptor.For("doc.Subject.restrict"));
         services.AddCommand<EraseSubject, SubjectEraseResponse, EraseSubjectHandler>(CommandDescriptor.For("doc.Subject.erase"));
         services.AddScoped<IpidReader>();
+        services.AddSingleton<ISignatureProvider, StubSignatureProvider>();
+        services.AddScoped<ReceiveSignatureEventHandler>();
+        services.AddScoped<SignatureReader>();
+        services.AddCommand<CreateEnvelope, SignatureCreateEnvelopeResponse, CreateEnvelopeHandler>(CommandDescriptor.For("doc.Signature.createEnvelope"));
+        services.AddCommand<SendEnvelope, SignatureSendResponse, SendEnvelopeHandler>(CommandDescriptor.For("doc.Signature.send"));
+        services.AddCommand<RemindEnvelope, SignatureRemindResponse, RemindEnvelopeHandler>(CommandDescriptor.For("doc.Signature.remind"));
+        services.AddCommand<VoidEnvelope, SignatureVoidResponse, VoidEnvelopeHandler>(CommandDescriptor.For("doc.Signature.void"));
         services.AddCommand<IssueProofOfCover, DocumentRequestOutcome, IssueProofOfCoverHandler>(CommandDescriptor.For("doc.ProofOfCover.issue"));
         services.AddCommand<PublishIpid, IpidGetResponse, PublishIpidHandler>(CommandDescriptor.For("doc.Ipid.get") with { RequiresIdempotencyKey = false });
         services.AddScoped<IValidator<ReceiveProviderEvent>, ReceiveProviderEventValidator>();
@@ -150,6 +157,12 @@ public static class DocumentsModule
             .Describe("Η ημερομηνία ή ο τρόπος διατύπωσης δεν υποστηρίζεται (μελλοντική ημερομηνία, knownAt).", "The date or wording mode is not supported (future date, knownAt)."),
         ErrorDefinition.For(ModuleCode.DOC, "IMPORT-INVALID", 422, "Μη έγκυρη εισαγωγή εγγράφου", "The document import is not valid")
             .Describe("Το αρχείο ή τα στοιχεία εισαγωγής δεν είναι έγκυρα.", "The file or the import details are not valid."),
+        ErrorDefinition.For(ModuleCode.DOC, "SIGNATORY-IDENTIFIER-MISSING", 422, "Λείπει το αναγνωριστικό υπογράφοντος", "Signatory identifier missing")
+            .Describe("Κάθε υπογράφων χρειάζεται έγκυρο email ως αναγνωριστικό.", "Every signatory needs a valid email address as identifier."),
+        ErrorDefinition.For(ModuleCode.DOC, "PROVIDER-UNAVAILABLE", 503, "Ο πάροχος υπογραφής δεν είναι διαθέσιμος", "The e-signature provider is not available")
+            .Describe("Δεν υπάρχει διαθέσιμος πάροχος ηλεκτρονικής υπογραφής για το επίπεδο ή το περιβάλλον.", "No e-signature provider is available for the level or the environment."),
+        ErrorDefinition.For(ModuleCode.DOC, "HUMAN-SIGNATURE-REQUIRED", 422, "Απαιτείται άνθρωπος για την υπογραφή", "A human is required for signatures")
+            .Describe("Πράκτορες τεχνητής νοημοσύνης δεν δημιουργούν ούτε αλλάζουν φακέλους υπογραφής.", "AI agents cannot create or change signature envelopes."),
         ErrorDefinition.For(ModuleCode.DOC, "HASH-MISMATCH", 422, "Το αποτύπωμα δεν ταιριάζει", "The hash does not match")
             .Describe("Το δηλωμένο αποτύπωμα SHA-256 διαφέρει από το περιεχόμενο.", "The declared SHA-256 differs from the content."),
     ];

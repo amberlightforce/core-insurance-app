@@ -4,39 +4,43 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Signature.createEnvelope request. PRD inputs: "documents, signatories, level, deadline"</summary>
+/// <summary>doc.Signature.createEnvelope request (BO-DOC-10): an envelope of one or more issued documents of the same subject, with its signatories, a signature level and an optional deadline. The envelope starts as Draft; doc.Signature.send hands it to the provider. Only the stub provider stub-sign exists (level SIMPLE); any other level is refused (PROVIDER-UNAVAILABLE). AI agents cannot create or change env…</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SignatureCreateEnvelopeRequest
 {
-    /// <summary>PRD: "documents"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("documents")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Documents { get; init; }
+    /// <summary>Contract member 'documentIds'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("documentIds")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.DocumentId> DocumentIds { get; init; }
 
-    /// <summary>PRD: "signatories"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'signatories'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("signatories")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Signatories { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Documents.Contracts.Api.SignatureSignatoryInput> Signatories { get; init; }
 
-    /// <summary>PRD: "level"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Defaults to SIMPLE.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("level")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Level { get; init; }
+    public LevelValue? Level { get; init; }
 
-    /// <summary>PRD: "deadline"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>After this instant an unfinished envelope is Expired (checked when the envelope is read or a provider event arrives). Must lie in the future.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("deadline")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Deadline { get; init; }
+    public global::CoreIns.SharedKernel.Instant? Deadline { get; init; }
+
+    /// <summary>Defaults to SIMPLE.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<LevelValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum LevelValue
+    {
+        /// <summary><c>SIMPLE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("SIMPLE")]
+        Simple,
+
+        /// <summary><c>ADVANCED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ADVANCED")]
+        Advanced,
+
+        /// <summary><c>QUALIFIED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("QUALIFIED")]
+        Qualified,
+    }
 }
