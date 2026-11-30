@@ -149,17 +149,26 @@ internal sealed class ReportPartnerClaimValidator : AbstractValidator<ReportPart
 }
 
 /// <summary>
-/// A partner reports a loss on a policy of its book (producer of record in the partner's codes). Anything else is a 404. The claim is registered on
-/// the PARTNER_API channel. TODO(hardening): ask the permission matrix for the partner channel once the partner foundation (BO-CHN-08) exists.
+/// A partner reports a loss on a policy of its book (producer of record in the producer codes of the partner that owns the caller's approved client).
+/// Anything else is a 404. The permission matrix decides first (<c>claim.notify</c> on the API channel for the PARTNER actor; DENY is a 403, REFER
+/// raises a ticket and does not report), then the claim is registered on the PARTNER_API channel.
 /// </summary>
-internal sealed class ReportPartnerClaimHandler(PartnerScope partners, ClaimReporting reporting) : ICommandHandler<ReportPartnerClaim, PartnerClaimReportResponse>
+internal sealed class ReportPartnerClaimHandler(PartnerScope partners, ClaimReporting reporting, PermissionMatrixService matrix) : ICommandHandler<ReportPartnerClaim, PartnerClaimReportResponse>
 {
     public async Task<Result<PartnerClaimReportResponse>> HandleAsync(ReportPartnerClaim command, CancellationToken cancellationToken)
     {
         var request = command.Request;
-        if (partners.Resolve() is not { } caller || await partners.FindPolicyAsync(caller, request.PolicyNumber, cancellationToken).ConfigureAwait(false) is not { } policy)
+        if (await partners.ResolveAsync(cancellationToken).ConfigureAwait(false) is not { } caller
+            || await partners.FindPolicyAsync(caller, request.PolicyNumber, cancellationToken).ConfigureAwait(false) is not { } policy)
         {
             return PortalServicing.NotFound();
+        }
+
+        var objectRef = JsonSerializer.SerializeToElement(new { policyNumber = policy.PolicyNumber.Value });
+        var answer = await matrix.EvaluateAsync(new PermissionCheck("claim.notify", partners.MatrixChannel, null, null, null, objectRef, true), cancellationToken).ConfigureAwait(false);
+        if (answer.IsFailure || answer.Value.Decision.Outcome != MatrixOutcomes.Allow)
+        {
+            return PortalServicing.NotPermitted();
         }
 
         var result = await reporting.SubmitAsync(

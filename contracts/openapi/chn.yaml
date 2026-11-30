@@ -3567,6 +3567,8 @@ paths:
       - ui
       x-permission: chn.ApiProduct.create
       x-error-codes:
+      - code: CHN-ERR-CODE-TAKEN
+        status: 409
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3682,6 +3684,10 @@ paths:
       - ui
       x-permission: chn.ApiProduct.publish
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3746,6 +3752,10 @@ paths:
       - ui
       x-permission: chn.ApiProduct.deprecate
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3810,6 +3820,10 @@ paths:
       - ui
       x-permission: chn.ApiProduct.retire
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3933,6 +3947,10 @@ paths:
       - ui
       x-permission: chn.Partner.register
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-CODE-TAKEN
+        status: 409
       - code: PLT-ERR-SHARED-SECRET
         note: mapped
         status: 422
@@ -3999,6 +4017,10 @@ paths:
       - ui
       x-permission: chn.Client.request
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-CERTIFICATE-INVALID
+        status: 422
       - code: PLT-ERR-SHARED-SECRET
         note: mapped
         status: 422
@@ -4065,6 +4087,10 @@ paths:
       - ui
       x-permission: chn.Client.approve
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: PLT-ERR-SHARED-SECRET
         note: mapped
         status: 422
@@ -4131,6 +4157,10 @@ paths:
       - ui
       x-permission: chn.Client.suspend
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: PLT-ERR-SHARED-SECRET
         note: mapped
         status: 422
@@ -4197,6 +4227,10 @@ paths:
       - ui
       x-permission: chn.Client.revoke
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: PLT-ERR-SHARED-SECRET
         note: mapped
         status: 422
@@ -4261,6 +4295,12 @@ paths:
       - ui
       x-permission: chn.Webhook.subscribe
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-ENDPOINT-NOT-HTTPS
+        status: 422
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-ENDPOINT-NOT-HTTPS
         status: 422
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
@@ -4324,6 +4364,12 @@ paths:
       - ui
       x-permission: chn.Webhook.verify
       x-error-codes:
+      - code: CHN-ERR-VERIFY-FAILED
+        status: 422
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-ENDPOINT-NOT-HTTPS
         status: 422
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
@@ -4387,6 +4433,10 @@ paths:
       - ui
       x-permission: chn.Webhook.pause
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-ENDPOINT-NOT-HTTPS
         status: 422
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
@@ -4450,6 +4500,10 @@ paths:
       - ui
       x-permission: chn.Webhook.replay
       x-error-codes:
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       - code: CHN-ERR-ENDPOINT-NOT-HTTPS
         status: 422
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
@@ -4520,6 +4574,16 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: subscriptionId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
       responses:
@@ -9418,76 +9482,156 @@ components:
             items:
               $ref: '#/components/schemas/PortalDocument'
       description: Page of chn.PortalDocument.list results (cursor is an offset)
+    ApiProduct:
+      type: object
+      description: 'A partner API product (BO-CHN-08): a versioned bundle of scopes with a rate limit'
+      properties:
+        productId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        code:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 1000
+        version:
+          type: string
+          maxLength: 16
+        scopes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 64
+        rateLimitPerMinute:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        state:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - DEPRECATED
+          - RETIRED
+        createdAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        updatedAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - productId
+      - code
+      - name
+      - version
+      - scopes
+      - rateLimitPerMinute
+      - state
     ApiProductCreateRequest:
       type: object
-      description: 'chn.ApiProduct.create request. PRD inputs: "product definition"'
+      description: 'chn.ApiProduct.create request'
       properties:
-        productDefinition:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product definition"'
+        code:
+          type: string
+          maxLength: 64
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 1000
+        version:
+          type: string
+          maxLength: 16
+        scopes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 64
+        rateLimitPerMinute:
+          type: integer
+          minimum: 1
+          maximum: 100000
+      required:
+      - code
+      - name
+      - scopes
+      - rateLimitPerMinute
     ApiProductCreateResponse:
       type: object
-      description: 'chn.ApiProduct.create result. PRD outputs: "product"'
+      description: 'chn.ApiProduct.create result'
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          $ref: '#/components/schemas/ApiProduct'
+      required:
+      - product
     ApiProductPublishRequest:
       type: object
-      description: 'chn.ApiProduct.publish request. PRD inputs: "product definition"'
+      description: 'chn.ApiProduct.publish request'
       properties:
-        productDefinition:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product definition"'
+        productId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - productId
     ApiProductPublishResponse:
       type: object
-      description: 'chn.ApiProduct.publish result. PRD outputs: "product"'
+      description: 'chn.ApiProduct.publish result'
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          $ref: '#/components/schemas/ApiProduct'
+      required:
+      - product
     ApiProductDeprecateRequest:
       type: object
-      description: 'chn.ApiProduct.deprecate request. PRD inputs: "product definition"'
+      description: 'chn.ApiProduct.deprecate request'
       properties:
-        productDefinition:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product definition"'
+        productId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - productId
     ApiProductDeprecateResponse:
       type: object
-      description: 'chn.ApiProduct.deprecate result. PRD outputs: "product"'
+      description: 'chn.ApiProduct.deprecate result'
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          $ref: '#/components/schemas/ApiProduct'
+      required:
+      - product
     ApiProductRetireRequest:
       type: object
-      description: 'chn.ApiProduct.retire request. PRD inputs: "product definition"'
+      description: 'chn.ApiProduct.retire request'
       properties:
-        productDefinition:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product definition"'
+        productId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - productId
     ApiProductRetireResponse:
       type: object
-      description: 'chn.ApiProduct.retire result. PRD outputs: "product"'
+      description: 'chn.ApiProduct.retire result'
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          $ref: '#/components/schemas/ApiProduct'
+      required:
+      - product
     ApiProductGetResponse:
       type: object
-      description: 'chn.ApiProduct.get result. PRD outputs: "product"'
+      description: 'chn.ApiProduct.get result'
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          $ref: '#/components/schemas/ApiProduct'
+      required:
+      - product
     ApiProductListItem:
       type: object
-      description: 'chn.ApiProduct.list result. PRD outputs: "product"'
+      description: 'chn.ApiProduct.list result'
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          $ref: '#/components/schemas/ApiProduct'
+      required:
+      - product
     ApiProductListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -9498,211 +9642,376 @@ components:
             items:
               $ref: '#/components/schemas/ApiProductListItem'
       description: Page of chn.ApiProduct.list results (cursor pagination, contract §3.5.5)
+    Partner:
+      type: object
+      description: 'A registered partner organisation (broker, agency, aggregator) and the producer codes it may act for'
+      properties:
+        partnerId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        partnerCode:
+          type: string
+          maxLength: 64
+        legalName:
+          type: string
+          maxLength: 200
+        countryCode:
+          type: string
+          maxLength: 2
+        producerCodes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 64
+        contactEmail:
+          type: string
+          maxLength: 200
+        state:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+        createdAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - partnerId
+      - partnerCode
+      - legalName
+      - countryCode
+      - producerCodes
+      - state
     PartnerRegisterRequest:
       type: object
-      description: 'chn.Partner.register request. PRD inputs: "organisation, checklist, keys"'
+      description: 'chn.Partner.register request'
       properties:
-        organisation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "organisation"'
-        checklist:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "checklist"'
-        keys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "keys"'
+        partnerCode:
+          type: string
+          maxLength: 64
+        legalName:
+          type: string
+          maxLength: 200
+        countryCode:
+          type: string
+          maxLength: 2
+        producerCodes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 64
+        contactEmail:
+          type: string
+          maxLength: 200
+      required:
+      - partnerCode
+      - legalName
+      - countryCode
+      - producerCodes
     PartnerRegisterResponse:
       type: object
-      description: 'chn.Partner.register result. PRD outputs: "client, status"'
+      description: 'chn.Partner.register result'
       properties:
-        client:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "client"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+        partner:
+          $ref: '#/components/schemas/Partner'
+      required:
+      - partner
+    PartnerClient:
+      type: object
+      description: 'An API client of a partner: the PLT identity subject and the certificate it is bound to (D-ARC-03: PLT issues and validates the tokens)'
+      properties:
+        clientId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        partnerId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        name:
+          type: string
+          maxLength: 200
+        actorSubject:
+          type: string
+          maxLength: 200
+        certificateThumbprint:
+          type: string
+          maxLength: 64
+        productIds:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '../events/common.schema.json#/$defs/Uuid'
+        state:
+          type: string
+          enum:
+          - REQUESTED
+          - APPROVED
+          - SUSPENDED
+          - REVOKED
+        stateReason:
+          type: string
+          maxLength: 500
+        createdAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        updatedAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - clientId
+      - partnerId
+      - name
+      - actorSubject
+      - certificateThumbprint
+      - productIds
+      - state
     ClientRequestRequest:
       type: object
-      description: 'chn.Client.request request. PRD inputs: "organisation, checklist, keys"'
+      description: 'chn.Client.request request'
       properties:
-        organisation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "organisation"'
-        checklist:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "checklist"'
-        keys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "keys"'
+        partnerId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        name:
+          type: string
+          maxLength: 200
+        actorSubject:
+          type: string
+          maxLength: 200
+        certificateThumbprint:
+          type: string
+          maxLength: 64
+        productIds:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - partnerId
+      - name
+      - actorSubject
+      - certificateThumbprint
+      - productIds
     ClientRequestResponse:
       type: object
-      description: 'chn.Client.request result. PRD outputs: "client, status"'
+      description: 'chn.Client.request result'
       properties:
         client:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "client"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          $ref: '#/components/schemas/PartnerClient'
+      required:
+      - client
     ClientApproveRequest:
       type: object
-      description: 'chn.Client.approve request. PRD inputs: "organisation, checklist, keys"'
+      description: 'chn.Client.approve request'
       properties:
-        organisation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "organisation"'
-        checklist:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "checklist"'
-        keys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "keys"'
+        clientId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - clientId
     ClientApproveResponse:
       type: object
-      description: 'chn.Client.approve result. PRD outputs: "client, status"'
+      description: 'chn.Client.approve result'
       properties:
         client:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "client"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          $ref: '#/components/schemas/PartnerClient'
+      required:
+      - client
     ClientSuspendRequest:
       type: object
-      description: 'chn.Client.suspend request. PRD inputs: "organisation, checklist, keys"'
+      description: 'chn.Client.suspend request'
       properties:
-        organisation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "organisation"'
-        checklist:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "checklist"'
-        keys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "keys"'
+        clientId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - clientId
+      - reason
     ClientSuspendResponse:
       type: object
-      description: 'chn.Client.suspend result. PRD outputs: "client, status"'
+      description: 'chn.Client.suspend result'
       properties:
         client:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "client"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          $ref: '#/components/schemas/PartnerClient'
+      required:
+      - client
     ClientRevokeRequest:
       type: object
-      description: 'chn.Client.revoke request. PRD inputs: "organisation, checklist, keys"'
+      description: 'chn.Client.revoke request'
       properties:
-        organisation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "organisation"'
-        checklist:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "checklist"'
-        keys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "keys"'
+        clientId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - clientId
+      - reason
     ClientRevokeResponse:
       type: object
-      description: 'chn.Client.revoke result. PRD outputs: "client, status"'
+      description: 'chn.Client.revoke result'
       properties:
         client:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "client"'
-        status:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status"'
+          $ref: '#/components/schemas/PartnerClient'
+      required:
+      - client
+    WebhookSubscription:
+      type: object
+      description: 'A webhook endpoint of a client and the event types it receives'
+      properties:
+        subscriptionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        clientId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        endpoint:
+          type: string
+          maxLength: 500
+        eventTypes:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 100
+        state:
+          type: string
+          enum:
+          - PENDING_VERIFICATION
+          - ACTIVE
+          - PAUSED
+        verifiedAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        createdAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - subscriptionId
+      - clientId
+      - endpoint
+      - eventTypes
+      - state
+    WebhookDelivery:
+      type: object
+      description: 'One attempt series to deliver one event to one subscription'
+      properties:
+        deliveryId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        subscriptionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        eventId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        eventType:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          enum:
+          - PENDING
+          - DELIVERED
+          - FAILED
+          - DEAD
+        attempts:
+          type: integer
+        lastStatusCode:
+          type: integer
+        lastError:
+          type: string
+          maxLength: 500
+        nextAttemptAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        deliveredAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        createdAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - deliveryId
+      - subscriptionId
+      - eventId
+      - eventType
+      - state
+      - attempts
     WebhookSubscribeRequest:
       type: object
-      description: 'chn.Webhook.subscribe request. PRD inputs: "endpoint, event types"'
+      description: 'chn.Webhook.subscribe request'
       properties:
+        clientId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
         endpoint:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "endpoint"'
+          type: string
+          maxLength: 500
         eventTypes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "event types"'
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 100
+      required:
+      - clientId
+      - endpoint
+      - eventTypes
     WebhookSubscribeResponse:
       type: object
-      description: 'chn.Webhook.subscribe result. PRD outputs: "subscription, deliveries"'
+      description: 'chn.Webhook.subscribe result. The signing secret is shown here once and never again.'
       properties:
         subscription:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subscription"'
-        deliveries:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deliveries"'
+          $ref: '#/components/schemas/WebhookSubscription'
+        signingSecret:
+          type: string
+          maxLength: 200
+      required:
+      - subscription
+      - signingSecret
     WebhookVerifyRequest:
       type: object
-      description: 'chn.Webhook.verify request. PRD inputs: "endpoint, event types"'
+      description: 'chn.Webhook.verify request'
       properties:
-        endpoint:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "endpoint"'
-        eventTypes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "event types"'
+        subscriptionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - subscriptionId
     WebhookVerifyResponse:
       type: object
-      description: 'chn.Webhook.verify result. PRD outputs: "subscription, deliveries"'
+      description: 'chn.Webhook.verify result'
       properties:
         subscription:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subscription"'
-        deliveries:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deliveries"'
+          $ref: '#/components/schemas/WebhookSubscription'
+      required:
+      - subscription
     WebhookPauseRequest:
       type: object
-      description: 'chn.Webhook.pause request. PRD inputs: "endpoint, event types"'
+      description: 'chn.Webhook.pause request'
       properties:
-        endpoint:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "endpoint"'
-        eventTypes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "event types"'
+        subscriptionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        paused:
+          type: boolean
+          description: true (default) pauses, false resumes
+      required:
+      - subscriptionId
     WebhookPauseResponse:
       type: object
-      description: 'chn.Webhook.pause result. PRD outputs: "subscription, deliveries"'
+      description: 'chn.Webhook.pause result'
       properties:
         subscription:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subscription"'
-        deliveries:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deliveries"'
+          $ref: '#/components/schemas/WebhookSubscription'
+      required:
+      - subscription
     WebhookReplayRequest:
       type: object
-      description: 'chn.Webhook.replay request. PRD inputs: "endpoint, event types"'
+      description: 'chn.Webhook.replay request: queue the delivery again (same event id; receivers deduplicate on it)'
       properties:
-        endpoint:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "endpoint"'
-        eventTypes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "event types"'
+        deliveryId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - deliveryId
     WebhookReplayResponse:
       type: object
-      description: 'chn.Webhook.replay result. PRD outputs: "subscription, deliveries"'
+      description: 'chn.Webhook.replay result'
       properties:
-        subscription:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subscription"'
-        deliveries:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deliveries"'
+        delivery:
+          $ref: '#/components/schemas/WebhookDelivery'
+      required:
+      - delivery
     WebhookDeliveriesItem:
       type: object
-      description: 'chn.Webhook.deliveries result. PRD outputs: "subscription, deliveries"'
+      description: 'chn.Webhook.deliveries result'
       properties:
-        subscription:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subscription"'
-        deliveries:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "deliveries"'
+        delivery:
+          $ref: '#/components/schemas/WebhookDelivery'
+      required:
+      - delivery
     WebhookDeliveriesPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope

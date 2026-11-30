@@ -4,23 +4,19 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Webhook.pause request. PRD inputs: "endpoint, event types"</summary>
+/// <summary>chn.Webhook.pause request</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record WebhookPauseRequest
 {
-    /// <summary>PRD: "endpoint"</summary>
+    /// <summary>Contract member 'subscriptionId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'subscriptionId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("endpoint")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Endpoint { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("subscriptionId")]
+    public required global::System.Guid SubscriptionId { get; init; }
 
-    /// <summary>PRD: "event types"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("eventTypes")]
+    /// <summary>true (default) pauses, false resumes</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paused")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? EventTypes { get; init; }
+    public bool? Paused { get; init; }
 }

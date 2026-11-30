@@ -4,23 +4,11 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Webhook.replay result. PRD outputs: "subscription, deliveries"</summary>
+/// <summary>chn.Webhook.replay result</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record WebhookReplayResponse
 {
-    /// <summary>PRD: "subscription"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("subscription")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Subscription { get; init; }
-
-    /// <summary>PRD: "deliveries"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("deliveries")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Deliveries { get; init; }
+    /// <summary>Contract member 'delivery'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("delivery")]
+    public required global::CoreIns.Modules.Channels.Contracts.Api.WebhookDelivery Delivery { get; init; }
 }

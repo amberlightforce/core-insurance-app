@@ -1,5 +1,4 @@
 using System.Net;
-using CoreIns.Modules.Channels;
 using CoreIns.Modules.Claims.Contracts;
 using CoreIns.Modules.Claims.Contracts.Api;
 using CoreIns.Modules.Party.Contracts;
@@ -91,7 +90,6 @@ public sealed class PortalClaimsApiTests(PostgresFixture database) : PortalEngag
             return por with { Current = por.Current! with { ProducerCode = code } };
         });
 
-        services.Configure<ChannelsOptions>(o => o.PartnerProducerCodes["partner-1"] = ["PC1"]);
         services.RemoveAll<IClaimsFnolService>();
         services.AddSingleton<IClaimsFnolService>(_fnol);
         services.RemoveAll<IClaimsClaimTrackingService>();
@@ -173,6 +171,8 @@ public sealed class PortalClaimsApiTests(PostgresFixture database) : PortalEngag
     public async Task Partner_reports_and_tracks_only_inside_its_producer_book()
     {
         var p = "partner-1";
+        await ActivateMatrixAsync();
+        await OnboardPartnerAsync(p, ["PC1"]);
         var inBook = await PostAsync("/api/chn/v1/claims", p, new
         {
             policyNumber = "POL-A", lossAt = DateTime.UtcNow.AddDays(-1).ToString("O"), lossCause = "COLLISION", lossLocation = "Patras", description = "Rear ended",
@@ -195,7 +195,7 @@ public sealed class PortalClaimsApiTests(PostgresFixture database) : PortalEngag
         tracking.Text.ShouldNotContain("9000");
         (await GetAsync("/api/chn/v1/claims/CLM-C/tracking", p, "Partner.Api")).Response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
-        // A partner actor without a configured producer code reaches nothing.
+        // A partner actor without an approved client reaches nothing.
         (await GetAsync("/api/chn/v1/claims/CLM-A/tracking", "partner-unknown", "Partner.Api")).Response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         // A customer cannot use the partner endpoints.
         (await GetAsync("/api/chn/v1/claims/CLM-A/tracking", "cust-a-" + Id())).Response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);

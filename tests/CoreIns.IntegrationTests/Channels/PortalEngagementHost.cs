@@ -298,5 +298,29 @@ public abstract class PortalEngagementHost(PostgresFixture database) : IAsyncDis
         (await SendAsync(HttpMethod.Post, "/api/chn/v1/permission-matrices/schedule", "Staff.UnderwritingManager", "checker-1", new { matrixId = id })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
+    /// <summary>Onboards a partner for a token subject through the staff API (BO-CHN-08): published product, partner, requested then approved client.</summary>
+    protected async Task<(string ProductId, string PartnerId, string ClientId)> OnboardPartnerAsync(string actor, string[] producerCodes, int ratePerMinute = 1000)
+    {
+        var tag = Id();
+        var product = await SendAsync(HttpMethod.Post, "/api/chn/v1/api-products", "Platform.Admin", "admin-1", new { code = "P-" + tag, name = "Partner API " + tag, scopes = ClaimsScope, rateLimitPerMinute = ratePerMinute });
+        product.Response.StatusCode.ShouldBe(HttpStatusCode.OK, product.Text);
+        var productId = product.Body!["product"]!["productId"]!.GetValue<string>();
+        (await SendAsync(HttpMethod.Post, "/api/chn/v1/api-products/publish", "Platform.Admin", "admin-1", new { productId })).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var partner = await SendAsync(HttpMethod.Post, "/api/chn/v1/partners/register", "Platform.Admin", "admin-1", new { partnerCode = "PT-" + tag, legalName = "Partner " + tag, countryCode = "GR", producerCodes });
+        partner.Response.StatusCode.ShouldBe(HttpStatusCode.OK, partner.Text);
+        var partnerId = partner.Body!["partner"]!["partnerId"]!.GetValue<string>();
+        var client = await SendAsync(HttpMethod.Post, "/api/chn/v1/clients/request", "Platform.Admin", "admin-1", new
+        {
+            partnerId, name = "Client " + tag, actorSubject = actor, certificateThumbprint = new string('a', 64), productIds = new[] { productId },
+        });
+        client.Response.StatusCode.ShouldBe(HttpStatusCode.OK, client.Text);
+        var clientId = client.Body!["client"]!["clientId"]!.GetValue<string>();
+        var approved = await SendAsync(HttpMethod.Post, "/api/chn/v1/clients/approve", "Platform.Admin", "admin-2", new { clientId });
+        approved.Response.StatusCode.ShouldBe(HttpStatusCode.OK, approved.Text);
+        return (productId, partnerId, clientId);
+    }
+
+    private static readonly string[] ClaimsScope = ["claims"];
+
     protected static string Id() => Guid.NewGuid().ToString("N")[..8];
 }

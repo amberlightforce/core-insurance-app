@@ -4,31 +4,33 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Client.request request. PRD inputs: "organisation, checklist, keys"</summary>
+/// <summary>chn.Client.request request</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ClientRequestRequest
 {
-    /// <summary>PRD: "organisation"</summary>
+    /// <summary>Contract member 'partnerId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'partnerId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("organisation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Organisation { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("partnerId")]
+    public required global::System.Guid PartnerId { get; init; }
 
-    /// <summary>PRD: "checklist"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("checklist")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Checklist { get; init; }
+    /// <summary>Contract member 'name'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("name")]
+    public required string Name { get; init; }
 
-    /// <summary>PRD: "keys"</summary>
+    /// <summary>Contract member 'actorSubject'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("actorSubject")]
+    public required string ActorSubject { get; init; }
+
+    /// <summary>Contract member 'certificateThumbprint'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("certificateThumbprint")]
+    public required string CertificateThumbprint { get; init; }
+
+    /// <summary>Contract member 'productIds'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'productId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("keys")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Keys { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("productIds")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> ProductIds { get; init; }
 }

@@ -9,8 +9,6 @@ CONTRACT_NOT_SERVED GET /api/bil/v1/commission/calculations
 CONTRACT_NOT_SERVED GET /api/bil/v1/commission/statements
 CONTRACT_NOT_SERVED GET /api/chn/v1/account-current
 CONTRACT_NOT_SERVED GET /api/chn/v1/agent-logs/query
-CONTRACT_NOT_SERVED GET /api/chn/v1/api-products
-CONTRACT_NOT_SERVED GET /api/chn/v1/api-products/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/billing-accounts/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/book/changes
 CONTRACT_NOT_SERVED GET /api/chn/v1/commission-statements
@@ -22,7 +20,6 @@ CONTRACT_NOT_SERVED GET /api/chn/v1/products/{}/ipid
 CONTRACT_NOT_SERVED GET /api/chn/v1/quotes/{}/compare
 CONTRACT_NOT_SERVED GET /api/chn/v1/quotes/{}/issues
 CONTRACT_NOT_SERVED GET /api/chn/v1/wallets/status
-CONTRACT_NOT_SERVED GET /api/chn/v1/webhooks/deliveries
 CONTRACT_NOT_SERVED GET /api/chn/v1/{}/{}/documents
 CONTRACT_NOT_SERVED GET /api/cmp/v1/taxonomies
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/footprint
@@ -92,14 +89,6 @@ CONTRACT_NOT_SERVED POST /api/bil/v1/import/convert-currency
 CONTRACT_NOT_SERVED POST /api/bil/v1/import/reverse
 CONTRACT_NOT_SERVED POST /api/chn/v1/agent-logs/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
-CONTRACT_NOT_SERVED POST /api/chn/v1/api-products
-CONTRACT_NOT_SERVED POST /api/chn/v1/api-products/deprecate
-CONTRACT_NOT_SERVED POST /api/chn/v1/api-products/publish
-CONTRACT_NOT_SERVED POST /api/chn/v1/api-products/retire
-CONTRACT_NOT_SERVED POST /api/chn/v1/clients/approve
-CONTRACT_NOT_SERVED POST /api/chn/v1/clients/request
-CONTRACT_NOT_SERVED POST /api/chn/v1/clients/revoke
-CONTRACT_NOT_SERVED POST /api/chn/v1/clients/suspend
 CONTRACT_NOT_SERVED POST /api/chn/v1/co-view/end
 CONTRACT_NOT_SERVED POST /api/chn/v1/co-view/start
 CONTRACT_NOT_SERVED POST /api/chn/v1/collections
@@ -114,7 +103,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/resume
 CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/save
 CONTRACT_NOT_SERVED POST /api/chn/v1/journeys/start
 CONTRACT_NOT_SERVED POST /api/chn/v1/languages/set
-CONTRACT_NOT_SERVED POST /api/chn/v1/partners/register
 CONTRACT_NOT_SERVED POST /api/chn/v1/policies/{}/cancellation-requests
 CONTRACT_NOT_SERVED POST /api/chn/v1/policies/{}/changes
 CONTRACT_NOT_SERVED POST /api/chn/v1/purchases/confirm
@@ -128,10 +116,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/invoices
 CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/services
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/cancel
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/start
-CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/pause
-CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/replay
-CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/subscribe
-CONTRACT_NOT_SERVED POST /api/chn/v1/webhooks/verify
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
