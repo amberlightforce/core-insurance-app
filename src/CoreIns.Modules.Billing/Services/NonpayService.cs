@@ -263,7 +263,7 @@ internal sealed class NonpayService(
         var cases = await db.DelinquencyCases.Where(c => c.BillingAccountId == account && Nonpay.OpenStates.Contains(c.State)).ToListAsync(cancellationToken).ConfigureAwait(false);
         foreach (var row in cases)
         {
-            if (await ArrearsAsync(row.TermId, ledger.Today, cancellationToken).ConfigureAwait(false) > 0m)
+            if (await ArrearsAsync(row.TermId, ledger.Today, cancellationToken, includeDisputed: true).ConfigureAwait(false) > 0m)
             {
                 continue;
             }
@@ -413,7 +413,7 @@ internal sealed class NonpayService(
     /// <summary>
     /// Open amount of the term's invoices due on or before <paramref name="dueOnOrBefore"/> (amount − allocations − credit applied, per item, never negative).
     /// </summary>
-    public async Task<decimal> ArrearsAsync(PolicyTermId termId, BusinessDate dueOnOrBefore, CancellationToken cancellationToken)
+    public async Task<decimal> ArrearsAsync(PolicyTermId termId, BusinessDate dueOnOrBefore, CancellationToken cancellationToken, bool includeDisputed = false)
     {
         var invoices = await db.Invoices.AsNoTracking().Where(i => i.TermId == termId && i.Total > 0m && i.DueDate <= dueOnOrBefore)
             .Select(i => i.InvoiceId).ToListAsync(cancellationToken).ConfigureAwait(false);
@@ -424,7 +424,17 @@ internal sealed class NonpayService(
 
         var cancelled = new[] { Codes.Of(InvoiceItemState.Cancelled), Codes.Of(InvoiceItemState.WrittenOff) };
         var items = await db.InvoiceItems.AsNoTracking().Where(i => invoices.Contains(i.InvoiceId) && !cancelled.Contains(i.State))
-            .Select(i => new { i.InvoiceItemId, i.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            .Select(i => new { i.InvoiceItemId, i.InvoiceId, i.Amount }).ToListAsync(cancellationToken).ConfigureAwait(false);
+        if (!includeDisputed)
+        {
+            // BO-BIL-05: a disputed invoice (or item) is not chased while the dispute is open.
+            var disputes = await db.InvoiceDisputes.AsNoTracking().Where(d => d.TermId == termId && d.State == InvoiceDisputeStates.Open)
+                .Select(d => new { d.InvoiceId, d.InvoiceItemId }).ToListAsync(cancellationToken).ConfigureAwait(false);
+            var wholeInvoices = disputes.Where(d => d.InvoiceItemId is null).Select(d => d.InvoiceId).ToHashSet();
+            var disputedItems = disputes.Where(d => d.InvoiceItemId is not null).Select(d => d.InvoiceItemId!.Value).ToHashSet();
+            items = [.. items.Where(i => !wholeInvoices.Contains(i.InvoiceId) && !disputedItems.Contains(i.InvoiceItemId))];
+        }
+
         var ids = items.Select(i => i.InvoiceItemId).ToList();
         var allocated = (await db.Allocations.AsNoTracking().Where(a => ids.Contains(a.InvoiceItemId))
             .GroupBy(a => a.InvoiceItemId).Select(g => new { Item = g.Key, Sum = g.Sum(a => a.Amount) }).ToListAsync(cancellationToken).ConfigureAwait(false))
@@ -436,6 +446,37 @@ internal sealed class NonpayService(
             .GroupBy(w => w.InvoiceItemId).Select(g => new { Item = g.Key, Sum = g.Sum(w => w.Amount) }).ToListAsync(cancellationToken).ConfigureAwait(false))
             .ToDictionary(w => w.Item, w => w.Sum);
         return items.Sum(i => Math.Max(0m, i.Amount - allocated.GetValueOrDefault(i.InvoiceItemId) - credited.GetValueOrDefault(i.InvoiceItemId) - writtenOff.GetValueOrDefault(i.InvoiceItemId)));
+    }
+
+    /// <summary>
+    /// BO-BIL-05: aligns the term's open delinquency case with its invoice disputes. An open dispute puts a case that is still waiting for its notice or
+    /// running its clock on hold (clock paused, PSR task); releasing the last dispute lifts a hold that a dispute placed. Returns true when the case is on
+    /// hold because of a dispute.
+    /// </summary>
+    public async Task<bool> SyncDisputeHoldAsync(PolicyTermId termId, CancellationToken cancellationToken)
+    {
+        var row = await db.DelinquencyCases.FirstOrDefaultAsync(c => c.TermId == termId && Nonpay.OpenStates.Contains(c.State), cancellationToken).ConfigureAwait(false);
+        if (row is null)
+        {
+            return false;
+        }
+
+        var disputed = await db.InvoiceDisputes.AsNoTracking().AnyAsync(d => d.TermId == termId && d.State == InvoiceDisputeStates.Open, cancellationToken).ConfigureAwait(false);
+        var state = Codes.Parse<DelinquencyState>(row.State);
+        var heldByDispute = state == DelinquencyState.OnHold && row.HoldReason?.StartsWith(InvoiceDisputeStates.HoldReasonPrefix, StringComparison.Ordinal) == true;
+        if (disputed && state is DelinquencyState.NoticeRequested or DelinquencyState.ClockRunning)
+        {
+            var held = await HoldAsync(row.CaseId, resume: false, InvoiceDisputeStates.HoldReasonPrefix, cancellationToken).ConfigureAwait(false);
+            return held.IsSuccess;
+        }
+
+        if (!disputed && heldByDispute)
+        {
+            await HoldAsync(row.CaseId, resume: true, "Invoice dispute released", cancellationToken).ConfigureAwait(false);
+            return false;
+        }
+
+        return disputed && heldByDispute;
     }
 
     private async Task ResolveAsync(DelinquencyCaseRow row, string outcome, DelinquencyResolvedV1.OutcomeValue eventOutcome, bool stopClock, CancellationToken cancellationToken)

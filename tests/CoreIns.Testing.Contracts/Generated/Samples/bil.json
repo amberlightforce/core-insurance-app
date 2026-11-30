@@ -2707,16 +2707,19 @@
       ]
     },
     "InvoiceDisputeRequest": {
-      "ids": [
-        "01922cd4-6f62-7272-8f85-d2cab0bc1d2a"
+      "invoiceId": "0192f8e2-826e-7a2a-8e5e-f430ec0c813b",
+      "itemIds": [
+        "01920ff5-c636-7387-8b7b-fabb3ca65a19"
       ],
-      "filters": "unspecified"
+      "reasonCode": "sample",
+      "comment": "sample",
+      "release": true
     },
     "InvoiceDisputeResponse": {
-      "invoiceItems": "unspecified",
-      "allocations": "unspecified",
-      "fiscalStatus": "unspecified",
-      "deliveryStatus": "unspecified"
+      "invoiceId": "019265ad-b0a1-73d9-8712-e8243eab4b79",
+      "openDisputes": 1,
+      "changed": 1,
+      "delinquencyOnHold": true
     },
     "InvoiceFiscalStatus": {
       "status": "NOT_REQUESTED",
@@ -2963,16 +2966,16 @@
       "limit": 1
     },
     "InvoiceSendCopyRequest": {
-      "ids": [
-        "01920c11-9623-7f72-85fd-4cb18ddecadd"
-      ],
-      "filters": "unspecified"
+      "invoiceId": "01921dd9-ceee-7f7a-8431-e077bb447dd9",
+      "language": "el",
+      "medium": "EMAIL"
     },
     "InvoiceSendCopyResponse": {
-      "invoiceItems": "unspecified",
-      "allocations": "unspecified",
-      "fiscalStatus": "unspecified",
-      "deliveryStatus": "unspecified"
+      "invoiceId": "01922bee-fe75-7986-825a-ba81500e6d05",
+      "documentId": "01926996-a5ed-7db3-8c4e-cc770faaef80",
+      "documentNumber": "sample",
+      "status": "sample",
+      "medium": "sample"
     },
     "InvoiceView": {
       "invoiceId": "0192e507-5e90-7bc4-89f6-b4e67fe20c27",

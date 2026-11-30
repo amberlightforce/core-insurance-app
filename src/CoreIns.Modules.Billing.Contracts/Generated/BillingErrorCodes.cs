@@ -184,13 +184,13 @@ public static class BillingErrorCodes
 
     /// <summary>BIL-ERR-NOT-ELIGIBLE (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 8 operation(s): bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.PaymentPlan.change, bil.PaymentPlan.select.</para>
+    /// <para>Declared by 10 operation(s): bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Invoice.dispute, bil.Invoice.sendCopy, bil.PaymentPlan.change, bil.PaymentPlan.select.</para>
     /// </remarks>
     public const string NotEligible = "BIL-ERR-NOT-ELIGIBLE";
 
     /// <summary>BIL-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 30 operation(s): bil.Allocation.allocate, bil.Allocation.reallocate, bil.Allocation.unallocate, bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.get, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Disbursement.approveRelease, bil.Disbursement.get, ….</para>
+    /// <para>Declared by 32 operation(s): bil.Allocation.allocate, bil.Allocation.reallocate, bil.Allocation.unallocate, bil.BillingAccount.attachTerm, bil.BillingAccount.changePayer, bil.BillingAccount.close, bil.BillingAccount.get, bil.BillingAccount.moveTerm, bil.BillingAccount.reopen, bil.BillingAccount.update, bil.Disbursement.approveRelease, bil.Disbursement.get, ….</para>
     /// </remarks>
     public const string NotFound = "BIL-ERR-NOT-FOUND";
 

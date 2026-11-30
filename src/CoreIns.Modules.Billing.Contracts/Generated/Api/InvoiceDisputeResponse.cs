@@ -4,39 +4,23 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Invoice.dispute result. PRD outputs: "invoice with items, allocations, fiscal and delivery status"</summary>
+/// <summary>bil.Invoice.dispute result (BO-BIL-05)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record InvoiceDisputeResponse
 {
-    /// <summary>PRD: "invoice with items"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("invoiceItems")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? InvoiceItems { get; init; }
+    /// <summary>Contract member 'invoiceId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("invoiceId")]
+    public required global::CoreIns.SharedKernel.Identifiers.InvoiceId InvoiceId { get; init; }
 
-    /// <summary>PRD: "allocations"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("allocations")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Allocations { get; init; }
+    /// <summary>Open disputes on the invoice afterwards (the whole-invoice flag counts as one)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("openDisputes")]
+    public required int OpenDisputes { get; init; }
 
-    /// <summary>PRD: "fiscal and delivery status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("fiscalStatus")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FiscalStatus { get; init; }
+    /// <summary>Disputes opened or released by this call</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("changed")]
+    public required int Changed { get; init; }
 
-    /// <summary>PRD: "fiscal and delivery status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("deliveryStatus")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DeliveryStatus { get; init; }
+    /// <summary>True when a delinquency case of the term is on hold because of a dispute</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("delinquencyOnHold")]
+    public required bool DelinquencyOnHold { get; init; }
 }

@@ -69,6 +69,7 @@ public static class BillingModule
                 $"GRANT SELECT, INSERT ON {Schema}.intermediary_collection_line TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.write_off TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.write_off_line TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.invoice_dispute TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.dd_collection TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.dd_item TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE, DELETE ON {Schema}.down_payment TO {appRole}",
@@ -191,6 +192,14 @@ public static class BillingModule
         services.AddScoped<IValidator<MoveTerm>, MoveTermValidator>();
         services.AddCommandAuditor<MoveTerm, BillingAccountTermMoveResult, TermMoveAuditor<MoveTerm>>();
         services.AddCommand<MoveTerm, BillingAccountTermMoveResult, MoveTermHandler>(CommandDescriptor.For("bil.BillingAccount.moveTerm") with { SupportsDryRun = true });
+
+        // BO-BIL-05: invoice copy and dispute.
+        services.AddScoped<IValidator<SendInvoiceCopy>, SendInvoiceCopyValidator>();
+        services.AddCommandAuditor<SendInvoiceCopy, InvoiceSendCopyResponse, InvoiceServicingAuditor<SendInvoiceCopy, InvoiceSendCopyResponse>>();
+        services.AddCommand<SendInvoiceCopy, InvoiceSendCopyResponse, SendInvoiceCopyHandler>(CommandDescriptor.For("bil.Invoice.sendCopy"));
+        services.AddScoped<IValidator<DisputeInvoice>, DisputeInvoiceValidator>();
+        services.AddCommandAuditor<DisputeInvoice, InvoiceDisputeResponse, InvoiceServicingAuditor<DisputeInvoice, InvoiceDisputeResponse>>();
+        services.AddCommand<DisputeInvoice, InvoiceDisputeResponse, DisputeInvoiceHandler>(CommandDescriptor.For("bil.Invoice.dispute"));
 
         // BO-BIL-06a: payer instruments (IBAN P2) and SEPA mandates.
         services.AddScoped<MandateReader>();

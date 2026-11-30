@@ -14,6 +14,9 @@
         "bil.BillingAccount.attachTerm": [ "Staff.BillingManager" ],
         "bil.BillingAccount.moveTerm": [ "Staff.BillingManager" ],
         "bil.Invoice.get": [ "Staff.Billing", "Staff.BillingManager", "Staff.Underwriter", "Platform.Admin" ],
+        // BO-BIL-05: a copy to the payer, and the customer's dispute (which pauses dunning).
+        "bil.Invoice.sendCopy": [ "Staff.Billing", "Staff.BillingManager" ],
+        "bil.Invoice.dispute": [ "Staff.Billing", "Staff.BillingManager" ],
         "bil.Invoice.list": [ "Staff.Billing", "Staff.BillingManager", "Staff.Underwriter", "Platform.Admin" ],
         "bil.Receivable.register": [ "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
         "bil.Receivable.get": [ "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin" ],
