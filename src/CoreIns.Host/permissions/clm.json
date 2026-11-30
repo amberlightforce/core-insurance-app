@@ -74,6 +74,8 @@
         "clm.Service.update": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Service.cancel": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Service.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.VendorInvoice.submit": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
+        "clm.VendorInvoice.decide": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Conversation.send": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Conversation.schedule": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],
         "clm.Conversation.list": [ "Staff.ClaimsHandler", "Staff.ClaimsManager" ],

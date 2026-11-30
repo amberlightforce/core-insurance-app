@@ -4,23 +4,22 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Webhook.subscribe request. PRD inputs: "endpoint, event types"</summary>
+/// <summary>chn.Webhook.subscribe request</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record WebhookSubscribeRequest
 {
-    /// <summary>PRD: "endpoint"</summary>
+    /// <summary>Contract member 'clientId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'clientId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("endpoint")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Endpoint { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("clientId")]
+    public required global::System.Guid ClientId { get; init; }
 
-    /// <summary>PRD: "event types"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'endpoint'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("endpoint")]
+    public required string Endpoint { get; init; }
+
+    /// <summary>Contract member 'eventTypes'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("eventTypes")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? EventTypes { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<string> EventTypes { get; init; }
 }

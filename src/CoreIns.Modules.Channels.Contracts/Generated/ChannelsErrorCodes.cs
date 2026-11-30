@@ -8,6 +8,12 @@ namespace CoreIns.Modules.Channels.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public static class ChannelsErrorCodes
 {
+    /// <summary>CHN-ERR-CERTIFICATE-INVALID (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): chn.Client.request.</para>
+    /// </remarks>
+    public const string CertificateInvalid = "CHN-ERR-CERTIFICATE-INVALID";
+
     /// <summary>CHN-ERR-CHANNEL-DISABLED (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 4 operation(s): chn.Journey.abandon, chn.Journey.resume, chn.Journey.save, chn.Journey.start.</para>
@@ -19,6 +25,12 @@ public static class ChannelsErrorCodes
     /// <para>Declared by 2 operation(s): chn.CoView.end, chn.CoView.start.</para>
     /// </remarks>
     public const string CodeExpired = "CHN-ERR-CODE-EXPIRED";
+
+    /// <summary>CHN-ERR-CODE-TAKEN (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): chn.ApiProduct.create, chn.Partner.register.</para>
+    /// </remarks>
+    public const string CodeTaken = "CHN-ERR-CODE-TAKEN";
 
     /// <summary>CHN-ERR-DEEPLINK-INVALID (HTTP 422).</summary>
     /// <remarks>
@@ -70,7 +82,7 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 36 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Dsar.erase, chn.Dsar.export, chn.Dsar.restrict, chn.Message.reply, chn.Message.send, chn.NotificationSubscription.list, chn.Portal.dashboard, chn.Portal.me, chn.Portal.policies, ….</para>
+    /// <para>Declared by 48 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, chn.Client.suspend, chn.Dsar.erase, chn.Dsar.export, ….</para>
     /// </remarks>
     public const string NotFound = "CHN-ERR-NOT-FOUND";
 
@@ -134,6 +146,12 @@ public static class ChannelsErrorCodes
     /// </remarks>
     public const string UnknownTransaction = "CHN-ERR-UNKNOWN-TRANSACTION";
 
+    /// <summary>CHN-ERR-VERIFY-FAILED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): chn.Webhook.verify.</para>
+    /// </remarks>
+    public const string VerifyFailed = "CHN-ERR-VERIFY-FAILED";
+
     /// <summary>CHN-ERR-WALLET-TIMEOUT (HTTP 503).</summary>
     /// <remarks>
     /// <para>Declared by 3 operation(s): chn.Wallet.cancel, chn.Wallet.start, chn.Wallet.status.</para>
@@ -148,7 +166,7 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-WRONG-STATE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): chn.Withdrawal.close.</para>
+    /// <para>Declared by 11 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Client.approve, chn.Client.revoke, chn.Client.suspend, chn.Webhook.pause, chn.Webhook.replay, chn.Webhook.subscribe, chn.Webhook.verify, chn.Withdrawal.close.</para>
     /// </remarks>
     public const string WrongState = "CHN-ERR-WRONG-STATE";
 
@@ -156,13 +174,15 @@ public static class ChannelsErrorCodes
     public const string Prefix = "CHN-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [ChannelDisabled, CodeExpired, DeeplinkInvalid, EndpointNotHttps, FinalEntry, IdempotencyMismatch, IdentityLinked, LanguageNotEnabled, LimitExceeded, Mapping, NotFound, NotPermitted, Pol, RightExpired, ScenarioFailed, SelfLink, Stale, TicketExpired, TicketStale, TokenInvalid, UnknownTransaction, WalletTimeout, WalletUnavailable, WrongState];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [CertificateInvalid, ChannelDisabled, CodeExpired, CodeTaken, DeeplinkInvalid, EndpointNotHttps, FinalEntry, IdempotencyMismatch, IdentityLinked, LanguageNotEnabled, LimitExceeded, Mapping, NotFound, NotPermitted, Pol, RightExpired, ScenarioFailed, SelfLink, Stale, TicketExpired, TicketStale, TokenInvalid, UnknownTransaction, VerifyFailed, WalletTimeout, WalletUnavailable, WrongState];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
+        [CertificateInvalid] = 422,
         [ChannelDisabled] = 422,
         [CodeExpired] = 422,
+        [CodeTaken] = 409,
         [DeeplinkInvalid] = 422,
         [EndpointNotHttps] = 422,
         [FinalEntry] = 422,
@@ -182,6 +202,7 @@ public static class ChannelsErrorCodes
         [TicketStale] = 409,
         [TokenInvalid] = 422,
         [UnknownTransaction] = 422,
+        [VerifyFailed] = 422,
         [WalletTimeout] = 503,
         [WalletUnavailable] = 503,
         [WrongState] = 409,

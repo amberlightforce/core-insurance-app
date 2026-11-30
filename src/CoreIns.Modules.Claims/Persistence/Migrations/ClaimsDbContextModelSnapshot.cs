@@ -2911,6 +2911,139 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.VendorInvoiceRow", b =>
+                {
+                    b.Property<Guid>("InvoiceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<DateOnly>("InvoiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("invoice_date");
+
+                    b.Property<string>("InvoiceNumber")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_number");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("ReferralReason")
+                        .HasColumnType("text")
+                        .HasColumnName("referral_reason");
+
+                    b.Property<string>("RejectReason")
+                        .HasColumnType("text")
+                        .HasColumnName("reject_reason");
+
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("service_id");
+
+                    b.Property<Guid?>("SetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("set_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("VendorPartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vendor_party_id");
+
+                    b.HasKey("InvoiceId")
+                        .HasName("pk_vendor_invoice");
+
+                    b.HasIndex("SetId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vendor_invoice_set")
+                        .HasFilter("set_id IS NOT NULL");
+
+                    b.HasIndex("LegalEntityId", "ClaimId")
+                        .HasDatabaseName("ix_vendor_invoice_claim");
+
+                    b.HasIndex("LegalEntityId", "ServiceId")
+                        .HasDatabaseName("ix_vendor_invoice_service");
+
+                    b.HasIndex("LegalEntityId", "VendorPartyId", "InvoiceNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vendor_invoice_number");
+
+                    b.ToTable("vendor_invoice", "clm", t =>
+                        {
+                            t.HasCheckConstraint("ck_vendor_invoice_amount", "amount > 0 AND currency = 'EUR'");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_approved", "(status = 'APPROVED') = (set_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_decided", "status NOT IN ('APPROVED', 'REJECTED') OR (decided_at IS NOT NULL AND decided_by IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_referral", "referral_reason IS NULL OR referral_reason IN ('OVER_ESTIMATE', 'NO_ESTIMATE')");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_referred", "status <> 'REFERRED' OR referral_reason IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_rejected", "(status = 'REJECTED') = (reject_reason IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_vendor_invoice_status", "status IN ('SUBMITTED', 'REFERRED', 'APPROVED', 'REJECTED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.VendorRefRow", b =>
                 {
                     b.Property<Guid>("VendorRefId")
