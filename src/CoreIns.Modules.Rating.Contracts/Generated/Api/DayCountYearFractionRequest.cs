@@ -4,56 +4,28 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.DayCount.yearFraction request. PRD inputs: "annual rates, periods, term, convention, configuration hash, order of operations, explain"</summary>
+/// <summary>rat.DayCount.yearFraction request (REQ-RAT-004, REQ-RAT-155..156, D-SL3-04). Pure and deterministic: no amounts, no rounding. Days are whole Europe/Athens calendar dates; periods are half-open.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DayCountYearFractionRequest
 {
-    /// <summary>PRD: "annual rates"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("annualRates")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? AnnualRates { get; init; }
-
-    /// <summary>PRD: "periods"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("periods")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Periods { get; init; }
-
-    /// <summary>PRD: "term"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The term period; its days are termDays. `to` must not be null. Under TERM_RATIO it must be a whole number of calendar months.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("term")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Term { get; init; }
+    public required global::CoreIns.SharedKernel.DateRange Term { get; init; }
 
-    /// <summary>PRD: "convention"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'periods'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("periods")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.DayCountPeriod> Periods { get; init; }
+
+    /// <summary>Contract member 'convention'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("convention")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Convention { get; init; }
+    public required global::CoreIns.Modules.Rating.Contracts.Api.DayCountConvention Convention { get; init; }
 
-    /// <summary>PRD: "configuration hash"</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("configurationHash")]
+    /// <summary>Optional. When given, the convention must equal the one the product artefact declares (`dayCount`), otherwise RAT-ERR-CONVENTION (REQ-RAT-165)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("productArtefactHash")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.ConfigurationHash? ConfigurationHash { get; init; }
+    public global::CoreIns.SharedKernel.Identifiers.Sha256Hash? ProductArtefactHash { get; init; }
 
-    /// <summary>PRD: "order of operations"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("orderOperations")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? OrderOperations { get; init; }
-
-    /// <summary>PRD: "explain"</summary>
+    /// <summary>Return the explanation</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("explain")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public bool? Explain { get; init; }

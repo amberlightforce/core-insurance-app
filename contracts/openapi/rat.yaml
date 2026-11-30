@@ -821,12 +821,12 @@ paths:
   /api/rat/v1/day-count/year-fraction:
     post:
       operationId: rat.DayCount.yearFraction
-      summary: Proration and day count
+      summary: Day count and year fraction
       description: |-
-        Proration and day count
+        Day count and year fraction of periods inside a term under TERM_RATIO or ACT_365F (no amounts, no rounding)
 
-        PRD inputs: annual rates, periods, term, convention, configuration hash, order of operations, explain
-        PRD outputs: amounts, fractions, residuals, explanation
+        PRD inputs: periods, term, convention, optional product artefact hash, explain
+        PRD outputs: day counts and fractions per period, term days, explanation
       tags:
       - DayCount
       x-requirement:
@@ -3963,50 +3963,90 @@ components:
       - total
       - convention
       - configurationHash
+    DayCountPeriod:
+      type: object
+      description: A period of one segment whose year fraction is wanted
+      properties:
+        segmentId:
+          type: string
+        period:
+          $ref: ../events/common.schema.json#/$defs/DatePeriod
+          description: Half-open [from, to) in Europe/Athens dates; `to` must not be null; inside the term
+      required:
+      - segmentId
+      - period
+    DayCountYearFraction:
+      type: object
+      description: The day count and year fraction of one period
+      properties:
+        segmentId:
+          type: string
+        period:
+          $ref: ../events/common.schema.json#/$defs/DatePeriod
+        days:
+          type: integer
+          minimum: 0
+          description: Whole Europe/Athens calendar days of the period
+        fraction:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+          description: Fraction of the annual amount the period earns, truncated to 16 places; the same value rat.Proration.prorate applies
+      required:
+      - segmentId
+      - period
+      - days
+      - fraction
     DayCountYearFractionRequest:
       type: object
-      description: 'rat.DayCount.yearFraction request. PRD inputs: "annual rates, periods, term, convention, configuration
-        hash, order of operations, explain"'
+      description: 'rat.DayCount.yearFraction request (REQ-RAT-004, REQ-RAT-155..156, D-SL3-04). Pure and deterministic: no amounts, no rounding. Days
+        are whole Europe/Athens calendar dates; periods are half-open.'
       properties:
-        annualRates:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "annual rates"'
-        periods:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "periods"'
         term:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "term"'
+          $ref: ../events/common.schema.json#/$defs/DatePeriod
+          description: The term period; its days are termDays. `to` must not be null. Under TERM_RATIO it must be a whole number of calendar months.
+        periods:
+          type: array
+          minItems: 1
+          maxItems: 1000
+          items:
+            $ref: '#/components/schemas/DayCountPeriod'
         convention:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "convention"'
-        configurationHash:
+          $ref: '#/components/schemas/DayCountConvention'
+        productArtefactHash:
           $ref: ../events/common.schema.json#/$defs/Sha256
-          description: 'PRD: "configuration hash"'
-        orderOperations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "order of operations"'
+          description: Optional. When given, the convention must equal the one the product artefact declares (`dayCount`), otherwise RAT-ERR-CONVENTION (REQ-RAT-165)
         explain:
           type: boolean
-          description: 'PRD: "explain"'
+          description: Return the explanation
+      required:
+      - term
+      - periods
+      - convention
     DayCountYearFractionResponse:
       type: object
-      description: 'rat.DayCount.yearFraction result. PRD outputs: "amounts, fractions, residuals, explanation"'
+      description: rat.DayCount.yearFraction result. One entry per period, in request order.
       properties:
-        amounts:
+        fractions:
           type: array
           items:
-            $ref: ../events/common.schema.json#/$defs/Money
-          description: 'PRD: "amounts"'
-        fractions:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "fractions"'
-        residuals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "residuals"'
+            $ref: '#/components/schemas/DayCountYearFraction'
+        convention:
+          $ref: '#/components/schemas/DayCountConvention'
+        termDays:
+          type: integer
+          minimum: 1
+          description: Whole days of the term (365 or 366 for a year)
+        termMonths:
+          type: integer
+          minimum: 1
+          description: Whole calendar months of the term (TERM_RATIO); 12 under ACT_365F
         explanation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "explanation"'
+          $ref: ../events/common.schema.json#/$defs/OpenObject
+          description: Present when explain was requested
+      required:
+      - fractions
+      - convention
+      - termDays
+      - termMonths
     PricingModificationProposeRequest:
       type: object
       description: 'rat.PricingModification.propose request. PRD inputs: "job, quote version, scope, type, value, reason,
