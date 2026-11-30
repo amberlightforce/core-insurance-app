@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CoreIns.Modules.Compliance.Evidence;
 
 /// <summary>Evidence register and the requirement -> control -> evidence traceability export (BO-CMP-12, REQ-CMP-006).</summary>
-internal sealed partial class EvidenceEngine(ComplianceDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock)
+internal sealed partial class EvidenceEngine(ComplianceDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, Obligations.ObligationEngine registry)
 {
     public const int MaxRecords = 100;
 
@@ -37,7 +37,7 @@ internal sealed partial class EvidenceEngine(ComplianceDbContext db, RequestCont
             return Err("VALIDATION", $"Submit between 1 and {MaxRecords} evidence records.");
         }
 
-        // TODO(hardening): there is no requirement or control registry yet; the requirement id is checked for form only, the control id is free text.
+        // Form check always; the obligations register (BO-CMP-13) adds a registry check once it holds requirement links or controls.
         var unknown = inputs.FirstOrDefault(i => !RequirementPattern().IsMatch(i.RequirementId ?? string.Empty));
         if (unknown is not null)
         {
@@ -50,6 +50,12 @@ internal sealed partial class EvidenceEngine(ComplianceDbContext db, RequestCont
         }
 
         var le = LegalEntity;
+        var known = await registry.CheckEvidenceReferencesAsync(le, [.. inputs.Select(i => i.RequirementId.Trim()).Distinct(StringComparer.Ordinal)], [.. inputs.Select(i => i.ControlId.Trim()).Distinct(StringComparer.Ordinal)], ct).ConfigureAwait(false);
+        if (known.IsFailure)
+        {
+            return known.Error!;
+        }
+
         var now = clock.Now;
         var actor = context.Actor.Id;
         var rows = new List<EvidenceRow>(inputs.Count);

@@ -18,14 +18,14 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 88 | 80 | 8 | 54 | 34 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
-| [CMP](#cmp) | 98 | 66 | 32 | 71 | 27 | 20 | 0 | 3 |
+| [CMP](#cmp) | 107 | 66 | 41 | 76 | 31 | 20 | 0 | 3 |
 | [CHN](#chn) | 110 | 62 | 48 | 68 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1256 | 1035 | 221 | 796 | 460 | 126 | 69 | 63 |
+| **Total** | 1265 | 1035 | 230 | 801 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -934,6 +934,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `cmp.Complaint.procedureText` | GET `/api/cmp/v1/complaints/procedure-text` | Q |  | ui |  | W8 | full | REQ-CMP-004, REQ-CMP-141 |
 | `cmp.Complaint.query` | GET `/api/cmp/v1/complaints/query` | Q |  | ui |  | W8 | minimal | REQ-CMP-004, REQ-CMP-122..REQ-CMP-149 |
 | `cmp.Complaint.submitReply` | POST `/api/cmp/v1/complaints/submit-reply` | C |  | ui |  | W8 | minimal | REQ-CMP-004, REQ-CMP-122..REQ-CMP-149 |
+| `cmp.Control.create` | POST `/api/cmp/v1/controls/create` | C |  | ui |  | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
+| `cmp.Control.list` | GET `/api/cmp/v1/controls` | Q |  | ui |  | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
 | `cmp.DisclosureLog.query` | GET `/api/cmp/v1/disclosure-logs/query` | Q |  | ui |  | W8 | full | REQ-CMP-170..REQ-CMP-172 |
 | `cmp.DisclosureLog.record` | POST `/api/cmp/v1/disclosure-logs/record` | C |  | ui |  | W8 | full | REQ-CMP-170..REQ-CMP-172 |
 | `cmp.Dsar.approve` | POST `/api/cmp/v1/dsar/approve` | C |  | internal |  | W8 | minimal | REQ-CMP-005, REQ-CMP-150..REQ-CMP-169 |
@@ -968,6 +970,13 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `cmp.FiscalReconciliation.breaks` | GET `/api/cmp/v1/fiscal-reconciliation/breaks` | Q |  | ui |  | W5 | full | REQ-CMP-053, REQ-CMP-055 |
 | `cmp.FiscalReconciliation.run` | POST `/api/cmp/v1/fiscal-reconciliation/run` | C | yes | ui |  | W5 | full | REQ-CMP-053, REQ-CMP-055 |
 | `cmp.FiscalRule.certify` | POST `/api/cmp/v1/fiscal-rules/certify` | Q |  | internal | MKT | unscheduled | full | REQ-CMP-260 |
+| `cmp.Obligation.create` | POST `/api/cmp/v1/obligations/create` | C |  | ui |  | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
+| `cmp.Obligation.get` | GET `/api/cmp/v1/obligations/{code}` | Q |  | ui |  | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
+| `cmp.Obligation.list` | GET `/api/cmp/v1/obligations` | Q |  | ui |  | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
+| `cmp.Obligation.update` | POST `/api/cmp/v1/obligations/update` | C |  | ui |  | W8 | minimal | REQ-CMP-006, REQ-CMP-208..REQ-CMP-225 |
+| `cmp.RegulatoryChange.intake` | POST `/api/cmp/v1/regulatory-changes/intake` | C |  | ui |  | W8 | minimal | REQ-CMP-226..REQ-CMP-236 |
+| `cmp.RegulatoryChange.list` | GET `/api/cmp/v1/regulatory-changes` | Q |  | ui |  | W8 | minimal | REQ-CMP-226..REQ-CMP-236 |
+| `cmp.RegulatoryChange.triage` | POST `/api/cmp/v1/regulatory-changes/triage` | C |  | ui |  | W8 | minimal | REQ-CMP-226..REQ-CMP-236 |
 | `cmp.Submission.approve` | POST `/api/cmp/v1/submissions/approve` | C |  | ui |  | W8 | full | REQ-CMP-008, REQ-CMP-195..REQ-CMP-206 |
 | `cmp.Submission.archiveCompleteness` | GET `/api/cmp/v1/submissions/archive-completeness` | Q |  | ui |  | W8 | full | REQ-CMP-008, REQ-CMP-195..REQ-CMP-206 |
 | `cmp.Submission.attachContent` | POST `/api/cmp/v1/submissions/attach-content` | C |  | ui |  | W8 | full | REQ-CMP-008, REQ-CMP-195..REQ-CMP-206 |
@@ -1637,7 +1646,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-CMP-003 | `cmp.Clock.cancel`, `cmp.Clock.extend`, `cmp.Clock.pause`, `cmp.Clock.resume` (+2) |  |
 | REQ-CMP-004 | `cmp.Complaint.acknowledge`, `cmp.Complaint.addAction`, `cmp.Complaint.approveReply`, `cmp.Complaint.classify` (+9) | mapped by builder |
 | REQ-CMP-005 | `cmp.Dsar.approve`, `cmp.Dsar.create`, `cmp.Dsar.decideItem`, `cmp.Dsar.extend` (+6) | mapped by builder |
-| REQ-CMP-006 | `cmp.Control.*`, `cmp.Evidence.submit`, `cmp.Obligation.*`, `cmp.Traceability.export` | mapped by builder |
+| REQ-CMP-006 | `cmp.Control.*`, `cmp.Control.create`, `cmp.Control.list`, `cmp.Evidence.submit` (+6) | mapped by builder |
 | REQ-CMP-007 | `cmp.AiSystem.approve`, `cmp.AiSystem.get`, `cmp.AiSystem.list`, `cmp.AiSystem.register` (+3) | mapped by builder |
 | REQ-CMP-008 | `cmp.Submission.approve`, `cmp.Submission.archiveCompleteness`, `cmp.Submission.attachContent`, `cmp.Submission.comment` (+8) | mapped by builder |
 | REQ-CMP-009 | `cmp.Bureau.handover`, `cmp.Clock.import`, `cmp.Complaint.import`, `cmp.Dsar.import` (+2) |  |

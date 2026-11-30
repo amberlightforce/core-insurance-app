@@ -3,6 +3,7 @@ using CoreIns.SharedKernel.Dsar;
 using CoreIns.Modules.Compliance.AiRegister;
 using CoreIns.Modules.Compliance.Bureau;
 using CoreIns.Modules.Compliance.Evidence;
+using CoreIns.Modules.Compliance.Obligations;
 using CoreIns.Modules.Compliance.MigrationImport;
 using CoreIns.Modules.Compliance.Clocks;
 using CoreIns.Modules.Migration.Contracts.Spi;
@@ -169,6 +170,7 @@ public static class ComplianceModule
         services.AddReturns();
         services.AddBureau(configuration);
         services.AddEvidence();
+        services.AddObligations();
         services.AddImports();
 
         services.AddErrorDefinitions(Errors);
@@ -230,6 +232,18 @@ public static class ComplianceModule
             .Describe("Διόρθωση επιτρέπεται μόνο σε καταχωρημένο παραστατικό έκδοσης που δεν έχει πιστωθεί, διορθωθεί ή ακυρωθεί.", "Only a Registered ISSUE document that was not credited, corrected or cancelled can be corrected."),
         ErrorDefinition.For(ModuleCode.CMP, "REQ-UNKNOWN", 422, "Άγνωστη απαίτηση", "The requirement is not known")
             .Describe("Το αναγνωριστικό απαίτησης δεν έχει τη μορφή REQ-<ΕΝΟΤΗΤΑ>-<αριθμός>.", "The requirement id does not have the form REQ-<MODULE>-<number>."),
+        ErrorDefinition.For(ModuleCode.CMP, "OBLIGATION-EXISTS", 409, "Η υποχρέωση υπάρχει ήδη", "The obligation already exists")
+            .Describe("Ο κωδικός υποχρέωσης είναι ήδη καταχωρημένος στο μητρώο.", "The obligation code is already in the register."),
+        ErrorDefinition.For(ModuleCode.CMP, "OBLIGATION-UNKNOWN", 422, "Άγνωστη υποχρέωση", "The obligation is not known")
+            .Describe("Η υποχρέωση δεν υπάρχει στο μητρώο.", "The obligation is not in the register."),
+        ErrorDefinition.For(ModuleCode.CMP, "CONTROL-EXISTS", 409, "Ο έλεγχος υπάρχει ήδη", "The control already exists")
+            .Describe("Το αναγνωριστικό ελέγχου είναι ήδη καταχωρημένο.", "The control id is already registered."),
+        ErrorDefinition.For(ModuleCode.CMP, "CONTROL-UNKNOWN", 422, "Άγνωστος έλεγχος", "The control is not known")
+            .Describe("Ο έλεγχος δεν υπάρχει στο μητρώο ελέγχων.", "The control is not in the control register."),
+        ErrorDefinition.For(ModuleCode.CMP, "CHANGE-STATE", 422, "Η ενέργεια δεν επιτρέπεται στην κατάσταση της ρυθμιστικής αλλαγής", "The action is not allowed in the regulatory change state")
+            .Describe("Η απόφαση δεν είναι δυνατή στην τρέχουσα κατάσταση της ρυθμιστικής αλλαγής.", "The decision is not possible in the current state of the regulatory change item."),
+        ErrorDefinition.For(ModuleCode.CMP, "STALE-VERSION", 409, "Η εγγραφή έχει αλλάξει", "The record has changed")
+            .Describe("Η εγγραφή τροποποιήθηκε από άλλον χρήστη· φορτώστε την ξανά και επαναλάβετε.", "The record was changed by someone else; reload it and retry."),
         ErrorDefinition.For(ModuleCode.CMP, "BULK-LIMIT", 422, "Υπέρβαση ορίου μαζικής επανυποβολής", "The bulk resubmit limit is exceeded")
             .Describe("Μία μαζική επανυποβολή δέχεται έως 50 παραστατικά.", "One bulk resubmit accepts at most 50 documents."),
         ErrorDefinition.For(ModuleCode.CMP, "VALIDATION-BLOCKING", 422, "Μη έγκυρο αίτημα", "The request is not valid")

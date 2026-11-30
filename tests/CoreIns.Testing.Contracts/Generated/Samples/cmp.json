@@ -3196,6 +3196,48 @@
       "createdBy": "sample",
       "rulesMissing": true
     },
+    "ControlCreateRequest": {
+      "controlId": "sample",
+      "title": "sample",
+      "description": "sample",
+      "ownerRole": "sample",
+      "frequency": "sample",
+      "requirementIds": [
+        "sample"
+      ]
+    },
+    "ControlListPage": {
+      "items": [
+        {
+          "controlId": "sample",
+          "title": "sample",
+          "description": "sample",
+          "ownerRole": "sample",
+          "frequency": "sample",
+          "status": "sample",
+          "requirementIds": [
+            "sample"
+          ],
+          "createdBy": "sample",
+          "createdAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
+    "ControlView": {
+      "controlId": "sample",
+      "title": "sample",
+      "description": "sample",
+      "ownerRole": "sample",
+      "frequency": "sample",
+      "status": "sample",
+      "requirementIds": [
+        "sample"
+      ],
+      "createdBy": "sample",
+      "createdAt": "2026-10-07T09:00:00Z"
+    },
     "DisclosureLogQueryItem": {
       "entries": [
         "unspecified"
@@ -4713,6 +4755,162 @@
       "checkedKeys": [
         "sample"
       ]
+    },
+    "ObligationCreateRequest": {
+      "code": "sample",
+      "title": "sample",
+      "source": "sample",
+      "description": "sample",
+      "ownerRole": "sample",
+      "status": "sample",
+      "jurisdiction": "sample",
+      "links": [
+        {
+          "targetType": "sample",
+          "targetId": "sample",
+          "targetMoscow": "sample",
+          "targetPhase": "sample"
+        }
+      ]
+    },
+    "ObligationLink": {
+      "targetType": "sample",
+      "targetId": "sample",
+      "targetMoscow": "sample",
+      "targetPhase": "sample"
+    },
+    "ObligationListPage": {
+      "items": [
+        {
+          "code": "sample",
+          "title": "sample",
+          "source": "sample",
+          "description": "sample",
+          "ownerRole": "sample",
+          "status": "sample",
+          "jurisdiction": "sample",
+          "links": [
+            {
+              "targetType": "sample",
+              "targetId": "sample",
+              "targetMoscow": "sample",
+              "targetPhase": "sample"
+            }
+          ],
+          "recordVersion": 1,
+          "createdBy": "sample",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "updatedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
+    "ObligationUpdateRequest": {
+      "code": "sample",
+      "expectedVersion": 1,
+      "title": "sample",
+      "source": "sample",
+      "description": "sample",
+      "ownerRole": "sample",
+      "status": "sample",
+      "jurisdiction": "sample",
+      "links": [
+        {
+          "targetType": "sample",
+          "targetId": "sample",
+          "targetMoscow": "sample",
+          "targetPhase": "sample"
+        }
+      ],
+      "reason": "sample"
+    },
+    "ObligationView": {
+      "code": "sample",
+      "title": "sample",
+      "source": "sample",
+      "description": "sample",
+      "ownerRole": "sample",
+      "status": "sample",
+      "jurisdiction": "sample",
+      "links": [
+        {
+          "targetType": "sample",
+          "targetId": "sample",
+          "targetMoscow": "sample",
+          "targetPhase": "sample"
+        }
+      ],
+      "recordVersion": 1,
+      "createdBy": "sample",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "updatedAt": "2026-10-07T09:00:00Z"
+    },
+    "RegulatoryChangeIntakeRequest": {
+      "title": "sample",
+      "source": "sample",
+      "reference": "sample",
+      "summary": "sample",
+      "effectiveDate": "sample",
+      "jurisdiction": "sample",
+      "obligationCodes": [
+        "sample"
+      ]
+    },
+    "RegulatoryChangeListPage": {
+      "items": [
+        {
+          "changeId": "sample",
+          "title": "sample",
+          "source": "sample",
+          "reference": "sample",
+          "summary": "sample",
+          "effectiveDate": "sample",
+          "jurisdiction": "sample",
+          "status": "sample",
+          "impactLevel": "sample",
+          "assessment": "sample",
+          "obligationCodes": [
+            "sample"
+          ],
+          "raisedBy": "sample",
+          "raisedAt": "2026-10-07T09:00:00Z",
+          "assessedBy": "sample",
+          "assessedAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
+    "RegulatoryChangeTriageRequest": {
+      "changeId": "sample",
+      "decision": "sample",
+      "assessment": "sample",
+      "impactLevel": "sample",
+      "obligationCodes": [
+        "sample"
+      ]
+    },
+    "RegulatoryChangeView": {
+      "changeId": "sample",
+      "title": "sample",
+      "source": "sample",
+      "reference": "sample",
+      "summary": "sample",
+      "effectiveDate": "sample",
+      "jurisdiction": "sample",
+      "status": "sample",
+      "impactLevel": "sample",
+      "assessment": "sample",
+      "obligationCodes": [
+        "sample"
+      ],
+      "raisedBy": "sample",
+      "raisedAt": "2026-10-07T09:00:00Z",
+      "assessedBy": "sample",
+      "assessedAt": "2026-10-07T09:00:00Z",
+      "recordVersion": 1
     },
     "SubmissionApproveRequest": {
       "id": "019204af-11f3-7c96-85ee-6ff080e39f07",

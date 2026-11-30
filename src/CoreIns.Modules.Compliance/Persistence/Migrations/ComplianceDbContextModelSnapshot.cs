@@ -935,6 +935,290 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                     b.ToTable("import_ledger", "cmp");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Obligations.ControlRow", b =>
+                {
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("ControlId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("control_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Frequency")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("frequency");
+
+                    b.Property<string>("OwnerRole")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("owner_role");
+
+                    b.PrimitiveCollection<string[]>("RequirementIds")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("requirement_ids");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.HasKey("LegalEntityId", "ControlId")
+                        .HasName("pk_control");
+
+                    b.ToTable("control", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_control_frequency", "frequency IN ('CONTINUOUS','MONTHLY','QUARTERLY','ANNUAL','ON_EVENT')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Obligations.ObligationLinkRow", b =>
+                {
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("ObligationCode")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("obligation_code");
+
+                    b.Property<string>("TargetType")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("target_type");
+
+                    b.Property<string>("TargetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("target_id");
+
+                    b.Property<bool>("Active")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("active");
+
+                    b.Property<string>("TargetMoscow")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("target_moscow");
+
+                    b.Property<string>("TargetPhase")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("target_phase");
+
+                    b.HasKey("LegalEntityId", "ObligationCode", "TargetType", "TargetId")
+                        .HasName("pk_obligation_link");
+
+                    b.HasIndex("LegalEntityId", "TargetType", "TargetId")
+                        .HasDatabaseName("ix_obligation_link_target");
+
+                    b.ToTable("obligation_link", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_obligation_link_type", "target_type IN ('REQ','BR','NFR','CLOCK','PACK_RULE','CONTROL')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Obligations.ObligationRow", b =>
+                {
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<string>("OwnerRole")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("owner_role");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("LegalEntityId", "Code")
+                        .HasName("pk_obligation");
+
+                    b.ToTable("obligation", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_obligation_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_obligation_status", "status IN ('DRAFT','ACTIVE','RETIRED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Obligations.RegulatoryChangeRow", b =>
+                {
+                    b.Property<Guid>("ChangeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("change_id");
+
+                    b.Property<DateTime?>("AssessedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("assessed_at");
+
+                    b.Property<string>("AssessedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("assessed_by");
+
+                    b.Property<string>("Assessment")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("assessment");
+
+                    b.Property<string>("EffectiveDate")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("effective_date");
+
+                    b.Property<string>("ImpactLevel")
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("impact_level");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.PrimitiveCollection<string[]>("ObligationCodes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("obligation_codes");
+
+                    b.Property<DateTime>("RaisedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("raised_at");
+
+                    b.Property<string>("RaisedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("raised_by");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("source");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("summary");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("title");
+
+                    b.HasKey("ChangeId")
+                        .HasName("pk_regulatory_change");
+
+                    b.HasIndex("LegalEntityId", "Status", "RaisedAt")
+                        .HasDatabaseName("ix_regulatory_change_status");
+
+                    b.ToTable("regulatory_change", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_regulatory_change_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_regulatory_change_status", "status IN ('NEW','IN_ASSESSMENT','ASSESSED','NOT_APPLICABLE')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Compliance.Persistence.BureauHandoverRow", b =>
                 {
                     b.Property<Guid>("HandoverId")
