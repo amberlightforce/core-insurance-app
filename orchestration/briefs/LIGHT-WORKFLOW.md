@@ -69,3 +69,5 @@ Then remove your worktree: `git worktree remove .claude/worktrees/b-<wp>` (from 
 - `dotnet test ... -m:2` makes discovery find **zero tests** (exit code 5). Build first, then `dotnet test --project <proj> -c Release --no-build --filter-namespace <ns>`; or run the test exe in `bin/Release/net10.0/` directly.
 - Two `--filter-class` options are ANDed and select nothing; use one fully qualified class or `--filter-namespace`.
 - Served a route? Delete its `CONTRACT_NOT_SERVED` line from `RouteConformanceAllowList.txt` — builders keep forgetting.
+- The test exe's `-namespace <ns>` matches that namespace **exactly**; sub-namespaces are skipped. Example: `-namespace CoreIns.IntegrationTests.Rating` runs 132 tests, while `...Rating.Proration` alone holds another 72. Run each sub-namespace too, or pass `-class <FQN>`. The exe takes `-class`/`-namespace`; `--filter-class` only works with `dotnet test`.
+- Integration tests in one class share a database. Scope row counts in assertions to your own test data (BO-BIL fix 69387286).
