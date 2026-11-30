@@ -32,6 +32,7 @@ internal static class ClaimsPermissions
     public const string CoverageReverify = "clm.Coverage.reverify";
     public const string CoverageDecide = "clm.Coverage.decide";
     public const string FraudScore = "clm.Fraud.score";
+    public const string SiuConclude = "clm.Siu.conclude";
     public const string ClaimUpdate = "clm.Claim.update";
     public const string ClaimReopen = "clm.Claim.reopen";
     public const string ClaimMerge = "clm.Claim.merge";

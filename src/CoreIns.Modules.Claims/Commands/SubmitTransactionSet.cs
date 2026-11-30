@@ -71,6 +71,13 @@ internal sealed class SubmitTransactionSetHandler(
         }
 
         var content = await FinancialSupport.ContentAsync(db, set, cancellationToken).ConfigureAwait(false);
+
+        // BO-CLM-11: a payment set drafted before the case opened cannot be submitted while the SIU hold is in force (reserves stay possible).
+        if (content.Payments.Count > 0 && await SiuHoldGuard.IsHeldAsync(db, claim.ClaimId, cancellationToken).ConfigureAwait(false))
+        {
+            return DomainError.Of(ModuleCode.CLM, "SIU-HOLD", "An open SIU case holds the claim; no payment until it is released.");
+        }
+
         if (await lifecycle.RevalidateAsync(claim, content, cancellationToken).ConfigureAwait(false) is { } stale)
         {
             return FinancialSupport.Stale(stale + " Build the set again (REQ-CLM-112).");

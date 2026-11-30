@@ -124,7 +124,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 59 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Conversation.schedule, clm.Conversation.send, clm.Coverage.decide, ….</para>
+    /// <para>Declared by 60 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Conversation.schedule, clm.Conversation.send, clm.Coverage.decide, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "CLM-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -178,7 +178,7 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 46 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.CatEvent.list, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.get, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Coverage.decide, ….</para>
+    /// <para>Declared by 47 operation(s): clm.CatEvent.close, clm.CatEvent.declare, clm.CatEvent.list, clm.Certificate.assemble, clm.Certificate.issue, clm.Certificate.request, clm.Claim.close, clm.Claim.get, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Coverage.decide, ….</para>
     /// </remarks>
     public const string NotFound = "CLM-ERR-NOT-FOUND";
 
@@ -286,9 +286,15 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-SIU-HOLD (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): clm.TransactionSet.build.</para>
+    /// <para>Declared by 2 operation(s): clm.TransactionSet.build, clm.TransactionSet.submit.</para>
     /// </remarks>
     public const string SiuHold = "CLM-ERR-SIU-HOLD";
+
+    /// <summary>CLM-ERR-SIU-NOT-OPEN (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): clm.Siu.conclude.</para>
+    /// </remarks>
+    public const string SiuNotOpen = "CLM-ERR-SIU-NOT-OPEN";
 
     /// <summary>CLM-ERR-SNAPSHOT-MISMATCH (HTTP 409).</summary>
     /// <remarks>
@@ -298,13 +304,13 @@ public static class ClaimsErrorCodes
 
     /// <summary>CLM-ERR-SOD (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 6 operation(s): clm.FriendlySettlement.approveNet, clm.TransactionSet.approve, clm.TransactionSet.build, clm.TransactionSet.reject, clm.TransactionSet.return, clm.TransactionSet.submit.</para>
+    /// <para>Declared by 7 operation(s): clm.FriendlySettlement.approveNet, clm.Siu.conclude, clm.TransactionSet.approve, clm.TransactionSet.build, clm.TransactionSet.reject, clm.TransactionSet.return, clm.TransactionSet.submit.</para>
     /// </remarks>
     public const string Sod = "CLM-ERR-SOD";
 
     /// <summary>CLM-ERR-STALE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 15 operation(s): clm.Claim.close, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Exposure.close, clm.Exposure.create, clm.Exposure.reopen, clm.Exposure.update, clm.Fnol.saveDraft, clm.FriendlySettlement.approveNet, clm.FriendlySettlement.openOwnSettlement, clm.FriendlySettlement.submit, ….</para>
+    /// <para>Declared by 16 operation(s): clm.Claim.close, clm.Claim.merge, clm.Claim.reopen, clm.Claim.update, clm.Exposure.close, clm.Exposure.create, clm.Exposure.reopen, clm.Exposure.update, clm.Fnol.saveDraft, clm.FriendlySettlement.approveNet, clm.FriendlySettlement.openOwnSettlement, clm.FriendlySettlement.submit, ….</para>
     /// </remarks>
     public const string Stale = "CLM-ERR-STALE";
 
@@ -318,7 +324,7 @@ public static class ClaimsErrorCodes
     public const string Prefix = "CLM-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, ConversationRecipient, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DiaryState, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SiuHold, SnapshotMismatch, Sod, Stale, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [Allocation, Authority, CatEvent, CertRequester, CertState, CloseGuard, ContactProhibited, ConversationRecipient, CoverageDenied, CoverageInQuestion, DependencyUnavailable, DiaryState, DuplicateCandidates, DuplicatePayment, ExposureDuplicate, Fnol001, FnolConsent, FsDisabled, Held, IdempotencyMismatch, IllegalTransition, ImportValidation, InvoiceDuplicate, LossDate, MergeFinancials, MergeNotDuplicate, MtplClocksRequired, NoConsent, NotFound, NotPayable, NotStoppable, OfferContent, OfferDelivery, OfferState, PayeeNotOnClaim, PaymentExceedsReserve, PolicyUnverified, RecoveryState, ReserveReason, ReverseLiveActivity, SearchCriteria, ServicePayee, ServiceState, ServiceVendor, SetStale, SiuAccess, SiuHold, SiuNotOpen, SnapshotMismatch, Sod, Stale, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -370,6 +376,7 @@ public static class ClaimsErrorCodes
         [SetStale] = 409,
         [SiuAccess] = 403,
         [SiuHold] = 422,
+        [SiuNotOpen] = 422,
         [SnapshotMismatch] = 409,
         [Sod] = 403,
         [Stale] = 409,
