@@ -18,6 +18,8 @@ internal static class CommissionPermissions
     public const string Calculate = "bil.Commission.calculate";
     public const string Dispute = "bil.Commission.dispute";
     public const string Simulate = "bil.Commission.simulate";
+    public const string Approve = "bil.Commission.approve";
+    public const string RunPayments = "bil.Commission.runPayments";
 }
 
 /// <summary>REST facade of commission calculation and statements (BO-BIL-16).</summary>
@@ -66,6 +68,22 @@ internal sealed class CommissionController : ControllerBase
         [FromBody] CommissionDisputeRequest request,
         [FromServices] ICommandHandler<DisputeCommission, CommissionDisputeResponse> handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new DisputeCommission(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>bil.Commission.approve: a second person approves a statement for payment.</summary>
+    [HttpPost("approve")]
+    [Authorize(Policy = CommissionPermissions.Approve)]
+    public async Task<IResult> ApproveAsync(
+        [FromBody] CommissionApproveRequest request,
+        [FromServices] ICommandHandler<ApproveCommission, CommissionApproveResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new ApproveCommission(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>bil.Commission.runPayments: pay the approved commission of an intermediary month.</summary>
+    [HttpPost("run-payments")]
+    [Authorize(Policy = CommissionPermissions.RunPayments)]
+    public async Task<IResult> RunPaymentsAsync(
+        [FromBody] CommissionRunPaymentsRequest request,
+        [FromServices] ICommandHandler<RunCommissionPayments, CommissionRunPaymentsResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new RunCommissionPayments(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     /// <summary>bil.Commission.simulate: totals of a draft rate; nothing is stored.</summary>
     [HttpPost("simulate")]

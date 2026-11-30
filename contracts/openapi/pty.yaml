@@ -5331,6 +5331,8 @@ paths:
       - CMP
       x-permission: pty.Dsar.export
       x-error-codes:
+      - code: PTY-ERR-NOT-FOUND
+        status: 404
       - code: PTY-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5359,6 +5361,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -5395,6 +5399,8 @@ paths:
       - CMP
       x-permission: pty.Dsar.evaluateErasure
       x-error-codes:
+      - code: PTY-ERR-NOT-FOUND
+        status: 404
       - code: PTY-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5425,6 +5431,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -5530,6 +5538,8 @@ paths:
       - CMP
       x-permission: pty.Dsar.liftRestriction
       x-error-codes:
+      - code: PTY-ERR-NOT-FOUND
+        status: 404
       - code: PTY-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5558,6 +5568,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -9581,105 +9593,232 @@ components:
       required:
       - lines
       - totalCommission
+    DsarRecordOutcome:
+      type: object
+      description: 'One record class of the subject and what the DSAR step did to it (BO-PTY-14).'
+      properties:
+        recordClass:
+          type: string
+          description: 'PARTY_RECORD, ADDRESS, CONTACT_POINT_PRIMARY, CONTACT_POINT or INTERMEDIARY'
+        outcome:
+          type: string
+          enum:
+          - NOT_HELD
+          - ANONYMISED
+          - RESTRICTED
+          - ERASED
+          - EXPORTED
+          description: 'EXPORTED = the class was exported; RESTRICTED = retained under a retention restriction'
+        recordCount:
+          type: integer
+        legalBasis:
+          type: string
+          nullable: true
+        retentionEnd:
+          type: string
+          nullable: true
+          description: 'ISO date, or UNSET_F404 while the retention period is unanswered'
+        obligationReference:
+          type: string
+          nullable: true
+          description: 'The retention obligation that blocks erasure (the legal basis reference)'
+        detail:
+          type: string
+          nullable: true
+      required:
+      - recordClass
+      - outcome
+      - recordCount
     DsarExportRequest:
       type: object
-      description: 'pty.Dsar.export request. PRD inputs: "party, request id"'
+      description: 'pty.Dsar.export request (BO-PTY-14). The subject is a party id.'
       properties:
         party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The data subject (party id)'
         requestId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "request id"'
+          description: 'The DSAR case id (optional)'
+      required:
+      - party
     DsarExportResponse:
       type: object
-      description: 'pty.Dsar.export result. PRD outputs: "file ref, outcome"'
+      description: 'pty.Dsar.export result. The package is returned inline; fileRef stays empty until DOC stores export files (TODO(hardening)).'
       properties:
-        fileRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file ref"'
         outcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "outcome"'
+          type: string
+          enum:
+          - EXPORTED
+          - NOT_HELD
+        fileRef:
+          type: string
+          nullable: true
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarRecordOutcome'
+        exportPayload:
+          description: 'The party data package as JSON (identifiers show the display suffix only)'
+      required:
+      - outcome
+      - outcomes
     DsarEvaluateErasureRequest:
       type: object
-      description: 'pty.Dsar.evaluateErasure request. PRD inputs: "party, request id"'
+      description: 'pty.Dsar.evaluateErasure request. With dryRun the evaluation changes nothing; without it the erasure is carried out (anonymise what may be erased, restrict the rest).'
       properties:
         party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The data subject (party id)'
         requestId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "request id"'
+          description: 'The DSAR case id (optional)'
+      required:
+      - party
     DsarEvaluateErasureResponse:
       type: object
-      description: 'pty.Dsar.evaluateErasure result. PRD outputs: "erased / restricted with retention conflict and obligation
-        reference"'
+      description: 'pty.Dsar.evaluateErasure result: the classes erased or anonymised, and the classes restricted with the retention conflict and obligation reference.'
       properties:
+        dryRun:
+          type: boolean
         erased:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "erased"'
-        restrictedRetentionConflictAndObligation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "restricted with retention conflict and obligation reference"'
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarRecordOutcome'
+        restricted:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarRecordOutcome'
+        notHeld:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarRecordOutcome'
+      required:
+      - dryRun
+      - erased
+      - restricted
+      - notHeld
     DsarRestrictRequest:
       type: object
-      description: 'pty.Dsar.restrict request. PRD inputs: "party, request id"'
+      description: 'pty.Dsar.restrict request (BO-PTY-14)'
       properties:
         party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The data subject (party id)'
         requestId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "request id"'
+          description: 'The DSAR case id (optional)'
+        reason:
+          type: string
+          description: 'Why the processing is restricted (default DSAR_RESTRICTION)'
+        legalBasis:
+          type: string
+          description: 'Legal basis recorded on the restriction'
+        retentionEnd:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: 'Retention end date; left out = UNSET_F404'
+      required:
+      - party
     DsarRestrictResponse:
       type: object
-      description: 'pty.Dsar.restrict result. PRD outputs: "status Restricted"'
+      description: 'pty.Dsar.restrict result: the party is Restricted (hidden from search, changes refused) until the restriction is lifted.'
       properties:
-        statusRestricted:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "status Restricted"'
+        status:
+          type: string
+          enum:
+          - RESTRICTED
+          - NOT_HELD
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarRecordOutcome'
+      required:
+      - status
+      - outcomes
     DsarLiftRestrictionRequest:
       type: object
-      description: 'pty.Dsar.liftRestriction request. PRD inputs: "party, request id"'
+      description: 'pty.Dsar.liftRestriction request (BO-PTY-14)'
       properties:
         party:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party"'
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The data subject (party id)'
         requestId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "request id"'
+          description: 'The DSAR case id (optional)'
+      required:
+      - party
     DsarLiftRestrictionResponse:
       type: object
-      description: 'pty.Dsar.liftRestriction result. PRD outputs: "file ref, outcome"'
+      description: 'pty.Dsar.liftRestriction result: the restriction classes removed.'
       properties:
-        fileRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file ref"'
         outcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "outcome"'
+          type: string
+          enum:
+          - LIFTED
+          - NOT_RESTRICTED
+        liftedClasses:
+          type: array
+          items:
+            type: string
+        retainedClasses:
+          type: array
+          items:
+            type: string
+          description: 'Classes still restricted, e.g. held under a retention obligation until its retention end'
+        fileRef:
+          type: string
+          nullable: true
+      required:
+      - outcome
+      - liftedClasses
+      - retainedClasses
     ImportReverseRequest:
       type: object
-      description: 'pty.Import.reverse request. PRD inputs: "import batch id or object ids, dryRun"'
+      description: 'pty.Import.reverse request. Reverses the origin=MIGRATION parties and contact points of an import batch (the dry-run header checks only).'
       properties:
         importBatchId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "import batch id or object ids" (optional)'
+          description: 'The migration batch id (optional)'
         objectIds:
           type: array
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "import batch id or object ids" (optional)'
+          description: 'Party or contact point ids to reverse; each must be a migrated object (optional)'
       oneOf:
       - required:
         - importBatchId
       - required:
         - objectIds
+    ImportReverseOutcome:
+      type: object
+      description: 'Outcome of reversing one migrated object.'
+      properties:
+        objectId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        objectType:
+          type: string
+          description: 'Person, Organisation or Contact'
+        reversed:
+          type: boolean
+        reasonCode:
+          type: string
+          nullable: true
+        reason:
+          type: string
+          nullable: true
+      required:
+      - objectId
+      - objectType
+      - reversed
     ImportReverseResponse:
       type: object
-      description: 'pty.Import.reverse result. PRD outputs: "per-object outcome (reversed, blocked with reason)"'
+      description: 'pty.Import.reverse result: one outcome per object; a blocked object (DSAR restriction, intermediary record, change since import) stays and carries the reason.'
       properties:
-        perObjectOutcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "per-object outcome (reversed, blocked with reason)"'
+        dryRun:
+          type: boolean
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportReverseOutcome'
+      required:
+      - dryRun
+      - outcomes

@@ -2366,6 +2366,178 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Taxonomy.TaxonomyRow", b =>
+                {
+                    b.Property<Guid>("TaxonomyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("taxonomy_id");
+
+                    b.Property<DateTime?>("ActivatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("ActivatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("activated_by");
+
+                    b.Property<Guid>("ArchiveId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("archive_id");
+
+                    b.Property<int>("DataPointCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("data_point_count");
+
+                    b.Property<string>("DataPoints")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data_points");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("imported_at");
+
+                    b.Property<string>("ImportedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("imported_by");
+
+                    b.PrimitiveCollection<string[]>("ImportedByKeys")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("imported_by_keys");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Namespace")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("namespace");
+
+                    b.Property<string>("PackageCode")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("package_code");
+
+                    b.Property<string>("PackageHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("package_hash");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("prefix");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.PrimitiveCollection<string[]>("ReferencePeriods")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("reference_periods");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("version");
+
+                    b.HasKey("TaxonomyId")
+                        .HasName("pk_taxonomy_package");
+
+                    b.HasIndex("LegalEntityId", "PackageCode", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ux_taxonomy_package_version");
+
+                    b.ToTable("taxonomy_package", "cmp", t =>
+                        {
+                            t.HasCheckConstraint("ck_taxonomy_package_legal_status", "legal_status IN ('Unverified','PendingOpinion','Settled')");
+
+                            t.HasCheckConstraint("ck_taxonomy_package_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_taxonomy_package_status", "status IN ('IMPORTED','ACTIVE','RETIRED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Taxonomy.XbrlInstanceRow", b =>
+                {
+                    b.Property<Guid>("InstanceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("instance_id");
+
+                    b.Property<Guid>("ArchiveId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("archive_id");
+
+                    b.Property<int>("FactCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("fact_count");
+
+                    b.Property<string>("InstanceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("instance_hash");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("RenderedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("rendered_at");
+
+                    b.Property<string>("RenderedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rendered_by");
+
+                    b.Property<Guid>("SubmissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("submission_id");
+
+                    b.Property<Guid>("TaxonomyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("taxonomy_id");
+
+                    b.HasKey("InstanceId")
+                        .HasName("pk_xbrl_instance");
+
+                    b.HasIndex("LegalEntityId", "SubmissionId")
+                        .HasDatabaseName("ix_xbrl_instance_submission");
+
+                    b.ToTable("xbrl_instance", "cmp");
+                });
+
             modelBuilder.Entity("CoreIns.Platform.Persistence.DsarRestrictionRow", b =>
                 {
                     b.Property<Guid>("RestrictionId")

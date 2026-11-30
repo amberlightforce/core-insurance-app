@@ -79,6 +79,7 @@
       "taxes": [
         {
           "segmentId": "sample",
+          "elementId": "sample",
           "coverageCode": "SAMPLE_CODE",
           "chargeType": "SAMPLE_CODE",
           "category": "TAX",
@@ -781,6 +782,7 @@
       "taxes": [
         {
           "segmentId": "sample",
+          "elementId": "sample",
           "coverageCode": "SAMPLE_CODE",
           "chargeType": "SAMPLE_CODE",
           "category": "TAX",

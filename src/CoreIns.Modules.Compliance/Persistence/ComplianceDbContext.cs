@@ -5,6 +5,7 @@ using CoreIns.Modules.Compliance.Complaints;
 using CoreIns.Modules.Compliance.Reconciliation;
 using CoreIns.Modules.Compliance.Returns;
 using CoreIns.Modules.Compliance.Submissions;
+using CoreIns.Modules.Compliance.Taxonomy;
 using CoreIns.Modules.Compliance.Domain;
 using CoreIns.Modules.Compliance.Evidence;
 using CoreIns.Modules.Compliance.Obligations;
@@ -50,6 +51,7 @@ internal sealed class ComplianceDbContext(DbContextOptions<ComplianceDbContext> 
         modelBuilder.MapBureau();
         modelBuilder.MapEvidence();
         modelBuilder.MapObligations();
+        modelBuilder.MapTaxonomy();
         modelBuilder.MapClockDefProposals();
 
         modelBuilder.Entity<FiscalDocumentRow>(entity =>

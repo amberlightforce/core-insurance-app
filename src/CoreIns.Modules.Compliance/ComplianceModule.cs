@@ -16,6 +16,7 @@ using CoreIns.Modules.Compliance.Persistence;
 using CoreIns.Modules.Compliance.Reconciliation;
 using CoreIns.Modules.Compliance.Returns;
 using CoreIns.Modules.Compliance.Submissions;
+using CoreIns.Modules.Compliance.Taxonomy;
 using CoreIns.Modules.Compliance.Queries;
 using CoreIns.Modules.Compliance.Services;
 using CoreIns.Platform;
@@ -171,6 +172,7 @@ public static class ComplianceModule
         services.AddBureau(configuration);
         services.AddEvidence();
         services.AddObligations();
+        services.AddTaxonomy();
         services.AddImports();
 
         services.AddErrorDefinitions(Errors);
@@ -232,6 +234,16 @@ public static class ComplianceModule
             .Describe("Διόρθωση επιτρέπεται μόνο σε καταχωρημένο παραστατικό έκδοσης που δεν έχει πιστωθεί, διορθωθεί ή ακυρωθεί.", "Only a Registered ISSUE document that was not credited, corrected or cancelled can be corrected."),
         ErrorDefinition.For(ModuleCode.CMP, "REQ-UNKNOWN", 422, "Άγνωστη απαίτηση", "The requirement is not known")
             .Describe("Το αναγνωριστικό απαίτησης δεν έχει τη μορφή REQ-<ΕΝΟΤΗΤΑ>-<αριθμός>.", "The requirement id does not have the form REQ-<MODULE>-<number>."),
+        ErrorDefinition.For(ModuleCode.CMP, "TAXONOMY-UNKNOWN", 422, "Άγνωστη ταξινομία", "The taxonomy is not known")
+            .Describe("Δεν υπάρχει ενεργή ταξινομία για την περίοδο της υποβολής ή η έκδοση δεν έχει εισαχθεί.", "No active taxonomy covers the submission period, or the version was not imported."),
+        ErrorDefinition.For(ModuleCode.CMP, "TAXONOMY-UNVERIFIED", 422, "Μη επαληθευμένη ταξινομία", "The taxonomy is not verified")
+            .Describe("Η ταξινομία είναι δοκιμαστική ή ενδεικτική και δεν γίνεται δεκτή στην παραγωγή.", "The taxonomy is test or illustrative content and is not accepted in Production."),
+        ErrorDefinition.For(ModuleCode.CMP, "TAXONOMY-EXISTS", 409, "Η ταξινομία υπάρχει ήδη", "The taxonomy version already exists")
+            .Describe("Η έκδοση έχει ήδη εισαχθεί με άλλο περιεχόμενο ή περιόδους αναφοράς.", "The version was already imported with other content or reference periods."),
+        ErrorDefinition.For(ModuleCode.CMP, "TAXONOMY-PERIOD-OVERLAP", 422, "Επικάλυψη περιόδων ταξινομίας", "The taxonomy periods overlap")
+            .Describe("Άλλη ενεργή έκδοση του ίδιου πακέτου καλύπτει την ίδια περίοδο αναφοράς.", "Another active version of the same package covers the same reference period."),
+        ErrorDefinition.For(ModuleCode.CMP, "DATAPOINT-UNMAPPED", 422, "Μη αντιστοιχισμένο σημείο δεδομένων", "The data point is not mapped")
+            .Describe("Το σημείο δεδομένων δεν υπάρχει στην ενεργή ταξινομία.", "The data point is not in the active taxonomy."),
         ErrorDefinition.For(ModuleCode.CMP, "OBLIGATION-EXISTS", 409, "Η υποχρέωση υπάρχει ήδη", "The obligation already exists")
             .Describe("Ο κωδικός υποχρέωσης είναι ήδη καταχωρημένος στο μητρώο.", "The obligation code is already in the register."),
         ErrorDefinition.For(ModuleCode.CMP, "OBLIGATION-UNKNOWN", 422, "Άγνωστη υποχρέωση", "The obligation is not known")

@@ -4,23 +4,23 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Dsar.evaluateErasure result. PRD outputs: "erased / restricted with retention conflict and obligation reference"</summary>
+/// <summary>pty.Dsar.evaluateErasure result: the classes erased or anonymised, and the classes restricted with the retention conflict and obligation reference.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarEvaluateErasureResponse
 {
-    /// <summary>PRD: "erased"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("erased")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Erased { get; init; }
+    /// <summary>Contract member 'dryRun'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dryRun")]
+    public required bool DryRun { get; init; }
 
-    /// <summary>PRD: "restricted with retention conflict and obligation reference"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("restrictedRetentionConflictAndObligation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RestrictedRetentionConflictAndObligation { get; init; }
+    /// <summary>Contract member 'erased'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("erased")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Party.Contracts.Api.DsarRecordOutcome> Erased { get; init; }
+
+    /// <summary>Contract member 'restricted'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("restricted")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Party.Contracts.Api.DsarRecordOutcome> Restricted { get; init; }
+
+    /// <summary>Contract member 'notHeld'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("notHeld")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Party.Contracts.Api.DsarRecordOutcome> NotHeld { get; init; }
 }

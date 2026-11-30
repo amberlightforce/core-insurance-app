@@ -103,6 +103,12 @@
         "cmp.Dsar.import": [ "Staff.MigrationManager", "Platform.Admin" ],
         "cmp.Clock.import": [ "Staff.MigrationManager", "Platform.Admin" ],
         "cmp.FiscalDocument.import": [ "Staff.MigrationManager", "Platform.Admin" ],
+        // Taxonomy packages and XBRL rendering (BO-CMP-11).
+        "cmp.Taxonomy.import": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Taxonomy.activate": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Taxonomy.list": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Submission.renderXbrl": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "cmp.Submission.validateTaxonomy": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         // Obligations register, controls and regulatory change (BO-CMP-13).
         "cmp.Obligation.create": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "cmp.Obligation.update": [ "Staff.ComplianceOfficer", "Platform.Admin" ],

@@ -4,14 +4,14 @@
 
 namespace CoreIns.Modules.Party.Contracts.Api;
 
-/// <summary>pty.Import.reverse request. PRD inputs: "import batch id or object ids, dryRun"</summary>
+/// <summary>pty.Import.reverse request. Reverses the origin=MIGRATION parties and contact points of an import batch (the dry-run header checks only).</summary>
 /// <remarks>
 /// <para>Exactly one of: importBatchId | objectIds.</para>
 /// </remarks>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ImportReverseRequest
 {
-    /// <summary>PRD: "import batch id or object ids" (optional)</summary>
+    /// <summary>The migration batch id (optional)</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'importBatchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
@@ -19,7 +19,7 @@ public sealed record ImportReverseRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? ImportBatchId { get; init; }
 
-    /// <summary>PRD: "import batch id or object ids" (optional)</summary>
+    /// <summary>Party or contact point ids to reverse; each must be a migrated object (optional)</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'objectId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>

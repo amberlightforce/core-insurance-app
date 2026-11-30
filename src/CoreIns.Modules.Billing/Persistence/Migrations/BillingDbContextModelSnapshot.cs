@@ -1140,12 +1140,114 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.CommissionPaymentLineRow", b =>
+                {
+                    b.Property<Guid>("LineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("line_id");
+
+                    b.Property<Guid>("CommissionPaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("commission_payment_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.HasKey("LineId")
+                        .HasName("pk_commission_payment_line");
+
+                    b.HasIndex("CommissionPaymentId")
+                        .HasDatabaseName("ix_commission_payment_line_payment");
+
+                    b.ToTable("commission_payment_line", "bil");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.CommissionPaymentRow", b =>
+                {
+                    b.Property<Guid>("CommissionPaymentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("commission_payment_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("DisbursementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("disbursement_id");
+
+                    b.Property<string>("DisbursementNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("disbursement_number");
+
+                    b.Property<decimal>("Gross")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("gross");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<int>("LineCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_count");
+
+                    b.Property<decimal>("Net")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("net");
+
+                    b.Property<decimal>("Offset")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("offset_amount");
+
+                    b.Property<Guid>("StatementId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("statement_id");
+
+                    b.HasKey("CommissionPaymentId")
+                        .HasName("pk_commission_payment");
+
+                    b.HasIndex("DisbursementId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_commission_payment_disbursement");
+
+                    b.HasIndex("StatementId")
+                        .HasDatabaseName("ix_commission_payment_statement");
+
+                    b.ToTable("commission_payment", "bil", t =>
+                        {
+                            t.HasCheckConstraint("ck_commission_payment_amounts", "net > 0 AND offset_amount >= 0 AND gross = net + offset_amount");
+
+                            t.HasCheckConstraint("ck_commission_payment_currency", "currency ~ '^[A-Z]{3}$'");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.CommissionStatementRow", b =>
                 {
                     b.Property<Guid>("StatementId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("statement_id");
+
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("approved_at");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("approved_by");
 
                     b.Property<DateTime>("CalculatedAt")
                         .HasColumnType("timestamptz")
@@ -1176,6 +1278,10 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("line_count");
 
+                    b.Property<decimal>("Paid")
+                        .HasColumnType("numeric(19,4)")
+                        .HasColumnName("paid");
+
                     b.Property<string>("Period")
                         .IsRequired()
                         .HasColumnType("char(7)")
@@ -1200,11 +1306,15 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
 
                     b.ToTable("commission_statement", "bil", t =>
                         {
+                            t.HasCheckConstraint("ck_commission_statement_approval", "(state = 'CALCULATED') OR (approved_by IS NOT NULL AND approved_at IS NOT NULL)");
+
                             t.HasCheckConstraint("ck_commission_statement_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_commission_statement_paid", "paid >= 0");
 
                             t.HasCheckConstraint("ck_commission_statement_period", "period ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
 
-                            t.HasCheckConstraint("ck_commission_statement_state", "state IN ('CALCULATED')");
+                            t.HasCheckConstraint("ck_commission_statement_state", "state IN ('CALCULATED', 'APPROVED')");
 
                             t.HasCheckConstraint("ck_commission_statement_total", "commission = earned - clawed_back AND earned >= 0 AND clawed_back >= 0");
                         });
@@ -4769,6 +4879,33 @@ namespace CoreIns.Modules.Billing.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_commission_calculation_statement");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.CommissionPaymentLineRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.CommissionPaymentRow", null)
+                        .WithMany()
+                        .HasForeignKey("CommissionPaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_commission_payment_line_payment");
+
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.CommissionLineRow", null)
+                        .WithMany()
+                        .HasForeignKey("LineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_commission_payment_line_line");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.CommissionPaymentRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Billing.Persistence.CommissionStatementRow", null)
+                        .WithMany()
+                        .HasForeignKey("StatementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_commission_payment_statement");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Billing.Persistence.CreditApplicationRow", b =>
