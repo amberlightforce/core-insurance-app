@@ -30,6 +30,8 @@ describe('module registry', () => {
       '/claims',
       '/claims/fs-statements',
       '/claims/certificates',
+      '/claims/tracking',
+      '/claims/cat-events',
       '/billing',
       '/billing/reconciliation',
       '/billing/write-offs',

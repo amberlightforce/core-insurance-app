@@ -1,0 +1,96 @@
+{
+  "trk": {
+    "overline": "Claims",
+    "title": "Claim tracking",
+    "filters": "Filters",
+    "meta": "Open claims by age, oldest first",
+    "status": "Status",
+    "statuses": { "OPEN": "Open", "CLOSED": "Closed" },
+    "size": "Size",
+    "sizes": { "ALL": "All claims", "LARGE": "Large losses only" },
+    "claimNumber": "Claim number",
+    "catCode": "CAT code",
+    "minAge": "Minimum age (days)",
+    "minAgeInvalid": "Enter a whole number of days.",
+    "list": "Watch list",
+    "listMeta": "Open a row to see the claim file",
+    "emptyTitle": "No claims match",
+    "emptyBody": "Change the filters to see more claims.",
+    "days": "{days} d",
+    "largeLoss": "Large loss",
+    "columns": {
+      "claim": "Claim",
+      "policy": "Policy",
+      "status": "Status",
+      "milestone": "Milestone",
+      "age": "Age",
+      "incurred": "Incurred",
+      "openReserve": "Open reserve",
+      "flags": "Flags"
+    }
+  },
+  "cat": {
+    "overline": "Claims",
+    "title": "CAT events",
+    "aggregate": "Aggregate by event",
+    "aggregateMeta": "Totals of the tagged claims by currency and line of business",
+    "register": "CAT event register",
+    "registerMeta": "Declared events, newest window first",
+    "emptyTitle": "No CAT events",
+    "emptyBody": "Declare an event to tag and total its claims.",
+    "noClaims": "No claims are tagged to this event yet.",
+    "byLine": "Totals by line of business · {code}",
+    "open": "open",
+    "declared": "CAT event {code} declared",
+    "closed": "CAT event {code} closed",
+    "statuses": { "OPEN": "Open", "CLOSED": "Closed" },
+    "totals": {
+      "claims": "Claims",
+      "reserved": "Reserved",
+      "paid": "Paid",
+      "openReserve": "Open reserve",
+      "incurred": "Incurred"
+    },
+    "columns": {
+      "line": "Line",
+      "claims": "Claims",
+      "paid": "Paid",
+      "openReserve": "Open reserve",
+      "incurred": "Incurred",
+      "code": "Code",
+      "name": "Name",
+      "region": "Region",
+      "perils": "Perils",
+      "window": "Window",
+      "status": "Status"
+    },
+    "declare": {
+      "action": "Declare event",
+      "title": "Declare CAT event",
+      "lead": "Claims can be tagged to the event while it is open.",
+      "submit": "Declare",
+      "failed": "The event was not declared",
+      "code": "CAT code",
+      "name": "Name",
+      "perils": "Perils",
+      "perilsHelp": "Comma separated codes, e.g. FLOOD, STORM",
+      "region": "Region",
+      "from": "Window from",
+      "to": "Window to",
+      "errors": {
+        "code": "Use 2 to 32 capital letters, digits, - or _.",
+        "name": "Enter a name.",
+        "perils": "Enter at least one peril.",
+        "region": "Enter the region.",
+        "from": "Choose the first day."
+      }
+    },
+    "close": {
+      "action": "Close event",
+      "title": "Close CAT event {code}",
+      "lead": "No new claim can be tagged afterwards. Existing tags stay.",
+      "submit": "Close event",
+      "failed": "The event was not closed"
+    }
+  }
+}

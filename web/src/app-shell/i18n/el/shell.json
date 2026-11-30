@@ -28,6 +28,8 @@
     "marketConfig": "Παραμετροποίηση αγοράς",
     "quotes": "Προσφορές",
     "fsStatements": "Καταστάσεις ΦΔ",
+    "claimTracking": "Παρακολούθηση ζημιών",
+    "catEvents": "Καταστροφικά γεγονότα",
     "claimCertificates": "Πιστοποιητικά ζημιών",
     "bankReconciliation": "Συμφωνία τράπεζας",
     "writeOffs": "Διαγραφές οφειλών",
