@@ -76,6 +76,9 @@ internal sealed class AccountRestructureRow
 
     public Guid[] MovedPartyIds { get; set; } = [];
 
+    /// <summary>The listed policies POL has confirmed moved (<c>PolicyMoved</c>, BO-POL-15); the request completes when all are.</summary>
+    public Guid[] MovedPolicyIds { get; set; } = [];
+
     public string? WorkActivityRef { get; set; }
 
     public BusinessDate RequestedOn { get; set; }

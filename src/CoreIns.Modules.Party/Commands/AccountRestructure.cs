@@ -215,7 +215,7 @@ internal static class RestructureSupport
 /// <summary>
 /// Merges the source account into the target: every member and the holder of the source become members of the target now. The listed
 /// policies go to WRK as a policy-move task (<c>pol.PolicyMove.execute</c> does the move); without policies the source is withdrawn at once.
-/// TODO(hardening): withdraw the source when POL confirms the policy move (consume a PolicyMoved event); merge is not reversible yet.
+/// The source is withdrawn when POL confirms every listed policy (<c>PolicyMovedHandler</c>, BO-POL-15). TODO(hardening): merge is not reversible yet.
 /// </summary>
 internal sealed class MergeAccountsHandler(
     PartyDbContext db, RequestContext context, IClock clock, IEventPublisher events, PartyProtection protection, IOptions<PartyOptions> options, PartyWorkTasks tasks)

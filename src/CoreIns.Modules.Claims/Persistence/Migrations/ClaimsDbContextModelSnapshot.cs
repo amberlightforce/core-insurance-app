@@ -1516,6 +1516,113 @@ namespace CoreIns.Modules.Claims.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.FraudScoreRow", b =>
+                {
+                    b.Property<Guid>("ScoreId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("score_id");
+
+                    b.Property<string>("Band")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("band");
+
+                    b.Property<Guid>("ClaimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("claim_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Indicators")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("indicators");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("jurisdiction");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("RuleHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rule_hash");
+
+                    b.Property<string>("RuleVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rule_version");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer")
+                        .HasColumnName("score");
+
+                    b.Property<DateTime>("ScoredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("scored_at");
+
+                    b.Property<Guid?>("SiuActivityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("siu_activity_id");
+
+                    b.Property<Guid?>("SiuCaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("siu_case_id");
+
+                    b.Property<string>("SiuStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("siu_status");
+
+                    b.Property<int>("Threshold")
+                        .HasColumnType("integer")
+                        .HasColumnName("threshold");
+
+                    b.Property<bool>("ThresholdExceeded")
+                        .HasColumnType("boolean")
+                        .HasColumnName("threshold_exceeded");
+
+                    b.HasKey("ScoreId")
+                        .HasName("pk_fraud_score");
+
+                    b.HasIndex("LegalEntityId", "ClaimId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fraud_score_siu_open")
+                        .HasFilter("siu_status = 'OPEN'");
+
+                    b.HasIndex("LegalEntityId", "ClaimId", "ScoredAt")
+                        .HasDatabaseName("ix_fraud_score_claim");
+
+                    b.ToTable("fraud_score", "clm", t =>
+                        {
+                            t.HasCheckConstraint("ck_fraud_score_band", "band IN ('LOW', 'MEDIUM', 'HIGH')");
+
+                            t.HasCheckConstraint("ck_fraud_score_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+
+                            t.HasCheckConstraint("ck_fraud_score_record_version", "record_version >= 1");
+
+                            t.HasCheckConstraint("ck_fraud_score_siu_case", "(siu_status IS NULL) = (siu_case_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_fraud_score_siu_status", "siu_status IS NULL OR siu_status IN ('OPEN', 'RELEASED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Claims.Persistence.FsCaseRow", b =>
                 {
                     b.Property<Guid>("FsCaseId")

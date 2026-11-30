@@ -18,6 +18,7 @@ using CoreIns.Modules.Claims.Events;
 using CoreIns.Modules.Claims.Persistence;
 using CoreIns.Modules.Claims.Queries;
 using CoreIns.Modules.Claims.Services;
+using CoreIns.Modules.Claims.Services.Fraud;
 using CoreIns.Platform;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Contracts.Events;
@@ -72,6 +73,7 @@ public static class ClaimsModule
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.vendor_invoice TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.statutory_offer TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.conversation, {Schema}.diary_entry TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.fraud_score TO {appRole}",
 
                 // Claim financials (SL2-CLM-MONEY, D-ARC-34): the ledger lines are insert-only; the set header, line flags,
                 // payments and the payee read model move.
@@ -202,6 +204,10 @@ public static class ClaimsModule
         services.AddCommandAuditor<DecideCoverage, CoverageDecideResponse, DecideCoverageAuditor>();
         services.AddCommand<DecideCoverage, CoverageDecideResponse, DecideCoverageHandler>(
             CommandDescriptor.For("clm.Coverage.decide") with { SupportsDryRun = true });
+        services.AddScoped<FraudFactsReader>();
+        services.AddScoped<IValidator<ScoreFraud>, ScoreFraudValidator>();
+        services.AddCommandAuditor<ScoreFraud, FraudScoreResponse, ScoreFraudAuditor>();
+        services.AddCommand<ScoreFraud, FraudScoreResponse, ScoreFraudHandler>(CommandDescriptor.For("clm.Fraud.score"));
         services.AddScoped<IValidator<ReopenClaim>, ReopenClaimValidator>();
         services.AddCommandAuditor<ReopenClaim, ClaimReopenResponse, ReopenClaimAuditor>();
         services.AddCommand<ReopenClaim, ClaimReopenResponse, ReopenClaimHandler>(CommandDescriptor.For("clm.Claim.reopen") with { SupportsDryRun = true });
@@ -435,6 +441,10 @@ public static class ClaimsModule
             .Describe("Το νέο στιγμιότυπο που υιοθετήθηκε δεν καλύπτει την έκθεση· δεν επιτρέπονται νέες πληρωμές μέχρι απόφαση κάλυψης.", "The adopted snapshot no longer covers the exposure; no new payments until a coverage decision."),
         ErrorDefinition.For(ModuleCode.CLM, "COVERAGE-DENIED", 422, "Η κάλυψη της έκθεσης έχει απορριφθεί", "Cover for the exposure was denied")
             .Describe("Απόφαση κάλυψης απέρριψε την έκθεση· δεν επιτρέπονται νέες πληρωμές.", "A coverage decision denied the exposure; no new payments."),
+        ErrorDefinition.For(ModuleCode.CLM, "SIU-HOLD", 422, "Η ζημία τελεί υπό κράτηση ΥΕΔ", "The claim is on SIU hold")
+            .Describe("Ανοιχτή υπόθεση της Υπηρεσίας Ερευνών Απάτης κρατά τη ζημία· δεν επιτρέπονται νέες πληρωμές μέχρι την άρση.", "An open SIU case holds the claim; no new payments until it is released."),
+        ErrorDefinition.For(ModuleCode.CLM, "SIU-ACCESS", 403, "Δεν έχετε πρόσβαση στην υπόθεση ΥΕΔ", "No access to the SIU case")
+            .Describe("Η υπόθεση ΥΕΔ είναι περιορισμένη στο προσωπικό της υπηρεσίας.", "The SIU case is restricted to SIU staff."),
         ErrorDefinition.For(ModuleCode.CLM, "FS-DISABLED", 422, "Ο Φιλικός Διακανονισμός δεν είναι διαθέσιμος", "Friendly Settlement is not available")
             .Describe("Η δυνατότητα είναι ανενεργή για τη δικαιοδοσία ή δεν υπάρχει προσαρμογέας εκκαθάρισης.", "The capability is off for the jurisdiction or no clearing adapter is bound."),
         ErrorDefinition.For(ModuleCode.CLM, "RECOVERY-STATE", 422, "Η ενέργεια δεν επιτρέπεται στην τρέχουσα κατάσταση της ανάκτησης", "The action is not allowed in the recovery state")

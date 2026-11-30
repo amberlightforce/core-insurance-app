@@ -41,6 +41,7 @@ internal static class WorkCatalog
     public const string ScreeningQueue = "SCREENING";
 
     public const string ClmDiaryQueue = "CLM-DIARY";
+    public const string ClmSiuQueue = "CLM-SIU";
     public const string CmpOpsQueue = "CMP-OPS";
     public const string DocOpsQueue = "DOC-OPS";
     public const string FinOpsQueue = "FIN-OPS";
@@ -59,6 +60,7 @@ internal static class WorkCatalog
     public const string PsrNoticeReturned = "WRK-BIL-NONPAY-NOTICE-RETURNED";
 
     public const string ClmDiary = "WRK-CLM-DIARY";
+    public const string ClmSiu = "WRK-CLM-SIU";
     public const string CmpMissingRule = "WRK-CMP-MISSING-RULE";
     public const string CmpComplaintEscalated = "WRK-CMP-COMPLAINT-ESCALATED";
     public const string DocDeliveryConflict = "WRK-DOC-DELIVERY-CONFLICT";
@@ -91,6 +93,8 @@ internal static class WorkCatalog
         new(FinOpsQueue, "Finance operations", ["Staff.Finance", "Staff.ComplianceOfficer", "Platform.Admin"]),
         // BO-CLM-12: claim diary follow-ups.
         new(ClmDiaryQueue, "Claims diary", ["Staff.ClaimsHandler", "Staff.ClaimsManager", "Platform.Admin"]),
+        // BO-CLM-11: claims referred to SIU by the fraud score.
+        new(ClmSiuQueue, "Claims SIU", ["Staff.ClaimsManager", "Platform.Admin"]),
         // BO-WRK-09: back-office requests are handled by the staff of the operational areas.
         new(RequestsQueue, "Back-office requests", RequestRoles),
     ];
@@ -128,6 +132,9 @@ internal static class WorkCatalog
         // BO-CLM-12: a claim diary entry; the due date overrides the SLA target at creation.
         new(ClmDiary, "1", "Claim diary follow-up", "REVIEW", "NORMAL", ClmDiaryQueue, "WRK-SLA-CLM-DIARY",
             TargetMinutes: 3 * 24 * 60, EscalationMinutes: 5 * 24 * 60, GateBlocking: false, [ModuleCode.CLM]),
+        // BO-CLM-11: a claim referred to SIU.
+        new(ClmSiu, "1", "Review a claim referred to SIU", "REVIEW", "HIGH", ClmSiuQueue, "WRK-SLA-CLM-SIU",
+            TargetMinutes: 2 * 24 * 60, EscalationMinutes: 5 * 24 * 60, GateBlocking: false, [ModuleCode.CLM]),
         new(CmpDsarTaskFailed, "1", "A data subject request task failed in a module", "REVIEW", "HIGH", CmpOpsQueue, "WRK-SLA-CMP-OPS",
             TargetMinutes: 24 * 60, EscalationMinutes: 2 * 24 * 60, GateBlocking: false, [ModuleCode.CMP]),
         // BO-WRK-09: one activity per back-office request; its SLA is the request's SLA (two business days, escalation after three).

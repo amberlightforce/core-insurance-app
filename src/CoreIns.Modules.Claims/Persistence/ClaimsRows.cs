@@ -531,3 +531,42 @@ internal sealed class DiaryEntryRow : ClaimsRow
 
     public Instant UpdatedAt { get; set; }
 }
+
+/// <summary>
+/// <c>clm.fraud_score</c>: one scoring of a claim by the rule set (BO-CLM-11). Holds the rule version and content hash, the score, the band and the
+/// fired indicator codes (no claimant data). A score above the threshold opens the SIU case in the same row (siu_case_id, siu_activity_id,
+/// siu_status OPEN); an open case holds the claim's payments.
+/// </summary>
+internal sealed class FraudScoreRow : ClaimsRow
+{
+    public const string SiuOpen = "OPEN";
+    public const string SiuReleased = "RELEASED";
+
+    public Guid ScoreId { get; set; }
+
+    public ClaimId ClaimId { get; set; }
+
+    public string RuleVersion { get; set; } = string.Empty;
+
+    public string RuleHash { get; set; } = string.Empty;
+
+    public int Score { get; set; }
+
+    public int Threshold { get; set; }
+
+    public string Band { get; set; } = string.Empty;
+
+    public bool ThresholdExceeded { get; set; }
+
+    /// <summary>JSON array of <c>{code, weight}</c> of the indicators that fired.</summary>
+    public string Indicators { get; set; } = "[]";
+
+    public Guid? SiuCaseId { get; set; }
+
+    public Guid? SiuActivityId { get; set; }
+
+    /// <summary>OPEN while the case holds the claim, RELEASED afterwards; null when this score opened no case.</summary>
+    public string? SiuStatus { get; set; }
+
+    public Instant ScoredAt { get; set; }
+}

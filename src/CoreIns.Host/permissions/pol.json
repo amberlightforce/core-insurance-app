@@ -19,6 +19,7 @@
         "pol.Cancellation.create": [ "Staff.Underwriter" ],
         "pol.Cancellation.schedule": [ "Staff.Underwriter" ],
         "pol.Cancellation.rescind": [ "Staff.Underwriter" ],
+        "pol.PolicyMove.execute": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Platform.Admin" ],
         "pol.Suspension.create": [ "Staff.Underwriter" ],
         "pol.Reactivation.create": [ "Staff.Underwriter" ],
         "pol.Reinstatement.create": [ "Staff.Underwriter" ],

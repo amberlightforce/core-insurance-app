@@ -51,11 +51,29 @@ internal sealed class PolicyDbContext(DbContextOptions<PolicyDbContext> options)
 
     public DbSet<MigrationImportRow> MigrationImports => Set<MigrationImportRow>();
 
+    public DbSet<PolicyAccountMoveRow> AccountMoves => Set<PolicyAccountMoveRow>();
+
     protected override string Schema => PolicyModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<PolicyAccountMoveRow>(entity =>
+        {
+            entity.ToTable("policy_account_move");
+            entity.HasKey(e => e.MoveId).HasName("pk_policy_account_move");
+            entity.Property(e => e.MoveId).HasColumnName("move_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.PolicyId).HasColumnName("policy_id");
+            entity.Property(e => e.FromAccountId).HasColumnName("from_account_id");
+            entity.Property(e => e.ToAccountId).HasColumnName("to_account_id");
+            entity.Property(e => e.RequestRef).HasColumnName("request_ref");
+            entity.Property(e => e.Reason).HasColumnName("reason");
+            entity.Property(e => e.MovedAt).HasColumnName("moved_at").HasColumnType("timestamptz");
+            entity.Property(e => e.MovedBy).HasColumnName("moved_by");
+            entity.HasIndex(e => new { e.PolicyId, e.MovedAt }).HasDatabaseName("ix_policy_account_move_policy");
+        });
 
         modelBuilder.Entity<DsarRestrictionRow>(entity =>
         {

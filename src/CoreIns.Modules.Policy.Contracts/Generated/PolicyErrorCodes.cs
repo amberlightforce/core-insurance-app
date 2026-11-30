@@ -82,7 +82,7 @@ public static class PolicyErrorCodes
 
     /// <summary>POL-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 25 operation(s): pol.Cancellation.create, pol.Change.createOutOfSequence, pol.Job.bind, pol.Job.copyVersion, pol.Job.get, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.PackRollbackException.get, pol.PackRollbackException.review, ….</para>
+    /// <para>Declared by 26 operation(s): pol.Cancellation.create, pol.Change.createOutOfSequence, pol.Job.bind, pol.Job.copyVersion, pol.Job.get, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.PackRollbackException.get, pol.PackRollbackException.review, ….</para>
     /// </remarks>
     public const string NotFound = "POL-ERR-NOT-FOUND";
 
@@ -184,7 +184,7 @@ public static class PolicyErrorCodes
 
     /// <summary>POL-ERR-STALE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 11 operation(s): pol.Cancellation.create, pol.Job.bind, pol.Job.copyVersion, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.Renewal.accept, pol.Renewal.create, pol.Renewal.offer.</para>
+    /// <para>Declared by 12 operation(s): pol.Cancellation.create, pol.Job.bind, pol.Job.copyVersion, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, pol.Job.requote, pol.Job.updateDraft, pol.PolicyMove.execute, pol.Renewal.accept, pol.Renewal.create, pol.Renewal.offer.</para>
     /// </remarks>
     public const string Stale = "POL-ERR-STALE";
 

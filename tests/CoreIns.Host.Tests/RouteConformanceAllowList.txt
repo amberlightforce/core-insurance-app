@@ -111,7 +111,6 @@ CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/invoices
 CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/services
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/cancel
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/start
-CONTRACT_NOT_SERVED POST /api/clm/v1/fraud/score
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/render-xbrl
 CONTRACT_NOT_SERVED POST /api/cmp/v1/submissions/validate-taxonomy
@@ -213,7 +212,6 @@ CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/lease
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/rebase
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/release-lease
 CONTRACT_NOT_SERVED POST /api/pol/v1/jobs/resolve-conflicts
-CONTRACT_NOT_SERVED POST /api/pol/v1/policy-moves/execute
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/evaluate-erasure
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/pty/v1/dsar/lift-restriction
