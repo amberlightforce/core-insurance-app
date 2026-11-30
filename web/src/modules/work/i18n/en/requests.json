@@ -1,0 +1,131 @@
+{
+  "requests": {
+    "overline": "Work",
+    "title": "Requests",
+    "lead": "Back-office requests about a policy, claim or customer, each tracked against a service level. Reply, ask for more information, close, or turn a request into a complaint.",
+    "forbidden": "Your role does not work back-office requests.",
+    "text": "Message",
+    "reason": "Reason",
+    "thread": "Messages of the request",
+    "convertedTitle": "Converted to a complaint",
+    "convertedBody": "This request became complaint {number}.",
+    "closedTitle": "Reason",
+    "errors": {
+      "text": "Enter a text.",
+      "type": "Use an upper-case code such as ADDRESS_CHANGE.",
+      "object": "Use the form MOD/Type/id, for example POL/Policy/1234.",
+      "subject": "Enter a subject."
+    },
+    "statuses": {
+      "OPEN": "Open",
+      "INFO_REQUESTED": "Info requested",
+      "ANSWERED": "Answered",
+      "WITHDRAWN": "Withdrawn",
+      "CLOSED": "Closed",
+      "CONVERTED": "Converted"
+    },
+    "final": {
+      "CLOSED": "Closed",
+      "WITHDRAWN": "Withdrawn",
+      "REJECTED": "Rejected"
+    },
+    "sla": {
+      "RUNNING": "Within target",
+      "MET": "Target met",
+      "BREACHED": "Target missed"
+    },
+    "kinds": {
+      "SUBMITTED": "Submitted",
+      "REPLY": "Reply",
+      "INFO_REQUEST": "Information requested",
+      "INFO_PROVIDED": "Information provided"
+    },
+    "columns": {
+      "number": "Number",
+      "subject": "Subject",
+      "status": "Status",
+      "sla": "Service level",
+      "object": "About",
+      "target": "Due"
+    },
+    "queue": {
+      "title": "Requests",
+      "filter": "Status",
+      "all": "All statuses",
+      "emptyTitle": "No requests",
+      "emptyBody": "Requests you raised or that reach your queues appear here.",
+      "loadMore": "Load more"
+    },
+    "viewer": {
+      "title": "Request",
+      "pick": "Select a request to read its messages and answer it.",
+      "type": "Type",
+      "object": "About",
+      "requester": "Requester",
+      "channel": "Channel",
+      "activity": "Work item",
+      "target": "Due",
+      "answered": "Answered",
+      "closed": "Closed"
+    },
+    "actions": {
+      "reply": "Reply",
+      "requestInfo": "Request information",
+      "close": "Close",
+      "withdraw": "Withdraw",
+      "toComplaint": "Convert to complaint"
+    },
+    "reply": {
+      "title": "Reply to request",
+      "lead": "Your answer to {number} is sent to the requester and completes its work item. If you are the requester, this provides the information asked for.",
+      "submit": "Send reply",
+      "done": "Reply sent for {number}.",
+      "failed": "The reply could not be sent"
+    },
+    "requestInfo": {
+      "title": "Request information",
+      "lead": "Ask the requester of {number} for more information. The request waits until they answer.",
+      "submit": "Send request",
+      "done": "Information requested for {number}.",
+      "failed": "The request for information could not be sent"
+    },
+    "withdraw": {
+      "title": "Withdraw request",
+      "lead": "Withdraw {number}. Only the requester can do this, and only before it is answered.",
+      "submit": "Withdraw",
+      "done": "{number} withdrawn.",
+      "failed": "The request could not be withdrawn"
+    },
+    "close": {
+      "title": "Close request",
+      "lead": "Close {number}. A reason is needed for an unanswered request or a rejection.",
+      "outcome": "Outcome",
+      "submit": "Close request",
+      "done": "{number} closed.",
+      "failed": "The request could not be closed"
+    },
+    "complaint": {
+      "title": "Convert to complaint",
+      "lead": "Open a complaint from {number} in compliance and close the request.",
+      "description": "Complaint text",
+      "vulnerable": "The complainant may be a vulnerable customer",
+      "submit": "Open complaint",
+      "done": "{number} converted to a complaint.",
+      "failed": "The complaint could not be opened"
+    },
+    "new": {
+      "open": "New request",
+      "title": "New request",
+      "lead": "Raise a request about a business object. It opens a work item with a service level.",
+      "type": "Request type",
+      "typeHint": "An upper-case code, for example ADDRESS_CHANGE.",
+      "object": "About",
+      "objectHint": "Module, type and id, for example POL/Policy/1234.",
+      "subject": "Subject",
+      "body": "Details",
+      "submit": "Submit request",
+      "done": "Request {number} submitted.",
+      "failed": "The request could not be submitted"
+    }
+  }
+}

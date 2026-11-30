@@ -1,5 +1,5 @@
 import type { ModuleNav } from '../../app-shell/moduleRegistry';
-import { inboundRoles } from '../../auth/roles';
+import { inboundRoles, requestRoles } from '../../auth/roles';
 
 export default {
   order: 20,
@@ -11,6 +11,13 @@ export default {
       label: 'inbound',
       icon: 'inboundDocuments',
       roles: inboundRoles,
+    },
+    {
+      id: 'work',
+      to: '/work/requests',
+      label: 'requests',
+      icon: 'workRequests',
+      roles: requestRoles,
     },
   ],
 } satisfies ModuleNav;

@@ -19,6 +19,7 @@ import { QueryView } from '../staff/QueryView';
 import staff from '../staff/staff.module.css';
 import { useFormat } from '../staff/useFormat';
 import { OtherQueues } from './OtherQueues';
+import { useCanUseRequests } from './requests/api';
 import {
   nextTaskOf,
   useCanSeeInbox,
@@ -227,6 +228,7 @@ function Inbox() {
 export function WorkPage() {
   const { t } = useTranslation('work');
   const canSeeInbox = useCanSeeInbox();
+  const canSeeRequests = useCanUseRequests();
   return (
     <div className={staff.page}>
       <PageHeader
@@ -234,6 +236,13 @@ export function WorkPage() {
         overline={t('overline')}
         title={t('title')}
         description={t('lead')}
+        actions={
+          canSeeRequests ? (
+            <LinkButton to="/work/requests" variant="secondary">
+              {t('requests.title')}
+            </LinkButton>
+          ) : undefined
+        }
       />
       {canSeeInbox ? <Inbox /> : null}
       <OtherQueues hideWhenEmpty={canSeeInbox} />
