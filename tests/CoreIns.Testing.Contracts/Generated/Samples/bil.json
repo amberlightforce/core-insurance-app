@@ -219,7 +219,13 @@
             },
             "lineCount": 1,
             "state": "CALCULATED",
-            "calculatedAt": "2026-10-07T09:00:00Z"
+            "calculatedAt": "2026-10-07T09:00:00Z",
+            "approvedBy": "sample",
+            "approvedAt": "2026-10-07T09:00:00Z",
+            "paid": {
+              "amount": "120.50",
+              "currency": "EUR"
+            }
           },
           "lines": [
             {
@@ -2230,6 +2236,38 @@
         "to": "2027-01-01"
       }
     },
+    "CommissionApproveRequest": {
+      "statementId": "0192c063-e9db-73a8-8c09-1212919436ac"
+    },
+    "CommissionApproveResponse": {
+      "statement": {
+        "statementId": "0192d9cc-e607-7b14-8504-ed1bb9e74a05",
+        "producerCode": "sample",
+        "period": "sample",
+        "currency": "sample",
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "earned": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "clawedBack": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "lineCount": 1,
+        "state": "CALCULATED",
+        "calculatedAt": "2026-10-07T09:00:00Z",
+        "approvedBy": "sample",
+        "approvedAt": "2026-10-07T09:00:00Z",
+        "paid": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      }
+    },
     "CommissionCalculateRequest": {
       "producerCode": "sample",
       "period": "samplex",
@@ -2256,7 +2294,13 @@
           },
           "lineCount": 1,
           "state": "CALCULATED",
-          "calculatedAt": "2026-10-07T09:00:00Z"
+          "calculatedAt": "2026-10-07T09:00:00Z",
+          "approvedBy": "sample",
+          "approvedAt": "2026-10-07T09:00:00Z",
+          "paid": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
         }
       ],
       "addedLines": [
@@ -2403,16 +2447,100 @@
       ],
       "disputed": true
     },
+    "CommissionPayment": {
+      "commissionPaymentId": "019270b0-b341-71e9-8ec4-7dc794900b22",
+      "statementId": "0192b06f-ada6-750f-8424-ed5700ce1306",
+      "disbursementId": "0192b7e0-1166-72c0-87d0-6460a82a25bf",
+      "disbursementNumber": "SAMPLE-000001",
+      "gross": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "offset": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "net": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "lineCount": 1,
+      "paidAt": "2026-10-07T09:00:00Z"
+    },
     "CommissionRunPaymentsRequest": {
-      "intermediary": "unspecified",
-      "period": "unspecified"
+      "producerCode": "sample",
+      "period": "samplex",
+      "currency": "sam",
+      "payeePartyId": "0192f1b7-27d6-7979-84c1-ad27dec81a6b",
+      "payeeAccountId": "01920694-9de3-760d-83e1-6df20d0b6ab9"
     },
     "CommissionRunPaymentsResponse": {
-      "lines": [
-        "unspecified"
+      "outcome": "PAID",
+      "statement": {
+        "statementId": "0192263b-9957-7c1d-8011-831d8d01d195",
+        "producerCode": "sample",
+        "period": "sample",
+        "currency": "sample",
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "earned": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "clawedBack": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "lineCount": 1,
+        "state": "CALCULATED",
+        "calculatedAt": "2026-10-07T09:00:00Z",
+        "approvedBy": "sample",
+        "approvedAt": "2026-10-07T09:00:00Z",
+        "paid": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      },
+      "payment": {
+        "commissionPaymentId": "01925aa6-81b1-7eb4-8736-55ae831ef17b",
+        "statementId": "0192bcaa-4e9b-7c9f-8d93-126df13e001e",
+        "disbursementId": "019284cd-e1ed-7da1-830b-e625edda0077",
+        "disbursementNumber": "SAMPLE-000001",
+        "gross": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "offset": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "net": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "lineCount": 1,
+        "paidAt": "2026-10-07T09:00:00Z"
+      },
+      "paidLines": [
+        "019223fd-109b-78f8-8256-fc87b56ee224"
       ],
-      "statements": "unspecified",
-      "run": "unspecified"
+      "heldLines": [
+        "019205df-e140-78b9-8cc4-4b146672ab0c"
+      ],
+      "gross": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "offset": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "net": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     },
     "CommissionSimulateRequest": {
       "producerCode": "sample",
@@ -2458,7 +2586,13 @@
       },
       "lineCount": 1,
       "state": "CALCULATED",
-      "calculatedAt": "2026-10-07T09:00:00Z"
+      "calculatedAt": "2026-10-07T09:00:00Z",
+      "approvedBy": "sample",
+      "approvedAt": "2026-10-07T09:00:00Z",
+      "paid": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     },
     "CommissionStatementsItem": {
       "statement": {
@@ -2480,7 +2614,13 @@
         },
         "lineCount": 1,
         "state": "CALCULATED",
-        "calculatedAt": "2026-10-07T09:00:00Z"
+        "calculatedAt": "2026-10-07T09:00:00Z",
+        "approvedBy": "sample",
+        "approvedAt": "2026-10-07T09:00:00Z",
+        "paid": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
       },
       "lines": [
         {
@@ -2532,7 +2672,13 @@
             },
             "lineCount": 1,
             "state": "CALCULATED",
-            "calculatedAt": "2026-10-07T09:00:00Z"
+            "calculatedAt": "2026-10-07T09:00:00Z",
+            "approvedBy": "sample",
+            "approvedAt": "2026-10-07T09:00:00Z",
+            "paid": {
+              "amount": "120.50",
+              "currency": "EUR"
+            }
           },
           "lines": [
             {

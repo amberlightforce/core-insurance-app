@@ -5751,9 +5751,9 @@ paths:
   /api/bil/v1/commission/run-payments:
     post:
       operationId: bil.Commission.runPayments
-      summary: Commission
+      summary: Pay the approved commission of an intermediary month through a BIL_COMMISSION disbursement, netted against the account current
       description: |-
-        Commission
+        Pay the approved commission of an intermediary month through a BIL_COMMISSION disbursement, netted against the account current
 
         PRD inputs: intermediary, period
         PRD outputs: lines, statements, run
@@ -5774,16 +5774,25 @@ paths:
       x-io-shared: 4
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
+      x-dry-run: false
       x-dry-run-note: 'PRD dry-run: runPayments; PRD idempotency: Yes'
       x-exposure:
       - ui
       x-permission: bil.Commission.runPayments
       x-authority-types:
-      - BIL.CommissionAdjustment
+      - BIL.DISBURSEMENT
       x-authority-source:
       - PRD-06 l.924
       x-error-codes:
+      - code: BIL-ERR-COMMISSION-NOT-APPROVED
+        note: the statement of the month is not approved
+        status: 409
+      - code: BIL-ERR-NOT-FOUND
+        note: there is no commission statement for the intermediary, month and currency
+        status: 404
+      - code: BIL-ERR-NOT-PERMITTED
+        note: the requester has no BIL.DISBURSEMENT authority over the net amount
+        status: 403
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5793,7 +5802,6 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -5813,6 +5821,81 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/bil/v1/commission/approve:
+    post:
+      operationId: bil.Commission.approve
+      summary: Approve a commission statement for payment (a second person; the maker of the calculation cannot approve)
+      description: |-
+        Approve a commission statement for payment (a second person; the maker of the calculation cannot approve)
+
+        PRD inputs: statement id
+        PRD outputs: statement
+      tags:
+      - Commission
+      x-requirement:
+      - REQ-BIL-008
+      - REQ-BIL-249..REQ-BIL-268
+      x-anchor:
+      - REQ-BIL-008
+      x-anchor-mapped:
+      - REQ-BIL-008
+      x-wave: W6
+      x-work-packages:
+      - W6-BIL-02
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: bil.Commission.approve
+      x-error-codes:
+      - code: BIL-ERR-NOT-FOUND
+        note: there is no such commission statement
+        status: 404
+      - code: BIL-ERR-COMMISSION-SELF-APPROVAL
+        note: the approver calculated lines of the statement
+        status: 403
+      - code: BIL-ERR-COMMISSION-NOTHING-TO-APPROVE
+        note: the statement has no commission to pay
+        status: 422
+      - code: BIL-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-06 §9.1 l.1806
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommissionApproveRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommissionApproveResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -10704,8 +10787,17 @@ components:
           type: string
           enum:
           - CALCULATED
+          - APPROVED
+          description: A new line on an approved statement sets it back to CALCULATED (it needs a new approval).
         calculatedAt:
           $ref: ../events/common.schema.json#/$defs/Instant
+        approvedBy:
+          type: string
+        approvedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        paid:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Commission settled by payment runs (disbursed plus set off).
       required:
       - statementId
       - producerCode
@@ -10853,31 +10945,116 @@ components:
       required:
       - dispute
       - heldLines
+    CommissionApproveRequest:
+      type: object
+      description: 'bil.Commission.approve request: the statement approved for payment'
+      properties:
+        statementId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - statementId
+    CommissionApproveResponse:
+      type: object
+      description: 'bil.Commission.approve result: the approved statement'
+      properties:
+        statement:
+          $ref: '#/components/schemas/CommissionStatement'
+      required:
+      - statement
+    CommissionPayment:
+      type: object
+      description: One payment run of a commission statement. gross is the unpaid commission of the lines that are not held, offset what the intermediary still owes on the account current, net what is paid.
+      properties:
+        commissionPaymentId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        statementId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        disbursementId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        disbursementNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        gross:
+          $ref: ../events/common.schema.json#/$defs/Money
+        offset:
+          $ref: ../events/common.schema.json#/$defs/Money
+        net:
+          $ref: ../events/common.schema.json#/$defs/Money
+        lineCount:
+          type: integer
+        paidAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - commissionPaymentId
+      - statementId
+      - disbursementId
+      - gross
+      - offset
+      - net
+      - lineCount
     CommissionRunPaymentsRequest:
       type: object
-      description: 'bil.Commission.runPayments request. PRD inputs: "intermediary, period"'
+      description: 'bil.Commission.runPayments request: the intermediary month to pay and the payee (a verified COMMISSION payee account)'
       properties:
-        intermediary:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "intermediary"'
+        producerCode:
+          type: string
+          minLength: 1
+          maxLength: 128
         period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+          type: string
+          minLength: 7
+          maxLength: 7
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        payeePartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        payeeAccountId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - producerCode
+      - period
+      - currency
+      - payeePartyId
+      - payeeAccountId
     CommissionRunPaymentsResponse:
       type: object
-      description: 'bil.Commission.runPayments result. PRD outputs: "lines, statements, run"'
+      description: 'bil.Commission.runPayments result: the statement, the payment (absent when nothing was paid), the lines it settled and the lines held back'
       properties:
-        lines:
+        outcome:
+          type: string
+          enum:
+          - PAID
+          - NOTHING_PAYABLE
+          - ZERO_NET
+          description: PAID when a disbursement was requested; NOTHING_PAYABLE when no unpaid, undisputed commission is left (also a repeat run); ZERO_NET when the commission is wholly set off against what the intermediary owes (nothing is requested, the lines stay unpaid).
+        statement:
+          $ref: '#/components/schemas/CommissionStatement'
+        payment:
+          $ref: '#/components/schemas/CommissionPayment'
+        paidLines:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "lines"'
-        statements:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "statements"'
-        run:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "run"'
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        heldLines:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Disputed lines left out of the payment.
+        gross:
+          $ref: ../events/common.schema.json#/$defs/Money
+        offset:
+          $ref: ../events/common.schema.json#/$defs/Money
+        net:
+          $ref: ../events/common.schema.json#/$defs/Money
+      required:
+      - outcome
+      - statement
+      - paidLines
+      - heldLines
+      - gross
+      - offset
+      - net
     CommissionSimulateRequest:
       type: object
       description: 'bil.Commission.simulate request: re-prices the month''s collected premium of an intermediary at a draft rate'

@@ -90,6 +90,10 @@ internal sealed class BillingDbContext(DbContextOptions<BillingDbContext> option
 
     public DbSet<CommissionDisputeLineRow> CommissionDisputeLines => Set<CommissionDisputeLineRow>();
 
+    public DbSet<CommissionPaymentRow> CommissionPayments => Set<CommissionPaymentRow>();
+
+    public DbSet<CommissionPaymentLineRow> CommissionPaymentLines => Set<CommissionPaymentLineRow>();
+
     public DbSet<DirectDebitCollectionRow> DirectDebitCollections => Set<DirectDebitCollectionRow>();
 
     public DbSet<DirectDebitItemRow> DirectDebitItems => Set<DirectDebitItemRow>();

@@ -4,31 +4,64 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Commission.runPayments result. PRD outputs: "lines, statements, run"</summary>
+/// <summary>bil.Commission.runPayments result: the statement, the payment (absent when nothing was paid), the lines it settled and the lines held back</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CommissionRunPaymentsResponse
 {
-    /// <summary>PRD: "lines"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("lines")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Lines { get; init; }
+    /// <summary>PAID when a disbursement was requested; NOTHING_PAYABLE when no unpaid, undisputed commission is left (also a repeat run); ZERO_NET when the commission is wholly set off against what the intermediary owes (nothing is requested, the lines stay unpaid).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
 
-    /// <summary>PRD: "statements"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("statements")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Statements { get; init; }
+    /// <summary>Contract member 'statement'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("statement")]
+    public required global::CoreIns.Modules.Billing.Contracts.Api.CommissionStatement Statement { get; init; }
 
-    /// <summary>PRD: "run"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("run")]
+    /// <summary>Contract member 'payment'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("payment")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Run { get; init; }
+    public global::CoreIns.Modules.Billing.Contracts.Api.CommissionPayment? Payment { get; init; }
+
+    /// <summary>Contract member 'paidLines'.</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'paidLine' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("paidLines")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> PaidLines { get; init; }
+
+    /// <summary>Disputed lines left out of the payment.</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'heldLine' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("heldLines")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> HeldLines { get; init; }
+
+    /// <summary>Contract member 'gross'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("gross")]
+    public required global::CoreIns.SharedKernel.Money Gross { get; init; }
+
+    /// <summary>Contract member 'offset'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("offset")]
+    public required global::CoreIns.SharedKernel.Money Offset { get; init; }
+
+    /// <summary>Contract member 'net'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("net")]
+    public required global::CoreIns.SharedKernel.Money Net { get; init; }
+
+    /// <summary>PAID when a disbursement was requested; NOTHING_PAYABLE when no unpaid, undisputed commission is left (also a repeat run); ZERO_NET when the commission is wholly set off against what the intermediary owes (nothing is requested, the lines stay unpaid).</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>PAID</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PAID")]
+        Paid,
+
+        /// <summary><c>NOTHING_PAYABLE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NOTHING_PAYABLE")]
+        NothingPayable,
+
+        /// <summary><c>ZERO_NET</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ZERO_NET")]
+        ZeroNet,
+    }
 }

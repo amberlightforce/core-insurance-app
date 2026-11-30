@@ -4,23 +4,30 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Commission.runPayments request. PRD inputs: "intermediary, period"</summary>
+/// <summary>bil.Commission.runPayments request: the intermediary month to pay and the payee (a verified COMMISSION payee account)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CommissionRunPaymentsRequest
 {
-    /// <summary>PRD: "intermediary"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("intermediary")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Intermediary { get; init; }
+    /// <summary>Contract member 'producerCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("producerCode")]
+    public required string ProducerCode { get; init; }
 
-    /// <summary>PRD: "period"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'period'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("period")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Period { get; init; }
+    public required string Period { get; init; }
+
+    /// <summary>Contract member 'currency'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
+    public required string Currency { get; init; }
+
+    /// <summary>Contract member 'payeePartyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("payeePartyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PayeePartyId { get; init; }
+
+    /// <summary>Contract member 'payeeAccountId'.</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'payeeAccountId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("payeeAccountId")]
+    public required global::System.Guid PayeeAccountId { get; init; }
 }
