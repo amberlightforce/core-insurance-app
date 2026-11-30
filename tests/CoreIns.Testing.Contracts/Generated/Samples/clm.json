@@ -653,7 +653,25 @@
       ]
     },
     "clm.VendorInvoice.submit": {
-      "status": "unspecified"
+      "invoice": {
+        "invoiceId": "019223e3-4aa3-7c29-845f-314153e086d4",
+        "serviceId": "0192942f-b9a1-7daa-8619-a6335f617556",
+        "claimId": "0192ce1e-e8ef-77a7-8009-aee9010ce442",
+        "vendorPartyId": "0192c37f-c187-739d-8ad5-738620d2559f",
+        "invoiceNumber": "sample",
+        "invoiceDate": "2026-10-07",
+        "amount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "status": "SUBMITTED",
+        "referralReason": "OVER_ESTIMATE",
+        "rejectReason": "SAMPLE_CODE",
+        "setId": "019247dd-93ab-7539-8480-ce5538a698d9",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     }
   },
   "schemas": {
@@ -5071,18 +5089,80 @@
       "evidenceRef": "Sample text"
     },
     "VendorInvoiceDecideRequest": {
-      "serviceData": "unspecified",
-      "invoice": "unspecified"
+      "invoiceId": "019271c4-a3e6-77b0-82ee-e60bb7646498",
+      "expectedRecordVersion": 1,
+      "decision": "APPROVE",
+      "reasonCode": "SAMPLE_CODE"
     },
     "VendorInvoiceDecideResponse": {
-      "status": "unspecified"
+      "invoice": {
+        "invoiceId": "0192d232-4a89-7e03-85e3-3266a35568f7",
+        "serviceId": "01923887-1904-75b6-812e-a5ea7df4c17e",
+        "claimId": "01929d2c-9777-76f8-8a52-36e8d65a8f97",
+        "vendorPartyId": "01927518-8b98-7f8c-8061-d3418b22d82b",
+        "invoiceNumber": "sample",
+        "invoiceDate": "2026-10-07",
+        "amount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "status": "SUBMITTED",
+        "referralReason": "OVER_ESTIMATE",
+        "rejectReason": "SAMPLE_CODE",
+        "setId": "01926545-365d-71bb-8ba3-639515affb3e",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
     },
     "VendorInvoiceSubmitRequest": {
-      "serviceData": "unspecified",
-      "invoice": "unspecified"
+      "serviceId": "0192e604-a9a0-7cdc-895f-8b62a88cd845",
+      "invoiceNumber": "sample",
+      "invoiceDate": "2026-10-07",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     },
     "VendorInvoiceSubmitResponse": {
-      "status": "unspecified"
+      "invoice": {
+        "invoiceId": "01922d6b-ef5f-756a-8815-9a1afb7f3fb5",
+        "serviceId": "0192b099-acb4-73e1-8fef-2b813080285c",
+        "claimId": "0192d8d3-c593-7e61-8be1-b350ab181cd9",
+        "vendorPartyId": "0192166d-57b9-7b71-88ab-b4becb7a23c1",
+        "invoiceNumber": "sample",
+        "invoiceDate": "2026-10-07",
+        "amount": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "status": "SUBMITTED",
+        "referralReason": "OVER_ESTIMATE",
+        "rejectReason": "SAMPLE_CODE",
+        "setId": "0192689d-b8ed-7c90-8455-5bbd7e9bd280",
+        "submittedAt": "2026-10-07T09:00:00Z",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "recordVersion": 1
+      }
+    },
+    "VendorInvoiceView": {
+      "invoiceId": "01921bb6-19bc-7ff8-8432-6e9108ffa7a5",
+      "serviceId": "019254b0-8ca7-7718-821d-aa7c31b8eb85",
+      "claimId": "01928db3-4057-7f68-860f-fc2734dd0d83",
+      "vendorPartyId": "0192f92a-bb55-7c2b-8318-252304450186",
+      "invoiceNumber": "sample",
+      "invoiceDate": "2026-10-07",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "status": "SUBMITTED",
+      "referralReason": "OVER_ESTIMATE",
+      "rejectReason": "SAMPLE_CODE",
+      "setId": "01927a35-037e-76f1-89c6-7532443336a5",
+      "submittedAt": "2026-10-07T09:00:00Z",
+      "decidedAt": "2026-10-07T09:00:00Z",
+      "recordVersion": 1
     }
   }
 }

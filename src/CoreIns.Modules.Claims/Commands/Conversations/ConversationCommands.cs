@@ -69,27 +69,36 @@ internal sealed partial class ConversationSupport(
             d => d.RecordClass == DsarRetentionPolicy.ClaimFile && (d.SubjectPartyId == insured || d.SubjectPartyId == recipient), cancellationToken).ConfigureAwait(false);
 
     /// <summary>
-    /// True when PTY holds a withdrawal or objection of claim messages on the channel for the party. No record means the message is allowed (a claim
-    /// message is servicing, not marketing). TODO(hardening): fail closed when PTY is down; today a missing or failing PTY service allows the send.
+    /// The consent gate of a claim message, fail closed (D-USR-19): a withdrawal or objection of claim messages on the channel is
+    /// CLM-ERR-NO-CONSENT; a consent service that is absent or refuses the lookup is CLM-ERR-DEPENDENCY-UNAVAILABLE (503), never a send. No consent
+    /// record at all still allows the message (a claim message is servicing, not marketing). Null means allowed.
     /// </summary>
-    public async Task<bool> IsBlockedByConsentAsync(PartyId recipient, string channel, CancellationToken cancellationToken)
+    public async Task<DomainError?> ConsentCheckAsync(PartyId recipient, string channel, CancellationToken cancellationToken)
     {
         if (services.GetService<IPartyConsentService>() is not { } consents)
         {
-            return false;
+            return ConsentUnavailable();
         }
 
         try
         {
             var page = await consents.QueryAsync(recipient, purpose: ConsentPurpose, channel: channel, cancellationToken: cancellationToken).ConfigureAwait(false);
-            return page.Items.Any(i => i.State is Party.Contracts.Api.ConsentQueryItem.StateValue.Withdrawn or Party.Contracts.Api.ConsentQueryItem.StateValue.Objected);
+            return page.Items.Any(i => i.State is Party.Contracts.Api.ConsentQueryItem.StateValue.Withdrawn or Party.Contracts.Api.ConsentQueryItem.StateValue.Objected)
+                ? NoConsent()
+                : null;
         }
         catch (DomainException ex) when (ex.Error.Code.Module == ModuleCode.PTY)
         {
             LogConsentUnavailable(logger, ex.Error.Code.ToString());
-            return false;
+            return ConsentUnavailable();
         }
     }
+
+    public static DomainError ConsentUnavailable() =>
+        DomainError.Of(ModuleCode.CLM, "DEPENDENCY-UNAVAILABLE", "The consent service is not available, so the message was not sent. Try again shortly.");
+
+    /// <summary>True for the refusal that means "try again later" (nothing was decided about the recipient).</summary>
+    public static bool IsUnavailable(DomainError error) => error.Code == ErrorCode.For(ModuleCode.CLM, "DEPENDENCY-UNAVAILABLE");
 
     /// <summary>The recipient must be the claim's insured or one of its claimants.</summary>
     public async Task<bool> IsPartyOfClaimAsync(ClaimRow claim, PartyId recipient, CancellationToken cancellationToken) =>
@@ -114,7 +123,7 @@ internal sealed partial class ConversationSupport(
             return ContactProhibited();
         }
 
-        return await IsBlockedByConsentAsync(recipient, channel, cancellationToken).ConfigureAwait(false) ? NoConsent() : null;
+        return await ConsentCheckAsync(recipient, channel, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>The row for a new message; the text is encrypted under the legal entity's key, bound to the message id.</summary>
@@ -218,7 +227,7 @@ internal sealed partial class ConversationSupport(
             Changes = AuditDiff.Compute(null, new { channel = view.Channel.ToString(), status = view.Status.ToString(), recipientPartyId = view.RecipientPartyId }),
         };
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The consent service refused the lookup ({Code}); the claim message is sent without a consent record.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The consent service refused the lookup ({Code}); the claim message is refused (fail closed).")]
     private static partial void LogConsentUnavailable(ILogger logger, string code);
 }
 
@@ -375,6 +384,11 @@ internal sealed class DeliverScheduledConversationHandler(ClaimsDbContext db, Re
         }
 
         var refused = await support.CheckAsync(claim, row.RecipientPartyId, row.Channel, cancellationToken).ConfigureAwait(false);
+        if (refused is not null && ConversationSupport.IsUnavailable(refused))
+        {
+            return Skipped; // PTY is down: the message stays SCHEDULED and the next sweep retries it.
+        }
+
         if (refused is not null)
         {
             row.Status = ConversationRow.Cancelled;
