@@ -59,6 +59,10 @@ internal static partial class PayloadDictionary
             new("issueDate", PayloadFieldType.Date, true), new("dueDate", PayloadFieldType.Date, true), new("total", PayloadFieldType.Money, true),
             new("currency", PayloadFieldType.Text, true),
         ],
+        ["DT-CLM-MESSAGE"] =
+        [
+            new("claimNumber", PayloadFieldType.Text, true), new("content", PayloadFieldType.Text, true), new("subject", PayloadFieldType.Text, false),
+        ],
         ["DT-REFUND-ADVICE"] =
         [
             new("customerName", PayloadFieldType.Text, true), new("policyNo", PayloadFieldType.Text, true), new("refundAmount", PayloadFieldType.Money, true),

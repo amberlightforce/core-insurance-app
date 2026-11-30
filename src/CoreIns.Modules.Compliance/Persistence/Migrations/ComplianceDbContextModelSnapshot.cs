@@ -829,6 +829,112 @@ namespace CoreIns.Modules.Compliance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Evidence.EvidenceRow", b =>
+                {
+                    b.Property<Guid>("EvidenceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("evidence_id");
+
+                    b.Property<DateTime?>("CollectedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("collected_at");
+
+                    b.Property<string>("ContentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<string>("ContentRef")
+                        .HasColumnType("text")
+                        .HasColumnName("content_ref");
+
+                    b.Property<string>("ControlId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("control_id");
+
+                    b.Property<string>("DedupeKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("dedupe_key");
+
+                    b.Property<string>("EvidenceType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_type");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<string>("RequirementId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("requirement_id");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("SubmittedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("EvidenceId")
+                        .HasName("pk_evidence");
+
+                    b.HasIndex("LegalEntityId", "DedupeKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_evidence_dedupe");
+
+                    b.HasIndex("LegalEntityId", "RequirementId", "ControlId")
+                        .HasDatabaseName("ix_evidence_requirement_control");
+
+                    b.ToTable("evidence", "cmp");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Compliance.Evidence.ImportLedgerRow", b =>
+                {
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("ObjectType")
+                        .HasColumnType("text")
+                        .HasColumnName("object_type");
+
+                    b.Property<string>("LegacyId")
+                        .HasColumnType("text")
+                        .HasColumnName("legacy_id");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<Guid>("CoreId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("core_id");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("imported_at");
+
+                    b.HasKey("LegalEntityId", "ObjectType", "LegacyId")
+                        .HasName("pk_import_ledger");
+
+                    b.ToTable("import_ledger", "cmp");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Compliance.Persistence.BureauHandoverRow", b =>
                 {
                     b.Property<Guid>("HandoverId")

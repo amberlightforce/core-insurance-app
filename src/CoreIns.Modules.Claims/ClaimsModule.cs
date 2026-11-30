@@ -70,6 +70,7 @@ public static class ClaimsModule
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.service_request TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.vendor_ref TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE ON {Schema}.statutory_offer TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.conversation, {Schema}.diary_entry TO {appRole}",
 
                 // Claim financials (SL2-CLM-MONEY, D-ARC-34): the ledger lines are insert-only; the set header, line flags,
                 // payments and the payee read model move.
@@ -212,6 +213,28 @@ public static class ClaimsModule
         services.AddScoped<FnolDraftReader>();
         services.AddScoped<ClaimTrackingReader>();
         services.AddScoped<CatEventReader>();
+        services.AddScoped<Commands.Conversations.ConversationSupport>();
+        services.AddScoped<Commands.Conversations.DiarySupport>();
+        services.AddScoped<Commands.Conversations.ConversationReader>();
+        services.AddScoped<IValidator<Commands.Conversations.SendConversation>, Commands.Conversations.SendConversationValidator>();
+        services.AddCommandAuditor<Commands.Conversations.SendConversation, ConversationSendResponse, Commands.Conversations.SendConversationAuditor>();
+        services.AddCommand<Commands.Conversations.SendConversation, ConversationSendResponse, Commands.Conversations.SendConversationHandler>(CommandDescriptor.For("clm.Conversation.send"));
+        services.AddScoped<IValidator<Commands.Conversations.ScheduleConversation>, Commands.Conversations.ScheduleConversationValidator>();
+        services.AddCommandAuditor<Commands.Conversations.ScheduleConversation, ConversationScheduleResponse, Commands.Conversations.ScheduleConversationAuditor>();
+        services.AddCommand<Commands.Conversations.ScheduleConversation, ConversationScheduleResponse, Commands.Conversations.ScheduleConversationHandler>(CommandDescriptor.For("clm.Conversation.schedule"));
+        services.AddCommand<Commands.Conversations.DeliverScheduledConversation, string, Commands.Conversations.DeliverScheduledConversationHandler>(
+            CommandDescriptor.For("clm.Conversation.deliverScheduled") with { RequiresIdempotencyKey = false, Idempotent = false });
+        services.AddSingleton<ConversationSweepRunner>();
+        if (string.Equals(configuration["APP_ROLE"], "worker", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddHostedService<ConversationSweeper>();
+        }
+
+        services.AddScoped<IValidator<Commands.Conversations.CreateDiaryEntry>, Commands.Conversations.CreateDiaryEntryValidator>();
+        services.AddCommandAuditor<Commands.Conversations.CreateDiaryEntry, DiaryCreateResponse, Commands.Conversations.CreateDiaryEntryAuditor>();
+        services.AddCommand<Commands.Conversations.CreateDiaryEntry, DiaryCreateResponse, Commands.Conversations.CreateDiaryEntryHandler>(CommandDescriptor.For("clm.Diary.create"));
+        services.AddCommandAuditor<Commands.Conversations.CompleteDiaryEntry, DiaryCompleteResponse, Commands.Conversations.CompleteDiaryEntryAuditor>();
+        services.AddCommand<Commands.Conversations.CompleteDiaryEntry, DiaryCompleteResponse, Commands.Conversations.CompleteDiaryEntryHandler>(CommandDescriptor.For("clm.Diary.complete"));
         services.AddScoped<Commands.Vendors.ServiceSupport>();
         services.AddScoped<IValidator<Commands.Vendors.RequestService>, Commands.Vendors.RequestServiceValidator>();
         services.AddCommandAuditor<Commands.Vendors.RequestService, ServiceRequestResponse, Commands.Vendors.RequestServiceAuditor>();
@@ -365,6 +388,14 @@ public static class ClaimsModule
             .Describe("Ο προμηθευτής πρέπει να είναι οργανισμός με ρόλο VENDOR στο μητρώο μερών.", "The vendor must be an organisation party holding the VENDOR role."),
         ErrorDefinition.For(ModuleCode.CLM, "SERVICE-STATE", 422, "Το αίτημα υπηρεσίας δεν μπορεί να προχωρήσει", "The service request cannot proceed")
             .Describe("Το αίτημα δεν επιτρέπει αυτό το βήμα στην τρέχουσα κατάστασή του (π.χ. ακύρωση μετά την ολοκλήρωση).", "The request does not allow that step in its state (for example cancel after completion)."),
+        ErrorDefinition.For(ModuleCode.CLM, "CONTACT-PROHIBITED", 422, "Η επικοινωνία δεν επιτρέπεται", "Contact is not permitted")
+            .Describe("Ο φάκελος ζημίας ή ο παραλήπτης βρίσκεται υπό περιορισμό υποκειμένου δεδομένων· δεν στάλθηκε τίποτα.", "The claim file or the recipient is under a data-subject restriction; nothing was sent."),
+        ErrorDefinition.For(ModuleCode.CLM, "NO-CONSENT", 422, "Ο παραλήπτης δεν επιθυμεί μηνύματα", "The recipient does not want messages")
+            .Describe("Ο παραλήπτης ανακάλεσε ή αντιτάχθηκε στα μηνύματα σε αυτό το κανάλι.", "The recipient withdrew or objected to messages on this channel."),
+        ErrorDefinition.For(ModuleCode.CLM, "CONVERSATION-RECIPIENT", 422, "Μη έγκυρος παραλήπτης ή χρόνος αποστολής", "The recipient or the send time is not acceptable")
+            .Describe("Ο παραλήπτης πρέπει να είναι μέρος της ζημίας και ο χρόνος αποστολής μελλοντικός.", "The recipient must be a party of the claim and the send time in the future."),
+        ErrorDefinition.For(ModuleCode.CLM, "DIARY-STATE", 422, "Η εγγραφή ημερολογίου δεν μπορεί να προχωρήσει", "The diary entry cannot proceed")
+            .Describe("Η ημερομηνία λήξης δεν μπορεί να είναι παρελθοντική ή η εγγραφή άλλαξε στο μεταξύ.", "The due date cannot be in the past, or the entry changed meanwhile."),
         ErrorDefinition.For(ModuleCode.CLM, "SERVICE-PAYEE", 422, "Μη έγκυρος λογαριασμός πληρωμής προμηθευτή", "The vendor payee account is not acceptable")
             .Describe("Ο λογαριασμός πρέπει να ανήκει στον προμηθευτή και να είναι λογαριασμός πληρωμής αποζημιώσεων.", "The account must belong to the vendor and be a claim-payment account."),
         ErrorDefinition.For(ModuleCode.CLM, "MERGE-NOT-DUPLICATE", 422, "Οι ζημίες δεν μπορούν να συγχωνευθούν", "The claims cannot be merged")

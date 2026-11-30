@@ -329,9 +329,6 @@
       "nextCursor": "sample",
       "limit": 1
     },
-    "clm.Conversation.send": {
-      "messageStatus": "unspecified"
-    },
     "clm.Dsar.export": {
       "claimDataPackage": "unspecified"
     },
@@ -1838,33 +1835,96 @@
         "0192d630-0636-7cce-8a4b-8a3c6bfbdc69"
       ]
     },
-    "ConversationListItem": {
-      "messageStatus": "unspecified"
-    },
     "ConversationListPage": {
       "items": [
         {
-          "messageStatus": "unspecified"
+          "messageId": "01927460-01f6-726d-8c52-e68f8bc8a171",
+          "claimId": "0192eab2-d2bc-7b82-88dc-d75d8812e9b8",
+          "recipientPartyId": "0192abbd-1209-7de4-806c-8417bcaad938",
+          "channel": "EMAIL",
+          "templateCode": "sample",
+          "language": "el",
+          "status": "SCHEDULED",
+          "text": "sample",
+          "scheduledFor": "2026-10-07T09:00:00Z",
+          "sentAt": "2026-10-07T09:00:00Z",
+          "documentId": "019242fb-8f7f-790d-82da-aad7bc313504",
+          "failureReason": "sample",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "createdBy": "sample"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
+    "ConversationMessageView": {
+      "messageId": "0192c89d-c544-7ca5-898f-d5a910a5e4a9",
+      "claimId": "0192cc03-ba04-7beb-834f-96ac2785921b",
+      "recipientPartyId": "01920562-b681-7529-8baa-3649621d1a78",
+      "channel": "EMAIL",
+      "templateCode": "sample",
+      "language": "el",
+      "status": "SCHEDULED",
+      "text": "sample",
+      "scheduledFor": "2026-10-07T09:00:00Z",
+      "sentAt": "2026-10-07T09:00:00Z",
+      "documentId": "0192b180-abb5-782f-8361-98ecdf719f8f",
+      "failureReason": "sample",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "createdBy": "sample"
+    },
     "ConversationScheduleRequest": {
-      "party": "unspecified",
-      "text": "unspecified",
-      "channel": "unspecified"
+      "claimId": "01920138-e200-7abf-8d5b-c692c9ce865d",
+      "recipientPartyId": "0192873f-f3ec-7127-8167-78acd5ced7d9",
+      "channel": "EMAIL",
+      "templateCode": "DT-CLM-MESSAGE",
+      "language": "el",
+      "text": "sample",
+      "sendAt": "2026-10-07T09:00:00Z"
     },
     "ConversationScheduleResponse": {
-      "messageStatus": "unspecified"
+      "message": {
+        "messageId": "0192bad8-b1ec-728b-8646-9ef074e7e1dd",
+        "claimId": "0192dc7b-0815-770a-83b6-a96f7c9c0365",
+        "recipientPartyId": "0192839b-8004-7772-82fb-2d2c29f992d4",
+        "channel": "EMAIL",
+        "templateCode": "sample",
+        "language": "el",
+        "status": "SCHEDULED",
+        "text": "sample",
+        "scheduledFor": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "documentId": "0192bb9c-c672-7710-8fa6-54d70c85199f",
+        "failureReason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      }
     },
     "ConversationSendRequest": {
-      "party": "unspecified",
-      "text": "unspecified",
-      "channel": "unspecified"
+      "claimId": "0192854d-d816-7c49-86c1-ba1cf0ac2d0b",
+      "recipientPartyId": "019234b5-95bf-7712-8bf6-6434bb2f3387",
+      "channel": "EMAIL",
+      "templateCode": "DT-CLM-MESSAGE",
+      "language": "el",
+      "text": "sample"
     },
     "ConversationSendResponse": {
-      "messageStatus": "unspecified"
+      "message": {
+        "messageId": "019224e8-4930-7346-8151-657c2e99a855",
+        "claimId": "0192f673-8128-7f4b-8f4f-d7ed005e1fd0",
+        "recipientPartyId": "01921345-729c-7ff0-8d45-52551bd79446",
+        "channel": "EMAIL",
+        "templateCode": "sample",
+        "language": "el",
+        "status": "SCHEDULED",
+        "text": "sample",
+        "scheduledFor": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "documentId": "0192767c-cc11-7b94-8437-cd2f2a5f5f8b",
+        "failureReason": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      }
     },
     "CoverageDecideRequest": {
       "claimId": "01921c36-de9f-7181-8ba9-8e8a93c8e0d0",
@@ -1904,6 +1964,78 @@
       "previousSnapshotRef": "sample",
       "coverageInQuestion": true,
       "decidedAt": "2026-10-07T09:00:00Z"
+    },
+    "DiaryCompleteRequest": {
+      "diaryId": "01926913-123e-7ad2-8217-dd8b5515501c"
+    },
+    "DiaryCompleteResponse": {
+      "entry": {
+        "diaryId": "0192ded6-7c46-7945-8e73-3bb9e03e7ffd",
+        "claimId": "01920861-ef50-74a9-8b01-8940bd8d1007",
+        "dueDate": "2026-10-07",
+        "assignee": "sample",
+        "title": "sample",
+        "note": "sample",
+        "status": "OPEN",
+        "activityId": "0192a9f7-f88b-7eb6-8fea-903688c51c57",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      }
+    },
+    "DiaryCreateRequest": {
+      "claimId": "01921165-cf85-7d25-86c8-99d3f36114bb",
+      "dueDate": "2026-10-07",
+      "assignee": "sample",
+      "title": "sample",
+      "note": "sample"
+    },
+    "DiaryCreateResponse": {
+      "entry": {
+        "diaryId": "0192ccca-255b-7fad-8c03-f300d76035ae",
+        "claimId": "01925b8c-47b8-7bfd-8c2d-29627c996987",
+        "dueDate": "2026-10-07",
+        "assignee": "sample",
+        "title": "sample",
+        "note": "sample",
+        "status": "OPEN",
+        "activityId": "01927c97-7830-7361-8ef6-8e4ca6128849",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "createdBy": "sample"
+      }
+    },
+    "DiaryEntryView": {
+      "diaryId": "01923295-1df1-7551-800e-f50d7f49bad1",
+      "claimId": "0192bd10-9387-7f2d-8e24-6abc8eedd20f",
+      "dueDate": "2026-10-07",
+      "assignee": "sample",
+      "title": "sample",
+      "note": "sample",
+      "status": "OPEN",
+      "activityId": "019225f1-d815-7c88-80a8-61a2e2ebaa83",
+      "completedAt": "2026-10-07T09:00:00Z",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "createdBy": "sample"
+    },
+    "DiaryListPage": {
+      "items": [
+        {
+          "diaryId": "0192853a-43cf-7970-806f-9141c415a83d",
+          "claimId": "01921274-5ca5-76c1-8c11-8699e26726f3",
+          "dueDate": "2026-10-07",
+          "assignee": "sample",
+          "title": "sample",
+          "note": "sample",
+          "status": "OPEN",
+          "activityId": "0192517d-3071-7811-8526-b8b23653ebe9",
+          "completedAt": "2026-10-07T09:00:00Z",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "createdBy": "sample"
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
     },
     "DsarExportRequest": {
       "party": "unspecified"

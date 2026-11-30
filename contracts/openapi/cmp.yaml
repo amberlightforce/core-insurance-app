@@ -10377,34 +10377,171 @@ components:
       - pass
       - failedKeys
       - checkedKeys
+    EvidenceInput:
+      type: object
+      description: 'One evidence record: proof that a control satisfies a requirement'
+      properties:
+        requirementId:
+          type: string
+          maxLength: 32
+          description: 'Requirement id, REQ-<MODULE>-<number> (e.g. REQ-CMP-006)'
+        controlId:
+          type: string
+          maxLength: 64
+        title:
+          type: string
+          maxLength: 200
+        evidenceType:
+          type: string
+          maxLength: 64
+          description: 'Open code, e.g. DOCUMENT, TEST_RESULT, ATTESTATION, CONFIGURATION'
+        contentRef:
+          type: string
+          maxLength: 256
+          description: 'Where the artefact lives (document id, URL, ticket)'
+        contentHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        collectedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - requirementId
+      - controlId
+      - title
+      - evidenceType
+    EvidenceRecord:
+      type: object
+      description: 'A stored evidence record'
+      properties:
+        evidenceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        requirementId:
+          type: string
+        controlId:
+          type: string
+        title:
+          type: string
+        evidenceType:
+          type: string
+        contentRef:
+          type: string
+        contentHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        collectedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        note:
+          type: string
+        submittedBy:
+          type: string
+        submittedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - evidenceId
+      - requirementId
+      - controlId
+      - title
+      - evidenceType
+      - submittedBy
+      - submittedAt
     EvidenceSubmitRequest:
       type: object
-      description: 'cmp.Evidence.submit request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'cmp.Evidence.submit request: 1 to 100 evidence records. A record already stored (same requirement, control, type and content reference or hash) is returned, not duplicated.'
+      properties:
+        records:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/EvidenceInput'
+      required:
+      - records
     EvidenceSubmitResponse:
       type: object
-      description: 'cmp.Evidence.submit result. PRD outputs: "records, file"'
+      description: 'cmp.Evidence.submit result: the stored records (new and already known) in request order'
       properties:
         records:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records"'
-        file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceRecord'
+        createdCount:
+          type: integer
+      required:
+      - records
+      - createdCount
     TraceabilityExportRequest:
       type: object
-      description: 'cmp.Traceability.export request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'cmp.Traceability.export request: requirement -> control -> evidence matrix as CSV, optionally limited to requirements or controls'
+      properties:
+        requirementIds:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+        controlIds:
+          type: array
+          maxItems: 200
+          items:
+            type: string
+    TraceabilityRow:
+      type: object
+      properties:
+        requirementId:
+          type: string
+        controlId:
+          type: string
+        evidenceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        title:
+          type: string
+        evidenceType:
+          type: string
+        contentRef:
+          type: string
+        contentHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        collectedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - requirementId
+      - controlId
+      - evidenceId
+      - title
+      - evidenceType
+    TraceabilityFile:
+      type: object
+      properties:
+        fileName:
+          type: string
+        mediaType:
+          type: string
+        content:
+          type: string
+          description: 'CSV text (UTF-8, RFC 4180, header row, formula-injection guarded)'
+        rowCount:
+          type: integer
+        sha256:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+      required:
+      - fileName
+      - mediaType
+      - content
+      - rowCount
+      - sha256
     TraceabilityExportResponse:
       type: object
-      description: 'cmp.Traceability.export result. PRD outputs: "records, file"'
+      description: 'cmp.Traceability.export result: the rows and the CSV file built from them'
       properties:
         records:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records"'
+          type: array
+          items:
+            $ref: '#/components/schemas/TraceabilityRow'
         file:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "file"'
+          $ref: '#/components/schemas/TraceabilityFile'
+      required:
+      - records
+      - file
     AiSystemRegisterRequest:
       type: object
       description: 'cmp.AiSystem.register request (SL6-CMP-AIREG). New entries start in DRAFT.'
