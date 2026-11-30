@@ -73,6 +73,12 @@
         "fin.Fx.runs": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Fx.recordRate": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Fx.rates": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.ActuarialResults.submit": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.ActuarialResults.validate": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.ActuarialResults.approve": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.ActuarialResults.reject": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.ActuarialResults.get": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.ActuarialInputs.extract": [ "Staff.Finance", "Platform.Admin" ],
         "fin.GroupPack.export": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Period.devLock": [ "Staff.Finance", "Platform.Admin" ],
         "fin.ManualJournal.create": [ "Staff.Finance", "Platform.Admin" ],
@@ -97,6 +103,14 @@
         },
         {
           "Id": "fin-admin-postingruleset-illustrative", "Role": "Platform.Admin", "Type": "FIN.POSTING_RULE_SET", "Illustrative": true
+        },
+        {
+          "Id": "fin-finance-actuarial-illustrative", "Role": "Staff.Finance", "Type": "FIN.ACTUARIAL_RESULT", "Illustrative": true,
+          "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "1000000.00", "Currency": "EUR" } ]
+        },
+        {
+          "Id": "fin-admin-actuarial-illustrative", "Role": "Platform.Admin", "Type": "FIN.ACTUARIAL_RESULT", "Illustrative": true,
+          "Limits": [ { "Dimension": "amount", "Comparison": "AtMost", "Amount": "100000000.00", "Currency": "EUR" } ]
         },
         {
           "Id": "fin-finance-taxreturn-illustrative", "Role": "Staff.Finance", "Type": "FIN.TAX_RETURN", "Illustrative": true,

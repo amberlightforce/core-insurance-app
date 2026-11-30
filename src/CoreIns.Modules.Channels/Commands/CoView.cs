@@ -15,6 +15,7 @@ using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Results;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace CoreIns.Modules.Channels.Commands;
 
@@ -38,6 +39,8 @@ internal static class CoViewSupport
         Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(legalEntity.Value.ToString("N", CultureInfo.InvariantCulture) + ":" + code)));
 
     public static string NewCode() => RandomNumberGenerator.GetInt32(100_000, 1_000_000).ToString(CultureInfo.InvariantCulture);
+
+    public static DomainError CodeLocked() => DomainError.Of(ModuleCode.CHN, "CODE-LOCKED", "Too many wrong consent codes; try again in a few minutes.");
 
     public static DomainError CodeExpired() => DomainError.Of(ModuleCode.CHN, "CODE-EXPIRED", "The consent code is not valid or has expired.");
 
@@ -133,7 +136,7 @@ internal sealed class StartCoViewValidator : AbstractValidator<StartCoView>
 /// <c>chn.CoView.start</c>: a staff member enters the code the customer read out. A valid, unused, unexpired code opens a read-only session of 30
 /// minutes and returns the customer's portal state. Nothing in a session can act in the customer's name (no write endpoint takes a session).
 /// </summary>
-internal sealed class StartCoViewHandler(ChannelsDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock)
+internal sealed class StartCoViewHandler(ChannelsDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, IOptions<ChannelsOptions> options, CoViewAttemptRecorder attempts)
     : ICommandHandler<StartCoView, CoViewStartResponse>
 {
     public async Task<Result<CoViewStartResponse>> HandleAsync(StartCoView command, CancellationToken cancellationToken)
@@ -148,15 +151,30 @@ internal sealed class StartCoViewHandler(ChannelsDbContext db, RequestContext co
         var now = clock.Now;
         var hash = CoViewSupport.Hash(entity, code!);
 
-        // TODO(hardening): rate-limit failed attempts per agent; a 6-digit code with a 10-minute life is only as strong as that limit.
+        // A 6-digit code with a 10-minute life is only as strong as the limit on wrong guesses: one agent gets a few wrong codes per code lifetime, and
+        // the legal entity as a whole gets more (guessing spread over many agents). Past either, even a correct code is refused until the window moves on.
+        var actor = context.Actor.ToString();
+        var since = now.Minus(CoViewRules.ConsentLifetime);
+        var agentFailures = await db.CoViewAttempts.AsNoTracking().CountAsync(a => a.LegalEntityId == entity && a.Actor == actor && a.AttemptedAt > since, cancellationToken).ConfigureAwait(false);
+        var entityFailures = agentFailures >= options.Value.CoViewMaxFailedPerAgent
+            ? agentFailures
+            : await db.CoViewAttempts.AsNoTracking().CountAsync(a => a.LegalEntityId == entity && a.AttemptedAt > since, cancellationToken).ConfigureAwait(false);
+        if (agentFailures >= options.Value.CoViewMaxFailedPerAgent || entityFailures >= options.Value.CoViewMaxFailedPerEntity)
+        {
+            return CoViewSupport.CodeLocked();
+        }
+
         var row = await db.CoViewSessions.SingleOrDefaultAsync(s => s.LegalEntityId == entity && s.CodeHash == hash && s.State == CoViewStates.Offered, cancellationToken).ConfigureAwait(false);
         if (row is null || now > row.OfferExpiresAt)
         {
+            // TODO(hardening): purge old attempt rows (no DELETE grant: a retention job must archive them); lock the customer's offer after a near-miss pattern.
+            // The command fails, which rolls this transaction back; the recorder writes the attempt afterwards in a transaction of its own.
+            attempts.Record(new CoViewAttemptRow { AttemptId = Guid.CreateVersion7(), LegalEntityId = entity, Actor = actor, AttemptedAt = now });
             return CoViewSupport.CodeExpired();
         }
 
         row.State = CoViewStates.Active;
-        row.StaffActor = context.Actor.ToString();
+        row.StaffActor = actor;
         row.StartedAt = now;
         row.ExpiresAt = now.Plus(CoViewRules.SessionLifetime);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

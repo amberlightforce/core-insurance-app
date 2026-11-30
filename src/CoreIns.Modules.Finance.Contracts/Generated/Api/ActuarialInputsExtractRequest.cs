@@ -4,12 +4,11 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.ActuarialInputs.extract request. PRD inputs: "valuation date"</summary>
+/// <summary>fin.ActuarialInputs.extract request: the policy and claim extract of the ledger up to a valuation date.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialInputsExtractRequest
 {
     /// <summary>PRD: "valuation date"</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? ValuationDate { get; init; }
+    public required global::CoreIns.SharedKernel.BusinessDate ValuationDate { get; init; }
 }

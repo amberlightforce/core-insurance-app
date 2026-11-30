@@ -45,6 +45,38 @@ public sealed class ChannelsOptions
     [Range(1, 20)]
     public int WebhookMaxAttempts { get; set; } = 6;
 
+    /// <summary>Minutes of inactivity after which a channel session ends (journeys survive it and resume into a new session).</summary>
+    [Range(1, 24 * 60)]
+    public int SessionIdleMinutes { get; set; } = 30;
+
+    /// <summary>Days a saved journey can be resumed after its last change.</summary>
+    [Range(1, 365)]
+    public int JourneyRetentionDays { get; set; } = 30;
+
+    /// <summary>Hours a quote stays buyable when POL gives no validity end.</summary>
+    [Range(1, 24 * 30)]
+    public int QuoteFallbackValidityHours { get; set; } = 24;
+
+    /// <summary>
+    /// When true an anonymous caller (no linked party) must pass the bot-protection hook (<c>IBotProtection</c>) on journey and quote starts.
+    /// With no real verifier registered this fails closed.
+    /// </summary>
+    public bool BotProtectionRequired { get; set; }
+
+    /// <summary>
+    /// Party that anonymous quotes are created under (POL needs a policyholder). Unset: anonymous callers can start and save journeys but must
+    /// sign in to get a price.
+    /// </summary>
+    public Guid? AnonymousPolicyholderPartyId { get; set; }
+
+    /// <summary>Wrong co-view codes one agent may enter within the code validity (10 minutes) before every further attempt is refused.</summary>
+    [Range(1, 1000)]
+    public int CoViewMaxFailedPerAgent { get; set; } = 5;
+
+    /// <summary>Wrong co-view codes entered by all agents of a legal entity within the code validity before co-view start is refused for everyone (guessing across agents).</summary>
+    [Range(1, 100000)]
+    public int CoViewMaxFailedPerEntity { get; set; } = 50;
+
     /// <summary>The configured zone.</summary>
     public TimeZoneInfo Zone => TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
 }

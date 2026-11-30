@@ -3473,70 +3473,145 @@ export interface components {
         GLExtractListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["GLExtractView"][];
         };
-        /** @description fin.ActuarialResults.submit request. PRD inputs: "result set" */
+        /** @description One adjustment line of an actuarial result set. The amount is the change to post (positive increases the provision), in the functional currency, at most 2 decimals. */
+        ActuarialResultLine: {
+            /** @enum {string} */
+            measure: "IBNR" | "LIC_ADJUSTMENT";
+            /** @description The IFRS 17 group the line belongs to (fin.Ifrs17Group code); the line is reported per group and posted per measure. */
+            groupCode?: string;
+            amount: string;
+        };
+        /** @description Control totals. In a result set, the ledger balances the actuary valued against (credit positive, functional currency, at the valuation date); in an extract, FIN's own figures. */
+        ActuarialControlTotals: {
+            /** @description Balance of the LRC excluding loss component account (GL-2110) at the valuation date. */
+            lrcBalance: string;
+            /** @description Balance of the LIC case reserve account (GL-2210) at the valuation date. */
+            licBalance: string;
+            policyRowCount?: number;
+            claimRowCount?: number;
+            /** @description Net (credit less debit) of the policy extract rows. */
+            policyNetAmount?: string;
+            /** @description Net (credit less debit) of the claim extract rows. */
+            claimNetAmount?: string;
+        };
+        /** @description The actuary's result set for one valuation run. */
+        ActuarialResultSetInput: {
+            /** @description The DAT actuarial run the result set belongs to. */
+            runId: components["schemas"]["Uuid"];
+            valuationDate: components["schemas"]["LocalDate"];
+            /** @description The book the adjustments post to; the statutory book of the legal entity when omitted. */
+            book?: string;
+            /** @description The fin.ActuarialInputs.extract the run was valued on, when known. */
+            extractId?: components["schemas"]["Uuid"];
+            controlTotals: components["schemas"]["ActuarialControlTotals"];
+            /** @description Declared sum of the IBNR lines; must equal the lines. */
+            ibnrTotal: string;
+            /** @description Declared sum of the LIC adjustment lines; must equal the lines. */
+            licAdjustmentTotal: string;
+            lines: components["schemas"]["ActuarialResultLine"][];
+        };
+        /** @description One finding of the validation of a result set. */
+        ActuarialFinding: {
+            code: string;
+            /** @enum {string} */
+            severity: "ERROR" | "WARNING";
+            message: string;
+            lineNo?: number;
+        };
+        /** @description A stored actuarial result set (BO-FIN-14b) with its state and, once approved, the journal that posted it. */
+        ActuarialResultSetView: {
+            resultSetId: components["schemas"]["Uuid"];
+            runId: components["schemas"]["Uuid"];
+            valuationDate: components["schemas"]["LocalDate"];
+            period: string;
+            book: string;
+            extractId?: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            status: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
+            ibnrTotal: string;
+            licAdjustmentTotal: string;
+            controlTotals: components["schemas"]["ActuarialControlTotals"];
+            lines: components["schemas"]["ActuarialResultLine"][];
+            submittedBy: string;
+            submittedAt: components["schemas"]["Instant"];
+            decidedBy?: string;
+            decidedAt?: components["schemas"]["Instant"];
+            decisionReason?: string;
+            postedJournalIds: components["schemas"]["Uuid"][];
+        };
+        /** @description fin.ActuarialResults.submit request: stores the result set, validates it against the ledger and, when it is valid, requests the maker-checker approval. */
         ActuarialResultsSubmitRequest: {
-            /** @description PRD: "result set" */
-            resultSet?: components["schemas"]["Unspecified"];
+            resultSet: components["schemas"]["ActuarialResultSetInput"];
         };
-        /** @description fin.ActuarialResults.submit result. PRD outputs: "validation findings, status" */
+        /** @description fin.ActuarialResults.submit result: the stored result set, its status (INVALID or VALIDATED) and the validation findings. */
         ActuarialResultsSubmitResponse: {
-            /** @description PRD: "validation findings" */
-            validationFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            resultSet: components["schemas"]["ActuarialResultSetView"];
+            validationFindings: components["schemas"]["ActuarialFinding"][];
+            /** @enum {string} */
+            status: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
         };
-        /** @description fin.ActuarialResults.validate request. PRD inputs: "result set" */
+        /** @description fin.ActuarialResults.validate request: a result set to check; nothing is stored. */
         ActuarialResultsValidateRequest: {
-            /** @description PRD: "result set" */
-            resultSet?: components["schemas"]["Unspecified"];
+            resultSet: components["schemas"]["ActuarialResultSetInput"];
         };
-        /** @description fin.ActuarialResults.validate result. PRD outputs: "validation findings, status" */
+        /** @description fin.ActuarialResults.validate result: the findings and whether the result set would be VALIDATED or INVALID. */
         ActuarialResultsValidateResponse: {
-            /** @description PRD: "validation findings" */
-            validationFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            validationFindings: components["schemas"]["ActuarialFinding"][];
+            /** @enum {string} */
+            status: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
         };
-        /** @description fin.ActuarialResults.approve request. PRD inputs: "result set" */
+        /** @description fin.ActuarialResults.approve request: a checker approves a VALIDATED result set; the IBNR and LIC adjustments post once. */
         ActuarialResultsApproveRequest: {
-            /** @description PRD: "result set" */
-            resultSet?: components["schemas"]["Unspecified"];
+            resultSetId: components["schemas"]["Uuid"];
+            comment?: string;
         };
-        /** @description fin.ActuarialResults.approve result. PRD outputs: "validation findings, status" */
+        /** @description fin.ActuarialResults.approve result: the posted result set (a repeated approval returns the current state). */
         ActuarialResultsApproveResponse: {
-            /** @description PRD: "validation findings" */
-            validationFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            resultSet: components["schemas"]["ActuarialResultSetView"];
+            validationFindings: components["schemas"]["ActuarialFinding"][];
+            /** @enum {string} */
+            status: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
         };
-        /** @description fin.ActuarialResults.reject request. PRD inputs: "result set" */
+        /** @description fin.ActuarialResults.reject request: a checker rejects an INVALID or VALIDATED result set; nothing posts. */
         ActuarialResultsRejectRequest: {
-            /** @description PRD: "result set" */
-            resultSet?: components["schemas"]["Unspecified"];
+            resultSetId: components["schemas"]["Uuid"];
+            comment: string;
         };
-        /** @description fin.ActuarialResults.reject result. PRD outputs: "validation findings, status" */
+        /** @description fin.ActuarialResults.reject result: the rejected result set. */
         ActuarialResultsRejectResponse: {
-            /** @description PRD: "validation findings" */
-            validationFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            resultSet: components["schemas"]["ActuarialResultSetView"];
+            validationFindings: components["schemas"]["ActuarialFinding"][];
+            /** @enum {string} */
+            status: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
         };
-        /** @description fin.ActuarialResults.get result. PRD outputs: "validation findings, status" */
+        /** @description fin.ActuarialResults.get result: the result set, its status and the findings of its validation. */
         ActuarialResultsGetResponse: {
-            /** @description PRD: "validation findings" */
-            validationFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            resultSet: components["schemas"]["ActuarialResultSetView"];
+            validationFindings: components["schemas"]["ActuarialFinding"][];
+            /** @enum {string} */
+            status: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
         };
-        /** @description fin.ActuarialInputs.extract request. PRD inputs: "valuation date" */
+        /** @description One extract file (CSV, UTF-8) with its row count and hash. */
+        ActuarialExtractFile: {
+            fileName: string;
+            contentType: string;
+            sha256: string;
+            rowCount: number;
+            content: string;
+        };
+        /** @description fin.ActuarialInputs.extract request: the policy and claim extract of the ledger up to a valuation date. */
         ActuarialInputsExtractRequest: {
             /** @description PRD: "valuation date" */
-            valuationDate?: components["schemas"]["LocalDate"];
+            valuationDate: components["schemas"]["LocalDate"];
         };
-        /** @description fin.ActuarialInputs.extract result. PRD outputs: "extract with control totals" */
+        /** @description fin.ActuarialInputs.extract result: the policy file, the claim file and their control totals (a repeated extract of the same ledger state returns the same files). */
         ActuarialInputsExtractResponse: {
-            /** @description PRD: "extract with control totals" */
-            extractControlTotals?: components["schemas"]["Unspecified"];
+            extractId: components["schemas"]["Uuid"];
+            valuationDate: components["schemas"]["LocalDate"];
+            currency: string;
+            extractControlTotals: components["schemas"]["ActuarialControlTotals"];
+            policyFile: components["schemas"]["ActuarialExtractFile"];
+            claimFile: components["schemas"]["ActuarialExtractFile"];
         };
         /** @description One movement of the LRC (excluding loss component) of a group in a period, in the functional currency of the book. */
         Ifrs17MovementLine: {
@@ -7248,6 +7323,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -7292,6 +7368,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
