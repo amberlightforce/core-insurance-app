@@ -38,6 +38,12 @@ public static class ComplianceErrorCodes
     /// </remarks>
     public const string BulkLimit = "CMP-ERR-BULK-LIMIT";
 
+    /// <summary>CMP-ERR-CHANGE-STATE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.RegulatoryChange.triage.</para>
+    /// </remarks>
+    public const string ChangeState = "CMP-ERR-CHANGE-STATE";
+
     /// <summary>CMP-ERR-CLOCK-CANCEL-REASON (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 6 operation(s): cmp.Clock.cancel, cmp.Clock.extend, cmp.Clock.pause, cmp.Clock.resume, cmp.Clock.start, cmp.Clock.stop.</para>
@@ -67,6 +73,18 @@ public static class ComplianceErrorCodes
     /// <para>Declared by 11 operation(s): cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, cmp.Complaint.classify, cmp.Complaint.close, cmp.Complaint.create, cmp.Complaint.escalate, cmp.Complaint.get, cmp.Complaint.link, cmp.Complaint.query, cmp.Complaint.submitReply.</para>
     /// </remarks>
     public const string ComplaintState = "CMP-ERR-COMPLAINT-STATE";
+
+    /// <summary>CMP-ERR-CONTROL-EXISTS (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.Control.create.</para>
+    /// </remarks>
+    public const string ControlExists = "CMP-ERR-CONTROL-EXISTS";
+
+    /// <summary>CMP-ERR-CONTROL-UNKNOWN (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): cmp.Evidence.submit, cmp.Obligation.create, cmp.Obligation.update.</para>
+    /// </remarks>
+    public const string ControlUnknown = "CMP-ERR-CONTROL-UNKNOWN";
 
     /// <summary>CMP-ERR-CORRELATED-NOT-FOUND (HTTP 422).</summary>
     /// <remarks>
@@ -106,7 +124,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 71 operation(s): cmp.AiSystem.approve, cmp.AiSystem.register, cmp.AiSystem.retire, cmp.AiSystem.submitForReview, cmp.AiSystem.suspend, cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.handover, ….</para>
+    /// <para>Declared by 76 operation(s): cmp.AiSystem.approve, cmp.AiSystem.register, cmp.AiSystem.retire, cmp.AiSystem.submitForReview, cmp.AiSystem.suspend, cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.handover, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "CMP-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -136,7 +154,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 39 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.get, cmp.AnnualReturn.lines, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.status, cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, ….</para>
+    /// <para>Declared by 42 operation(s): cmp.AnnualReturn.amend, cmp.AnnualReturn.approve, cmp.AnnualReturn.generate, cmp.AnnualReturn.get, cmp.AnnualReturn.lines, cmp.AnnualReturn.recordReceipt, cmp.AnnualReturn.submit, cmp.AnnualReturn.validate, cmp.Bureau.status, cmp.Complaint.acknowledge, cmp.Complaint.addAction, cmp.Complaint.approveReply, ….</para>
     /// </remarks>
     public const string NotFound = "CMP-ERR-NOT-FOUND";
 
@@ -146,6 +164,18 @@ public static class ComplianceErrorCodes
     /// </remarks>
     public const string NotRejected = "CMP-ERR-NOT-REJECTED";
 
+    /// <summary>CMP-ERR-OBLIGATION-EXISTS (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.Obligation.create.</para>
+    /// </remarks>
+    public const string ObligationExists = "CMP-ERR-OBLIGATION-EXISTS";
+
+    /// <summary>CMP-ERR-OBLIGATION-UNKNOWN (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): cmp.RegulatoryChange.intake, cmp.RegulatoryChange.triage.</para>
+    /// </remarks>
+    public const string ObligationUnknown = "CMP-ERR-OBLIGATION-UNKNOWN";
+
     /// <summary>CMP-ERR-PACK-UNAVAILABLE (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): cmp.Submission.evidencePack.</para>
@@ -154,7 +184,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-REQ-UNKNOWN (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): cmp.Evidence.submit, cmp.Traceability.export.</para>
+    /// <para>Declared by 4 operation(s): cmp.Evidence.submit, cmp.Obligation.create, cmp.Obligation.update, cmp.Traceability.export.</para>
     /// </remarks>
     public const string ReqUnknown = "CMP-ERR-REQ-UNKNOWN";
 
@@ -212,6 +242,12 @@ public static class ComplianceErrorCodes
     /// </remarks>
     public const string SourceUnknown = "CMP-ERR-SOURCE-UNKNOWN";
 
+    /// <summary>CMP-ERR-STALE-VERSION (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): cmp.Obligation.update.</para>
+    /// </remarks>
+    public const string StaleVersion = "CMP-ERR-STALE-VERSION";
+
     /// <summary>CMP-ERR-SUBMISSION-NOT-APPROVED (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): cmp.Submission.recordFiling.</para>
@@ -244,7 +280,7 @@ public static class ComplianceErrorCodes
 
     /// <summary>CMP-ERR-VALIDATION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): cmp.FiscalDocument.bulkResubmit, cmp.FiscalDocument.cancel, cmp.FiscalDocument.correct, cmp.FiscalDocument.request, cmp.FiscalDocument.resubmit.</para>
+    /// <para>Declared by 13 operation(s): cmp.Control.create, cmp.Control.list, cmp.FiscalDocument.bulkResubmit, cmp.FiscalDocument.cancel, cmp.FiscalDocument.correct, cmp.FiscalDocument.request, cmp.FiscalDocument.resubmit, cmp.Obligation.create, cmp.Obligation.list, cmp.Obligation.update, cmp.RegulatoryChange.intake, cmp.RegulatoryChange.list, ….</para>
     /// </remarks>
     public const string Validation = "CMP-ERR-VALIDATION";
 
@@ -258,7 +294,7 @@ public static class ComplianceErrorCodes
     public const string Prefix = "CMP-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiChecklistIncomplete, AiProhibited, ApprovalRequired, ApprovalSameUser, BulkLimit, ClockCancelReason, ClockNoValue, ClockState, ClockUnknown, ComplaintState, CorrelatedNotFound, DatapointUnmapped, EnfiaState, ExtensionNotAllowed, FiscalTotal, Held, IdempotencyMismatch, IdentityNotVerified, NotAComplaint, NotCancellable, NotCorrectable, NotFound, NotRejected, PackUnavailable, ReqUnknown, ReturnExists, ReturnNotApproved, ReturnRulesUnverified, ReturnSourceUnavailable, ReturnState, RootCauseRequired, RulesMissing, Sod, SourceUnknown, SubmissionNotApproved, SubmissionState, SubmissionUnverifiedDue, TaxonomyUnknown, TransportUnavailable, Validation, ValidationBlocking];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiChecklistIncomplete, AiProhibited, ApprovalRequired, ApprovalSameUser, BulkLimit, ChangeState, ClockCancelReason, ClockNoValue, ClockState, ClockUnknown, ComplaintState, ControlExists, ControlUnknown, CorrelatedNotFound, DatapointUnmapped, EnfiaState, ExtensionNotAllowed, FiscalTotal, Held, IdempotencyMismatch, IdentityNotVerified, NotAComplaint, NotCancellable, NotCorrectable, NotFound, NotRejected, ObligationExists, ObligationUnknown, PackUnavailable, ReqUnknown, ReturnExists, ReturnNotApproved, ReturnRulesUnverified, ReturnSourceUnavailable, ReturnState, RootCauseRequired, RulesMissing, Sod, SourceUnknown, StaleVersion, SubmissionNotApproved, SubmissionState, SubmissionUnverifiedDue, TaxonomyUnknown, TransportUnavailable, Validation, ValidationBlocking];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -268,11 +304,14 @@ public static class ComplianceErrorCodes
         [ApprovalRequired] = 422,
         [ApprovalSameUser] = 403,
         [BulkLimit] = 422,
+        [ChangeState] = 422,
         [ClockCancelReason] = 422,
         [ClockNoValue] = 422,
         [ClockState] = 422,
         [ClockUnknown] = 422,
         [ComplaintState] = 422,
+        [ControlExists] = 422,
+        [ControlUnknown] = 422,
         [CorrelatedNotFound] = 422,
         [DatapointUnmapped] = 422,
         [EnfiaState] = 422,
@@ -286,6 +325,8 @@ public static class ComplianceErrorCodes
         [NotCorrectable] = 422,
         [NotFound] = 404,
         [NotRejected] = 422,
+        [ObligationExists] = 422,
+        [ObligationUnknown] = 422,
         [PackUnavailable] = 422,
         [ReqUnknown] = 422,
         [ReturnExists] = 422,
@@ -297,6 +338,7 @@ public static class ComplianceErrorCodes
         [RulesMissing] = 422,
         [Sod] = 403,
         [SourceUnknown] = 422,
+        [StaleVersion] = 422,
         [SubmissionNotApproved] = 422,
         [SubmissionState] = 422,
         [SubmissionUnverifiedDue] = 422,
