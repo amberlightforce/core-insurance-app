@@ -28,7 +28,6 @@ CONTRACT_NOT_SERVED GET /api/dat/v1/feature-store/get-online
 CONTRACT_NOT_SERVED GET /api/dat/v1/scr-results/{}
 CONTRACT_NOT_SERVED GET /api/doc/v1/forms/{}
 CONTRACT_NOT_SERVED GET /api/doc/v1/signatures/{}
-CONTRACT_NOT_SERVED GET /api/fin/v1/actuarial-results/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
 CONTRACT_NOT_SERVED GET /api/fin/v1/periods/status
 CONTRACT_NOT_SERVED GET /api/mkt/v1/capabilities/get
@@ -139,11 +138,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/void
 CONTRACT_NOT_SERVED POST /api/doc/v1/subject/erase
 CONTRACT_NOT_SERVED POST /api/doc/v1/subject/export
 CONTRACT_NOT_SERVED POST /api/doc/v1/subject/restrict
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-inputs/extract
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/approve
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/reject
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/submit
-CONTRACT_NOT_SERVED POST /api/fin/v1/actuarial-results/validate
 CONTRACT_NOT_SERVED POST /api/fin/v1/close/evidence-pack
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/restrict

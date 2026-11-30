@@ -179,6 +179,9 @@ public static class FinanceModule
         Commands.LevyReturnRegistration.AddLevyReturns(services);
         Commands.GlExtractRegistration.AddGlExtracts(services);
 
+        // BO-FIN-14b: actuarial inputs (policy and claim extract) and results (submit, validate, maker-checker approve posting IBNR and LIC adjustments, reject).
+        Commands.ActuarialRegistration.AddActuarial(services);
+
         // BO-FIN-12: FX rates, revaluation of foreign-currency monetary balances and translation to the presentation currency.
         Commands.FxRegistration.AddFx(services);
 
@@ -205,7 +208,7 @@ public static class FinanceModule
             .Describe("Μια χειρόγραφη εγγραφή χρειάζεται παραπομπή σε έγγραφο ή αίτημα.", "A manual journal needs a document or ticket reference."),
         ErrorDefinition.For(ModuleCode.FIN, "TEMPLATE-ACCOUNT", 422, "Μη επιτρεπτός λογαριασμός", "Account not allowed")
             .Describe("Ο λογαριασμός δεν υπάρχει στο ενεργό λογιστικό σχέδιο ή τηρείται μόνο από κανόνες καταχώρισης.", "The account is not in the active chart or is kept by posting rules only."),
-        ErrorDefinition.For(ModuleCode.FIN, "PERIOD-LOCKED", 422, "Η περίοδος είναι κλειδωμένη", "The period is locked")
+        ErrorDefinition.For(ModuleCode.FIN, "PERIOD-LOCKED", 409, "Η περίοδος είναι κλειδωμένη", "The period is locked")
             .Describe("Δεν επιτρέπονται εγγραφές σε κλειδωμένη λογιστική περίοδο.", "No entries are accepted in a locked accounting period."),
         ErrorDefinition.For(ModuleCode.FIN, "SOD", 403, "Διαχωρισμός καθηκόντων", "Segregation of duties")
             .Describe("Μόνο ο δημιουργός της εγγραφής μπορεί να την αποσύρει.", "Only the maker of the journal can withdraw it."),
@@ -239,7 +242,7 @@ public static class FinanceModule
             .Describe("Δεν υπάρχει αποθηκευμένη ισοτιμία εντός του επιτρεπτού χρονικού ορίου για το ζεύγος νομισμάτων στο τέλος της περιόδου.", "No stored FX rate within the allowed age for the currency pair at the period end; record one."),
         ErrorDefinition.For(ModuleCode.FIN, "NOT-AVAILABLE", 501, "Δεν είναι διαθέσιμο", "The operation is not available yet")
             .Describe("Επόμενο πακέτο εργασίας.", "The operation belongs to a later work package."),
-        ErrorDefinition.For(ModuleCode.FIN, "PERIOD-LOCKED", 409, "Η περίοδος είναι κλειδωμένη", "The period is locked")
-            .Describe("Η λογιστική περίοδος είναι κλειδωμένη.", "The accounting period is locked."),
+        ErrorDefinition.For(ModuleCode.FIN, "RESULTSET-INCOMPLETE", 422, "Ελλιπές σύνολο αποτελεσμάτων", "The result set is incomplete")
+            .Describe("Το σύνολο αναλογιστικών αποτελεσμάτων χρειάζεται σύνολα ελέγχου και τουλάχιστον μία γραμμή.", "The actuarial result set needs control totals and at least one line."),
     ];
 }

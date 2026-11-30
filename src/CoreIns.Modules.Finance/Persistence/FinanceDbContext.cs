@@ -76,6 +76,12 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
 
     public DbSet<FxRunLineRow> FxRunLines => Set<FxRunLineRow>();
 
+    public DbSet<ActuarialExtractRow> ActuarialExtracts => Set<ActuarialExtractRow>();
+
+    public DbSet<ActuarialResultSetRow> ActuarialResultSets => Set<ActuarialResultSetRow>();
+
+    public DbSet<ActuarialResultLineRow> ActuarialResultLines => Set<ActuarialResultLineRow>();
+
     public DbSet<MigrationImport.MigrationImportRow> MigrationImports => Set<MigrationImport.MigrationImportRow>();
 
     protected override string Schema => FinanceModule.Schema;
@@ -352,6 +358,7 @@ internal sealed class FinanceDbContext(DbContextOptions<FinanceDbContext> option
         LevyReturnModel.Configure(modelBuilder);
         GlExtractModel.Configure(modelBuilder);
         FxModel.Configure(modelBuilder);
+        ActuarialModel.Configure(modelBuilder);
 
         modelBuilder.Entity<JournalEntryRow>(entity =>
         {

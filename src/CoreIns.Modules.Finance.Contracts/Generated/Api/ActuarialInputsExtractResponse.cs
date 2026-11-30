@@ -4,15 +4,34 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.ActuarialInputs.extract result. PRD outputs: "extract with control totals"</summary>
+/// <summary>fin.ActuarialInputs.extract result: the policy file, the claim file and their control totals (a repeated extract of the same ledger state returns the same files).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialInputsExtractResponse
 {
-    /// <summary>PRD: "extract with control totals"</summary>
+    /// <summary>Contract member 'extractId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'extractId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("extractId")]
+    public required global::System.Guid ExtractId { get; init; }
+
+    /// <summary>Contract member 'valuationDate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
+    public required global::CoreIns.SharedKernel.BusinessDate ValuationDate { get; init; }
+
+    /// <summary>Contract member 'currency'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
+    public required string Currency { get; init; }
+
+    /// <summary>Contract member 'extractControlTotals'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("extractControlTotals")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ExtractControlTotals { get; init; }
+    public required global::CoreIns.Modules.Finance.Contracts.Api.ActuarialControlTotals ExtractControlTotals { get; init; }
+
+    /// <summary>Contract member 'policyFile'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("policyFile")]
+    public required global::CoreIns.Modules.Finance.Contracts.Api.ActuarialExtractFile PolicyFile { get; init; }
+
+    /// <summary>Contract member 'claimFile'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("claimFile")]
+    public required global::CoreIns.Modules.Finance.Contracts.Api.ActuarialExtractFile ClaimFile { get; init; }
 }

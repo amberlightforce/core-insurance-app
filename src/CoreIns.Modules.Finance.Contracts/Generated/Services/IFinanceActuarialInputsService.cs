@@ -17,6 +17,7 @@ public interface IFinanceActuarialInputsService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W5.</para>
     /// <para>Exposure: internal; consumers: .</para>
+    /// <para>Errors: FIN-ERR-VALIDATION (400).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Finance.Contracts.Api.ActuarialInputsExtractResponse> ExtractAsync(global::CoreIns.Modules.Finance.Contracts.Api.ActuarialInputsExtractRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }

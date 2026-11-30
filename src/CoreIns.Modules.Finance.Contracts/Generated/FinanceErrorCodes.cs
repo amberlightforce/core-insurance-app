@@ -16,7 +16,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-APPROVAL-REQUIRED (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 12 operation(s): fin.Close.acceptBreak, fin.Close.evidencePack, fin.Close.lock, fin.Close.reopen, fin.Close.signOff, fin.Close.softClose, fin.Close.tasks, fin.Ifrs17Group.correctAssignment, fin.IntakeException.list, fin.IntakeException.markDuplicate, fin.IntakeException.reject, fin.IntakeException.rerun.</para>
+    /// <para>Declared by 13 operation(s): fin.ActuarialResults.approve, fin.Close.acceptBreak, fin.Close.evidencePack, fin.Close.lock, fin.Close.reopen, fin.Close.signOff, fin.Close.softClose, fin.Close.tasks, fin.Ifrs17Group.correctAssignment, fin.IntakeException.list, fin.IntakeException.markDuplicate, fin.IntakeException.reject, ….</para>
     /// </remarks>
     public const string ApprovalRequired = "FIN-ERR-APPROVAL-REQUIRED";
 
@@ -70,13 +70,13 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 6 operation(s): fin.Dsar.restrict, fin.Earning.result, fin.Ifrs17Group.assignment, fin.Ifrs17Group.get, fin.Ifrs17Group.riHeldAssignment, fin.Journal.get.</para>
+    /// <para>Declared by 9 operation(s): fin.ActuarialResults.approve, fin.ActuarialResults.get, fin.ActuarialResults.reject, fin.Dsar.restrict, fin.Earning.result, fin.Ifrs17Group.assignment, fin.Ifrs17Group.get, fin.Ifrs17Group.riHeldAssignment, fin.Journal.get.</para>
     /// </remarks>
     public const string NotFound = "FIN-ERR-NOT-FOUND";
 
     /// <summary>FIN-ERR-PERIOD-LOCKED (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 6 operation(s): fin.Earning.run, fin.Fx.revalue, fin.Fx.runs, fin.Fx.translate, fin.Import.reverseBatch, fin.Journal.reverse.</para>
+    /// <para>Declared by 7 operation(s): fin.ActuarialResults.approve, fin.Earning.run, fin.Fx.revalue, fin.Fx.runs, fin.Fx.translate, fin.Import.reverseBatch, fin.Journal.reverse.</para>
     /// </remarks>
     public const string PeriodLocked = "FIN-ERR-PERIOD-LOCKED";
 
@@ -94,7 +94,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-RESULTSET-INCOMPLETE (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): fin.ActuarialResults.approve, fin.ActuarialResults.get, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate.</para>
+    /// <para>Declared by 2 operation(s): fin.ActuarialResults.submit, fin.ActuarialResults.validate.</para>
     /// </remarks>
     public const string ResultsetIncomplete = "FIN-ERR-RESULTSET-INCOMPLETE";
 
@@ -122,6 +122,12 @@ public static class FinanceErrorCodes
     /// </remarks>
     public const string SpiUnbound = "FIN-ERR-SPI-UNBOUND";
 
+    /// <summary>FIN-ERR-STATE (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): fin.ActuarialResults.approve, fin.ActuarialResults.reject.</para>
+    /// </remarks>
+    public const string State = "FIN-ERR-STATE";
+
     /// <summary>FIN-ERR-TEMPLATE-ACCOUNT (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 6 operation(s): fin.ManualJournal.create, fin.ManualJournal.decide, fin.ManualJournal.get, fin.ManualJournal.list, fin.ManualJournal.submit, fin.ManualJournal.withdraw.</para>
@@ -148,7 +154,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-VALIDATION (HTTP 400).</summary>
     /// <remarks>
-    /// <para>Declared by 4 operation(s): fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
+    /// <para>Declared by 8 operation(s): fin.ActuarialInputs.extract, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate, fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
     /// </remarks>
     public const string Validation = "FIN-ERR-VALIDATION";
 
@@ -156,7 +162,7 @@ public static class FinanceErrorCodes
     public const string Prefix = "FIN-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AlreadyReversed, ApprovalRequired, Compile, EvidenceRequired, ExtractState, GatesFailed, Golden, IdempotencyMismatch, Import, ImportReversalBlocked, NotFound, PeriodLocked, RateMissing, ReconUnexplained, ResultsetIncomplete, ReturnNotApproved, RunInProgress, SourceOwned, SpiUnbound, TemplateAccount, Tolerance, TotalsSchema, Unbalanced, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AlreadyReversed, ApprovalRequired, Compile, EvidenceRequired, ExtractState, GatesFailed, Golden, IdempotencyMismatch, Import, ImportReversalBlocked, NotFound, PeriodLocked, RateMissing, ReconUnexplained, ResultsetIncomplete, ReturnNotApproved, RunInProgress, SourceOwned, SpiUnbound, State, TemplateAccount, Tolerance, TotalsSchema, Unbalanced, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -180,6 +186,7 @@ public static class FinanceErrorCodes
         [RunInProgress] = 409,
         [SourceOwned] = 422,
         [SpiUnbound] = 422,
+        [State] = 409,
         [TemplateAccount] = 422,
         [Tolerance] = 422,
         [TotalsSchema] = 422,

@@ -70,7 +70,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-AUTHORITY (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 6 operation(s): bil.Disbursement.get, bil.Disbursement.list, bil.Disbursement.request, bil.Disbursement.stop, bil.Disbursement.void, bil.Refund.decide.</para>
+    /// <para>Declared by 8 operation(s): bil.Disbursement.get, bil.Disbursement.list, bil.Disbursement.request, bil.Disbursement.stop, bil.Disbursement.void, bil.Refund.decide, fin.ActuarialResults.approve, fin.ActuarialResults.reject.</para>
     /// </remarks>
     public const string Authority = "PLT-ERR-AUTHORITY";
 
@@ -358,7 +358,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-SOD (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 35 operation(s): bil.Refund.decide, bil.Refund.get, bil.Refund.list, bil.Refund.propose, bil.Refund.resubmit, fin.ActuarialResults.approve, fin.ActuarialResults.get, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate, fin.ManualJournal.create, fin.ManualJournal.decide, ….</para>
+    /// <para>Declared by 32 operation(s): bil.Refund.decide, bil.Refund.get, bil.Refund.list, bil.Refund.propose, bil.Refund.resubmit, fin.ActuarialResults.approve, fin.ActuarialResults.reject, fin.ManualJournal.create, fin.ManualJournal.decide, fin.ManualJournal.get, fin.ManualJournal.list, fin.ManualJournal.submit, ….</para>
     /// </remarks>
     public const string Sod = "PLT-ERR-SOD";
 

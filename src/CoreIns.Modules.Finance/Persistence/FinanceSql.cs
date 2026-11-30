@@ -245,6 +245,8 @@ internal static class FinanceSql
         $"GRANT SELECT, INSERT, UPDATE ON fin.gl_extract TO {appRole}",
         $"GRANT SELECT, INSERT ON fin.gl_extract_line TO {appRole}",
         $"GRANT SELECT, INSERT ON fin.fx_rate, fin.fx_run, fin.fx_run_line TO {appRole}",
+        $"GRANT SELECT, INSERT ON fin.actuarial_extract, fin.actuarial_result_line TO {appRole}",
+        $"GRANT SELECT, INSERT, UPDATE ON fin.actuarial_result_set TO {appRole}",
         $"GRANT SELECT, INSERT, UPDATE ON fin.ifrs17_group, fin.ifrs17_assignment TO {appRole}",
         $"GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA {FinanceModule.Schema} TO {appRole}",
     ];

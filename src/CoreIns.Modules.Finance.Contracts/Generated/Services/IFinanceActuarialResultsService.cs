@@ -17,7 +17,7 @@ public interface IFinanceActuarialResultsService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W5.</para>
     /// <para>Exposure: ui; consumers: DAT.</para>
-    /// <para>Errors: FIN-ERR-RESULTSET-INCOMPLETE (422), PLT-ERR-SOD (403).</para>
+    /// <para>Errors: FIN-ERR-NOT-FOUND (404).</para>
     /// </remarks>
     /// <param name="id">Identifier of the ActuarialResults</param>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultsGetResponse> GetAsync(string id, global::System.Threading.CancellationToken cancellationToken = default);
@@ -29,7 +29,7 @@ public interface IFinanceActuarialResultsService
     /// <para>Status: full. Wave W5.</para>
     /// <para>Exposure: ui; consumers: DAT.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: FIN-ERR-RESULTSET-INCOMPLETE (422), PLT-ERR-SOD (403), FIN-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: FIN-ERR-RESULTSET-INCOMPLETE (422), FIN-ERR-VALIDATION (400), FIN-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultsSubmitResponse> SubmitAsync(global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultsSubmitRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -39,7 +39,7 @@ public interface IFinanceActuarialResultsService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W5.</para>
     /// <para>Exposure: ui; consumers: DAT.</para>
-    /// <para>Errors: FIN-ERR-RESULTSET-INCOMPLETE (422), PLT-ERR-SOD (403).</para>
+    /// <para>Errors: FIN-ERR-RESULTSET-INCOMPLETE (422), FIN-ERR-VALIDATION (400).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultsValidateResponse> ValidateAsync(global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultsValidateRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }
