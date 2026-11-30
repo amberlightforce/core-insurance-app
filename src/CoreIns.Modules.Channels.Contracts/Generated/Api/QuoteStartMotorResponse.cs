@@ -4,19 +4,43 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Quote.startMotor result. PRD outputs: "job ref, describe model, indicative price"</summary>
+/// <summary>chn.Quote.startMotor result: the job and the price that a purchase will bind.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record QuoteStartMotorResponse
 {
-    /// <summary>PRD: "job ref"</summary>
+    /// <summary>Contract member 'journeyId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'journeyId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("jobRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? JobRef { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("journeyId")]
+    public required global::System.Guid JourneyId { get; init; }
 
-    /// <summary>PRD: "describe model"</summary>
+    /// <summary>Contract member 'jobId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jobId")]
+    public required global::CoreIns.SharedKernel.Identifiers.JobId JobId { get; init; }
+
+    /// <summary>Contract member 'jobNumber'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("jobNumber")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? JobNumber { get; init; }
+
+    /// <summary>Contract member 'versionNo'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("versionNo")]
+    public required int VersionNo { get; init; }
+
+    /// <summary>Contract member 'state'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("state")]
+    public required string State { get; init; }
+
+    /// <summary>Contract member 'referred'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("referred")]
+    public required bool Referred { get; init; }
+
+    /// <summary>Contract member 'bindable'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("bindable")]
+    public required bool Bindable { get; init; }
+
+    /// <summary>Contract member 'describeModel'.</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
@@ -24,8 +48,22 @@ public sealed record QuoteStartMotorResponse
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? DescribeModel { get; init; }
 
-    /// <summary>PRD: "indicative price"</summary>
+    /// <summary>The total the purchase binds (premium plus taxes).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("indicativePrice")]
+    public required global::CoreIns.SharedKernel.Money IndicativePrice { get; init; }
+
+    /// <summary>Contract member 'premium'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("premium")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Money? IndicativePrice { get; init; }
+    public global::CoreIns.SharedKernel.Money? Premium { get; init; }
+
+    /// <summary>Contract member 'taxes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("taxes")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Money? Taxes { get; init; }
+
+    /// <summary>Contract member 'validUntil'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("validUntil")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Instant? ValidUntil { get; init; }
 }

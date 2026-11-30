@@ -1008,6 +1008,8 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
+      - code: CHN-ERR-BOT-CHECK-FAILED
+        status: 403
       x-source:
       - PRD-12 §9.1 l.1827
       parameters:
@@ -1083,6 +1085,10 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-JOURNEY-EXPIRED
+        status: 410
       x-source:
       - PRD-12 §9.1 l.1827
       parameters:
@@ -1157,6 +1163,12 @@ paths:
         status: 422
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-JOURNEY-EXPIRED
+        status: 410
+      - code: CHN-ERR-WRONG-STATE
         status: 409
       x-source:
       - PRD-12 §9.1 l.1827
@@ -1233,6 +1245,8 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
       x-source:
       - PRD-12 §9.1 l.1827
       parameters:
@@ -1297,8 +1311,7 @@ paths:
       x-io-shared: 2
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Key; DR'
+      x-dry-run: false
       x-exposure:
       - ui
       x-permission: chn.Quote.startMotor
@@ -1309,13 +1322,18 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
+      - code: CHN-ERR-SIGN-IN-REQUIRED
+        status: 403
+      - code: CHN-ERR-BOT-CHECK-FAILED
+        status: 403
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
       x-source:
       - PRD-12 §9.1 l.1828
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -1374,8 +1392,7 @@ paths:
       x-io-shared: 2
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Key; DR'
+      x-dry-run: false
       x-exposure:
       - ui
       x-permission: chn.Quote.startHome
@@ -1386,13 +1403,18 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
+      - code: CHN-ERR-SIGN-IN-REQUIRED
+        status: 403
+      - code: CHN-ERR-BOT-CHECK-FAILED
+        status: 403
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
       x-source:
       - PRD-12 §9.1 l.1828
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -1635,8 +1657,7 @@ paths:
       x-maturity: pre-release
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Key; DR'
+      x-dry-run: false
       x-exposure:
       - ui
       x-permission: chn.Purchase.confirm
@@ -1647,13 +1668,22 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
+      - code: CHN-ERR-QUOTE-STALE
+        status: 409
+      - code: CHN-ERR-PRICE-CHANGED
+        status: 409
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       x-source:
       - PRD-12 §9.1 l.1830
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -5112,6 +5142,9 @@ paths:
       x-error-codes:
       - code: CHN-ERR-CODE-EXPIRED
         status: 422
+      - code: CHN-ERR-CODE-LOCKED
+        note: too many wrong codes by this agent or in this legal entity
+        status: 429
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -5144,6 +5177,8 @@ paths:
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '429':
+          $ref: common.yaml#/components/responses/TooManyRequests
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/chn/v1/co-view/end:
@@ -8118,138 +8153,258 @@ components:
       - threadId
       - topic
       - lastMessageAt
+    JourneyView:
+      type: object
+      description: "One quote-and-buy journey: where it stands, what was quoted and when it stops being resumable."
+      properties:
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        sessionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        journeyType:
+          type: string
+          enum:
+          - MOTOR
+          - HOME
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - QUOTED
+          - PAYMENT_PENDING
+          - REFERRED
+          - PURCHASED
+          - ABANDONED
+          - EXPIRED
+        context:
+          $ref: common.yaml#/components/schemas/Unspecified
+        jobId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        versionNo:
+          type: integer
+        quotedTotal:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        validUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+          description: End of the quoted price validity.
+        quoteStale:
+          type: boolean
+          description: True when the quote has lapsed and a new quote is needed before purchase.
+        resumeUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        sessionExpiresAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        policyNumber:
+          type: string
+        paymentLink:
+          type: string
+      required:
+      - journeyId
+      - sessionId
+      - journeyType
+      - status
+      - quoteStale
+      - resumeUntil
+      - sessionExpiresAt
     JourneyStartRequest:
       type: object
-      description: 'chn.Journey.start request. PRD inputs: "journey type, context"'
+      description: "chn.Journey.start request (BO-CHN-06): opens a quote-and-buy journey (and the channel session when none is open)."
       properties:
         journeyType:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journey type"'
+          type: string
+          enum:
+          - MOTOR
+          - HOME
         context:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+          description: Answers collected so far (free-form object, saved as given).
+        botToken:
+          type: string
+          description: Proof from the bot-protection check (required for anonymous callers when the stamp enforces it).
+      required:
+      - journeyType
     JourneyStartResponse:
       type: object
-      description: 'chn.Journey.start result. PRD outputs: "session, draft refs"'
+      description: "chn.Journey.start result."
       properties:
-        session:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "session"'
-        draftRefs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "draft refs"'
+        journey:
+          $ref: '#/components/schemas/JourneyView'
+      required:
+      - journey
     JourneyResumeRequest:
       type: object
-      description: 'chn.Journey.resume request. PRD inputs: "journey type, context"'
+      description: "chn.Journey.resume request: a journey by id, or the latest resumable one of the caller."
       properties:
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
         journeyType:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journey type"'
-        context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+          type: string
+          enum:
+          - MOTOR
+          - HOME
     JourneyResumeResponse:
       type: object
-      description: 'chn.Journey.resume result. PRD outputs: "session, draft refs"'
+      description: "chn.Journey.resume result. A new channel session is opened when the old one expired; a lapsed quote comes back with quoteStale true."
       properties:
-        session:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "session"'
-        draftRefs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "draft refs"'
+        journey:
+          $ref: '#/components/schemas/JourneyView'
+      required:
+      - journey
     JourneySaveRequest:
       type: object
-      description: 'chn.Journey.save request. PRD inputs: "journey type, context"'
+      description: "chn.Journey.save request: merges the given answers into the journey."
       properties:
-        journeyType:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journey type"'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
         context:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+      required:
+      - journeyId
+      - context
     JourneySaveResponse:
       type: object
-      description: 'chn.Journey.save result. PRD outputs: "session, draft refs"'
+      description: "chn.Journey.save result."
       properties:
-        session:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "session"'
-        draftRefs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "draft refs"'
+        journey:
+          $ref: '#/components/schemas/JourneyView'
+      required:
+      - journey
     JourneyAbandonRequest:
       type: object
-      description: 'chn.Journey.abandon request. PRD inputs: "journey type, context"'
+      description: "chn.Journey.abandon request."
       properties:
-        journeyType:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journey type"'
-        context:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "context"'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - journeyId
     JourneyAbandonResponse:
       type: object
-      description: 'chn.Journey.abandon result. PRD outputs: "session, draft refs"'
+      description: "chn.Journey.abandon result."
       properties:
-        session:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "session"'
-        draftRefs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "draft refs"'
+        journey:
+          $ref: '#/components/schemas/JourneyView'
+      required:
+      - journey
     QuoteStartMotorRequest:
       type: object
-      description: 'chn.Quote.startMotor request. PRD inputs: "product, effective date, minimum data"'
+      description: "chn.Quote.startMotor request (BO-CHN-06): starts a POL submission and quotes it."
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          type: string
         effectiveDate:
-          $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "effective date"'
-        minimumData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "minimum data"'
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+          description: An open journey of the same type; one is started when absent.
+        instructions:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ChangeInstruction'
+        botToken:
+          type: string
+          description: Proof from the bot-protection check (required for anonymous callers when the stamp enforces it).
+      required:
+      - product
+      - effectiveDate
+      - instructions
     QuoteStartMotorResponse:
       type: object
-      description: 'chn.Quote.startMotor result. PRD outputs: "job ref, describe model, indicative price"'
+      description: "chn.Quote.startMotor result: the job and the price that a purchase will bind."
       properties:
-        jobRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "job ref"'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        jobId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        jobNumber:
+          type: string
+        versionNo:
+          type: integer
+        state:
+          type: string
+        referred:
+          type: boolean
+        bindable:
+          type: boolean
         describeModel:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "describe model"'
         indicativePrice:
-          $ref: ../events/common.schema.json#/$defs/Money
-          description: 'PRD: "indicative price"'
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The total the purchase binds (premium plus taxes).
+        premium:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxes:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        validUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - journeyId
+      - jobId
+      - versionNo
+      - state
+      - referred
+      - bindable
+      - indicativePrice
     QuoteStartHomeRequest:
       type: object
-      description: 'chn.Quote.startHome request. PRD inputs: "product, effective date, minimum data"'
+      description: "chn.Quote.startHome request (BO-CHN-06): starts a POL submission and quotes it."
       properties:
         product:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "product"'
+          type: string
         effectiveDate:
-          $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "effective date"'
-        minimumData:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "minimum data"'
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+          description: An open journey of the same type; one is started when absent.
+        instructions:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ChangeInstruction'
+        botToken:
+          type: string
+          description: Proof from the bot-protection check (required for anonymous callers when the stamp enforces it).
+      required:
+      - product
+      - effectiveDate
+      - instructions
     QuoteStartHomeResponse:
       type: object
-      description: 'chn.Quote.startHome result. PRD outputs: "job ref, describe model, indicative price"'
+      description: "chn.Quote.startHome result: the job and the price that a purchase will bind."
       properties:
-        jobRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "job ref"'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        jobId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        jobNumber:
+          type: string
+        versionNo:
+          type: integer
+        state:
+          type: string
+        referred:
+          type: boolean
+        bindable:
+          type: boolean
         describeModel:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "describe model"'
         indicativePrice:
-          $ref: ../events/common.schema.json#/$defs/Money
-          description: 'PRD: "indicative price"'
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The total the purchase binds (premium plus taxes).
+        premium:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxes:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        validUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - journeyId
+      - jobId
+      - versionNo
+      - state
+      - referred
+      - bindable
+      - indicativePrice
     WalletStartRequest:
       type: object
       description: 'chn.Wallet.start request. PRD inputs: "AFM, plate, job ref"'
@@ -8308,33 +8463,73 @@ components:
           description: 'PRD: "pre-filled fields"'
     PurchaseConfirmRequest:
       type: object
-      description: 'chn.Purchase.confirm request. PRD inputs: "job ref, version, plan, confirmation"'
+      description: "chn.Purchase.confirm request (BO-CHN-06): the customer binds exactly the quoted version at exactly the price shown."
       properties:
-        jobRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "job ref"'
-        version:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "version"'
-        plan:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "plan"'
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        versionNo:
+          type: integer
+        acknowledgedTotal:
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The total the customer was shown; a different quoted total refuses the purchase.
+        paymentPlanOption:
+          type: string
+          description: BIL plan code; ANNUAL when absent.
+        paymentMethod:
+          type: string
+          description: Down payment method, for example PAY_LINK, CARD or BANK_TRANSFER.
         confirmation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "confirmation"'
+          type: boolean
+          description: Must be true (human confirmation).
+      required:
+      - journeyId
+      - versionNo
+      - acknowledgedTotal
+      - confirmation
     PurchaseConfirmResponse:
       type: object
-      description: 'chn.Purchase.confirm result. PRD outputs: "policy number, cover note ref, gates"'
+      description: "chn.Purchase.confirm result: PURCHASED (bound), PAYMENT_PENDING (pay the link, then confirm again), REFERRED (staff decide) or GATES_FAILED (nothing bound)."
       properties:
+        outcome:
+          type: string
+          enum:
+          - PURCHASED
+          - PAYMENT_PENDING
+          - REFERRED
+          - GATES_FAILED
+        journeyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        policyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
         policyNumber:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "policy number"'
-        coverNoteRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "cover note ref"'
+          type: string
+        coverNoteDocumentId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        paymentLink:
+          type: string
+        paymentReference:
+          type: string
+        ticketId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
         gates:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "gates"'
+          type: array
+          items:
+            type: object
+            properties:
+              gate:
+                type: string
+              passed:
+                type: boolean
+              severity:
+                type: string
+              reason:
+                type: string
+      required:
+      - outcome
+      - journeyId
+      - total
     ChangeInstruction:
       type: object
       description: One edit of the draft of a change (same shape and ops as POL DraftInstruction; the customer may not send anything else).
