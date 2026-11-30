@@ -4610,6 +4610,17 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [REVALUATION, TRANSLATION]
+      - name: period
+        in: query
+        required: false
+        schema:
+          type: string
       responses:
         '200':
           description: Success
@@ -4627,6 +4638,124 @@ paths:
           $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/fin/v1/fx/rates:
+    post:
+      operationId: fin.Fx.recordRate
+      summary: Record an FX rate
+      description: Records the FX rate that revaluation, translation and the group pack read (BO-FIN-12). Until the platform FX feed exists (BO-PLT-08) the rates are kept here.
+      tags:
+      - Fx
+      x-requirement:
+      - REQ-FIN-006
+      - REQ-FIN-205..REQ-FIN-211
+      x-anchor:
+      - REQ-FIN-006
+      x-anchor-mapped:
+      - REQ-FIN-006
+      x-wave: W8
+      x-work-packages:
+      - W8-FIN-02
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: fin.Fx.recordRate
+      x-error-codes:
+      - code: FIN-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-09 §9.1 l.1544 (BO-FIN-12 support operation)
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxRecordRateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRecordRateResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+    get:
+      operationId: fin.Fx.rates
+      summary: Stored FX rates
+      description: Lists the stored FX rates, newest rate date first.
+      tags:
+      - Fx
+      x-requirement:
+      - REQ-FIN-006
+      - REQ-FIN-205..REQ-FIN-211
+      x-anchor:
+      - REQ-FIN-006
+      x-anchor-mapped:
+      - REQ-FIN-006
+      x-wave: W8
+      x-work-packages:
+      - W8-FIN-02
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-exposure:
+      - ui
+      x-permission: fin.Fx.rates
+      x-error-codes: []
+      x-source:
+      - PRD-09 §9.1 l.1544 (BO-FIN-12 support operation)
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - $ref: common.yaml#/components/parameters/Cursor
+      - $ref: common.yaml#/components/parameters/Limit
+      - name: baseCurrency
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: rateType
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: [SPOT, GROUP_MONTH_END, REFERENCE]
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRatesPage'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/fin/v1/group-pack/export:
@@ -8842,62 +8971,210 @@ components:
             items:
               $ref: '#/components/schemas/FiscalReconciliationResultsItem'
       description: Page of fin.FiscalReconciliation.results results (cursor pagination, contract §3.5.5)
+    FxRateView:
+      type: object
+      description: One stored FX rate (BO-FIN-12). The rate is units of the quote currency per one unit of the base currency; an Unverified rate is refused in Production.
+      required: [rateId, baseCurrency, quoteCurrency, rateDate, rate, rateType, source, legalStatus]
+      properties:
+        rateId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        baseCurrency:
+          type: string
+        quoteCurrency:
+          type: string
+        rateDate:
+          type: string
+          description: yyyy-MM-dd
+        rate:
+          type: string
+        rateType:
+          type: string
+          enum: [SPOT, GROUP_MONTH_END, REFERENCE]
+        source:
+          type: string
+        legalStatus:
+          type: string
+          enum: [Settled, Unverified]
+    FxRecordRateRequest:
+      type: object
+      description: fin.Fx.recordRate request. A rate for one date is recorded once; a correction is a new rate on a later date.
+      required: [baseCurrency, quoteCurrency, rateDate, rate, rateType, source, legalStatus]
+      properties:
+        baseCurrency:
+          type: string
+        quoteCurrency:
+          type: string
+        rateDate:
+          type: string
+        rate:
+          type: string
+          description: Positive decimal with at most 8 decimals.
+        rateType:
+          type: string
+          enum: [SPOT, GROUP_MONTH_END, REFERENCE]
+        source:
+          type: string
+          maxLength: 100
+        legalStatus:
+          type: string
+          enum: [Settled, Unverified]
+    FxRecordRateResponse:
+      type: object
+      description: fin.Fx.recordRate result.
+      required: [rate]
+      properties:
+        rate:
+          $ref: '#/components/schemas/FxRateView'
+    FxRatesPage:
+      allOf:
+      - $ref: common.yaml#/components/schemas/PageEnvelope
+      - type: object
+        properties:
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/FxRateView'
+      description: Page of fin.Fx.rates results (cursor pagination, contract section 3.5.5)
+    FxRunView:
+      type: object
+      description: One FX run (BO-FIN-12). A revaluation moves the foreign-currency monetary balances to the period-end rate and posts the difference; a translation restates the trial balance in the presentation currency and posts nothing.
+      required: [id, kind, period, books, functionalCurrency, sequence, lineCount, netAmount, rates, journalIds, legalStatus, createdAt, createdBy]
+      properties:
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum: [REVALUATION, TRANSLATION]
+        period:
+          type: string
+        books:
+          type: array
+          items:
+            type: string
+        functionalCurrency:
+          type: string
+        presentationCurrency:
+          type: string
+        sequence:
+          type: integer
+        lineCount:
+          type: integer
+        netAmount:
+          type: string
+          description: 'Revaluation: the net unrealised gain (positive) or loss (negative) in the functional currency. Translation: the translation difference (translated debits less credits).'
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/FxRateView'
+        journalIds:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        legalStatus:
+          type: string
+          enum: [Settled, Unverified]
+        replayed:
+          type: boolean
+          description: True when the run was a repeat that found nothing more to do and the earlier run is returned.
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        createdBy:
+          type: string
+    FxRunLineView:
+      type: object
+      description: One book and account of an FX run. Amounts are signed, debit positive.
+      required: [book, account, currency, before, after, difference]
+      properties:
+        book:
+          type: string
+        account:
+          type: string
+        currency:
+          type: string
+          description: The foreign currency of a revaluation line, or the functional currency of a translation line.
+        original:
+          type: string
+          description: Revaluation only - the balance in the foreign currency.
+        rate:
+          type: string
+        before:
+          type: string
+          description: The booked functional amount (revaluation) or the functional net (translation).
+        after:
+          type: string
+          description: The functional amount at the period-end rate (revaluation) or the translated net (translation).
+        difference:
+          type: string
     FxRevalueRequest:
       type: object
-      description: 'fin.Fx.revalue request. PRD inputs: "entity, books, period end"'
+      description: fin.Fx.revalue request. The period end is a calendar month; the journals are dated its last day and posted into an open period only.
+      required: [periodEnd]
       properties:
         entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
+          type: string
+          description: The legal entity code; when given it must be the callers legal entity.
         books:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "books"'
+          type: array
+          items:
+            type: string
+          description: Books to revalue; all active books when absent.
         periodEnd:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period end"'
+          type: string
+          description: Period code yyyy-MM.
     FxRevalueResponse:
       type: object
-      description: 'fin.Fx.revalue result. PRD outputs: "run, journals"'
+      description: fin.Fx.revalue result.
+      required: [run, lines, journals]
       properties:
         run:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "run"'
+          $ref: '#/components/schemas/FxRunView'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FxRunLineView'
         journals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journals"'
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
     FxTranslateRequest:
       type: object
-      description: 'fin.Fx.translate request. PRD inputs: "entity, books, period end"'
+      description: fin.Fx.translate request. The trial balance of the period end is restated in the presentation currency (USD when absent) at the stored group month-end rate.
+      required: [periodEnd]
       properties:
         entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
+          type: string
+          description: The legal entity code; when given it must be the callers legal entity.
         books:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "books"'
+          type: array
+          items:
+            type: string
         periodEnd:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period end"'
+          type: string
+        currency:
+          type: string
+          description: Presentation currency; USD when absent.
     FxTranslateResponse:
       type: object
-      description: 'fin.Fx.translate result. PRD outputs: "run, journals"'
+      description: fin.Fx.translate result.
+      required: [run, lines, journals]
       properties:
         run:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "run"'
+          $ref: '#/components/schemas/FxRunView'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/FxRunLineView'
         journals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journals"'
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
     FxRunsItem:
       type: object
-      description: 'fin.Fx.runs result. PRD outputs: "run, journals"'
+      description: fin.Fx.runs result.
+      required: [run]
       properties:
         run:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "run"'
-        journals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "journals"'
+          $ref: '#/components/schemas/FxRunView'
     FxRunsPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -8924,7 +9201,7 @@ components:
     GroupPackExportRequest:
       type: object
       description: 'fin.GroupPack.export request: the presentation-currency pack of one LOCKED period. The rate is units of presentation currency per one unit of functional currency.'
-      required: [period, rate]
+      required: [period]
       properties:
         entity:
           type: string
@@ -8936,7 +9213,7 @@ components:
           description: Presentation currency; USD when absent.
         rate:
           type: string
-          description: Positive decimal with at most 8 decimals.
+          description: Positive decimal with at most 8 decimals. When absent the stored group month-end rate at the period end is used (BO-FIN-12); a caller rate makes the pack Unverified.
         book:
           type: string
           maxLength: 32
@@ -8957,7 +9234,7 @@ components:
           type: string
         legalStatus:
           type: string
-          enum: [Unverified]
+          enum: [Settled, Unverified]
         files:
           type: array
           items:

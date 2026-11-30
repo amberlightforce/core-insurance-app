@@ -721,6 +721,222 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.FxRateRow", b =>
+                {
+                    b.Property<Guid>("RateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("rate_id");
+
+                    b.Property<string>("BaseCurrency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("base_currency");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("QuoteCurrency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("quote_currency");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("numeric(19,8)")
+                        .HasColumnName("rate");
+
+                    b.Property<DateOnly>("RateDate")
+                        .HasColumnType("date")
+                        .HasColumnName("rate_date");
+
+                    b.Property<string>("RateType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("rate_type");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<string>("RecordedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.HasKey("RateId")
+                        .HasName("pk_fx_rate");
+
+                    b.HasIndex("LegalEntityId", "BaseCurrency", "QuoteCurrency", "RateType", "RateDate")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fx_rate_day");
+
+                    b.ToTable("fx_rate", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_fx_rate_pair", "base_currency <> quote_currency");
+
+                            t.HasCheckConstraint("ck_fx_rate_positive", "rate > 0");
+
+                            t.HasCheckConstraint("ck_fx_rate_status", "legal_status IN ('Settled','Unverified')");
+
+                            t.HasCheckConstraint("ck_fx_rate_type", "rate_type IN ('SPOT','GROUP_MONTH_END','REFERENCE')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.FxRunLineRow", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_no");
+
+                    b.Property<string>("AccountCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("account_code");
+
+                    b.Property<decimal>("AfterAmount")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("after_amount");
+
+                    b.Property<decimal>("BeforeAmount")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("before_amount");
+
+                    b.Property<string>("Book")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("book");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<decimal>("Difference")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("difference");
+
+                    b.Property<decimal?>("Original")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("original");
+
+                    b.Property<decimal?>("Rate")
+                        .HasColumnType("numeric(19,8)")
+                        .HasColumnName("rate");
+
+                    b.HasKey("RunId", "LineNo")
+                        .HasName("pk_fx_run_line");
+
+                    b.ToTable("fx_run_line", "fin");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.FxRunRow", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<string>("BooksKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("books_key");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("FunctionalCurrency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("functional_currency");
+
+                    b.PrimitiveCollection<Guid[]>("JournalIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("journal_ids");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<int>("LineCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_count");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("net_amount");
+
+                    b.Property<string>("PeriodCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("period_code");
+
+                    b.Property<string>("PresentationCurrency")
+                        .HasColumnType("char(3)")
+                        .HasColumnName("presentation_currency");
+
+                    b.PrimitiveCollection<Guid[]>("RateIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("rate_ids");
+
+                    b.Property<int>("SequenceNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence_no");
+
+                    b.HasKey("RunId")
+                        .HasName("pk_fx_run");
+
+                    b.HasIndex("LegalEntityId", "Kind", "PeriodCode", "BooksKey", "PresentationCurrency", "SequenceNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_fx_run_sequence");
+
+                    b.ToTable("fx_run", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_fx_run_kind", "kind IN ('REVALUATION','TRANSLATION')");
+
+                            t.HasCheckConstraint("ck_fx_run_period", "period_code ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
+
+                            t.HasCheckConstraint("ck_fx_run_status", "legal_status IN ('Settled','Unverified')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.GlAccountRow", b =>
                 {
                     b.Property<string>("LegalEntityCode")
@@ -2740,6 +2956,16 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_earned_premium_run");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.FxRunLineRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Finance.Persistence.FxRunRow", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_fx_run_line_run");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.GlExtractLineRow", b =>

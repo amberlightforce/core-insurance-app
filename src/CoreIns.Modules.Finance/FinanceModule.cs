@@ -179,6 +179,9 @@ public static class FinanceModule
         Commands.LevyReturnRegistration.AddLevyReturns(services);
         Commands.GlExtractRegistration.AddGlExtracts(services);
 
+        // BO-FIN-12: FX rates, revaluation of foreign-currency monetary balances and translation to the presentation currency.
+        Commands.FxRegistration.AddFx(services);
+
         services.AddOptions<FinanceOptions>().Bind(configuration.GetSection(FinanceOptions.Section)).ValidateDataAnnotations().ValidateOnStart();
 
         services.AddErrorDefinitions(Errors);
@@ -232,6 +235,8 @@ public static class FinanceModule
             .Describe("Τα δεδομένα δεν περνούν τους ελέγχους.", "The legacy data fails the checks (for example it does not tie, or the period is closed); see the detail."),
         ErrorDefinition.For(ModuleCode.FIN, "IMPORT-REVERSAL-BLOCKED", 409, "Η αναίρεση μπλοκάρεται", "The batch reversal is blocked")
             .Describe("Υπάρχουν κινήσεις μετά τη μετάπτωση.", "Journals were posted against the opening balance accounts after the migration; nothing is reversed."),
+        ErrorDefinition.For(ModuleCode.FIN, "RATE-MISSING", 422, "Λείπει η ισοτιμία", "An FX rate is missing")
+            .Describe("Δεν υπάρχει αποθηκευμένη ισοτιμία εντός του επιτρεπτού χρονικού ορίου για το ζεύγος νομισμάτων στο τέλος της περιόδου.", "No stored FX rate within the allowed age for the currency pair at the period end; record one."),
         ErrorDefinition.For(ModuleCode.FIN, "NOT-AVAILABLE", 501, "Δεν είναι διαθέσιμο", "The operation is not available yet")
             .Describe("Επόμενο πακέτο εργασίας.", "The operation belongs to a later work package."),
         ErrorDefinition.For(ModuleCode.FIN, "PERIOD-LOCKED", 409, "Η περίοδος είναι κλειδωμένη", "The period is locked")

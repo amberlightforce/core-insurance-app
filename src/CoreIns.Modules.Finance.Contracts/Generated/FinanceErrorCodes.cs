@@ -52,7 +52,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 54 operation(s): fin.ActuarialResults.approve, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.Close.acceptBreak, fin.Close.evidencePack, fin.Close.lock, fin.Close.reopen, fin.Close.signOff, fin.Close.softClose, fin.Dsar.export, fin.Dsar.restrict, fin.Earning.run, ….</para>
+    /// <para>Declared by 55 operation(s): fin.ActuarialResults.approve, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.Close.acceptBreak, fin.Close.evidencePack, fin.Close.lock, fin.Close.reopen, fin.Close.signOff, fin.Close.softClose, fin.Dsar.export, fin.Dsar.restrict, fin.Earning.run, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "FIN-ERR-IDEMPOTENCY-MISMATCH";
 
