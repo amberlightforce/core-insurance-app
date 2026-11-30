@@ -80,8 +80,6 @@ CONTRACT_NOT_SERVED GET /api/uw/v1/inspections/{}
 CONTRACT_NOT_SERVED GET /api/uw/v1/intakes/{}
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
-CONTRACT_NOT_SERVED GET /api/wrk/v1/requests
-CONTRACT_NOT_SERVED GET /api/wrk/v1/requests/{}
 CONTRACT_NOT_SERVED PATCH /api/pfc/v1/pogs/{}
 CONTRACT_NOT_SERVED POST /api/bil/v1/account-currents/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
@@ -338,12 +336,6 @@ CONTRACT_NOT_SERVED POST /api/wrk/v1/import/notes
 CONTRACT_NOT_SERVED POST /api/wrk/v1/import/participants
 CONTRACT_NOT_SERVED POST /api/wrk/v1/participants/assign-by-rules
 CONTRACT_NOT_SERVED POST /api/wrk/v1/participants/change
-CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/close
-CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/reply
-CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/request-info
-CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/submit
-CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/to-complaint
-CONTRACT_NOT_SERVED POST /api/wrk/v1/requests/withdraw
 SERVED_NOT_IN_CONTRACT GET /api/bil/v1/billing-ops/plan-instances
 SERVED_NOT_IN_CONTRACT GET /api/bil/v1/migrated-records/mandates
 SERVED_NOT_IN_CONTRACT GET /api/bil/v1/migrated-records/receivables

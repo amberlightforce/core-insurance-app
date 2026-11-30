@@ -9,6 +9,7 @@ using CoreIns.Modules.Work.Inbound;
 using CoreIns.Modules.Work.Jobs;
 using CoreIns.Modules.Work.Notes;
 using CoreIns.Modules.Work.Persistence;
+using CoreIns.Modules.Work.Requests;
 using CoreIns.Modules.Work.Search;
 using CoreIns.Modules.Work.Queries;
 using CoreIns.Modules.Work.Services;
@@ -101,6 +102,22 @@ public static class WorkModule
         services.AddCommand<DeleteNote, NoteDeleteResponse, DeleteNoteHandler>(CommandDescriptor.For("wrk.Note.delete"));
         services.AddCommandAuditor<ExportNotes, NoteExportResponse, ExportNotesAuditor>();
         services.AddCommand<ExportNotes, NoteExportResponse, ExportNotesHandler>(CommandDescriptor.For("wrk.Note.export"));
+
+        // BO-WRK-09: back-office requests.
+        services.AddScoped<RequestService>();
+        services.AddCommandAuditor<SubmitRequest, RequestSubmitResponse, SubmitRequestAuditor>();
+        services.AddCommand<SubmitRequest, RequestSubmitResponse, SubmitRequestHandler>(CommandDescriptor.For("wrk.Request.submit") with { SupportsDryRun = true });
+        services.AddCommandAuditor<ReplyRequest, RequestReplyResponse, ReplyRequestAuditor>();
+        services.AddCommand<ReplyRequest, RequestReplyResponse, ReplyRequestHandler>(CommandDescriptor.For("wrk.Request.reply"));
+        services.AddCommandAuditor<RequestInfoRequest, RequestRequestInfoResponse, RequestInfoRequestAuditor>();
+        services.AddCommand<RequestInfoRequest, RequestRequestInfoResponse, RequestInfoRequestHandler>(CommandDescriptor.For("wrk.Request.requestInfo"));
+        services.AddCommandAuditor<WithdrawRequest, RequestWithdrawResponse, WithdrawRequestAuditor>();
+        services.AddCommand<WithdrawRequest, RequestWithdrawResponse, WithdrawRequestHandler>(CommandDescriptor.For("wrk.Request.withdraw"));
+        services.AddCommandAuditor<CloseRequest, RequestCloseResponse, CloseRequestAuditor>();
+        services.AddCommand<CloseRequest, RequestCloseResponse, CloseRequestHandler>(CommandDescriptor.For("wrk.Request.close"));
+        services.AddCommandAuditor<ToComplaintRequest, RequestToComplaintResponse, ToComplaintRequestAuditor>();
+        services.AddCommand<ToComplaintRequest, RequestToComplaintResponse, ToComplaintRequestHandler>(CommandDescriptor.For("wrk.Request.toComplaint") with { SupportsDryRun = true });
+        services.AddScoped<IWorkRequestService, WorkRequestService>();
 
         // BO-WRK-11: inbound documents with a malware scan (the scanner port is bound by AddWorkMalwareScanner).
         services.AddScoped<InboundService>();
