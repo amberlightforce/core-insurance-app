@@ -3122,6 +3122,24 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: jobRef
+        in: query
+        required: false
+        description: Only reports of this job
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        description: Ordered, Delivered, Failed or Cancelled
+        schema:
+          type: string
+      - name: reportType
+        in: query
+        required: false
+        description: Only reports of this type
+        schema:
+          type: string
       responses:
         '200':
           description: Success
@@ -7987,20 +8005,32 @@ components:
       - band
     ExternalReportOrderRequest:
       type: object
-      description: 'uw.ExternalReport.order request. PRD inputs: "type, subject, provider, consent ref"'
+      description: "uw.ExternalReport.order request (BO-UW-10): order an external report on a subject for a job from a provider. The customer's consent must be on file (consentRef); an inactive provider is refused."
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        subject:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subject"'
+        jobRef:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Job the report is for
+        reportType:
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: 'Report type code, e.g. MVR, CLAIMS_HISTORY, CREDIT, VEHICLE_HISTORY'
+        subjectRef:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Reference of the subject the report is about (a party reference, plate or VIN)
         provider:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "provider"'
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: Provider code; it must be active
         consentRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "consent ref"'
+          type: string
+          maxLength: 200
+          description: "Reference of the customer's consent to the enquiry. Missing is UW-ERR-CONSENT-MISSING."
+      required:
+      - jobRef
+      - reportType
+      - subjectRef
+      - provider
+
     ExternalReportOrderResponse:
       type: object
       description: 'uw.ExternalReport.order result. PRD outputs: "order"'
@@ -8034,20 +8064,17 @@ components:
       description: Page of uw.ExternalReport.list results (cursor pagination, contract §3.5.5)
     ExternalReportReorderRequest:
       type: object
-      description: 'uw.ExternalReport.reorder request. PRD inputs: "type, subject, provider, consent ref"'
+      description: 'uw.ExternalReport.reorder request (BO-UW-10): a new order for a report whose provider failed. A delivered, pending or cancelled report is not reordered.'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        subject:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subject"'
+        reportId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The Failed report to order again
         provider:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "provider"'
-        consentRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "consent ref"'
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: Another provider to try (default the same one)
+      required:
+      - reportId
+
     ExternalReportReorderResponse:
       type: object
       description: 'uw.ExternalReport.reorder result. PRD outputs: "order"'
@@ -8057,20 +8084,20 @@ components:
           description: 'PRD: "order"'
     ExternalReportCancelRequest:
       type: object
-      description: 'uw.ExternalReport.cancel request. PRD inputs: "type, subject, provider, consent ref"'
+      description: 'uw.ExternalReport.cancel request (BO-UW-10): withdraw an order that has not been delivered yet.'
       properties:
-        type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
-        subject:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subject"'
-        provider:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "provider"'
-        consentRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "consent ref"'
+        reportId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The Ordered report to cancel
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Why the order is cancelled
+      required:
+      - reportId
+      - reason
+
     ExternalReportCancelResponse:
       type: object
       description: 'uw.ExternalReport.cancel result. PRD outputs: "order"'
@@ -8080,8 +8107,32 @@ components:
           description: 'PRD: "order"'
     InspectionOrderRequest:
       type: object
-      description: 'uw.Inspection.order request. PRD inputs: "per operation"'
-      x-status: minimal
+      description: 'uw.Inspection.order request (BO-UW-10): an inspection of the risk of a job, optionally of a policy term.'
+      properties:
+        jobRef:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Job the inspection is for
+        termRef:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Policy term the inspection is about (optional)
+        inspectionType:
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: 'Inspection type code, e.g. VEHICLE, PROPERTY_SURVEY'
+        inspector:
+          type: string
+          maxLength: 200
+          description: Who inspects (a person or firm reference), optional
+        scheduledDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: Date the inspection is booked for, optional
+        instructions:
+          type: string
+          maxLength: 2000
+          description: What to look at, optional
+      required:
+      - jobRef
+      - inspectionType
+
     InspectionOrderResponse:
       type: object
       description: 'uw.Inspection.order result. PRD outputs: "inspection"'
@@ -8091,8 +8142,31 @@ components:
           description: 'PRD: "inspection"'
     InspectionSubmitResultRequest:
       type: object
-      description: 'uw.Inspection.submitResult request. PRD inputs: "per operation"'
-      x-status: minimal
+      description: "uw.Inspection.submitResult request (BO-UW-10): the inspector's result for an Ordered inspection."
+      properties:
+        inspectionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The inspection
+        conditionRatingCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+          description: 'Condition rating code, e.g. GOOD, FAIR, POOR'
+        resultRef:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Reference of the report document (DOC reference or the inspector's report number)
+        findings:
+          type: string
+          maxLength: 4000
+          description: Findings in words, optional
+        inspectedOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: Date of the inspection, optional (default today)
+      required:
+      - inspectionId
+      - conditionRatingCode
+      - resultRef
+
     InspectionSubmitResultResponse:
       type: object
       description: 'uw.Inspection.submitResult result. PRD outputs: "inspection"'
@@ -8102,8 +8176,18 @@ components:
           description: 'PRD: "inspection"'
     InspectionCompleteRequest:
       type: object
-      description: 'uw.Inspection.complete request. PRD inputs: "per operation"'
-      x-status: minimal
+      description: 'uw.Inspection.complete request (BO-UW-10): an underwriter accepts the submitted result and closes the inspection.'
+      properties:
+        inspectionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The inspection with a submitted result
+        note:
+          type: string
+          maxLength: 1000
+          description: "Underwriter's note, optional"
+      required:
+      - inspectionId
+
     InspectionCompleteResponse:
       type: object
       description: 'uw.Inspection.complete result. PRD outputs: "inspection"'
@@ -8120,27 +8204,69 @@ components:
           description: 'PRD: "inspection"'
     ValuationComputeRequest:
       type: object
-      description: 'uw.Valuation.compute request. PRD inputs: "subject, method, inputs"'
+      description: "uw.Valuation.compute request (BO-UW-10): the value of a vehicle from the reference tables: its make group, the group's base value, less yearly depreciation down to the residual floor."
       properties:
         subject:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subject"'
+          type: string
+          enum:
+          - VEHICLE
+          description: What is valued
         method:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "method"'
+          type: string
+          enum:
+          - TABLE_DEPRECIATION
+          description: How it is valued
         inputs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "inputs"'
+          $ref: '#/components/schemas/ValuationInputs'
+      required:
+      - subject
+      - method
+      - inputs
+
+    ValuationInputs:
+      type: object
+      description: Inputs of a vehicle valuation by table
+      properties:
+        make:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Vehicle make, as in the make-group table
+        modelYear:
+          type: integer
+          description: Model (first registration) year
+        valuationDate:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: Date of the valuation (default today)
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+          description: ISO 4217 currency of the amount (default EUR)
+      required:
+      - make
+      - modelYear
+
     ValuationComputeResponse:
       type: object
       description: 'uw.Valuation.compute result. PRD outputs: "amount, table version"'
       properties:
         amount:
           $ref: ../events/common.schema.json#/$defs/Money
-          description: 'PRD: "amount"'
+          description: The value, rounded to the minor unit
         tableVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "table version"'
+          type: string
+          description: The reference table versions used, as CODE@VERSION joined by semicolons
+        makeGroup:
+          type: string
+          description: Rating group of the make
+        ageYears:
+          type: integer
+          description: Whole years between the model year and the valuation date
+      required:
+      - amount
+      - tableVersion
+
     IntakeCreateRequest:
       type: object
       description: 'uw.Intake.create request. PRD inputs: "envelope ref / value decisions"'

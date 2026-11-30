@@ -18,7 +18,7 @@ public interface IBillingAccountCurrentService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: BIL-ERR-STATEMENT-ID (400), BIL-ERR-ITEM-NOT-FOUND (422), BIL-ERR-ALREADY-DISPUTED (409), BIL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.AccountCurrentDisputeResponse> DisputeAsync(global::CoreIns.Modules.Billing.Contracts.Api.AccountCurrentDisputeRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -28,7 +28,8 @@ public interface IBillingAccountCurrentService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: ui, partner; consumers: CHN, DOC.</para>
+    /// <para>Errors: BIL-ERR-STATEMENT-ID (400).</para>
     /// </remarks>
-    /// <param name="id">Identifier of the AccountCurrent</param>
+    /// <param name="id">Identifier of the statement: the id of a frozen statement, or &lt;producerCode&gt;~&lt;yyyy-MM&gt;~&lt;currency&gt; for a period that is still open (the statement is then derived live)</param>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Billing.Contracts.Api.AccountCurrentGetResponse> GetAsync(string id, global::System.Threading.CancellationToken cancellationToken = default);
 }

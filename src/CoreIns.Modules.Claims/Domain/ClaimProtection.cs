@@ -22,6 +22,7 @@ internal sealed class ClaimProtection(FieldEncryptor encryptor, ILegalEntityDire
     public const string ConversationTextField = "clm.conversation.text";
     public const string DiaryNoteField = "clm.diary_entry.note";
     public const string ReverificationCommentField = "clm.reverification.comment";
+    public const string SiuConclusionField = "clm.fraud_score.conclusion_reason";
 
     public SkLegalEntityId Current(RequestContext context) =>
         legalEntities.Resolve(context.LegalEntity ?? throw new InvalidOperationException("The request context has no legal entity."));

@@ -465,6 +465,105 @@ internal sealed class DisclosureFindingRow
     public int RecordVersion { get; set; } = 1;
 }
 
+/// <summary>
+/// <c>uw.external_report</c>: an order for an external report on a subject of a job (BO-UW-10, REQ-UW-009, -185..199). Ordered until the
+/// provider answers; Delivered carries the result and its expiry, Failed can be ordered again once (<c>superseded_by</c>), Cancelled ends it.
+/// </summary>
+internal sealed class ExternalReportRow
+{
+    public Guid ReportId { get; set; }
+
+    public Guid LegalEntityId { get; set; }
+
+    public Guid JobId { get; set; }
+
+    public string ReportType { get; set; } = string.Empty;
+
+    public string SubjectRef { get; set; } = string.Empty;
+
+    public string ProviderCode { get; set; } = string.Empty;
+
+    public string ConsentRef { get; set; } = string.Empty;
+
+    public string Status { get; set; } = "Ordered";
+
+    public int Attempt { get; set; } = 1;
+
+    public Guid? ReorderedFrom { get; set; }
+
+    public Guid? SupersededBy { get; set; }
+
+    public Instant OrderedAt { get; set; }
+
+    public string OrderedBy { get; set; } = string.Empty;
+
+    public Instant? DeliveredAt { get; set; }
+
+    public DateOnly? Expiry { get; set; }
+
+    /// <summary>The provider's result as JSON (a delivered report only).</summary>
+    public string? Result { get; set; }
+
+    public string? FailureReason { get; set; }
+
+    public Instant? CancelledAt { get; set; }
+
+    public string? CancelledBy { get; set; }
+
+    public string? CancelReason { get; set; }
+
+    public int RecordVersion { get; set; } = 1;
+}
+
+/// <summary>
+/// <c>uw.inspection</c>: an inspection of the risk of a job (BO-UW-10, REQ-UW-200..207). Ordered, then the inspector's result is submitted,
+/// then an underwriter completes it (<c>InspectionCompleted</c>).
+/// </summary>
+internal sealed class InspectionRow
+{
+    public Guid InspectionId { get; set; }
+
+    public Guid LegalEntityId { get; set; }
+
+    public Guid JobId { get; set; }
+
+    public Guid? TermId { get; set; }
+
+    public string InspectionType { get; set; } = string.Empty;
+
+    public string? Inspector { get; set; }
+
+    public DateOnly? ScheduledDate { get; set; }
+
+    public string? Instructions { get; set; }
+
+    public string Status { get; set; } = "Ordered";
+
+    public string? ConditionRatingCode { get; set; }
+
+    public string? ResultRef { get; set; }
+
+    public string? Findings { get; set; }
+
+    public DateOnly? InspectedOn { get; set; }
+
+    public Instant? ResultSubmittedAt { get; set; }
+
+    public string? ResultSubmittedBy { get; set; }
+
+    public Instant? CompletedAt { get; set; }
+
+    public string? CompletedBy { get; set; }
+
+    public string? CompletionNote { get; set; }
+
+    public Instant OrderedAt { get; set; }
+
+    public string OrderedBy { get; set; } = string.Empty;
+
+    public int RecordVersion { get; set; } = 1;
+}
+
 /// <summary>The Underwriting module's EF Core context (schema <c>uw</c>): tables and migrations; reads and writes use Dapper on the scope's connection.</summary>
 internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbContext> options) : ModuleDbContext(options)
 {
@@ -489,6 +588,10 @@ internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbConte
     public DbSet<RenewalDirectionRow> RenewalDirections => Set<RenewalDirectionRow>();
 
     public DbSet<DisclosureFindingRow> DisclosureFindings => Set<DisclosureFindingRow>();
+
+    public DbSet<ExternalReportRow> ExternalReports => Set<ExternalReportRow>();
+
+    public DbSet<InspectionRow> Inspections => Set<InspectionRow>();
 
     protected override string Schema => UnderwritingModule.Schema;
 
@@ -823,6 +926,70 @@ internal sealed class UnderwritingDbContext(DbContextOptions<UnderwritingDbConte
             entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
             entity.HasIndex(e => new { e.LegalEntityId, e.TermId }).HasDatabaseName("ix_disclosure_finding_term");
             entity.HasIndex(e => new { e.LegalEntityId, e.ClaimId }).HasDatabaseName("ix_disclosure_finding_claim");
+        });
+
+        modelBuilder.Entity<ExternalReportRow>(entity =>
+        {
+            entity.ToTable("external_report", table =>
+            {
+                table.HasCheckConstraint("ck_external_report_status", "status IN ('Ordered', 'Delivered', 'Failed', 'Cancelled')");
+                table.HasCheckConstraint("ck_external_report_attempt", "attempt >= 1");
+            });
+            entity.HasKey(e => e.ReportId).HasName("pk_external_report");
+            entity.Property(e => e.ReportId).HasColumnName("report_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.JobId).HasColumnName("job_id");
+            entity.Property(e => e.ReportType).HasColumnName("report_type");
+            entity.Property(e => e.SubjectRef).HasColumnName("subject_ref");
+            entity.Property(e => e.ProviderCode).HasColumnName("provider_code");
+            entity.Property(e => e.ConsentRef).HasColumnName("consent_ref");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.Attempt).HasColumnName("attempt");
+            entity.Property(e => e.ReorderedFrom).HasColumnName("reordered_from");
+            entity.Property(e => e.SupersededBy).HasColumnName("superseded_by");
+            entity.Property(e => e.OrderedAt).HasColumnName("ordered_at").HasColumnType("timestamptz");
+            entity.Property(e => e.OrderedBy).HasColumnName("ordered_by");
+            entity.Property(e => e.DeliveredAt).HasColumnName("delivered_at").HasColumnType("timestamptz");
+            entity.Property(e => e.Expiry).HasColumnName("expiry").HasColumnType("date");
+            entity.Property(e => e.Result).HasColumnName("result").HasColumnType("jsonb");
+            entity.Property(e => e.FailureReason).HasColumnName("failure_reason");
+            entity.Property(e => e.CancelledAt).HasColumnName("cancelled_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CancelledBy).HasColumnName("cancelled_by");
+            entity.Property(e => e.CancelReason).HasColumnName("cancel_reason");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.LegalEntityId, e.JobId, e.OrderedAt }).HasDatabaseName("ix_external_report_job");
+            entity.HasIndex(e => new { e.LegalEntityId, e.OrderedAt, e.ReportId }).HasDatabaseName("ix_external_report_register");
+            entity.HasIndex(e => e.ReorderedFrom).IsUnique().HasFilter("reordered_from IS NOT NULL").HasDatabaseName("ux_external_report_reorder");
+        });
+        modelBuilder.Entity<InspectionRow>(entity =>
+        {
+            entity.ToTable("inspection", table =>
+            {
+                table.HasCheckConstraint("ck_inspection_status", "status IN ('Ordered', 'ResultSubmitted', 'Completed')");
+            });
+            entity.HasKey(e => e.InspectionId).HasName("pk_inspection");
+            entity.Property(e => e.InspectionId).HasColumnName("inspection_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.JobId).HasColumnName("job_id");
+            entity.Property(e => e.TermId).HasColumnName("term_id");
+            entity.Property(e => e.InspectionType).HasColumnName("inspection_type");
+            entity.Property(e => e.Inspector).HasColumnName("inspector");
+            entity.Property(e => e.ScheduledDate).HasColumnName("scheduled_date").HasColumnType("date");
+            entity.Property(e => e.Instructions).HasColumnName("instructions");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.ConditionRatingCode).HasColumnName("condition_rating_code");
+            entity.Property(e => e.ResultRef).HasColumnName("result_ref");
+            entity.Property(e => e.Findings).HasColumnName("findings");
+            entity.Property(e => e.InspectedOn).HasColumnName("inspected_on").HasColumnType("date");
+            entity.Property(e => e.ResultSubmittedAt).HasColumnName("result_submitted_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ResultSubmittedBy).HasColumnName("result_submitted_by");
+            entity.Property(e => e.CompletedAt).HasColumnName("completed_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CompletedBy).HasColumnName("completed_by");
+            entity.Property(e => e.CompletionNote).HasColumnName("completion_note");
+            entity.Property(e => e.OrderedAt).HasColumnName("ordered_at").HasColumnType("timestamptz");
+            entity.Property(e => e.OrderedBy).HasColumnName("ordered_by");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.LegalEntityId, e.JobId, e.OrderedAt }).HasDatabaseName("ix_inspection_job");
         });
     }
 }

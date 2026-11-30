@@ -1583,6 +1583,9 @@ paths:
       - code: CLM-ERR-ILLEGAL-TRANSITION
         status: 422
         note: the set is not Draft
+      - code: CLM-ERR-SIU-HOLD
+        status: 422
+        note: the set carries a payment and an open SIU case holds the claim (BO-CLM-11)
       - code: CLM-ERR-NOT-FOUND
         status: 404
       - code: CLM-ERR-IDEMPOTENCY-MISMATCH
@@ -4091,6 +4094,77 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/clm/v1/siu/conclude:
+    post:
+      operationId: clm.Siu.conclude
+      summary: Conclude an SIU case
+      description: |-
+        Concludes the open SIU case of a claim with an outcome (BO-CLM-11 follow-up). NO_FRAUD and INCONCLUSIVE release the payment hold and move the claim out of UnderInvestigation (to InProgress); FRAUD_CONFIRMED keeps the claim under investigation with the payment hold in force. The WRK task of the case is completed. The concluder must not be the actor who triggered the score (CLM-ERR-SOD). Events carry ids and the outcome code only.
+      tags:
+      - Fraud
+      x-requirement:
+      - REQ-CLM-201..REQ-CLM-209
+      x-wave: W7
+      x-work-packages:
+      - W7-CLM-05
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'not specified by the PRD (follow-up to BO-CLM-11)'
+      x-in-process: true
+      x-exposure:
+      - internal
+      x-permission: clm.Siu.conclude
+      x-error-codes:
+      - code: CLM-ERR-NOT-FOUND
+        status: 404
+      - code: CLM-ERR-STALE
+        note: the claim changed meanwhile (record version)
+        status: 409
+      - code: CLM-ERR-SIU-NOT-OPEN
+        note: the case is already concluded or is not the claim's case
+        status: 422
+      - code: CLM-ERR-SOD
+        note: the concluder triggered the score (maker-checker)
+        status: 400
+      - code: CLM-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-07 §9.1 l.1485
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SiuConcludeRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiuConcludeResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -9721,6 +9795,70 @@ components:
           $ref: '#/components/schemas/VendorInvoiceView'
       required:
       - invoice
+    SiuConcludeRequest:
+      type: object
+      description: 'clm.Siu.conclude request (BO-CLM-11 follow-up). Concludes the open SIU case of the claim.'
+      properties:
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        siuCaseId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        expectedRecordVersion:
+          type: integer
+          minimum: 1
+          description: The claim's recordVersion the user saw; a different current version is CLM-ERR-STALE
+        outcome:
+          type: string
+          enum:
+          - NO_FRAUD
+          - INCONCLUSIVE
+          - FRAUD_CONFIRMED
+          description: NO_FRAUD and INCONCLUSIVE release the hold; FRAUD_CONFIRMED keeps it
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Free-text reason of the conclusion; stored encrypted, never in events
+      required:
+      - claimId
+      - siuCaseId
+      - expectedRecordVersion
+      - outcome
+      - reason
+    SiuConcludeResponse:
+      type: object
+      description: 'clm.Siu.conclude result.'
+      properties:
+        claimId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        siuCaseId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        outcome:
+          type: string
+          enum:
+          - NO_FRAUD
+          - INCONCLUSIVE
+          - FRAUD_CONFIRMED
+        siuHold:
+          type: boolean
+          description: True while the claim stays on payment hold (FRAUD_CONFIRMED)
+        claimSubStatus:
+          type: string
+          description: IN_PROGRESS after a release, UNDER_INVESTIGATION after FRAUD_CONFIRMED
+        recordVersion:
+          type: integer
+          minimum: 1
+          description: The claim's new recordVersion
+        concludedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - claimId
+      - siuCaseId
+      - outcome
+      - siuHold
+      - claimSubStatus
+      - recordVersion
+      - concludedAt
     FraudScoreRequest:
       type: object
       description: 'clm.Fraud.score request (BO-CLM-11). Scores one claim with the active versioned rule set. PRD inputs: "claim"'
