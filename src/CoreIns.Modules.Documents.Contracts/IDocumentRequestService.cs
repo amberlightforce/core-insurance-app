@@ -14,6 +14,14 @@ public interface IDocumentRequestService
     /// a repeat returns the existing document with <see cref="DocumentRequestOutcome.IsDuplicate"/> set and sends nothing again.
     /// </summary>
     Task<DocumentRequestOutcome> RequestAsync(DocumentRequestSpec spec, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Issues the cover note (proof of cover) of a bound policy transaction to the policyholder (BO-DOC-08). Idempotent per policy and term.
+    /// When <paramref name="onBehalfOfParty"/> is given it must be the policyholder, otherwise the call fails with <c>DOC-ERR-FORBIDDEN</c>;
+    /// an unknown or unbound transaction fails with <c>DOC-ERR-NOT-BOUND</c>.
+    /// </summary>
+    Task<DocumentRequestOutcome> IssueProofOfCoverAsync(PolicyTransactionId transactionId, PartyId? onBehalfOfParty = null, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("This IDocumentRequestService does not issue proofs of cover.");
 }
 
 /// <summary>What to render and to whom.</summary>
