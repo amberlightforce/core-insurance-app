@@ -21,11 +21,11 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [CMP](#cmp) | 107 | 66 | 41 | 76 | 31 | 20 | 0 | 3 |
 | [CHN](#chn) | 111 | 63 | 48 | 69 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
-| [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
+| [PLT](#plt) | 102 | 68 | 34 | 64 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1271 | 1042 | 229 | 807 | 464 | 126 | 69 | 63 |
+| **Total** | 1272 | 1043 | 229 | 808 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -1273,6 +1273,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `plt.ExternalUser.recover` | POST `/api/plt/v1/external-users/recover` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
 | `plt.ExternalUser.register` | POST `/api/plt/v1/external-users/register` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
 | `plt.FeatureFlag.evaluate` | POST `/api/plt/v1/feature-flags/evaluate` | Q |  | internal | CHN, PFC | W1 | full | REQ-PLT-008, REQ-PLT-186..REQ-PLT-192 |
+| `plt.FeatureFlag.set` | POST `/api/plt/v1/feature-flags/set` | C |  | ui |  | W1 | full | REQ-PLT-008, REQ-PLT-186..REQ-PLT-192 |
 | `plt.Fx.correct` | POST `/api/plt/v1/fx/correct` | C |  | ui |  | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
 | `plt.Fx.getRate` | GET `/api/plt/v1/fx/get-rate` | Q |  | ui | FIN, RI | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
 | `plt.Fx.listRates` | GET `/api/plt/v1/fx/list-rates` | Q |  | ui |  | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
@@ -1682,7 +1683,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | REQ-PLT-005 | `plt.Consumer.replay`, `plt.DeadLetter.discard`, `plt.DeadLetter.get`, `plt.DeadLetter.list` (+4) | mapped by builder |
 | REQ-PLT-006 | `plt.Adapter.invoke` |  |
 | REQ-PLT-007 | `plt.Workflow.cancel`, `plt.Workflow.query`, `plt.Workflow.signal`, `plt.Workflow.start` (+1) |  |
-| REQ-PLT-008 | `plt.FeatureFlag.*`, `plt.FeatureFlag.evaluate`, `plt.RuntimeProperty.*` | mapped by builder |
+| REQ-PLT-008 | `plt.FeatureFlag.*`, `plt.FeatureFlag.evaluate`, `plt.FeatureFlag.set`, `plt.RuntimeProperty.*` | mapped by builder |
 | REQ-PLT-009 | `plt.Calendar.addBusinessDays`, `plt.Calendar.businessDaysBetween`, `plt.Calendar.endOfPeriod`, `plt.Calendar.generate` (+9) | mapped by builder |
 | REQ-PLT-010 | `plt.Ai.invoke`, `plt.Ai.killSwitch`, `plt.Ai.recordOutcome`, `plt.AiToggle.resolve` (+1) |  |
 | REQ-PLT-011 | `plt.Erasure.execute`, `plt.LegalHold.apply`, `plt.LegalHold.check`, `plt.LegalHold.release` (+4) |  |
