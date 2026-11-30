@@ -1322,6 +1322,10 @@ paths:
       - ui
       x-permission: bil.Invoice.sendCopy
       x-error-codes:
+      - code: BIL-ERR-NOT-FOUND
+        status: 404
+      - code: BIL-ERR-NOT-ELIGIBLE
+        status: 422
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -1383,6 +1387,10 @@ paths:
       - ui
       x-permission: bil.Invoice.dispute
       x-error-codes:
+      - code: BIL-ERR-NOT-FOUND
+        status: 404
+      - code: BIL-ERR-NOT-ELIGIBLE
+        status: 422
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -7819,60 +7827,92 @@ components:
       description: Page of bil.Invoice.list results (cursor pagination, contract §3.5.5)
     InvoiceSendCopyRequest:
       type: object
-      description: 'bil.Invoice.sendCopy request. PRD inputs: "ids, filters"'
+      description: 'bil.Invoice.sendCopy request (BO-BIL-05). Asks DOC for a copy of an issued invoice to the payer of its billing account; the invoice does not change. Every call asks for one more copy.'
       properties:
-        ids:
-          type: array
-          items:
-            $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "ids"'
-        filters:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "filters"'
+        invoiceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        language:
+          type: string
+          enum:
+          - el
+          - en
+          description: Language of the copy; el when absent
+        medium:
+          type: string
+          enum:
+          - EMAIL
+          - REGISTERED_POST
+          description: Delivery medium; the template default when absent
+      required:
+      - invoiceId
     InvoiceSendCopyResponse:
       type: object
-      description: 'bil.Invoice.sendCopy result. PRD outputs: "invoice with items, allocations, fiscal and delivery status"'
+      description: 'bil.Invoice.sendCopy result (BO-BIL-05): the document DOC rendered'
       properties:
-        invoiceItems:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice with items"'
-        allocations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "allocations"'
-        fiscalStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "fiscal and delivery status"'
-        deliveryStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "fiscal and delivery status"'
+        invoiceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        documentId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        documentNumber:
+          type: string
+        status:
+          type: string
+          description: Document state (Rendered or Failed)
+        medium:
+          type: string
+          description: The medium DOC used after its statutory rules
+      required:
+      - invoiceId
+      - documentId
+      - documentNumber
+      - status
+      - medium
     InvoiceDisputeRequest:
       type: object
-      description: 'bil.Invoice.dispute request. PRD inputs: "ids, filters"'
+      description: 'bil.Invoice.dispute request (BO-BIL-05). Flags the whole invoice (no itemIds) or some of its items as disputed, or lifts the flag (release). Disputed amounts are left out of the arrears the non-payment process chases, and a delinquency case of the term is put on hold (its clock pauses) until the last dispute of the term is released.'
       properties:
-        ids:
+        invoiceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        itemIds:
           type: array
+          maxItems: 200
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "ids"'
-        filters:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "filters"'
+          description: Invoice items disputed (or released); the whole invoice when absent
+        reasonCode:
+          type: string
+          maxLength: 40
+          description: Why the customer disputes; required to open a dispute
+        comment:
+          type: string
+          maxLength: 500
+        release:
+          type: boolean
+          description: True lifts the open disputes of the named items (or of the invoice) instead of opening one
+      required:
+      - invoiceId
     InvoiceDisputeResponse:
       type: object
-      description: 'bil.Invoice.dispute result. PRD outputs: "invoice with items, allocations, fiscal and delivery status"'
+      description: 'bil.Invoice.dispute result (BO-BIL-05)'
       properties:
-        invoiceItems:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invoice with items"'
-        allocations:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "allocations"'
-        fiscalStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "fiscal and delivery status"'
-        deliveryStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "fiscal and delivery status"'
+        invoiceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        openDisputes:
+          type: integer
+          minimum: 0
+          description: Open disputes on the invoice afterwards (the whole-invoice flag counts as one)
+        changed:
+          type: integer
+          minimum: 0
+          description: Disputes opened or released by this call
+        delinquencyOnHold:
+          type: boolean
+          description: True when a delinquency case of the term is on hold because of a dispute
+      required:
+      - invoiceId
+      - openDisputes
+      - changed
+      - delinquencyOnHold
     PaymentInstrumentAddRequest:
       type: object
       description: 'Typed from REQ-BIL-103 (BO-BIL-06a). PRD inputs: "IBAN and holder, or card token". The IBAN is P2: stored
