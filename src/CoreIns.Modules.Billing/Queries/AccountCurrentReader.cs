@@ -76,7 +76,7 @@ internal sealed record StatementItemData(Guid ItemId, string? InvoiceNumber, Bus
 /// were allocated to. While the FIN period of the month end can still post, the statement is live; the first read after the period is closed stores it
 /// (statement, items) and from then on every read returns the stored figures, whatever happens to the ledger later.
 /// TODO(hardening): the invoice has no producer code yet (the intermediary is known only from its reports), so premium billed covers the invoices the
-/// intermediary reported on; commission is zero until BO-BIL-16; freeze on the period-close event instead of on first read; emit AccountCurrentIssued
+/// intermediary reported on; commission is the stored BO-BIL-16 statement total (zero until the month is calculated); freeze on the period-close event instead of on first read; emit AccountCurrentIssued
 /// (needs the PTY intermediary id of the producer code); page the list in the database instead of in memory.
 /// </summary>
 internal sealed class AccountCurrentReader(BillingDbContext db, LedgerWriter ledger, RequestContext context, IClock clock, IServiceProvider services)
@@ -257,7 +257,8 @@ internal sealed class AccountCurrentReader(BillingDbContext db, LedgerWriter led
             items.Add(new StatementItemData(l.LineId, l.InvoiceNumber, l.CollectedOn ?? l.ReportDate, billed, l.Amount, l.Status));
         }
 
-        return new StatementData(producerCode, period, currency, first, last, items.Sum(i => i.Billed), 0m, items.Sum(i => i.Collected), items);
+        var commission = await CommissionService.TotalAsync(db, legalEntity, producerCode, period, currency, cancellationToken).ConfigureAwait(false);
+        return new StatementData(producerCode, period, currency, first, last, items.Sum(i => i.Billed), commission, items.Sum(i => i.Collected), items);
     }
 
     private async Task<AccountCurrentRow> FreezeAsync(StatementData data, CancellationToken cancellationToken)

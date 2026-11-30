@@ -4,15 +4,27 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Commission.simulate result. PRD outputs: "totals"</summary>
+/// <summary>bil.Commission.simulate result: totals; nothing is stored</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CommissionSimulateResponse
 {
-    /// <summary>PRD: "totals"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("totals")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Totals { get; init; }
+    /// <summary>Premium collected in the month on invoices that carry a producer share.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("base")]
+    public required global::CoreIns.SharedKernel.Money Base { get; init; }
+
+    /// <summary>The commission calculated at the agreed rates (as the calculation would store it).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("currentCommission")]
+    public required global::CoreIns.SharedKernel.Money CurrentCommission { get; init; }
+
+    /// <summary>Contract member 'draftCommission'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("draftCommission")]
+    public required global::CoreIns.SharedKernel.Money DraftCommission { get; init; }
+
+    /// <summary>draftCommission minus currentCommission.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("difference")]
+    public required global::CoreIns.SharedKernel.Money Difference { get; init; }
+
+    /// <summary>Contract member 'itemCount'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("itemCount")]
+    public required int ItemCount { get; init; }
 }
