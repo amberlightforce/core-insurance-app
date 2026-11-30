@@ -64,3 +64,8 @@ file you created is tracked (a bare `coverage/` rule once silently dropped `src/
 ## Final report (keep it short, <30 lines)
 What works, commit SHA(s) pushed to main, tests added, known gaps / TODO(hardening) list, anything the next WP needs.
 Then remove your worktree: `git worktree remove .claude/worktrees/b-<wp>` (from the repo root).
+
+## Test-runner gotchas (2026-11-30)
+- `dotnet test ... -m:2` makes discovery find **zero tests** (exit code 5). Build first, then `dotnet test --project <proj> -c Release --no-build --filter-namespace <ns>`; or run the test exe in `bin/Release/net10.0/` directly.
+- Two `--filter-class` options are ANDed and select nothing; use one fully qualified class or `--filter-namespace`.
+- Served a route? Delete its `CONTRACT_NOT_SERVED` line from `RouteConformanceAllowList.txt` — builders keep forgetting.
