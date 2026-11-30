@@ -408,10 +408,8 @@
       "reductionFactor": "12.50"
     },
     "ExternalReportCancelRequest": {
-      "type": "unspecified",
-      "subject": "unspecified",
-      "provider": "unspecified",
-      "consentRef": "unspecified"
+      "reportId": "019220e7-d5dc-7042-8ea6-553192f35f73",
+      "reason": "sample"
     },
     "ExternalReportCancelResponse": {
       "order": "unspecified"
@@ -432,19 +430,18 @@
       "limit": 1
     },
     "ExternalReportOrderRequest": {
-      "type": "unspecified",
-      "subject": "unspecified",
-      "provider": "unspecified",
-      "consentRef": "unspecified"
+      "jobRef": "0192d935-f576-7c32-8a13-a3a7556186ff",
+      "reportType": "SAMPLE_CODE",
+      "subjectRef": "sample",
+      "provider": "SAMPLE_CODE",
+      "consentRef": "sample"
     },
     "ExternalReportOrderResponse": {
       "order": "unspecified"
     },
     "ExternalReportReorderRequest": {
-      "type": "unspecified",
-      "subject": "unspecified",
-      "provider": "unspecified",
-      "consentRef": "unspecified"
+      "reportId": "0192ba27-50e9-75b4-842f-4766f0153745",
+      "provider": "SAMPLE_CODE"
     },
     "ExternalReportReorderResponse": {
       "order": "unspecified"
@@ -457,14 +454,33 @@
       "dimension": "POSTCODE",
       "value": "sample"
     },
+    "InspectionCompleteRequest": {
+      "inspectionId": "01920f10-4eb2-7c8a-82c3-48c4165215f7",
+      "note": "sample"
+    },
     "InspectionCompleteResponse": {
       "inspection": "unspecified"
     },
     "InspectionGetResponse": {
       "inspection": "unspecified"
     },
+    "InspectionOrderRequest": {
+      "jobRef": "0192990a-a0f3-780e-84ca-e32b9f2f98c7",
+      "termRef": "0192e5f8-48b7-77ca-8d7f-0a3f6e5113e3",
+      "inspectionType": "SAMPLE_CODE",
+      "inspector": "sample",
+      "scheduledDate": "2026-10-07",
+      "instructions": "sample"
+    },
     "InspectionOrderResponse": {
       "inspection": "unspecified"
+    },
+    "InspectionSubmitResultRequest": {
+      "inspectionId": "01926c41-d482-7653-8b1a-c5cba741cef0",
+      "conditionRatingCode": "SAMPLE_CODE",
+      "resultRef": "sample",
+      "findings": "sample",
+      "inspectedOn": "2026-10-07"
     },
     "InspectionSubmitResultResponse": {
       "inspection": "unspecified"
@@ -2690,16 +2706,29 @@
       "ruleSetHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
     },
     "ValuationComputeRequest": {
-      "subject": "unspecified",
-      "method": "unspecified",
-      "inputs": "unspecified"
+      "subject": "VEHICLE",
+      "method": "TABLE_DEPRECIATION",
+      "inputs": {
+        "make": "sample",
+        "modelYear": 1,
+        "valuationDate": "2026-10-07",
+        "currency": "sam"
+      }
     },
     "ValuationComputeResponse": {
       "amount": {
         "amount": "120.50",
         "currency": "EUR"
       },
-      "tableVersion": "unspecified"
+      "tableVersion": "sample",
+      "makeGroup": "sample",
+      "ageYears": 1
+    },
+    "ValuationInputs": {
+      "make": "sample",
+      "modelYear": 1,
+      "valuationDate": "2026-10-07",
+      "currency": "sam"
     }
   }
 }

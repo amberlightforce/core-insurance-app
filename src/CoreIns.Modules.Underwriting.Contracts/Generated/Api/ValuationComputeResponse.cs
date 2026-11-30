@@ -8,16 +8,21 @@ namespace CoreIns.Modules.Underwriting.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ValuationComputeResponse
 {
-    /// <summary>PRD: "amount"</summary>
+    /// <summary>The value, rounded to the minor unit</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("amount")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Money? Amount { get; init; }
+    public required global::CoreIns.SharedKernel.Money Amount { get; init; }
 
-    /// <summary>PRD: "table version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The reference table versions used, as CODE@VERSION joined by semicolons</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("tableVersion")]
+    public required string TableVersion { get; init; }
+
+    /// <summary>Rating group of the make</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("makeGroup")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TableVersion { get; init; }
+    public string? MakeGroup { get; init; }
+
+    /// <summary>Whole years between the model year and the valuation date</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ageYears")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? AgeYears { get; init; }
 }
