@@ -40,7 +40,9 @@
       ],
       "documentIds": [
         "0192a869-5c23-7123-8ea9-4f51cd879fa2"
-      ]
+      ],
+      "documentNumber": "SAMPLE-000001",
+      "duplicate": true
     },
     "doc.Document.listForObject": {
       "items": [
@@ -104,7 +106,22 @@
       "preview": "sample"
     },
     "doc.Document.requestBatch": {
-      "batchId": "01927c69-0e14-7124-84a6-565f7adfd6d6"
+      "batchId": "01927c69-0e14-7124-84a6-565f7adfd6d6",
+      "replay": true,
+      "itemCount": 1,
+      "createdCount": 1,
+      "duplicateCount": 1,
+      "rejectedCount": 1,
+      "outcomes": [
+        {
+          "itemKey": "sample",
+          "outcome": "CREATED",
+          "documentId": "0192358c-e77d-714a-8db4-522496e559e9",
+          "documentNumber": "SAMPLE-000001",
+          "errorCode": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "doc.FormPattern.validateReferences": {
       "perRefResults": "unspecified"
@@ -278,6 +295,29 @@
       "statuses": "unspecified",
       "completeness": "unspecified"
     },
+    "DocumentBatchItem": {
+      "itemKey": "sample",
+      "documentType": "sample",
+      "subject": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "019252a5-1b3b-770c-8a52-e78f8fe43d5e"
+      },
+      "recipientPartyId": "019232b6-303b-7ec4-8bd7-35b5550b1712",
+      "languageOverride": "el",
+      "channel": "sample",
+      "placeholders": {
+        "sample": "sample"
+      }
+    },
+    "DocumentBatchItemOutcome": {
+      "itemKey": "sample",
+      "outcome": "CREATED",
+      "documentId": "01926983-7356-7ba9-8df6-e9cfc18f018e",
+      "documentNumber": "SAMPLE-000001",
+      "errorCode": "sample",
+      "detail": "sample"
+    },
     "DocumentDecideReprintRequest": {
       "approvalRequestId": "0192c78e-ab59-760b-8e25-05304805831c",
       "decision": "APPROVE",
@@ -326,9 +366,22 @@
       "hidden": true
     },
     "DocumentImportRequest": {
-      "binary": "unspecified",
-      "metadata": "unspecified",
-      "legacyRefs": "unspecified"
+      "legacyRef": "sample",
+      "binary": "sample",
+      "contentType": "sample",
+      "declaredHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "documentType": "sample",
+      "subject": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "01925659-bd78-7da7-8956-9f0d308ca50d"
+      },
+      "recipientPartyId": "01922842-5c0d-7b2e-8ac9-a756135546ad",
+      "language": "el",
+      "issuedOn": "2026-10-07",
+      "metadata": {
+        "note": "sample"
+      }
     },
     "DocumentImportResponse": {
       "archiveIds": [
@@ -336,7 +389,9 @@
       ],
       "documentIds": [
         "01928cee-dd88-769b-8339-86b1d3b5c10c"
-      ]
+      ],
+      "documentNumber": "SAMPLE-000001",
+      "duplicate": true
     },
     "DocumentListForObjectItem": {
       "documentsStatuses": "unspecified"
@@ -400,12 +455,25 @@
       "html": "sample"
     },
     "DocumentRenderAsOfRequest": {
-      "subject": "unspecified",
-      "type": "unspecified",
-      "wordingMode": "unspecified"
+      "requestNo": "sample",
+      "subject": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "0192e802-4f1f-7fb3-8e95-e52fdd52ce4e"
+      },
+      "type": "sample",
+      "recipientPartyId": "0192ea2d-a47f-7ddd-8a44-9bf2178d41ed",
+      "language": "el",
+      "wordingMode": "AS_OF",
+      "payload": {
+        "sample": "sample"
+      }
     },
     "DocumentRenderAsOfResponse": {
-      "documentId": "01925bd6-ba15-75fc-8d17-9cc919d31e85"
+      "documentId": "01925bd6-ba15-75fc-8d17-9cc919d31e85",
+      "documentNumber": "SAMPLE-000001",
+      "templateVersion": 1,
+      "duplicate": true
     },
     "DocumentRenderPdfRequest": {
       "documentId": "01927033-10fb-73cb-84be-60c023f8dda4"
@@ -425,14 +493,43 @@
       "link": "unspecified"
     },
     "DocumentRequestBatchRequest": {
+      "batchKey": "sample",
       "items": [
-        "unspecified"
+        {
+          "itemKey": "sample",
+          "documentType": "sample",
+          "subject": {
+            "module": "POL",
+            "type": "Policy",
+            "id": "01922031-6b91-7b87-8a64-c0e92699dac8"
+          },
+          "recipientPartyId": "01926cde-5355-792f-8595-baa5a0f5888b",
+          "languageOverride": "el",
+          "channel": "sample",
+          "placeholders": {
+            "sample": "sample"
+          }
+        }
       ],
-      "batchKey": "unspecified",
       "window": "unspecified"
     },
     "DocumentRequestBatchResponse": {
-      "batchId": "0192d093-b9ae-7fd3-8624-6bb913ac1c6f"
+      "batchId": "0192d093-b9ae-7fd3-8624-6bb913ac1c6f",
+      "replay": true,
+      "itemCount": 1,
+      "createdCount": 1,
+      "duplicateCount": 1,
+      "rejectedCount": 1,
+      "outcomes": [
+        {
+          "itemKey": "sample",
+          "outcome": "CREATED",
+          "documentId": "0192e6a9-e414-708d-8d66-6dc767113155",
+          "documentNumber": "SAMPLE-000001",
+          "errorCode": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "DocumentRequestRequest": {
       "documentType": "SAMPLE_CODE",

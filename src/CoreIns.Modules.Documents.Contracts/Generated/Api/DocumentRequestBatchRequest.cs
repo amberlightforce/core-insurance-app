@@ -4,27 +4,19 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Document.requestBatch request. PRD inputs: "items[], batch key, window"</summary>
+/// <summary>doc.Document.requestBatch request (BO-DOC-09): up to the configured number of document requests in one call. Each item carries its own idempotency key (itemKey); an item that was already requested returns its existing document. One bad item never fails the others. A repeated batchKey returns the stored batch result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DocumentRequestBatchRequest
 {
-    /// <summary>PRD: "items[]"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("items")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Items { get; init; }
-
-    /// <summary>PRD: "batch key"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Caller's key of the whole batch (one batch per key and legal entity).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("batchKey")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? BatchKey { get; init; }
+    public required string BatchKey { get; init; }
 
-    /// <summary>PRD: "window"</summary>
+    /// <summary>Contract member 'items'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("items")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Documents.Contracts.Api.DocumentBatchItem> Items { get; init; }
+
+    /// <summary>Reserved: send window. Not evaluated yet.</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>

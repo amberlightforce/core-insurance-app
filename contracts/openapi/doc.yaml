@@ -173,8 +173,8 @@ paths:
             schema:
               $ref: '#/components/schemas/DocumentRequestBatchRequest'
       responses:
-        '202':
-          description: Accepted; result or job reference
+        '200':
+          description: OK
           content:
             application/json:
               schema:
@@ -3462,26 +3462,97 @@ components:
       description: 'Typed from REQ-DOC-001, REQ-DOC-007. PRD outputs: "document id, number, status, links"'
     DocumentRequestBatchRequest:
       type: object
-      description: 'doc.Document.requestBatch request. PRD inputs: "items[], batch key, window"'
+      description: 'doc.Document.requestBatch request (BO-DOC-09): up to the configured number of document requests in one call. Each item carries its own idempotency key (itemKey); an item that was already requested returns its existing document. One bad item never fails the others. A repeated batchKey returns the stored batch result.'
       properties:
+        batchKey:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: Caller's key of the whole batch (one batch per key and legal entity).
         items:
           type: array
+          minItems: 1
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "items[]"'
-        batchKey:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "batch key"'
+            $ref: '#/components/schemas/DocumentBatchItem'
         window:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "window"'
+          description: 'Reserved: send window. Not evaluated yet.'
+      required:
+      - batchKey
+      - items
+    DocumentBatchItem:
+      type: object
+      description: One request of a batch. itemKey is the idempotency key of the item (unique per document type).
+      properties:
+        itemKey:
+          type: string
+          minLength: 1
+          maxLength: 128
+        documentType:
+          type: string
+        subject:
+          $ref: ../events/common.schema.json#/$defs/ObjectRef
+        recipientPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        languageOverride:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
+        channel:
+          type: string
+        placeholders:
+          type: object
+          additionalProperties:
+            type: string
+      required:
+      - itemKey
+      - documentType
+      - subject
+      - recipientPartyId
+    DocumentBatchItemOutcome:
+      type: object
+      properties:
+        itemKey:
+          type: string
+        outcome:
+          type: string
+          enum:
+          - CREATED
+          - DUPLICATE
+          - REJECTED
+        documentId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        documentNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        errorCode:
+          type: string
+        detail:
+          type: string
+      required:
+      - itemKey
+      - outcome
     DocumentRequestBatchResponse:
       type: object
-      description: 'doc.Document.requestBatch result. PRD outputs: "batch id"'
+      description: 'doc.Document.requestBatch result (BO-DOC-09): the batch id and the outcome of every item, in request order.'
       properties:
         batchId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "batch id"'
+        replay:
+          type: boolean
+          description: True when the batchKey was seen before and the stored result is returned.
+        itemCount:
+          type: integer
+        createdCount:
+          type: integer
+        duplicateCount:
+          type: integer
+        rejectedCount:
+          type: integer
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentBatchItemOutcome'
+      required:
+      - batchId
+      - outcomes
     DocumentPreviewRequest:
       type: object
       description: 'doc.Document.preview request (BO-DOC-06): render a template with a payload without persisting anything. Payload keys must be declared in the payload dictionary of the document type (unknown keys are refused). Without templateId the approved version in force at validAt is used; with templateId that exact version (also a DRAFT) is rendered.'
@@ -3718,24 +3789,53 @@ components:
       required: [deliveryId, medium]
     DocumentRenderAsOfRequest:
       type: object
-      description: 'doc.Document.renderAsOf request. PRD inputs: "subject, type, validAt, knownAt, wording mode"'
+      description: 'doc.Document.renderAsOf request (BO-DOC-09): render a letter again with the template version in force at a past date and store it as a new document (nothing is sent). validAt and knownAt are query parameters (D-API-09; validAt defaults to today, knownAt is not supported yet). wordingMode AS_OF (default) takes the approved version in force at validAt; ORIGINAL takes the version the latest document of that type for the subject was rendered from.'
       properties:
+        requestNo:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Idempotency key of the re-rendering (one document per type and key).
         subject:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subject"'
+          $ref: ../events/common.schema.json#/$defs/ObjectRef
         type:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "type"'
+          type: string
+          description: Document type (DT-*).
+        recipientPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        language:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
         wordingMode:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "wording mode"'
+          type: string
+          enum:
+          - AS_OF
+          - ORIGINAL
+        payload:
+          type: object
+          additionalProperties:
+            type: string
+          description: Payload field name to text value, as for doc.Document.preview.
+      required:
+      - requestNo
+      - subject
+      - type
+      - recipientPartyId
+      - language
+      - payload
     DocumentRenderAsOfResponse:
       type: object
-      description: 'doc.Document.renderAsOf result. PRD outputs: "document id"'
+      description: 'doc.Document.renderAsOf result (BO-DOC-09).'
       properties:
         documentId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "document id"'
+        documentNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        templateVersion:
+          type: integer
+        duplicate:
+          type: boolean
+      required:
+      - documentId
     DocumentHideRequest:
       type: object
       description: 'doc.Document.hide request (BO-DOC-02): list hygiene only; the document, archive and deliveries are kept. A reason is required.'
@@ -4525,31 +4625,59 @@ components:
           description: 'PRD: "per-item outcomes"'
     DocumentImportRequest:
       type: object
-      description: 'doc.Document.import request. PRD inputs: "binary, metadata, legacy refs"'
+      description: 'doc.Document.import request (BO-DOC-09): an external file from a legacy system becomes an archive entry and a document row. legacyRef is the idempotency key (one import per document type and reference). Nothing is sent and no template is used.'
       properties:
+        legacyRef:
+          type: string
+          minLength: 1
+          maxLength: 100
         binary:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "binary"'
+          type: string
+          description: File content, base64 (at most 5 MB).
+        contentType:
+          type: string
+          description: application/pdf, text/html, text/plain, image/png or image/jpeg.
+        declaredHash:
+          $ref: ../events/common.schema.json#/$defs/Sha256
+        documentType:
+          type: string
+        subject:
+          $ref: ../events/common.schema.json#/$defs/ObjectRef
+        recipientPartyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        language:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
+        issuedOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
         metadata:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "metadata"'
-        legacyRefs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "legacy refs"'
+          $ref: ../events/common.schema.json#/$defs/OpenObject
+      required:
+      - legacyRef
+      - binary
+      - contentType
+      - documentType
+      - subject
+      - recipientPartyId
+      - language
     DocumentImportResponse:
       type: object
-      description: 'doc.Document.import result. PRD outputs: "archive and document ids"'
+      description: 'doc.Document.import result (BO-DOC-09).'
       properties:
         archiveIds:
           type: array
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "archive and document ids"'
         documentIds:
           type: array
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "archive and document ids"'
+        documentNumber:
+          $ref: ../events/common.schema.json#/$defs/BusinessNumber
+        duplicate:
+          type: boolean
+      required:
+      - archiveIds
+      - documentIds
     ProviderEventReceiveRequest:
       type: object
       x-status: minimal

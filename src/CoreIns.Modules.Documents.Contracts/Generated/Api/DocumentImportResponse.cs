@@ -4,20 +4,28 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Document.import result. PRD outputs: "archive and document ids"</summary>
+/// <summary>doc.Document.import result (BO-DOC-09).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DocumentImportResponse
 {
-    /// <summary>PRD: "archive and document ids"</summary>
+    /// <summary>Contract member 'archiveIds'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'archiveId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("archiveIds")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Guid>? ArchiveIds { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> ArchiveIds { get; init; }
 
-    /// <summary>PRD: "archive and document ids"</summary>
+    /// <summary>Contract member 'documentIds'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("documentIds")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.DocumentId> DocumentIds { get; init; }
+
+    /// <summary>Contract member 'documentNumber'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("documentNumber")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.DocumentId>? DocumentIds { get; init; }
+    public global::CoreIns.SharedKernel.Identifiers.DocumentNumber? DocumentNumber { get; init; }
+
+    /// <summary>Contract member 'duplicate'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("duplicate")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Duplicate { get; init; }
 }
