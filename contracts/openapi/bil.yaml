@@ -5450,9 +5450,9 @@ paths:
   /api/bil/v1/commission/calculations:
     get:
       operationId: bil.Commission.calculations
-      summary: Commission
+      summary: Commission calculation lines (commission earned, clawbacks)
       description: |-
-        Commission
+        Commission calculation lines (commission earned, clawbacks)
 
         PRD inputs: intermediary, period
         PRD outputs: lines, statements, run
@@ -5470,7 +5470,6 @@ paths:
       - W6-BIL-02
       x-status: full
       x-maturity: pre-release
-      x-io-shared: 4
       x-operation-kind: query
       x-idempotency: none
       x-dry-run: false
@@ -5478,7 +5477,10 @@ paths:
       x-exposure:
       - ui
       x-permission: bil.Commission.calculations
-      x-error-codes: []
+      x-error-codes:
+      - code: BIL-ERR-COMMISSION-INPUT
+        note: the producer code, month or currency is not valid
+        status: 400
       x-source:
       - PRD-06 §9.1 l.1806
       parameters:
@@ -5486,6 +5488,21 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: producerCode
+        in: query
+        required: false
+        description: Only this producer code (the intermediary)
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      - name: period
+        in: query
+        required: false
+        description: Only this month (yyyy-MM)
+        schema:
+          type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
       responses:
         '200':
           description: Success
@@ -5499,6 +5516,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/bil/v1/commission/statements:
@@ -5515,8 +5534,6 @@ paths:
       x-requirement:
       - REQ-BIL-008
       - REQ-BIL-249..REQ-BIL-268
-      - REQ-BIL-259
-      - REQ-BIL-268
       x-anchor:
       - REQ-BIL-008
       x-anchor-mapped:
@@ -5529,34 +5546,39 @@ paths:
       x-operation-kind: query
       x-idempotency: none
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: runPayments; PRD idempotency: Yes; PRD: n/a'
+      x-dry-run-note: 'PRD dry-run: runPayments; PRD idempotency: Yes'
       x-exposure:
       - ui
       x-consumers:
       - CHN
       - DOC
       x-permission: bil.Commission.statements
-      x-error-codes: []
+      x-error-codes:
+      - code: BIL-ERR-COMMISSION-INPUT
+        note: the producer code, month or currency is not valid
+        status: 400
       x-source:
       - PRD-06 §9.1 l.1806
-      - PRD-06 §9.1 l.1821
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
-      - name: intermediary
+      - name: producerCode
         in: query
         required: false
-        description: 'PRD: "intermediary"'
+        description: Only this producer code (the intermediary)
         schema:
           type: string
+          minLength: 1
+          maxLength: 128
       - name: period
         in: query
         required: false
-        description: 'PRD: "period"'
+        description: Only this month (yyyy-MM)
         schema:
           type: string
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
       responses:
         '200':
           description: Success
@@ -5570,6 +5592,83 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/bil/v1/commission/calculate:
+    post:
+      operationId: bil.Commission.calculate
+      summary: Calculate the commission of an intermediary for a month (idempotent, lines already calculated are kept)
+      description: |-
+        Calculate the commission of an intermediary for a month (idempotent, lines already calculated are kept)
+
+        PRD inputs: intermediary, period
+        PRD outputs: lines, statements
+      tags:
+      - Commission
+      x-requirement:
+      - REQ-BIL-008
+      - REQ-BIL-249..REQ-BIL-268
+      x-anchor:
+      - REQ-BIL-008
+      x-anchor-mapped:
+      - REQ-BIL-008
+      x-wave: W6
+      x-work-packages:
+      - W6-BIL-02
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'PRD dry-run: runPayments; PRD idempotency: Yes'
+      x-exposure:
+      - ui
+      x-permission: bil.Commission.calculate
+      x-authority-types:
+      - BIL.CommissionAdjustment
+      x-authority-source:
+      - PRD-06 l.924
+      x-error-codes:
+      - code: BIL-ERR-COMMISSION-INPUT
+        note: the producer code, month or currency is not valid
+        status: 400
+      - code: BIL-ERR-COMMISSION-UNAVAILABLE
+        note: the commission agreement service cannot be reached
+        status: 422
+      - code: BIL-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
+      x-source:
+      - PRD-06 §9.1 l.1806
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommissionCalculateRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommissionCalculateResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/bil/v1/commission/dispute:
@@ -5586,7 +5685,6 @@ paths:
       x-requirement:
       - REQ-BIL-008
       - REQ-BIL-249..REQ-BIL-268
-      - REQ-BIL-266
       x-anchor:
       - REQ-BIL-008
       x-anchor-mapped:
@@ -5599,7 +5697,7 @@ paths:
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: n/a; PRD dry-run: runPayments; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD dry-run: runPayments; PRD idempotency: Yes'
       x-exposure:
       - ui
       x-consumers:
@@ -5610,12 +5708,17 @@ paths:
       x-authority-source:
       - PRD-06 l.924
       x-error-codes:
+      - code: BIL-ERR-COMMISSION-LINE-NOT-FOUND
+        note: a line id is not a line of the statement
+        status: 422
+      - code: BIL-ERR-COMMISSION-ALREADY-DISPUTED
+        note: a line is held by an open dispute already
+        status: 409
       - code: BIL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
       x-source:
       - PRD-06 §9.1 l.1806
-      - PRD-06 §9.1 l.1822
       parameters:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
@@ -5719,9 +5822,9 @@ paths:
   /api/bil/v1/commission/simulate:
     post:
       operationId: bil.Commission.simulate
-      summary: Draft agreement simulation
+      summary: Draft agreement simulation (the month collected premium re-priced at a draft rate, nothing is stored)
       description: |-
-        Draft agreement simulation
+        Draft agreement simulation (the month collected premium re-priced at a draft rate, nothing is stored)
 
         PRD inputs: draft version, period
         PRD outputs: totals
@@ -5729,7 +5832,7 @@ paths:
       - Commission
       x-requirement:
       - REQ-BIL-008
-      - REQ-BIL-267
+      - REQ-BIL-249..REQ-BIL-268
       x-anchor:
       - REQ-BIL-008
       x-anchor-mapped:
@@ -5742,13 +5845,16 @@ paths:
       x-operation-kind: query
       x-idempotency: none
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: always; PRD idempotency: n/a'
+      x-dry-run-note: 'PRD dry-run: runPayments; PRD idempotency: Yes'
       x-exposure:
       - ui
       x-permission: bil.Commission.simulate
-      x-error-codes: []
+      x-error-codes:
+      - code: BIL-ERR-COMMISSION-INPUT
+        note: the producer code, month or currency is not valid
+        status: 400
       x-source:
-      - PRD-06 §9.1 l.1807
+      - PRD-06 §9.1 l.1806
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
@@ -5771,6 +5877,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/bil/v1/tax-levy/periods:
@@ -9133,7 +9241,7 @@ components:
           description: Gross of the invoices the collected items are matched to.
         commission:
           $ref: ../events/common.schema.json#/$defs/Money
-          description: Commission retained. Zero until the commission calculation (BO-BIL-16) feeds the statement.
+          description: Commission retained, from the commission calculation (BO-BIL-16); zero until the month is calculated.
         collected:
           $ref: ../events/common.schema.json#/$defs/Money
           description: Premium the intermediary reported collected (applied and in suspense).
@@ -10517,21 +10625,105 @@ components:
       - transfers
       - total
       - ledgerEntryId
-    CommissionCalculationsItem:
+    CommissionLine:
       type: object
-      description: 'bil.Commission.calculations result. PRD outputs: "lines, statements, run"'
+      description: One commission calculation line (BO-BIL-16), the commission earned on a collected invoice item (COMMISSION) or taken back on a cancellation (CLAWBACK, negative).
       properties:
-        lines:
+        lineId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum:
+          - COMMISSION
+          - CLAWBACK
+        producerCode:
+          type: string
+        period:
+          type: string
+          description: Month, yyyy-MM.
+        currency:
+          type: string
+        policyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        invoiceNumber:
+          type: string
+        sourceId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The collection line (COMMISSION) or the credit note (CLAWBACK) the line comes from.
+        base:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: The premium the commission is calculated on (COMMISSION) or the premium credited (CLAWBACK).
+        sharePct:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+        ratePct:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+        commission:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Positive for COMMISSION, negative for CLAWBACK.
+        agreementVersionId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        explanation:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "lines"'
-        statements:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "statements"'
-        run:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "run"'
+            type: string
+        disputed:
+          type: boolean
+      required:
+      - lineId
+      - kind
+      - producerCode
+      - period
+      - currency
+      - base
+      - sharePct
+      - ratePct
+      - commission
+      - disputed
+    CommissionStatement:
+      type: object
+      description: The commission statement of an intermediary (producer code) for one month and currency; its total feeds the account-current commission figure.
+      properties:
+        statementId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        producerCode:
+          type: string
+        period:
+          type: string
+        currency:
+          type: string
+        commission:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Sum of the lines (earned minus clawed back).
+        earned:
+          $ref: ../events/common.schema.json#/$defs/Money
+        clawedBack:
+          $ref: ../events/common.schema.json#/$defs/Money
+        lineCount:
+          type: integer
+        state:
+          type: string
+          enum:
+          - CALCULATED
+        calculatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - statementId
+      - producerCode
+      - period
+      - currency
+      - commission
+      - earned
+      - clawedBack
+      - lineCount
+      - state
+    CommissionCalculationsItem:
+      type: object
+      description: 'bil.Commission.calculations result: one calculation line'
+      properties:
+        line:
+          $ref: '#/components/schemas/CommissionLine'
+      required:
+      - line
     CommissionCalculationsPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -10544,11 +10736,17 @@ components:
       description: Page of bil.Commission.calculations results (cursor pagination, contract §3.5.5)
     CommissionStatementsItem:
       type: object
-      description: 'bil.Commission.statements result. PRD outputs: "statements with lines"'
+      description: 'bil.Commission.statements result: a statement with its lines'
       properties:
-        statementsLines:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "statements with lines"'
+        statement:
+          $ref: '#/components/schemas/CommissionStatement'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommissionLine'
+      required:
+      - statement
+      - lines
     CommissionStatementsPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -10559,31 +10757,102 @@ components:
             items:
               $ref: '#/components/schemas/CommissionStatementsItem'
       description: Page of bil.Commission.statements results (cursor pagination, contract §3.5.5)
+    CommissionCalculateRequest:
+      type: object
+      description: 'bil.Commission.calculate request: the intermediary and month whose collected items are calculated'
+      properties:
+        producerCode:
+          type: string
+          minLength: 1
+          maxLength: 128
+        period:
+          type: string
+          minLength: 7
+          maxLength: 7
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+      required:
+      - producerCode
+      - period
+      - currency
+    CommissionCalculateResponse:
+      type: object
+      description: 'bil.Commission.calculate result: the statements touched and the lines added by this run'
+      properties:
+        statements:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommissionStatement'
+        addedLines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CommissionLine'
+        skipped:
+          type: array
+          items:
+            type: string
+          description: Collected items that carry no commission, with the reason (no invoice, no agreement, no producer code).
+      required:
+      - statements
+      - addedLines
+      - skipped
     CommissionDisputeRequest:
       type: object
       description: 'bil.Commission.dispute request. PRD inputs: "statement id, line ids, reason"'
       properties:
         statementId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "statement id"'
         lineIds:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - statementId
+      - lineIds
+      - reason
+    CommissionDispute:
+      type: object
+      properties:
+        disputeId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        statementId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+        state:
+          type: string
+          enum:
+          - OPEN
+        openedBy:
+          type: string
+        openedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - disputeId
+      - statementId
+      - reason
+      - state
+    CommissionDisputeResponse:
+      type: object
+      description: 'bil.Commission.dispute result: the dispute and the lines it holds (an adjustment line is added when a dispute is accepted; acceptance is not built yet)'
+      properties:
+        dispute:
+          $ref: '#/components/schemas/CommissionDispute'
+        heldLines:
           type: array
           items:
             $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "line ids"'
-        reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "reason"'
-    CommissionDisputeResponse:
-      type: object
-      description: 'bil.Commission.dispute result. PRD outputs: "dispute; adjustment line when accepted"'
-      properties:
-        dispute:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "dispute"'
-        adjustmentLineWhenAccepted:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "adjustment line when accepted"'
+      required:
+      - dispute
+      - heldLines
     CommissionRunPaymentsRequest:
       type: object
       description: 'bil.Commission.runPayments request. PRD inputs: "intermediary, period"'
@@ -10611,21 +10880,51 @@ components:
           description: 'PRD: "run"'
     CommissionSimulateRequest:
       type: object
-      description: 'bil.Commission.simulate request. PRD inputs: "draft version, period"'
+      description: 'bil.Commission.simulate request: re-prices the month''s collected premium of an intermediary at a draft rate'
       properties:
-        draftVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "draft version"'
+        producerCode:
+          type: string
+          minLength: 1
+          maxLength: 128
         period:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "period"'
+          type: string
+          minLength: 7
+          maxLength: 7
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+        draftRatePct:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+          description: The draft commission rate in percent, applied to the producer's share of every collected item.
+      required:
+      - producerCode
+      - period
+      - currency
+      - draftRatePct
     CommissionSimulateResponse:
       type: object
-      description: 'bil.Commission.simulate result. PRD outputs: "totals"'
+      description: 'bil.Commission.simulate result: totals; nothing is stored'
       properties:
-        totals:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "totals"'
+        base:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: Premium collected in the month on invoices that carry a producer share.
+        currentCommission:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: The commission calculated at the agreed rates (as the calculation would store it).
+        draftCommission:
+          $ref: ../events/common.schema.json#/$defs/Money
+        difference:
+          $ref: ../events/common.schema.json#/$defs/Money
+          description: draftCommission minus currentCommission.
+        itemCount:
+          type: integer
+      required:
+      - base
+      - currentCommission
+      - draftCommission
+      - difference
+      - itemCount
     TaxLevyPeriodsResponse:
       type: object
       description: 'bil.TaxLevy.periods result. PRD outputs: "totals, detail"'
