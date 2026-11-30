@@ -16,7 +16,7 @@ public static class MarketErrorCodes
 
     /// <summary>MKT-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 17 operation(s): mkt.ConfigChangeRequest.approve, mkt.ConfigChangeRequest.create, mkt.ConfigChangeRequest.import, mkt.ConfigChangeRequest.rebase, mkt.ConfigChangeRequest.reject, mkt.ConfigChangeRequest.schedule, mkt.ConfigChangeRequest.submit, mkt.ConfigChangeRequest.update, mkt.ConfigChangeRequest.withdraw, mkt.Pack.certify, mkt.Pack.deprecate, mkt.Pack.publish, ….</para>
+    /// <para>Declared by 18 operation(s): mkt.ConfigChangeRequest.approve, mkt.ConfigChangeRequest.create, mkt.ConfigChangeRequest.import, mkt.ConfigChangeRequest.rebase, mkt.ConfigChangeRequest.reject, mkt.ConfigChangeRequest.schedule, mkt.ConfigChangeRequest.submit, mkt.ConfigChangeRequest.update, mkt.ConfigChangeRequest.withdraw, mkt.Pack.certify, mkt.Pack.deprecate, mkt.Pack.publish, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "MKT-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -74,6 +74,48 @@ public static class MarketErrorCodes
     /// </remarks>
     public const string PackVersionUnknown = "MKT-ERR-PACK-VERSION-UNKNOWN";
 
+    /// <summary>MKT-ERR-SOD-VIOLATION (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// </remarks>
+    public const string SodViolation = "MKT-ERR-SOD-VIOLATION";
+
+    /// <summary>MKT-ERR-SPI-CHANGE-NOT-FOUND (HTTP 404).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// </remarks>
+    public const string SpiChangeNotFound = "MKT-ERR-SPI-CHANGE-NOT-FOUND";
+
+    /// <summary>MKT-ERR-SPI-NOT-IN-PACK-SET (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): mkt.Spi.bind.</para>
+    /// </remarks>
+    public const string SpiNotInPackSet = "MKT-ERR-SPI-NOT-IN-PACK-SET";
+
+    /// <summary>MKT-ERR-SPI-PRODUCTION-BOUND (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): mkt.Spi.bind.</para>
+    /// </remarks>
+    public const string SpiProductionBound = "MKT-ERR-SPI-PRODUCTION-BOUND";
+
+    /// <summary>MKT-ERR-SPI-UNKNOWN (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// </remarks>
+    public const string SpiUnknown = "MKT-ERR-SPI-UNKNOWN";
+
+    /// <summary>MKT-ERR-SPI-VALIDATION (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// </remarks>
+    public const string SpiValidation = "MKT-ERR-SPI-VALIDATION";
+
+    /// <summary>MKT-ERR-STALE (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// </remarks>
+    public const string Stale = "MKT-ERR-STALE";
+
     /// <summary>MKT-ERR-VALIDATION (HTTP 400).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): mkt.Pack.list.</para>
@@ -84,7 +126,7 @@ public static class MarketErrorCodes
     public const string Prefix = "MKT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [CfgValidation, IdempotencyMismatch, PackActivationState, PackAlreadyActive, PackInUse, PackLifecycle, PackNotPublished, PackNotSettled, PackRollbackInstant, PackSynthetic, PackVersionUnknown, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [CfgValidation, IdempotencyMismatch, PackActivationState, PackAlreadyActive, PackInUse, PackLifecycle, PackNotPublished, PackNotSettled, PackRollbackInstant, PackSynthetic, PackVersionUnknown, SodViolation, SpiChangeNotFound, SpiNotInPackSet, SpiProductionBound, SpiUnknown, SpiValidation, Stale, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -100,6 +142,13 @@ public static class MarketErrorCodes
         [PackRollbackInstant] = 422,
         [PackSynthetic] = 422,
         [PackVersionUnknown] = 422,
+        [SodViolation] = 403,
+        [SpiChangeNotFound] = 404,
+        [SpiNotInPackSet] = 422,
+        [SpiProductionBound] = 422,
+        [SpiUnknown] = 422,
+        [SpiValidation] = 422,
+        [Stale] = 409,
         [Validation] = 400,
     };
 }

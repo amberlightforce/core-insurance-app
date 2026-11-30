@@ -33,6 +33,11 @@ internal static class ProductPermissions
     public const string CatalogueGetItem = "pfc.Catalogue.getItem";
     public const string ReferenceTableGet = "pfc.ReferenceTable.get";
     public const string LegacyXrefGet = "pfc.LegacyXref.get";
+    public const string PogGet = "pfc.Pog.get";
+    public const string PogUpdate = "pfc.Pog.update";
+    public const string PogRecordReview = "pfc.Pog.recordReview";
+    public const string PogRecordTest = "pfc.Pog.recordTest";
+    public const string RegulatoryMappingGet = "pfc.RegulatoryMapping.get";
     public const string ChargeTypeList = "pfc.ChargeType.list";
     public const string QuestionSetGet = "pfc.QuestionSet.get";
     public const string QuestionSetEvaluate = "pfc.QuestionSet.evaluate";

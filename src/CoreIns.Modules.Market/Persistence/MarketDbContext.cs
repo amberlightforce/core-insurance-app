@@ -27,6 +27,8 @@ internal sealed class MarketDbContext(DbContextOptions<MarketDbContext> options)
 
     public DbSet<ConfigChangeItemRow> ConfigChangeItems => Set<ConfigChangeItemRow>();
 
+    public DbSet<SpiChangeRow> SpiChanges => Set<SpiChangeRow>();
+
     protected override string Schema => MarketModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -74,6 +76,36 @@ internal sealed class MarketDbContext(DbContextOptions<MarketDbContext> options)
             entity.Property(e => e.Values).HasColumnName("values").HasColumnType("jsonb");
             entity.Property(e => e.Status).HasColumnName("status").HasMaxLength(16);
             entity.Property(e => e.RegisteredAt).HasColumnName("registered_at").HasColumnType("timestamptz");
+        });
+
+        // Maker-checker changes of an SPI binding or suspension (BO-MKT-09). One change waits for its checker at a time per entity, SPI and kind.
+        modelBuilder.Entity<SpiChangeRow>(entity =>
+        {
+            entity.ToTable("spi_change", table =>
+            {
+                table.HasCheckConstraint("ck_spi_change_kind", "kind IN ('BIND', 'SUSPEND')");
+                table.HasCheckConstraint("ck_spi_change_status", "status IN ('PENDING_APPROVAL', 'APPLIED')");
+                table.HasCheckConstraint("ck_spi_change_shape", "(kind = 'BIND' AND implementation IS NOT NULL) OR (kind = 'SUSPEND' AND expiry IS NOT NULL)");
+            });
+            entity.HasKey(e => e.Id).HasName("pk_spi_change");
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Spi).HasColumnName("spi").HasMaxLength(32);
+            entity.Property(e => e.Kind).HasColumnName("kind").HasMaxLength(8);
+            entity.Property(e => e.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(e => e.Implementation).HasColumnName("implementation").HasMaxLength(200);
+            entity.Property(e => e.Reason).HasColumnName("reason").HasMaxLength(128);
+            entity.Property(e => e.Expiry).HasColumnName("expiry").HasColumnType("timestamptz");
+            entity.Property(e => e.RequestedBy).HasColumnName("requested_by").HasMaxLength(200);
+            entity.Property(e => e.RequestedPrincipal).HasColumnName("requested_principal").HasMaxLength(200);
+            entity.Property(e => e.RequestedAt).HasColumnName("requested_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DecidedBy).HasColumnName("decided_by").HasMaxLength(200);
+            entity.Property(e => e.DecidedPrincipal).HasColumnName("decided_principal").HasMaxLength(200);
+            entity.Property(e => e.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.LegalEntityId, e.Spi, e.Kind }).IsUnique().HasFilter("status = 'PENDING_APPROVAL'").HasDatabaseName("ux_spi_change_pending");
+            entity.HasIndex(e => new { e.LegalEntityId, e.Spi, e.Kind, e.Status }).HasDatabaseName("ix_spi_change_entity_spi");
+            entity.HasOne<LegalEntityRow>().WithMany().HasForeignKey(e => e.LegalEntityId).HasConstraintName("fk_spi_change_legal_entity").OnDelete(DeleteBehavior.Restrict);
         });
 
         // Append-only lifecycle of a pack version (BO-MKT-04): pack_version itself never changes, so the current status is the newest event.
@@ -443,6 +475,44 @@ internal sealed class ConfigChangeItemRow
     public BusinessDate? ValidTo { get; set; }
 
     public string? Note { get; set; }
+}
+
+/// <summary><c>mkt.spi_change</c>: a maker-checker bind or suspension of an SPI for a legal entity (BO-MKT-09). PENDING_APPROVAL until a different user confirms it.</summary>
+internal sealed class SpiChangeRow
+{
+    public Guid Id { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    /// <summary>The SPI kind code (for example TaxCalculator).</summary>
+    public string Spi { get; set; } = string.Empty;
+
+    /// <summary>BIND or SUSPEND.</summary>
+    public string Kind { get; set; } = string.Empty;
+
+    public string Status { get; set; } = string.Empty;
+
+    /// <summary>The implementation handle (BIND only).</summary>
+    public string? Implementation { get; set; }
+
+    public string Reason { get; set; } = string.Empty;
+
+    /// <summary>When a suspension ends (SUSPEND only).</summary>
+    public Instant? Expiry { get; set; }
+
+    public string RequestedBy { get; set; } = string.Empty;
+
+    public string? RequestedPrincipal { get; set; }
+
+    public Instant RequestedAt { get; set; }
+
+    public string? DecidedBy { get; set; }
+
+    public string? DecidedPrincipal { get; set; }
+
+    public Instant? DecidedAt { get; set; }
+
+    public int RecordVersion { get; set; } = 1;
 }
 
 /// <summary>Design-time factory for <c>dotnet ef migrations add … --project src/CoreIns.Modules.Market</c> (no connection opened).</summary>

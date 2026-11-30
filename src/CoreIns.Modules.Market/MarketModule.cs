@@ -54,7 +54,7 @@ public static class MarketModule
             appRole =>
             [
                 $"REVOKE ALL ON ALL TABLES IN SCHEMA {Schema} FROM {appRole}",
-                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.legal_entity, {Schema}.pack_activation, {Schema}.config_change_request TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.legal_entity, {Schema}.pack_activation, {Schema}.config_change_request, {Schema}.spi_change TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE, DELETE ON {Schema}.config_change_item TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.pack_version, {Schema}.pack_version_event, {Schema}.config_state TO {appRole}",
                 $"GRANT UPDATE ON {Schema}.config_state_writer_lock TO {appRole}",
@@ -137,6 +137,15 @@ public static class MarketModule
         services.AddCommand<PublishPack, PackPublishResponse, PublishPackHandler>(CommandDescriptor.For("mkt.Pack.publish"));
         services.AddCommandAuditor<DeprecatePack, PackDeprecateResponse, DeprecatePackAuditor>();
         services.AddCommand<DeprecatePack, PackDeprecateResponse, DeprecatePackHandler>(CommandDescriptor.For("mkt.Pack.deprecate"));
+        // SPI catalogue, bind and suspend (BO-MKT-09): maker-checker changes the guard reads, so a suspended SPI fails closed for its callers.
+        services.AddScoped<SpiChangeEngine>();
+        services.AddScoped<SpiSuspensionGuard>();
+        services.AddScoped<MarketSpiService>();
+        services.AddScoped<IMarketSpiService>(sp => sp.GetRequiredService<MarketSpiService>());
+        services.AddCommandAuditor<BindSpi, SpiBindResponse, BindSpiAuditor>();
+        services.AddCommand<BindSpi, SpiBindResponse, BindSpiHandler>(CommandDescriptor.For("mkt.Spi.bind"));
+        services.AddCommandAuditor<SuspendSpi, SpiSuspendResponse, SuspendSpiAuditor>();
+        services.AddCommand<SuspendSpi, SpiSuspendResponse, SuspendSpiHandler>(CommandDescriptor.For("mkt.Spi.suspend") with { SupportsDryRun = true });
         services.AddCommandAuditor<DecidePackActivation, PackActivationDecideResponse, DecidePackActivationAuditor>();
         services.AddCommand<DecidePackActivation, PackActivationDecideResponse, DecidePackActivationHandler>(CommandDescriptor.For("mkt.PackActivation.decide"));
 
@@ -188,6 +197,14 @@ public static class MarketModule
             .Describe("Ελέγξτε τον τύπο συναλλαγής και την πηγή ακύρωσης.", "Check the transaction kind and the cancellation source."),
         ErrorDefinition.For(ModuleCode.MKT, "SPI-RULE-MISSING", 422, "Λείπει κανόνας SPI", "An SPI rule is missing")
             .Describe("Δεν υπάρχει κανόνας μεταχείρισης φόρου· η λειτουργία αποτυγχάνει κλειστά.", "No tax treatment rule exists; the operation fails closed."),
+        ErrorDefinition.For(ModuleCode.MKT, "SPI-UNKNOWN", 422, "Άγνωστο SPI", "Unknown SPI")
+            .Describe("Το SPI δεν διαχειρίζεται το MKT.", "MKT does not govern this SPI."),
+        ErrorDefinition.For(ModuleCode.MKT, "SPI-NOT-IN-PACK-SET", 422, "Η υλοποίηση δεν ανήκει στο σύνολο πακέτων", "The implementation is not in the pack set")
+            .Describe("Μόνο υλοποίηση που παρέχει το εγκατεστημένο σύνολο πακέτων μπορεί να δεσμευτεί.", "Only an implementation the deployed pack set provides can be bound."),
+        ErrorDefinition.For(ModuleCode.MKT, "SPI-PRODUCTION-BOUND", 422, "Η δέσμευση SPI δεν αλλάζει στην παραγωγή", "SPI binding does not change in Production")
+            .Describe("Στην παραγωγή ισχύει η δέσμευση της ρύθμισης του host.", "In Production the host configuration binding is authoritative."),
+        ErrorDefinition.For(ModuleCode.MKT, "SPI-CHANGE-NOT-FOUND", 404, "Άγνωστη αλλαγή SPI", "Unknown SPI change")
+            .Describe("Δεν υπάρχει εκκρεμής αλλαγή με αυτό το αναγνωριστικό.", "No pending change has this id."),
         ErrorDefinition.For(ModuleCode.MKT, "CFG-REQUEST-NOT-FOUND", 404, "Άγνωστο αίτημα αλλαγής ρυθμίσεων", "Unknown configuration change request")
             .Describe("Το αίτημα δεν υπάρχει για αυτή τη νομική οντότητα.", "The request does not exist for this legal entity."),
         ErrorDefinition.For(ModuleCode.MKT, "PACK-NOT-FOUND", 404, "Άγνωστο πακέτο χώρας", "Unknown pack")

@@ -291,11 +291,51 @@
       "limit": 1
     },
     "pfc.Pog.get": {
-      "targetMarket": "unspecified",
-      "negative": "unspecified",
-      "strategy": "unspecified",
-      "testingSummary": "unspecified",
-      "reviewStatus": "unspecified"
+      "pog": {
+        "pogId": "0192a50a-4562-75bb-88eb-7ebf5d40311f",
+        "productCode": "SAMPLE_CODE",
+        "status": "DRAFT",
+        "targetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "negativeTargetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "distributionStrategy": "sample",
+        "reviewCadenceMonths": 1,
+        "lastReviewedOn": "2026-10-07",
+        "nextReviewDue": "2026-10-07",
+        "reviewStatus": "CURRENT",
+        "recordVersion": 1
+      },
+      "testingSummary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 1,
+        "lastTestedOn": "2026-10-07"
+      },
+      "distributorPack": {
+        "targetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "negativeTargetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "distributionStrategy": "sample",
+        "reviewStatus": "CURRENT"
+      }
     },
     "pfc.PolicyDraft.validate": {
       "valid": true,
@@ -948,7 +988,18 @@
       }
     },
     "pfc.RegulatoryMapping.get": {
-      "codesListVersions": "unspecified"
+      "productCode": "SAMPLE_CODE",
+      "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "codesListVersions": [
+        {
+          "coverage": "SAMPLE_CODE",
+          "regime": "sample",
+          "codeList": "sample",
+          "taxonomyVersion": "sample",
+          "code": "sample",
+          "legalStatus": "Settled"
+        }
+      ]
     },
     "pfc.RenewalConversion.convert": {
       "convertedSelections": "unspecified",
@@ -3506,21 +3557,195 @@
       "el": "Sample text",
       "en": "Sample text"
     },
+    "PogDistributorPack": {
+      "targetMarket": {
+        "summary": "sample",
+        "customerTypes": [
+          "sample"
+        ]
+      },
+      "negativeTargetMarket": {
+        "summary": "sample",
+        "customerTypes": [
+          "sample"
+        ]
+      },
+      "distributionStrategy": "sample",
+      "reviewStatus": "CURRENT"
+    },
     "PogGetResponse": {
-      "targetMarket": "unspecified",
-      "negative": "unspecified",
-      "strategy": "unspecified",
-      "testingSummary": "unspecified",
-      "reviewStatus": "unspecified"
+      "pog": {
+        "pogId": "0192db24-08e4-7a2f-8886-8e310aba34e2",
+        "productCode": "SAMPLE_CODE",
+        "status": "DRAFT",
+        "targetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "negativeTargetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "distributionStrategy": "sample",
+        "reviewCadenceMonths": 1,
+        "lastReviewedOn": "2026-10-07",
+        "nextReviewDue": "2026-10-07",
+        "reviewStatus": "CURRENT",
+        "recordVersion": 1
+      },
+      "testingSummary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 1,
+        "lastTestedOn": "2026-10-07"
+      },
+      "distributorPack": {
+        "targetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "negativeTargetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "distributionStrategy": "sample",
+        "reviewStatus": "CURRENT"
+      }
+    },
+    "PogMarket": {
+      "summary": "sample",
+      "customerTypes": [
+        "sample"
+      ]
+    },
+    "PogRecord": {
+      "pogId": "0192b81d-94f4-762e-813b-3019cb6c539b",
+      "productCode": "SAMPLE_CODE",
+      "status": "DRAFT",
+      "targetMarket": {
+        "summary": "sample",
+        "customerTypes": [
+          "sample"
+        ]
+      },
+      "negativeTargetMarket": {
+        "summary": "sample",
+        "customerTypes": [
+          "sample"
+        ]
+      },
+      "distributionStrategy": "sample",
+      "reviewCadenceMonths": 1,
+      "lastReviewedOn": "2026-10-07",
+      "nextReviewDue": "2026-10-07",
+      "reviewStatus": "CURRENT",
+      "recordVersion": 1
+    },
+    "PogRecordReviewRequest": {
+      "pogId": "01921681-2368-78cf-8150-5d0703d23c0a",
+      "recordVersion": 1,
+      "reviewedOn": "2026-10-07",
+      "outcome": "CONFIRMED",
+      "notes": "sample"
     },
     "PogRecordReviewResponse": {
-      "record": "unspecified"
+      "reviewId": "01923a68-3c13-7544-867f-a0df7f46c742",
+      "record": {
+        "pogId": "0192413d-e4ed-767c-8a23-0c8dc83503d8",
+        "productCode": "SAMPLE_CODE",
+        "status": "DRAFT",
+        "targetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "negativeTargetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "distributionStrategy": "sample",
+        "reviewCadenceMonths": 1,
+        "lastReviewedOn": "2026-10-07",
+        "nextReviewDue": "2026-10-07",
+        "reviewStatus": "CURRENT",
+        "recordVersion": 1
+      }
+    },
+    "PogRecordTestRequest": {
+      "pogId": "019266a8-e93b-7168-87f8-14db432a5e93",
+      "testedOn": "2026-10-07",
+      "scenario": "sample",
+      "result": "PASS",
+      "notes": "sample"
     },
     "PogRecordTestResponse": {
-      "record": "unspecified"
+      "testId": "01922685-05dc-7697-83f7-4c75adffa589",
+      "testingSummary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 1,
+        "lastTestedOn": "2026-10-07"
+      }
+    },
+    "PogTestingSummary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 1,
+      "lastTestedOn": "2026-10-07"
+    },
+    "PogUpdateRequest": {
+      "recordVersion": 1,
+      "status": "DRAFT",
+      "targetMarket": {
+        "summary": "sample",
+        "customerTypes": [
+          "sample"
+        ]
+      },
+      "negativeTargetMarket": {
+        "summary": "sample",
+        "customerTypes": [
+          "sample"
+        ]
+      },
+      "distributionStrategy": "sample",
+      "reviewCadenceMonths": 1
     },
     "PogUpdateResponse": {
-      "record": "unspecified"
+      "record": {
+        "pogId": "0192598b-4efe-78ca-84e7-ba6430260ca8",
+        "productCode": "SAMPLE_CODE",
+        "status": "DRAFT",
+        "targetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "negativeTargetMarket": {
+          "summary": "sample",
+          "customerTypes": [
+            "sample"
+          ]
+        },
+        "distributionStrategy": "sample",
+        "reviewCadenceMonths": 1,
+        "lastReviewedOn": "2026-10-07",
+        "nextReviewDue": "2026-10-07",
+        "reviewStatus": "CURRENT",
+        "recordVersion": 1
+      }
     },
     "PolicyDraft": {
       "elements": [
@@ -5911,7 +6136,26 @@
       "reference": "Sample text"
     },
     "RegulatoryMappingGetResponse": {
-      "codesListVersions": "unspecified"
+      "productCode": "SAMPLE_CODE",
+      "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "codesListVersions": [
+        {
+          "coverage": "SAMPLE_CODE",
+          "regime": "sample",
+          "codeList": "sample",
+          "taxonomyVersion": "sample",
+          "code": "sample",
+          "legalStatus": "Settled"
+        }
+      ]
+    },
+    "RegulatoryMappingItem": {
+      "coverage": "SAMPLE_CODE",
+      "regime": "sample",
+      "codeList": "sample",
+      "taxonomyVersion": "sample",
+      "code": "sample",
+      "legalStatus": "Settled"
     },
     "ReleaseSchedule": {
       "releaseId": "0192c57e-4153-74d1-8744-0f286f75e358",

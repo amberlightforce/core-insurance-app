@@ -4,23 +4,36 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.ActuarialResultSet.submit result. PRD outputs: "status, FIN ack"</summary>
+/// <summary>dat.ActuarialResultSet.submit result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialResultSetSubmitResponse
 {
-    /// <summary>PRD: "status"</summary>
+    /// <summary>The run.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "FIN ack"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>RESULT_SUBMITTED when FIN validated the set and requested its approval; RESULT_INVALID when FIN found errors (resubmit).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>What FIN answered (extract ids and control totals, or the result-set validation).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("finAck")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FinAck { get; init; }
+    public required global::CoreIns.Modules.Data.Contracts.Api.ActuarialFinAck FinAck { get; init; }
+
+    /// <summary>RESULT_SUBMITTED when FIN validated the set and requested its approval; RESULT_INVALID when FIN found errors (resubmit).</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>RESULT_INVALID</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RESULT_INVALID")]
+        ResultInvalid,
+
+        /// <summary><c>RESULT_SUBMITTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("RESULT_SUBMITTED")]
+        ResultSubmitted,
+    }
 }

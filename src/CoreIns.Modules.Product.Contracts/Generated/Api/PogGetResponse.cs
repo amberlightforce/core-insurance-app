@@ -8,43 +8,16 @@ namespace CoreIns.Modules.Product.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PogGetResponse
 {
-    /// <summary>PRD: "target market"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("targetMarket")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TargetMarket { get; init; }
+    /// <summary>Contract member 'pog'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("pog")]
+    public required global::CoreIns.Modules.Product.Contracts.Api.PogRecord Pog { get; init; }
 
-    /// <summary>PRD: "negative"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("negative")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Negative { get; init; }
-
-    /// <summary>PRD: "strategy"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("strategy")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Strategy { get; init; }
-
-    /// <summary>PRD: "testing summary"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'testingSummary'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("testingSummary")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TestingSummary { get; init; }
+    public required global::CoreIns.Modules.Product.Contracts.Api.PogTestingSummary TestingSummary { get; init; }
 
-    /// <summary>PRD: "review status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("reviewStatus")]
+    /// <summary>Present only when includeDistributorPack is true</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("distributorPack")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ReviewStatus { get; init; }
+    public global::CoreIns.Modules.Product.Contracts.Api.PogDistributorPack? DistributorPack { get; init; }
 }

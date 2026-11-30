@@ -30,6 +30,14 @@ internal sealed class ProductDbContext(DbContextOptions<ProductDbContext> option
 
     public DbSet<LegacyXrefRow> LegacyXrefs => Set<LegacyXrefRow>();
 
+    public DbSet<PogRow> Pogs => Set<PogRow>();
+
+    public DbSet<PogReviewRow> PogReviews => Set<PogReviewRow>();
+
+    public DbSet<PogTestRow> PogTests => Set<PogTestRow>();
+
+    public DbSet<RegulatoryMappingRow> RegulatoryMappings => Set<RegulatoryMappingRow>();
+
     protected override string Schema => ProductModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -221,6 +229,97 @@ internal sealed class ProductDbContext(DbContextOptions<ProductDbContext> option
             entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by");
             entity.HasIndex(e => new { e.LegalEntityId, e.LegacyScheme, e.LegacyCode }).IsUnique().HasDatabaseName("ux_legacy_xref_code");
+        });
+
+        modelBuilder.Entity<PogRow>(entity =>
+        {
+            entity.ToTable("pog", table =>
+            {
+                table.HasCheckConstraint("ck_pog_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+                table.HasCheckConstraint("ck_pog_status", "status IN ('DRAFT', 'ACTIVE', 'RETIRED')");
+                table.HasCheckConstraint("ck_pog_cadence", "review_cadence_months BETWEEN 1 AND 60");
+                table.HasCheckConstraint("ck_pog_record_version", "record_version >= 1");
+            });
+            entity.HasKey(e => e.PogId).HasName("pk_pog");
+            entity.Property(e => e.PogId).HasColumnName("pog_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Jurisdiction).HasColumnName("jurisdiction").HasColumnType("char(2)");
+            entity.Property(e => e.ProductId).HasColumnName("product_id");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.TargetMarketJson).HasColumnName("target_market").HasColumnType("jsonb");
+            entity.Property(e => e.NegativeTargetMarketJson).HasColumnName("negative_target_market").HasColumnType("jsonb");
+            entity.Property(e => e.DistributionStrategy).HasColumnName("distribution_strategy");
+            entity.Property(e => e.ReviewCadenceMonths).HasColumnName("review_cadence_months");
+            entity.Property(e => e.LastReviewedOn).HasColumnName("last_reviewed_on");
+            entity.Property(e => e.NextReviewDue).HasColumnName("next_review_due");
+            entity.Property(e => e.AlertRaisedFor).HasColumnName("alert_raised_for");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz");
+            entity.Property(e => e.UpdatedBy).HasColumnName("updated_by");
+            entity.HasIndex(e => e.ProductId).IsUnique().HasDatabaseName("ux_pog_product");
+            entity.HasOne<ProductRow>().WithMany().HasForeignKey(e => e.ProductId).HasConstraintName("fk_pog_product").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PogReviewRow>(entity =>
+        {
+            entity.ToTable("pog_review", table =>
+            {
+                table.HasCheckConstraint("ck_pog_review_outcome", "outcome IN ('CONFIRMED', 'CHANGES_REQUIRED')");
+            });
+            entity.HasKey(e => e.ReviewId).HasName("pk_pog_review");
+            entity.Property(e => e.ReviewId).HasColumnName("review_id");
+            entity.Property(e => e.PogId).HasColumnName("pog_id");
+            entity.Property(e => e.ReviewedOn).HasColumnName("reviewed_on");
+            entity.Property(e => e.Outcome).HasColumnName("outcome");
+            entity.Property(e => e.Notes).HasColumnName("notes");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.HasIndex(e => new { e.PogId, e.ReviewedOn }).HasDatabaseName("ix_pog_review_pog");
+            entity.HasOne<PogRow>().WithMany().HasForeignKey(e => e.PogId).HasConstraintName("fk_pog_review_pog").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PogTestRow>(entity =>
+        {
+            entity.ToTable("pog_test", table =>
+            {
+                table.HasCheckConstraint("ck_pog_test_result", "result IN ('PASS', 'FAIL')");
+            });
+            entity.HasKey(e => e.TestId).HasName("pk_pog_test");
+            entity.Property(e => e.TestId).HasColumnName("test_id");
+            entity.Property(e => e.PogId).HasColumnName("pog_id");
+            entity.Property(e => e.TestedOn).HasColumnName("tested_on");
+            entity.Property(e => e.Scenario).HasColumnName("scenario");
+            entity.Property(e => e.Result).HasColumnName("result");
+            entity.Property(e => e.Notes).HasColumnName("notes");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.HasIndex(e => new { e.PogId, e.TestedOn }).HasDatabaseName("ix_pog_test_pog");
+            entity.HasOne<PogRow>().WithMany().HasForeignKey(e => e.PogId).HasConstraintName("fk_pog_test_pog").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RegulatoryMappingRow>(entity =>
+        {
+            entity.ToTable("regulatory_mapping", table =>
+            {
+                table.HasCheckConstraint("ck_regulatory_mapping_jurisdiction", "jurisdiction ~ '^[A-Z]{2}$'");
+                table.HasCheckConstraint("ck_regulatory_mapping_status", "legal_status IN ('Settled', 'PendingOpinion', 'Unverified')");
+            });
+            entity.HasKey(e => e.MappingId).HasName("pk_regulatory_mapping");
+            entity.Property(e => e.MappingId).HasColumnName("mapping_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.Jurisdiction).HasColumnName("jurisdiction").HasColumnType("char(2)");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.CoverageCode).HasColumnName("coverage_code");
+            entity.Property(e => e.Regime).HasColumnName("regime");
+            entity.Property(e => e.CodeList).HasColumnName("code_list");
+            entity.Property(e => e.TaxonomyVersion).HasColumnName("taxonomy_version");
+            entity.Property(e => e.Code).HasColumnName("code");
+            entity.Property(e => e.LegalStatus).HasColumnName("legal_status");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.HasIndex(e => new { e.LegalEntityId, e.ProductCode, e.CoverageCode, e.Regime, e.CodeList, e.TaxonomyVersion }).IsUnique().HasDatabaseName("ux_regulatory_mapping_key");
         });
 
         modelBuilder.Entity<ReleaseRequestRow>(entity =>

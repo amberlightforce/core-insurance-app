@@ -4,28 +4,38 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.ActuarialResultSet.submit request. PRD inputs: "valuation date, model version, attestation"</summary>
+/// <summary>dat.ActuarialResultSet.submit request (BO-DAT-09): the actuary's result set for an open run. DAT passes it to fin.ActuarialResults.submit; FIN checks it against the ledger and holds it for maker-checker approval. DAT posts no journals.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialResultSetSubmitRequest
 {
-    /// <summary>PRD: "valuation date"</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? ValuationDate { get; init; }
-
-    /// <summary>PRD: "model version"</summary>
+    /// <summary>The open run.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("modelVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ModelVersion { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "attestation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Declared sum of the IBNR lines.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ibnrTotal")]
+    public required string IbnrTotal { get; init; }
+
+    /// <summary>Declared sum of the LIC adjustment lines.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("licAdjustmentTotal")]
+    public required string LicAdjustmentTotal { get; init; }
+
+    /// <summary>The LRC balance the actuary valued against (credit positive).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("lrcBalance")]
+    public required string LrcBalance { get; init; }
+
+    /// <summary>The LIC balance the actuary valued against (credit positive).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("licBalance")]
+    public required string LicBalance { get; init; }
+
+    /// <summary>The adjustment lines.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("lines")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Data.Contracts.Api.ActuarialResultSetLine> Lines { get; init; }
+
+    /// <summary>The actuary's sign-off statement for the result set.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("attestation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Attestation { get; init; }
+    public required string Attestation { get; init; }
 }

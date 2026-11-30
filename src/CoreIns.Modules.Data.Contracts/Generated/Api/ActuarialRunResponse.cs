@@ -4,23 +4,40 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.Actuarial.run result. PRD outputs: "status, FIN ack"</summary>
+/// <summary>dat.Actuarial.run result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialRunResponse
 {
-    /// <summary>PRD: "status"</summary>
+    /// <summary>The run; the id FIN stores on the result set.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "FIN ack"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>OPEN: waiting for the result set.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>Valuation date.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
+    public required global::CoreIns.SharedKernel.BusinessDate ValuationDate { get; init; }
+
+    /// <summary>The model, featureKey@version.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("modelVersion")]
+    public required string ModelVersion { get; init; }
+
+    /// <summary>What FIN answered (extract ids and control totals, or the result-set validation).</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("finAck")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FinAck { get; init; }
+    public required global::CoreIns.Modules.Data.Contracts.Api.ActuarialFinAck FinAck { get; init; }
+
+    /// <summary>OPEN: waiting for the result set.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>OPEN</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("OPEN")]
+        Open,
+    }
 }

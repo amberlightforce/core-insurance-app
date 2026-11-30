@@ -24,8 +24,8 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PLT](#plt) | 101 | 67 | 34 | 63 | 38 | 25 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
-| [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1270 | 1040 | 230 | 805 | 465 | 127 | 69 | 63 |
+| [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
+| **Total** | 1270 | 1040 | 230 | 806 | 464 | 126 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -1516,9 +1516,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mkt.RegimeCode.validate` | POST `/api/mkt/v1/regime-codes/validate` | Q |  | ui | DAT | W1 | full | REQ-MKT-007, REQ-MKT-208 |
 | `mkt.RiskLocation.resolve` | POST `/api/mkt/v1/risk-locations/resolve` | Q |  | ui | POL | W8 | full | REQ-MKT-216 |
 | `mkt.Rounding.apply` | POST `/api/mkt/v1/rounding/apply` | Q |  | ui | BIL, CLM, FIN, PFC, POL, RAT, RI | W1 | full | REQ-MKT-006, REQ-MKT-195 |
-| `mkt.Spi.bind` | POST `/api/mkt/v1/spis/bind` | Q |  | internal | CHN, PFC, PLT, RAT | W1 | full | REQ-MKT-002, REQ-MKT-083, REQ-MKT-087 … |
+| `mkt.Spi.bind` | POST `/api/mkt/v1/spis/bind` | C |  | ui |  | W1 | full | REQ-MKT-002, REQ-MKT-083, REQ-MKT-087 … |
 | `mkt.Spi.catalogue` | GET `/api/mkt/v1/spis/catalogue` | Q |  | ui | PTY | W1 | full | REQ-MKT-081 |
-| `mkt.Spi.suspend` | POST `/api/mkt/v1/spis/suspend` | C | yes | ui |  | unscheduled | full | REQ-MKT-124 |
+| `mkt.Spi.suspend` | POST `/api/mkt/v1/spis/suspend` | C | yes | ui |  | W1 | full | REQ-MKT-124 |
 | `mkt.StatutoryClockSet.get` | GET `/api/mkt/v1/statutory-clock-sets/{id}` | Q |  | ui | CMP | W1 | full | REQ-MKT-009, REQ-MKT-291 |
 | `mkt.StatutoryClockSet.list` | GET `/api/mkt/v1/statutory-clock-sets` | Q |  | ui | CMP | W1 | full | REQ-MKT-009, REQ-MKT-291 |
 | `mkt.Terminology.approve` | POST `/api/mkt/v1/terminology/approve` | C |  | ui |  | W1 | full | REQ-MKT-005, REQ-MKT-342 |

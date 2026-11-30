@@ -30,7 +30,14 @@
         "dat.Mart.compare": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer", "Staff.UnderwritingManager" ],
         "dat.Mart.adjust": [ "Platform.Admin", "Staff.Finance" ],
         "dat.Mart.signOff": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer" ],
-        "dat.Mart.export": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer" ]
+        "dat.Mart.export": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer" ],
+        "dat.Actuarial.inputSet": [ "Platform.Admin", "Staff.Finance" ],
+        "dat.Actuarial.run": [ "Platform.Admin", "Staff.Finance" ],
+        "dat.ActuarialResultSet.submit": [ "Platform.Admin", "Staff.Finance" ],
+        "dat.Actuarial.supersede": [ "Platform.Admin", "Staff.Finance" ],
+        "dat.ScrResults.submit": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer" ],
+        "dat.ScrResults.accept": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer" ],
+        "dat.ScrResults.get": [ "Platform.Admin", "Staff.Finance", "Staff.ComplianceOfficer" ]
       }
     }
   }

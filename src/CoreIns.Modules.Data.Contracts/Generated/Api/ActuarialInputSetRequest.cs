@@ -4,28 +4,19 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.Actuarial.inputSet request. PRD inputs: "valuation date, model version, attestation"</summary>
+/// <summary>dat.Actuarial.inputSet request (BO-DAT-09): extracts the policy and claim files from FIN up to the valuation date and reconciles them to FIN's control totals.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialInputSetRequest
 {
-    /// <summary>PRD: "valuation date"</summary>
+    /// <summary>Valuation date of the extract.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("valuationDate")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? ValuationDate { get; init; }
+    public required global::CoreIns.SharedKernel.BusinessDate ValuationDate { get; init; }
 
-    /// <summary>PRD: "model version"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The registered actuarial model, as "featureKey@version"; it must be ACTIVE in the model registry.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("modelVersion")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ModelVersion { get; init; }
+    public required string ModelVersion { get; init; }
 
-    /// <summary>PRD: "attestation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The preparer's attestation that the inputs are complete for the valuation.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("attestation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Attestation { get; init; }
+    public required string Attestation { get; init; }
 }

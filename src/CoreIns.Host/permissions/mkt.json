@@ -57,6 +57,9 @@
         "mkt.Pack.publish": [
           "Platform.ReleaseManager"
         ],
+        "mkt.Spi.catalogue": ["Staff.Underwriter", "Staff.Billing", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority"],
+        "mkt.Spi.bind": ["Platform.ReleaseManager", "Platform.Admin"],
+        "mkt.Spi.suspend": ["Platform.ReleaseManager", "Platform.DesignAuthority", "Platform.Admin"],
         "mkt.Pack.deprecate": [
           "Platform.ReleaseManager"
         ],

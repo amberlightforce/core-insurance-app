@@ -23,6 +23,169 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CoreIns.Modules.Data.Persistence.ActuarialInputSetRow", b =>
+                {
+                    b.Property<Guid>("InputSetId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("input_set_id");
+
+                    b.Property<string>("Attestation")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("attestation");
+
+                    b.Property<int>("ClaimRowCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("claim_row_count");
+
+                    b.Property<string>("ClaimSha256")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("claim_sha256");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("ExtractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extract_id");
+
+                    b.Property<string>("LegalEntity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_entity");
+
+                    b.Property<decimal>("LicBalance")
+                        .HasColumnType("numeric(20,2)")
+                        .HasColumnName("lic_balance");
+
+                    b.Property<decimal>("LrcBalance")
+                        .HasColumnType("numeric(20,2)")
+                        .HasColumnName("lrc_balance");
+
+                    b.Property<Guid>("ModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model_version");
+
+                    b.Property<int>("PolicyRowCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("policy_row_count");
+
+                    b.Property<string>("PolicySha256")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_sha256");
+
+                    b.Property<DateOnly>("ValuationDate")
+                        .HasColumnType("date")
+                        .HasColumnName("valuation_date");
+
+                    b.HasKey("InputSetId")
+                        .HasName("pk_actuarial_input_set");
+
+                    b.HasIndex("LegalEntity", "ValuationDate")
+                        .HasDatabaseName("ix_actuarial_input_set_entity_date");
+
+                    b.ToTable("actuarial_input_set", "dat");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Data.Persistence.ActuarialRunRow", b =>
+                {
+                    b.Property<Guid>("RunId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("ExtractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extract_id");
+
+                    b.Property<Guid?>("FinResultSetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fin_result_set_id");
+
+                    b.Property<Guid>("InputSetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("input_set_id");
+
+                    b.Property<string>("LegalEntity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_entity");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model_version");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("ResultAttestation")
+                        .HasColumnType("text")
+                        .HasColumnName("result_attestation");
+
+                    b.Property<string>("RunAttestation")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("run_attestation");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SupersedeReason")
+                        .HasColumnType("text")
+                        .HasColumnName("supersede_reason");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateOnly>("ValuationDate")
+                        .HasColumnType("date")
+                        .HasColumnName("valuation_date");
+
+                    b.HasKey("RunId")
+                        .HasName("pk_actuarial_run");
+
+                    b.HasIndex("InputSetId");
+
+                    b.HasIndex("LegalEntity", "ValuationDate")
+                        .IsUnique()
+                        .HasDatabaseName("ux_actuarial_run_open_date")
+                        .HasFilter("status <> 'SUPERSEDED'");
+
+                    b.ToTable("actuarial_run", "dat", t =>
+                        {
+                            t.HasCheckConstraint("ck_actuarial_run_status", "status IN ('OPEN','RESULT_INVALID','RESULT_SUBMITTED','SUPERSEDED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Data.Persistence.BiasReportRow", b =>
                 {
                     b.Property<Guid>("BiasReportId")
@@ -943,6 +1106,95 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Data.Persistence.ScrResultSetRow", b =>
+                {
+                    b.Property<Guid>("ResultSetId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("result_set_id");
+
+                    b.Property<string>("AcceptComment")
+                        .HasColumnType("text")
+                        .HasColumnName("accept_comment");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("accepted_at");
+
+                    b.Property<string>("AcceptedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("accepted_by");
+
+                    b.Property<string>("DataPoints")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data_points");
+
+                    b.Property<string>("FileSha256")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("file_sha256");
+
+                    b.Property<string>("Findings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("findings");
+
+                    b.Property<string>("LegalEntity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_entity");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("period");
+
+                    b.Property<string>("PreparedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("prepared_by");
+
+                    b.Property<string>("PreparedOnBehalfOf")
+                        .HasColumnType("text")
+                        .HasColumnName("prepared_on_behalf_of");
+
+                    b.Property<string>("PreparerAttestation")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("preparer_attestation");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("submitted_at");
+
+                    b.HasKey("ResultSetId")
+                        .HasName("pk_scr_result_set");
+
+                    b.HasIndex("LegalEntity", "Period", "SubmittedAt")
+                        .HasDatabaseName("ix_scr_result_set_entity_period");
+
+                    b.ToTable("scr_result_set", "dat", t =>
+                        {
+                            t.HasCheckConstraint("ck_scr_result_set_status", "status IN ('SUBMITTED','INCOMPLETE','ACCEPTED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Data.Persistence.SubjectFactRow", b =>
                 {
                     b.Property<Guid>("FactId")
@@ -1019,6 +1271,16 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_subject_key_destroyed", "destroyed_at IS NULL OR key_material IS NULL");
                         });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Data.Persistence.ActuarialRunRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Data.Persistence.ActuarialInputSetRow", null)
+                        .WithMany()
+                        .HasForeignKey("InputSetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_actuarial_run_input_set");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Data.Persistence.MartAdjustmentRow", b =>
