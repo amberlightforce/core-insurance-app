@@ -121,7 +121,77 @@ public sealed class ChannelOversightTests(PostgresFixture database) : PortalEnga
         (await PostAsync("/api/chn/v1/co-view/consent", "nobody-" + Id())).Response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    // ---- agent log -------------------------------------------------------------------------------------------------------------
+    [Fact]
+    public async Task Wrong_co_view_codes_lock_the_agent_out_even_for_a_right_code_until_the_window_has_passed()
+    {
+        var customer = "cust-" + Id();
+        await LinkAsync(customer, Alice);
+        var code = await ConsentAsync(customer);
+        var wrongCode = code == "100000" ? "100001" : "100000";
+        var agent = "agent-lock-" + Id();
+
+        // Five wrong codes are answered as wrong; the sixth attempt is locked, and so is a correct code.
+        for (var i = 0; i < 5; i++)
+        {
+            (await PostAsync("/api/chn/v1/co-view/start", agent, new { consentCode = wrongCode }, "Staff.Billing")).Response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableContent);
+        }
+
+        var locked = await PostAsync("/api/chn/v1/co-view/start", agent, new { consentCode = wrongCode }, "Staff.Billing");
+        locked.Response.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests, locked.Text);
+        locked.Text.ShouldContain("CHN-ERR-CODE-LOCKED");
+        (await PostAsync("/api/chn/v1/co-view/start", agent, new { consentCode = code }, "Staff.Billing")).Response.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+
+        // Another agent is not locked, and the customer's code was never burnt by the wrong guesses.
+        var other = await PostAsync("/api/chn/v1/co-view/start", "agent-ok-" + Id(), new { consentCode = code }, "Staff.Billing");
+        other.Response.StatusCode.ShouldBe(HttpStatusCode.OK, other.Text);
+
+        // The window (the code validity) passes: the first agent may try again.
+        await RunDbAsync(async (db, _) =>
+        {
+            foreach (var attempt in await db.CoViewAttempts.Where(a => a.Actor.EndsWith(agent)).ToListAsync(TestContext.Current.CancellationToken))
+            {
+                attempt.AttemptedAt = attempt.AttemptedAt.Minus(TimeSpan.FromMinutes(11));
+            }
+
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        (await PostAsync("/api/chn/v1/co-view/start", agent, new { consentCode = wrongCode }, "Staff.Billing")).Response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableContent);
+    }
+
+    [Fact]
+    public async Task Wrong_co_view_codes_spread_over_many_agents_lock_the_legal_entity()
+    {
+        var customer = "cust-" + Id();
+        await LinkAsync(customer, Bob);
+        var code = await ConsentAsync(customer);
+        var marker = "spread-" + Id();
+        await RunDbAsync(async (db, clock) =>
+        {
+            for (var i = 0; i < 50; i++)
+            {
+                db.CoViewAttempts.Add(new CoViewAttemptRow { AttemptId = Guid.CreateVersion7(), LegalEntityId = Entity, Actor = $"user:{marker}-{i}", AttemptedAt = clock.Now });
+            }
+
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+        var locked = await PostAsync("/api/chn/v1/co-view/start", "agent-fresh-" + Id(), new { consentCode = code }, "Staff.Billing");
+        locked.Response.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests, locked.Text);
+
+        // Back to normal once those attempts are older than the window (and so for the other tests of this class).
+        await RunDbAsync(async (db, _) =>
+        {
+            foreach (var attempt in await db.CoViewAttempts.Where(a => a.Actor.Contains(marker)).ToListAsync(TestContext.Current.CancellationToken))
+            {
+                attempt.AttemptedAt = attempt.AttemptedAt.Minus(TimeSpan.FromHours(1));
+            }
+
+            await db.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        (await PostAsync("/api/chn/v1/co-view/start", "agent-fresh-" + Id(), new { consentCode = code }, "Staff.Billing")).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    // ---- agent log ---
 
     [Fact]
     public async Task Agent_log_lists_tool_calls_by_filter_without_argument_values_and_exports_an_evidence_pack()

@@ -51,6 +51,7 @@ public static class ProductModule
         services.AddScoped<ProductSourceQueries>();
         services.AddScoped<ChangeSetQueries>();
         services.AddScoped<ReferenceTableQueries>();
+        services.AddScoped<CoreIns.Modules.Product.Contracts.IReferenceTableReader, ReferenceTableReader>();
 
         // BO-PFC-06b: reference tables and legacy cross-references are loaded as data (no REST write route).
         services.AddCommand<PublishReferenceTable, string, PublishReferenceTableHandler>(CommandDescriptor.For("pfc.ReferenceTable.publish") with { RequiresIdempotencyKey = false, Idempotent = false });

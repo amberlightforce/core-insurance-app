@@ -4,15 +4,11 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.ActuarialResults.validate request. PRD inputs: "result set"</summary>
+/// <summary>fin.ActuarialResults.validate request: a result set to check; nothing is stored.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialResultsValidateRequest
 {
-    /// <summary>PRD: "result set"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'resultSet'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("resultSet")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ResultSet { get; init; }
+    public required global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultSetInput ResultSet { get; init; }
 }

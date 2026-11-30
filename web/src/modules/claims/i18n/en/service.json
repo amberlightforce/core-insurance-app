@@ -1,0 +1,205 @@
+{
+  "svc": {
+    "tab": "Vendors",
+    "title": "Vendor services",
+    "meta": "Repairers, assessors and tow operators on this claim",
+    "emptyTitle": "No services requested",
+    "emptyBody": "Request a repairer, assessor or tow from a vendor.",
+    "updateFailed": "The service was not updated. Reload and try again.",
+    "requested": "Service requested",
+    "cancelled": "Service cancelled",
+    "moved": { "ACCEPTED": "Service accepted", "COMPLETED": "Service completed" },
+    "types": { "REPAIRER": "Repairer", "ASSESSOR": "Assessor", "TOW": "Tow" },
+    "statuses": {
+      "REQUESTED": "Requested",
+      "ACCEPTED": "Accepted",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "columns": {
+      "type": "Service",
+      "vendor": "Vendor",
+      "status": "Status",
+      "estimate": "Estimate",
+      "scheduled": "Scheduled",
+      "payee": "Payee account",
+      "actions": "Actions"
+    },
+    "actions": {
+      "accept": "Accept",
+      "complete": "Complete",
+      "invoice": "Add invoice",
+      "cancel": "Cancel"
+    },
+    "request": {
+      "action": "Request service",
+      "title": "Request a service",
+      "lead": "Pick the vendor and what you need. The vendor must hold the vendor role.",
+      "submit": "Request",
+      "failed": "The service was not requested",
+      "type": "Service",
+      "estimate": "Estimate (EUR)",
+      "scheduled": "Scheduled for",
+      "vendor": "Find the vendor",
+      "change": "Change",
+      "errors": {
+        "type": "Choose the service.",
+        "estimate": "Enter an amount above zero, e.g. 450.00.",
+        "vendor": "Pick the vendor."
+      }
+    },
+    "cancel": {
+      "title": "Cancel service",
+      "lead": "A completed service cannot be cancelled.",
+      "submit": "Cancel service",
+      "failed": "The service was not cancelled",
+      "reason": "Reason",
+      "reasons": {
+        "CUSTOMER_REQUEST": "Customer request",
+        "VENDOR_UNAVAILABLE": "Vendor unavailable",
+        "DUPLICATE": "Duplicate request",
+        "OTHER": "Other"
+      },
+      "errors": { "reason": "Choose a reason." }
+    },
+    "invoice": {
+      "section": "Vendor invoices",
+      "meta": "Submitted in this session; an invoice over the estimate is referred for approval",
+      "none": "No invoices submitted in this session.",
+      "statuses": {
+        "SUBMITTED": "Submitted",
+        "REFERRED": "Referred",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "referral": { "OVER_ESTIMATE": "Over the estimate", "NO_ESTIMATE": "No estimate" },
+      "title": "Add vendor invoice",
+      "lead": "The invoice is checked against the estimate; approval creates the payment.",
+      "submit": "Submit invoice",
+      "failed": "The invoice was not submitted",
+      "number": "Invoice number",
+      "date": "Invoice date",
+      "amount": "Amount",
+      "submitted": "Invoice submitted",
+      "errors": {
+        "number": "Enter the invoice number.",
+        "date": "Choose the invoice date.",
+        "amount": "Enter an amount above zero, e.g. 450.00."
+      }
+    },
+    "decide": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "title": { "APPROVE": "Approve invoice {number}", "REJECT": "Reject invoice {number}" },
+      "lead": {
+        "APPROVE": "Approving creates the payment for the vendor.",
+        "REJECT": "The vendor is told the invoice was rejected."
+      },
+      "submit": { "APPROVE": "Approve invoice", "REJECT": "Reject invoice" },
+      "done": { "APPROVE": "Invoice approved", "REJECT": "Invoice rejected" },
+      "failed": "The decision was not recorded",
+      "reason": "Reason",
+      "reasons": {
+        "NOT_AS_QUOTED": "Not as quoted",
+        "DUPLICATE_INVOICE": "Duplicate invoice",
+        "WORK_NOT_DONE": "Work not done",
+        "OTHER": "Other"
+      },
+      "errors": { "reason": "Choose a reason." }
+    }
+  },
+  "diary": {
+    "tab": "Diary and messages",
+    "title": "Diary",
+    "meta": "Follow-ups by due date",
+    "emptyTitle": "No diary entries",
+    "emptyBody": "Add a follow-up so the claim is not forgotten.",
+    "created": "Diary entry added",
+    "completed": "Diary entry completed",
+    "completeFailed": "The entry was not completed. Reload and try again.",
+    "complete": "Complete",
+    "overdue": "Overdue",
+    "statuses": { "OPEN": "Open", "DONE": "Done" },
+    "columns": {
+      "due": "Due",
+      "title": "Follow-up",
+      "assignee": "Assignee",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "create": {
+      "action": "Add entry",
+      "title": "New diary entry",
+      "lead": "The entry appears in the work list of the assignee on the due date.",
+      "submit": "Add entry",
+      "failed": "The entry was not added",
+      "name": "Follow-up",
+      "due": "Due date",
+      "assignee": "Assignee",
+      "note": "Note",
+      "errors": { "title": "Enter what to follow up.", "due": "Choose the due date." }
+    }
+  },
+  "msg": {
+    "title": "Messages",
+    "meta": "Conversation with the insured, newest first",
+    "emptyTitle": "No messages",
+    "emptyBody": "Send or schedule a message to the insured.",
+    "sent": "Message sent",
+    "scheduled": "Message scheduled",
+    "scheduledFor": "Scheduled for {when}",
+    "statuses": {
+      "SCHEDULED": "Scheduled",
+      "SENT": "Sent",
+      "FAILED": "Failed",
+      "CANCELLED": "Cancelled"
+    },
+    "channels": { "EMAIL": "Email", "SMS": "SMS", "LETTER": "Letter" },
+    "compose": {
+      "action": "New message",
+      "title": "Message to the insured",
+      "lead": "Sent in the language of your session. Leave the time empty to send now.",
+      "send": "Send",
+      "schedule": "Schedule",
+      "failed": "The message was not sent",
+      "channel": "Channel",
+      "sendAt": "Send at (UTC)",
+      "sendAtHelp": "Optional, format 2026-12-01T09:00",
+      "text": "Message",
+      "errors": { "sendAt": "Use the format 2026-12-01T09:00.", "text": "Enter the message." }
+    }
+  },
+  "fraud": {
+    "title": "Fraud screening",
+    "meta": "Indicators and SIU case",
+    "intro": "Screen this claim to see its fraud band and indicators.",
+    "score": "Screen claim",
+    "rescore": "Screen again",
+    "failed": "The claim was not screened",
+    "band": "Band",
+    "bands": { "LOW": "Low", "MEDIUM": "Medium", "HIGH": "High" },
+    "scoreLabel": "Score",
+    "scoreOf": "{score} (threshold {threshold})",
+    "hold": "SIU payment hold",
+    "holdOn": "On hold",
+    "holdOff": "No hold",
+    "indicators": "Indicators",
+    "noIndicators": "No indicators triggered.",
+    "concluded": "SIU case concluded",
+    "outcomes": {
+      "NO_FRAUD": "No fraud",
+      "INCONCLUSIVE": "Inconclusive",
+      "FRAUD_CONFIRMED": "Fraud confirmed"
+    },
+    "conclude": {
+      "action": "Conclude SIU case",
+      "title": "Conclude SIU case",
+      "lead": "The outcome releases or keeps the payment hold. The reason is recorded.",
+      "submit": "Conclude case",
+      "failed": "The case was not concluded",
+      "outcome": "Outcome",
+      "reason": "Reason",
+      "errors": { "outcome": "Choose the outcome.", "reason": "Enter the reason." }
+    }
+  }
+}

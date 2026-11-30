@@ -4,23 +4,38 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Journey.start request. PRD inputs: "journey type, context"</summary>
+/// <summary>chn.Journey.start request (BO-CHN-06): opens a quote-and-buy journey (and the channel session when none is open).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record JourneyStartRequest
 {
-    /// <summary>PRD: "journey type"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'journeyType'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("journeyType")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? JourneyType { get; init; }
+    public required JourneyTypeValue JourneyType { get; init; }
 
-    /// <summary>PRD: "context"</summary>
+    /// <summary>Answers collected so far (free-form object, saved as given).</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("context")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? Context { get; init; }
+
+    /// <summary>Proof from the bot-protection check (required for anonymous callers when the stamp enforces it).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("botToken")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? BotToken { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<JourneyTypeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum JourneyTypeValue
+    {
+        /// <summary><c>MOTOR</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MOTOR")]
+        Motor,
+
+        /// <summary><c>HOME</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("HOME")]
+        Home,
+    }
 }

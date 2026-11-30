@@ -4,23 +4,41 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.ActuarialResults.reject result. PRD outputs: "validation findings, status"</summary>
+/// <summary>fin.ActuarialResults.reject result: the rejected result set.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ActuarialResultsRejectResponse
 {
-    /// <summary>PRD: "validation findings"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("validationFindings")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ValidationFindings { get; init; }
+    /// <summary>Contract member 'resultSet'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("resultSet")]
+    public required global::CoreIns.Modules.Finance.Contracts.Api.ActuarialResultSetView ResultSet { get; init; }
 
-    /// <summary>PRD: "status"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'validationFindings'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("validationFindings")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.ActuarialFinding> ValidationFindings { get; init; }
+
+    /// <summary>Contract member 'status'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("status")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Status { get; init; }
+    public required StatusValue Status { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>INVALID</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("INVALID")]
+        Invalid,
+
+        /// <summary><c>VALIDATED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("VALIDATED")]
+        Validated,
+
+        /// <summary><c>POSTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("POSTED")]
+        Posted,
+
+        /// <summary><c>REJECTED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REJECTED")]
+        Rejected,
+    }
 }

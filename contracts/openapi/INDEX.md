@@ -14,7 +14,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
 | [POL](#pol) | 58 | 54 | 4 | 40 | 18 | 8 | 10 | 0 |
 | [BIL](#bil) | 93 | 93 | 0 | 58 | 35 | 6 | 5 | 1 |
-| [CLM](#clm) | 84 | 84 | 0 | 57 | 27 | 10 | 9 | 5 |
+| [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
 | [FIN](#fin) | 90 | 82 | 8 | 55 | 35 | 10 | 0 | 3 |
 | [DOC](#doc) | 49 | 48 | 1 | 29 | 20 | 4 | 12 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 50 | 50 | 0 | 33 | 17 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 17 | 33 | 1 | 0 | 5 |
-| **Total** | 1269 | 1039 | 230 | 804 | 465 | 126 | 69 | 63 |
+| **Total** | 1270 | 1040 | 230 | 805 | 465 | 127 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -570,6 +570,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.Service.list` | GET `/api/clm/v1/claims/{id}/services` | Q |  | ui |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.request` | POST `/api/clm/v1/services/request` | C | yes | ui, partner | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.update` | PATCH `/api/clm/v1/services/{id}` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
+| `clm.Siu.conclude` | POST `/api/clm/v1/siu/conclude` | C |  | internal |  | W7 | full | REQ-CLM-201..REQ-CLM-209 |
 | `clm.StatutoryOffer.issue` | POST `/api/clm/v1/statutory-offers/issue` | C | yes | ui |  | W7 | full | REQ-CLM-007, REQ-CLM-166, REQ-CLM-167 … |
 | `clm.StatutoryOffer.list` | GET `/api/clm/v1/claims/{id}/statutory-offers` | Q |  | ui |  | W7 | full | REQ-CLM-007 |
 | `clm.StatutoryOffer.recordAcceptance` | POST `/api/clm/v1/statutory-offers/record-acceptance` | C | yes | ui | CHN | W7 | full | REQ-CLM-007, REQ-CLM-166, REQ-CLM-167 … |
@@ -1103,9 +1104,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `chn.PortalIdentity.unlink` | POST `/api/chn/v1/portal-identities/unlink` | C |  | ui |  | W4 | minimal | REQ-CHN-305 |
 | `chn.PortalRenewal.accept` | POST `/api/chn/v1/portal/renewals/accept` | C |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
 | `chn.PortalRenewal.decline` | POST `/api/chn/v1/portal/renewals/decline` | C |  | ui |  | W6 | minimal | REQ-CHN-004, REQ-CHN-005, REQ-CHN-047 |
-| `chn.Purchase.confirm` | POST `/api/chn/v1/purchases/confirm` | C | yes | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-099..REQ-CHN-102 |
-| `chn.Quote.startHome` | POST `/api/chn/v1/quotes/start-home` | C | yes | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
-| `chn.Quote.startMotor` | POST `/api/chn/v1/quotes/start-motor` | C | yes | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
+| `chn.Purchase.confirm` | POST `/api/chn/v1/purchases/confirm` | C |  | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-099..REQ-CHN-102 |
+| `chn.Quote.startHome` | POST `/api/chn/v1/quotes/start-home` | C |  | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
+| `chn.Quote.startMotor` | POST `/api/chn/v1/quotes/start-motor` | C |  | ui |  | W4 | full | REQ-CHN-004, REQ-CHN-005, REQ-CHN-080 … |
 | `chn.Ticket.approve` | POST `/api/chn/v1/tickets/approve` | C |  | ui |  | W8 | full | REQ-CHN-269, REQ-CHN-270 |
 | `chn.Ticket.get` | GET `/api/chn/v1/tickets/{id}` | Q |  | ui |  | W8 | full | REQ-CHN-269, REQ-CHN-270 |
 | `chn.Ticket.reject` | POST `/api/chn/v1/tickets/reject` | C |  | ui |  | W8 | full | REQ-CHN-269, REQ-CHN-270 |

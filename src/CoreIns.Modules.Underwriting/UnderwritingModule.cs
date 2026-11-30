@@ -228,6 +228,37 @@ public static class UnderwritingModule
         services.AddScoped<IUnderwritingRenewalDirectionService, UnderwritingRenewalDirectionService>();
         services.AddScoped<IUnderwritingDisclosureFindingService, UnderwritingDisclosureFindingService>();
 
+        // BO-UW-10: external reports (provider connectors), inspections and valuation from the PFC reference tables.
+        services.AddScoped<ExternalReportStore>();
+        services.AddScoped<ExternalReportSupport>();
+        services.AddScoped<ExternalReportQueries>();
+        services.AddSingleton<IExternalReportProvider, RecordedFixtureReportProvider>();
+        services.AddScoped<IValidator<OrderExternalReport>, OrderExternalReportValidator>();
+        services.AddScoped<IValidator<ReorderExternalReport>, ReorderExternalReportValidator>();
+        services.AddScoped<IValidator<CancelExternalReport>, CancelExternalReportValidator>();
+        services.AddCommandAuditor<OrderExternalReport, ExternalReportOrderResponse, ExternalReportAuditor<OrderExternalReport, ExternalReportOrderResponse>>();
+        services.AddCommandAuditor<ReorderExternalReport, ExternalReportReorderResponse, ExternalReportAuditor<ReorderExternalReport, ExternalReportReorderResponse>>();
+        services.AddCommandAuditor<CancelExternalReport, ExternalReportCancelResponse, ExternalReportAuditor<CancelExternalReport, ExternalReportCancelResponse>>();
+        services.AddCommand<OrderExternalReport, ExternalReportOrderResponse, OrderExternalReportHandler>(CommandDescriptor.For("uw.ExternalReport.order"));
+        services.AddCommand<ReorderExternalReport, ExternalReportReorderResponse, ReorderExternalReportHandler>(CommandDescriptor.For("uw.ExternalReport.reorder"));
+        services.AddCommand<CancelExternalReport, ExternalReportCancelResponse, CancelExternalReportHandler>(CommandDescriptor.For("uw.ExternalReport.cancel"));
+        services.AddScoped<IUnderwritingExternalReportService, UnderwritingExternalReportService>();
+        services.AddScoped<InspectionStore>();
+        services.AddScoped<InspectionSupport>();
+        services.AddScoped<InspectionQueries>();
+        services.AddScoped<IValidator<OrderInspection>, OrderInspectionValidator>();
+        services.AddScoped<IValidator<SubmitInspectionResult>, SubmitInspectionResultValidator>();
+        services.AddScoped<IValidator<CompleteInspection>, CompleteInspectionValidator>();
+        services.AddCommandAuditor<OrderInspection, InspectionOrderResponse, InspectionAuditor<OrderInspection, InspectionOrderResponse>>();
+        services.AddCommandAuditor<SubmitInspectionResult, InspectionSubmitResultResponse, InspectionAuditor<SubmitInspectionResult, InspectionSubmitResultResponse>>();
+        services.AddCommandAuditor<CompleteInspection, InspectionCompleteResponse, InspectionAuditor<CompleteInspection, InspectionCompleteResponse>>();
+        services.AddCommand<OrderInspection, InspectionOrderResponse, OrderInspectionHandler>(CommandDescriptor.For("uw.Inspection.order"));
+        services.AddCommand<SubmitInspectionResult, InspectionSubmitResultResponse, SubmitInspectionResultHandler>(CommandDescriptor.For("uw.Inspection.submitResult"));
+        services.AddCommand<CompleteInspection, InspectionCompleteResponse, CompleteInspectionHandler>(CommandDescriptor.For("uw.Inspection.complete"));
+        services.AddScoped<IValidator<ComputeValuation>, ComputeValuationValidator>();
+        services.AddCommandAuditor<ComputeValuation, ValuationComputeResponse, ValuationAuditor>();
+        services.AddCommand<ComputeValuation, ValuationComputeResponse, ComputeValuationHandler>(CommandDescriptor.For("uw.Valuation.compute"));
+
         services.AddScoped<IUnderwritingRulesService, UnderwritingRulesService>();
         services.AddScoped<IUnderwritingIssueService, UnderwritingIssueService>();
 
@@ -305,6 +336,18 @@ public static class UnderwritingModule
             .Describe("Δεν υπάρχει εύρημα γνωστοποίησης με αυτό το αναγνωριστικό στη νομική οντότητά σας.", "There is no disclosure finding with this id in your legal entity."),
         ErrorDefinition.For(ModuleCode.UW, "FINDING-STATE", 422, "Το εύρημα έχει ήδη κριθεί", "The finding was decided already")
             .Describe("Μόνο εύρημα που έχει καταγραφεί μπορεί να κριθεί.", "Only a Recorded finding can be decided."),
+        ErrorDefinition.For(ModuleCode.UW, "CONSENT-MISSING", 422, "Λείπει η συγκατάθεση του πελάτη", "The customer's consent is missing")
+            .Describe("Μια εξωτερική αναφορά παραγγέλνεται μόνο με την αναφορά της συγκατάθεσης του πελάτη στην έρευνα.", "An external report is ordered only with the reference of the customer's consent to the enquiry."),
+        ErrorDefinition.For(ModuleCode.UW, "PROVIDER-INACTIVE", 422, "Ο πάροχος αναφορών δεν είναι διαθέσιμος", "The report provider is not available")
+            .Describe("Ο πάροχος δεν υπάρχει ή έχει απενεργοποιηθεί· επιλέξτε άλλον.", "The provider does not exist or has been switched off; choose another."),
+        ErrorDefinition.For(ModuleCode.UW, "REPORT-NOT-FOUND", 404, "Δεν βρέθηκε η αναφορά", "The external report was not found")
+            .Describe("Δεν υπάρχει εξωτερική αναφορά με αυτό το αναγνωριστικό στη νομική οντότητά σας.", "There is no external report with this id in your legal entity."),
+        ErrorDefinition.For(ModuleCode.UW, "INSPECTION-NOT-FOUND", 404, "Δεν βρέθηκε η επιθεώρηση", "The inspection was not found")
+            .Describe("Δεν υπάρχει επιθεώρηση με αυτό το αναγνωριστικό στη νομική οντότητά σας.", "There is no inspection with this id in your legal entity."),
+        ErrorDefinition.For(ModuleCode.UW, "STATE", 422, "Η ενέργεια δεν επιτρέπεται στην τρέχουσα κατάσταση", "The action is not allowed in the current state")
+            .Describe("Αναπαραγγελία γίνεται μόνο για αποτυχημένη αναφορά, ακύρωση μόνο πριν την παράδοση· το αποτέλεσμα επιθεώρησης υποβάλλεται μία φορά και ολοκληρώνεται μετά.", "A report is ordered again only after a failure and cancelled only before delivery; an inspection result is submitted once and completed after."),
+        ErrorDefinition.For(ModuleCode.UW, "TABLE-UNRESOLVED", 422, "Δεν βρέθηκε πίνακας αναφοράς για την αποτίμηση", "No reference table resolves the valuation")
+            .Describe("Ο πίνακας ομάδων μάρκας ή αξιών ομάδας δεν υπάρχει για την ημερομηνία, ή η μάρκα δεν περιλαμβάνεται.", "The make-group or group-value table does not exist for the date, or the make is not in it."),
         ErrorDefinition.For(ModuleCode.UW, "STALE", 409, "Το ζήτημα άλλαξε στο μεταξύ", "The issue changed meanwhile")
             .Describe("Φορτώστε ξανά το ζήτημα και αποφασίστε πάλι.", "Reload the issue and decide again."),
     ];

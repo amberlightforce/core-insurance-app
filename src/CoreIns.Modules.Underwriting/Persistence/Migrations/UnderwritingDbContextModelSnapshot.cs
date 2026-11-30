@@ -481,6 +481,122 @@ namespace CoreIns.Modules.Underwriting.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.ExternalReportRow", b =>
+                {
+                    b.Property<Guid>("ReportId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt");
+
+                    b.Property<string>("CancelReason")
+                        .HasColumnType("text")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<string>("CancelledBy")
+                        .HasColumnType("text")
+                        .HasColumnName("cancelled_by");
+
+                    b.Property<string>("ConsentRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("consent_ref");
+
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<DateOnly?>("Expiry")
+                        .HasColumnType("date")
+                        .HasColumnName("expiry");
+
+                    b.Property<string>("FailureReason")
+                        .HasColumnType("text")
+                        .HasColumnName("failure_reason");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("OrderedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("ordered_at");
+
+                    b.Property<string>("OrderedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ordered_by");
+
+                    b.Property<string>("ProviderCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider_code");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<Guid?>("ReorderedFrom")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reordered_from");
+
+                    b.Property<string>("ReportType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("report_type");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SubjectRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_ref");
+
+                    b.Property<Guid?>("SupersededBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("superseded_by");
+
+                    b.HasKey("ReportId")
+                        .HasName("pk_external_report");
+
+                    b.HasIndex("ReorderedFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ux_external_report_reorder")
+                        .HasFilter("reordered_from IS NOT NULL");
+
+                    b.HasIndex("LegalEntityId", "JobId", "OrderedAt")
+                        .HasDatabaseName("ix_external_report_job");
+
+                    b.HasIndex("LegalEntityId", "OrderedAt", "ReportId")
+                        .HasDatabaseName("ix_external_report_register");
+
+                    b.ToTable("external_report", "uw", t =>
+                        {
+                            t.HasCheckConstraint("ck_external_report_attempt", "attempt >= 1");
+
+                            t.HasCheckConstraint("ck_external_report_status", "status IN ('Ordered', 'Delivered', 'Failed', 'Cancelled')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.HoldScopeRow", b =>
                 {
                     b.Property<Guid>("ScopeId")
@@ -517,6 +633,109 @@ namespace CoreIns.Modules.Underwriting.Persistence.Migrations
                     b.ToTable("hold_scope", "uw", t =>
                         {
                             t.HasCheckConstraint("ck_hold_scope_dimension", "dimension IN ('POSTCODE', 'HAZARD_ZONE', 'PRODUCT', 'LINE_OF_BUSINESS', 'COVERAGE')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Underwriting.Persistence.InspectionRow", b =>
+                {
+                    b.Property<Guid>("InspectionId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("inspection_id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("CompletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("completed_by");
+
+                    b.Property<string>("CompletionNote")
+                        .HasColumnType("text")
+                        .HasColumnName("completion_note");
+
+                    b.Property<string>("ConditionRatingCode")
+                        .HasColumnType("text")
+                        .HasColumnName("condition_rating_code");
+
+                    b.Property<string>("Findings")
+                        .HasColumnType("text")
+                        .HasColumnName("findings");
+
+                    b.Property<DateOnly?>("InspectedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("inspected_on");
+
+                    b.Property<string>("InspectionType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("inspection_type");
+
+                    b.Property<string>("Inspector")
+                        .HasColumnType("text")
+                        .HasColumnName("inspector");
+
+                    b.Property<string>("Instructions")
+                        .HasColumnType("text")
+                        .HasColumnName("instructions");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("OrderedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("ordered_at");
+
+                    b.Property<string>("OrderedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ordered_by");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("ResultRef")
+                        .HasColumnType("text")
+                        .HasColumnName("result_ref");
+
+                    b.Property<DateTime?>("ResultSubmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("result_submitted_at");
+
+                    b.Property<string>("ResultSubmittedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("result_submitted_by");
+
+                    b.Property<DateOnly?>("ScheduledDate")
+                        .HasColumnType("date")
+                        .HasColumnName("scheduled_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TermId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("term_id");
+
+                    b.HasKey("InspectionId")
+                        .HasName("pk_inspection");
+
+                    b.HasIndex("LegalEntityId", "JobId", "OrderedAt")
+                        .HasDatabaseName("ix_inspection_job");
+
+                    b.ToTable("inspection", "uw", t =>
+                        {
+                            t.HasCheckConstraint("ck_inspection_status", "status IN ('Ordered', 'ResultSubmitted', 'Completed')");
                         });
                 });
 

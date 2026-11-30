@@ -1139,11 +1139,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Vendor services and invoices (partner API through CHN)
-         * @description Vendor services and invoices (partner API through CHN)
-         *
-         *     PRD inputs: service data; invoice
-         *     PRD outputs: status
+         * Submit a vendor invoice
+         * @description Records a vendor invoice against an accepted or completed service request (BO-CLM-10). An invoice above the service estimate (or with no estimate to cap it) is REFERRED for a manager; a repeated invoice number of the same vendor is refused.
          */
         post: operations["clm.VendorInvoice.submit"];
         delete?: never;
@@ -1162,11 +1159,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Vendor services and invoices (partner API through CHN)
-         * @description Vendor services and invoices (partner API through CHN)
-         *
-         *     PRD inputs: service data; invoice
-         *     PRD outputs: status
+         * Decide a vendor invoice
+         * @description Approves or rejects a SUBMITTED or REFERRED invoice (BO-CLM-10). Approval builds and submits the payment transaction set to the vendor payee account, so the claim authority and disbursement path applies; a rejection records a reason.
          */
         post: operations["clm.VendorInvoice.decide"];
         delete?: never;
@@ -1198,6 +1192,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/clm/v1/siu/conclude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Conclude an SIU case
+         * @description Concludes the open SIU case of a claim with an outcome (BO-CLM-11 follow-up). NO_FRAUD and INCONCLUSIVE release the payment hold and move the claim out of UnderInvestigation (to InProgress); FRAUD_CONFIRMED keeps the claim under investigation with the payment hold in force. The WRK task of the case is completed. The concluder must not be the actor who triggered the score (CLM-ERR-SOD). Events carry ids and the outcome code only.
+         */
+        post: operations["clm.Siu.conclude"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/clm/v1/conversations/send": {
         parameters: {
             query?: never;
@@ -1208,11 +1222,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Claim messaging
-         * @description Claim messaging
-         *
-         *     PRD inputs: party, text, channel
-         *     PRD outputs: message status
+         * Send a message to a claim party
+         * @description Sends a message on a claim to a party of the claim now, by e-mail, SMS or letter, through the DOC template engine (BO-CLM-12). The text is stored encrypted and never appears in events.
          */
         post: operations["clm.Conversation.send"];
         delete?: never;
@@ -1231,11 +1242,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Claim messaging
-         * @description Claim messaging
-         *
-         *     PRD inputs: party, text, channel
-         *     PRD outputs: message status
+         * Schedule a message to a claim party
+         * @description Schedules the same message for a later time. The platform sweeper sends it once when it is due; a restricted claim at that time cancels it instead (BO-CLM-12).
          */
         post: operations["clm.Conversation.schedule"];
         delete?: never;
@@ -1252,13 +1260,70 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Claim messaging
-         * @description Claim messaging
-         *
-         *     PRD inputs: party, text, channel
-         *     PRD outputs: message status
+         * List the messages of a claim
+         * @description The conversation of one claim, newest first, keyset-paged (BO-CLM-12). The text is left out (null) when the claim file is under a data-subject restriction.
          */
         get: operations["clm.Conversation.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clm/v1/diary/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a diary entry
+         * @description Creates a diary entry on a claim with a due date and an assignee; it appears as a task in the work queue (BO-CLM-12). The note is stored encrypted.
+         */
+        post: operations["clm.Diary.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clm/v1/diary/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete a diary entry
+         * @description Marks a diary entry done and completes its work task (BO-CLM-12). Completing a done entry returns it unchanged.
+         */
+        post: operations["clm.Diary.complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/clm/v1/claims/{id}/diary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diary of a claim
+         * @description The diary entries of a claim, by due date (BO-CLM-12). The note is left out (null) when the claim file is under a data-subject restriction.
+         */
+        get: operations["clm.Diary.list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3191,80 +3256,197 @@ export interface components {
         ServiceListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["ServiceView"][];
         };
-        /** @description clm.VendorInvoice.submit request. PRD inputs: "service data; invoice" */
+        /** @description A vendor invoice on a service request (BO-CLM-10). referralReason is set while the invoice is REFERRED; setId is the payment transaction set of an approved invoice. */
+        VendorInvoiceView: {
+            invoiceId: components["schemas"]["Uuid"];
+            serviceId: components["schemas"]["Uuid"];
+            claimId: components["schemas"]["Uuid"];
+            vendorPartyId: components["schemas"]["Uuid"];
+            invoiceNumber: string;
+            invoiceDate: components["schemas"]["LocalDate"];
+            amount: components["schemas"]["Money"];
+            /** @enum {string} */
+            status: "SUBMITTED" | "REFERRED" | "APPROVED" | "REJECTED";
+            referralReason?: ("OVER_ESTIMATE" | "NO_ESTIMATE") | null;
+            rejectReason?: components["schemas"]["Code"] | null;
+            setId?: components["schemas"]["Uuid"] | null;
+            submittedAt: components["schemas"]["Instant"];
+            decidedAt?: components["schemas"]["Instant"] | null;
+            recordVersion: number;
+        };
+        /** @description clm.VendorInvoice.submit request: an invoice of the vendor of an accepted or completed service request */
         VendorInvoiceSubmitRequest: {
-            /** @description PRD: "service data" */
-            serviceData?: components["schemas"]["Unspecified"];
-            /** @description PRD: "invoice" */
-            invoice?: components["schemas"]["Unspecified"];
+            serviceId: components["schemas"]["Uuid"];
+            invoiceNumber: string;
+            invoiceDate: components["schemas"]["LocalDate"];
+            amount: components["schemas"]["Money"];
         };
-        /** @description clm.VendorInvoice.submit result. PRD outputs: "status" */
         VendorInvoiceSubmitResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            invoice: components["schemas"]["VendorInvoiceView"];
         };
-        /** @description clm.VendorInvoice.decide request. PRD inputs: "service data; invoice" */
+        /** @description clm.VendorInvoice.decide request: approves (pays) or rejects (reasonCode required) a SUBMITTED or REFERRED invoice */
         VendorInvoiceDecideRequest: {
-            /** @description PRD: "service data" */
-            serviceData?: components["schemas"]["Unspecified"];
-            /** @description PRD: "invoice" */
-            invoice?: components["schemas"]["Unspecified"];
+            invoiceId: components["schemas"]["Uuid"];
+            expectedRecordVersion: number;
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            reasonCode?: components["schemas"]["Code"] | null;
         };
-        /** @description clm.VendorInvoice.decide result. PRD outputs: "status" */
         VendorInvoiceDecideResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            invoice: components["schemas"]["VendorInvoiceView"];
         };
-        /** @description clm.Fraud.score request. PRD inputs: "claim" */
+        /** @description clm.Siu.conclude request (BO-CLM-11 follow-up). Concludes the open SIU case of the claim. */
+        SiuConcludeRequest: {
+            claimId: components["schemas"]["Uuid"];
+            siuCaseId: components["schemas"]["Uuid"];
+            /** @description The claim's recordVersion the user saw; a different current version is CLM-ERR-STALE */
+            expectedRecordVersion: number;
+            /**
+             * @description NO_FRAUD and INCONCLUSIVE release the hold; FRAUD_CONFIRMED keeps it
+             * @enum {string}
+             */
+            outcome: "NO_FRAUD" | "INCONCLUSIVE" | "FRAUD_CONFIRMED";
+            /** @description Free-text reason of the conclusion; stored encrypted, never in events */
+            reason: string;
+        };
+        /** @description clm.Siu.conclude result. */
+        SiuConcludeResponse: {
+            claimId: components["schemas"]["Uuid"];
+            siuCaseId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            outcome: "NO_FRAUD" | "INCONCLUSIVE" | "FRAUD_CONFIRMED";
+            /** @description True while the claim stays on payment hold (FRAUD_CONFIRMED) */
+            siuHold: boolean;
+            /** @description IN_PROGRESS after a release, UNDER_INVESTIGATION after FRAUD_CONFIRMED */
+            claimSubStatus: string;
+            /** @description The claim's new recordVersion */
+            recordVersion: number;
+            concludedAt: components["schemas"]["Instant"];
+        };
+        /** @description clm.Fraud.score request (BO-CLM-11). Scores one claim with the active versioned rule set. PRD inputs: "claim" */
         FraudScoreRequest: {
-            /** @description PRD: "claim" */
-            claim?: components["schemas"]["Unspecified"];
+            claimId: components["schemas"]["Uuid"];
+        };
+        /** @description One rule of the rule set that fired. Codes and weights only, no claimant data. */
+        FraudIndicator: {
+            code: components["schemas"]["Code"];
+            weight: number;
+        };
+        /** @description The SIU hand-over of a score. No claimant data. */
+        FraudCaseData: {
+            /** @description True while an open SIU case holds the claim (no new payment sets) */
+            siuHold: boolean;
+            siuCaseId?: components["schemas"]["Uuid"] | null;
+            /** @description The WRK task of the SIU queue */
+            siuActivityId?: components["schemas"]["Uuid"] | null;
+            /** @description True when this score opened the case (false when a case was already open) */
+            caseOpened: boolean;
         };
         /** @description clm.Fraud.score result. PRD outputs: "indicators, band; case data" */
         FraudScoreResponse: {
-            /** @description PRD: "indicators" */
-            indicators?: components["schemas"]["Unspecified"];
-            /** @description PRD: "band" */
-            band?: components["schemas"]["Unspecified"];
-            /** @description PRD: "case data" */
-            caseData?: components["schemas"]["Unspecified"];
+            scoreId: components["schemas"]["Uuid"];
+            claimId: components["schemas"]["Uuid"];
+            /** @description Version of the rule set that produced the score */
+            ruleVersion: string;
+            score: number;
+            threshold: number;
+            thresholdExceeded: boolean;
+            /** @enum {string} */
+            band: "LOW" | "MEDIUM" | "HIGH";
+            indicators: components["schemas"]["FraudIndicator"][];
+            caseData: components["schemas"]["FraudCaseData"];
+            /** @description UNDER_INVESTIGATION after a score above the threshold, otherwise unchanged */
+            claimSubStatus?: string;
+            scoredAt: components["schemas"]["Instant"];
         };
-        /** @description clm.Conversation.send request. PRD inputs: "party, text, channel" */
+        /** @description clm.Conversation.send request: one message to a party of the claim */
         ConversationSendRequest: {
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "text" */
-            text?: components["schemas"]["Unspecified"];
-            /** @description PRD: "channel" */
-            channel?: components["schemas"]["Unspecified"];
+            claimId: components["schemas"]["Uuid"];
+            recipientPartyId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "LETTER";
+            templateCode?: "DT-CLM-MESSAGE" | null;
+            /** @enum {string} */
+            language: "el" | "en";
+            text: string;
         };
-        /** @description clm.Conversation.send result. PRD outputs: "message status" */
         ConversationSendResponse: {
-            /** @description PRD: "message status" */
-            messageStatus?: components["schemas"]["Unspecified"];
+            message: components["schemas"]["ConversationMessageView"];
         };
-        /** @description clm.Conversation.schedule request. PRD inputs: "party, text, channel" */
+        /** @description clm.Conversation.schedule request: a message sent once when sendAt is due */
         ConversationScheduleRequest: {
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "text" */
-            text?: components["schemas"]["Unspecified"];
-            /** @description PRD: "channel" */
-            channel?: components["schemas"]["Unspecified"];
+            claimId: components["schemas"]["Uuid"];
+            recipientPartyId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "LETTER";
+            templateCode?: "DT-CLM-MESSAGE" | null;
+            /** @enum {string} */
+            language: "el" | "en";
+            text: string;
+            sendAt: components["schemas"]["Instant"];
         };
-        /** @description clm.Conversation.schedule result. PRD outputs: "message status" */
         ConversationScheduleResponse: {
-            /** @description PRD: "message status" */
-            messageStatus?: components["schemas"]["Unspecified"];
+            message: components["schemas"]["ConversationMessageView"];
         };
-        /** @description clm.Conversation.list result. PRD outputs: "message status" */
-        ConversationListItem: {
-            /** @description PRD: "message status" */
-            messageStatus?: components["schemas"]["Unspecified"];
+        /** @description A message on a claim (BO-CLM-12). text is null when the claim file is under a data-subject restriction. */
+        ConversationMessageView: {
+            messageId: components["schemas"]["Uuid"];
+            claimId: components["schemas"]["Uuid"];
+            recipientPartyId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "LETTER";
+            templateCode: string;
+            /** @enum {string} */
+            language: "el" | "en";
+            /** @enum {string} */
+            status: "SCHEDULED" | "SENT" | "FAILED" | "CANCELLED";
+            text?: string | null;
+            scheduledFor?: components["schemas"]["Instant"] | null;
+            sentAt?: components["schemas"]["Instant"] | null;
+            documentId?: components["schemas"]["Uuid"] | null;
+            failureReason?: string | null;
+            createdAt: components["schemas"]["Instant"];
+            createdBy: string;
         };
-        /** @description Page of clm.Conversation.list results (cursor pagination, contract §3.5.5) */
+        /** @description Page of clm.Conversation.list results (keyset cursor, newest first, contract §3.5.5) */
         ConversationListPage: components["schemas"]["PageEnvelope"] & {
-            items?: components["schemas"]["ConversationListItem"][];
+            items?: components["schemas"]["ConversationMessageView"][];
+        };
+        /** @description clm.Diary.create request: a follow-up due on a date, for an assignee */
+        DiaryCreateRequest: {
+            claimId: components["schemas"]["Uuid"];
+            dueDate: components["schemas"]["LocalDate"];
+            assignee?: string | null;
+            title: string;
+            note?: string | null;
+        };
+        DiaryCreateResponse: {
+            entry: components["schemas"]["DiaryEntryView"];
+        };
+        DiaryCompleteRequest: {
+            diaryId: components["schemas"]["Uuid"];
+        };
+        DiaryCompleteResponse: {
+            entry: components["schemas"]["DiaryEntryView"];
+        };
+        /** @description A diary entry on a claim (BO-CLM-12). note is null when the claim file is under a data-subject restriction. activityId is the work task that carries it. */
+        DiaryEntryView: {
+            diaryId: components["schemas"]["Uuid"];
+            claimId: components["schemas"]["Uuid"];
+            dueDate: components["schemas"]["LocalDate"];
+            assignee?: string | null;
+            title: string;
+            note?: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "DONE";
+            activityId?: components["schemas"]["Uuid"] | null;
+            completedAt?: components["schemas"]["Instant"] | null;
+            createdAt: components["schemas"]["Instant"];
+            createdBy: string;
+        };
+        /** @description Page of clm.Diary.list results (one claim, no cursor in practice) */
+        DiaryListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["DiaryEntryView"][];
         };
         /** @description clm.Import.claim request. PRD inputs: "legacy claim" */
         ImportClaimRequest: {
@@ -6228,6 +6410,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             429: components["responses"]["TooManyRequests"];
@@ -6280,6 +6463,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             429: components["responses"]["TooManyRequests"];
@@ -6330,6 +6514,51 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    "clm.Siu.conclude": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiuConcludeRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiuConcludeResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     "clm.Conversation.send": {
         parameters: {
             query?: never;
@@ -6369,8 +6598,10 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -6413,18 +6644,22 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
         };
     };
     "clm.Conversation.list": {
         parameters: {
-            query?: {
+            query: {
                 /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Identifier of the Claim */
+                claimId: string;
             };
             header?: {
                 /**
@@ -6452,7 +6687,137 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "clm.Diary.create": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiaryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryCreateResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "clm.Diary.complete": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiaryCompleteRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryCompleteResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            429: components["responses"]["TooManyRequests"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "clm.Diary.list": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the Claim */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
         };
     };

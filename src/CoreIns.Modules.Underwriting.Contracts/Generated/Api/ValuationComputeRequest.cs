@@ -4,31 +4,39 @@
 
 namespace CoreIns.Modules.Underwriting.Contracts.Api;
 
-/// <summary>uw.Valuation.compute request. PRD inputs: "subject, method, inputs"</summary>
+/// <summary>uw.Valuation.compute request (BO-UW-10): the value of a vehicle from the reference tables: its make group, the group's base value, less yearly depreciation down to the residual floor.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ValuationComputeRequest
 {
-    /// <summary>PRD: "subject"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>What is valued</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("subject")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Subject { get; init; }
+    public required SubjectValue Subject { get; init; }
 
-    /// <summary>PRD: "method"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>How it is valued</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("method")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Method { get; init; }
+    public required MethodValue Method { get; init; }
 
-    /// <summary>PRD: "inputs"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'inputs'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("inputs")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Inputs { get; init; }
+    public required global::CoreIns.Modules.Underwriting.Contracts.Api.ValuationInputs Inputs { get; init; }
+
+    /// <summary>What is valued</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<SubjectValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum SubjectValue
+    {
+        /// <summary><c>VEHICLE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("VEHICLE")]
+        Vehicle,
+    }
+
+    /// <summary>How it is valued</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<MethodValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum MethodValue
+    {
+        /// <summary><c>TABLE_DEPRECIATION</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("TABLE_DEPRECIATION")]
+        TableDepreciation,
+    }
 }

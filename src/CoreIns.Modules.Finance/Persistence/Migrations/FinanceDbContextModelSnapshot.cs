@@ -117,6 +117,260 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.ActuarialExtractRow", b =>
+                {
+                    b.Property<Guid>("ExtractId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("extract_id");
+
+                    b.Property<string>("ClaimContent")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("claim_content");
+
+                    b.Property<string>("ClaimFileName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("claim_file_name");
+
+                    b.Property<decimal>("ClaimNet")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("claim_net");
+
+                    b.Property<int>("ClaimRowCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("claim_row_count");
+
+                    b.Property<string>("ClaimSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("claim_sha256");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<decimal>("LicBalance")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("lic_balance");
+
+                    b.Property<decimal>("LrcBalance")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("lrc_balance");
+
+                    b.Property<string>("PolicyContent")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_content");
+
+                    b.Property<string>("PolicyFileName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_file_name");
+
+                    b.Property<decimal>("PolicyNet")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("policy_net");
+
+                    b.Property<int>("PolicyRowCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("policy_row_count");
+
+                    b.Property<string>("PolicySha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("policy_sha256");
+
+                    b.Property<int>("SequenceNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence_no");
+
+                    b.Property<DateOnly>("ValuationDate")
+                        .HasColumnType("date")
+                        .HasColumnName("valuation_date");
+
+                    b.HasKey("ExtractId")
+                        .HasName("pk_actuarial_extract");
+
+                    b.HasIndex("LegalEntityId", "ValuationDate", "SequenceNo")
+                        .IsUnique()
+                        .HasDatabaseName("ux_actuarial_extract_sequence");
+
+                    b.ToTable("actuarial_extract", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_actuarial_extract_hash", "content_hash ~ '^[0-9a-f]{64}$'");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.ActuarialResultLineRow", b =>
+                {
+                    b.Property<Guid>("ResultSetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("result_set_id");
+
+                    b.Property<int>("LineNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("line_no");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("GroupCode")
+                        .HasColumnType("text")
+                        .HasColumnName("group_code");
+
+                    b.Property<string>("Measure")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("measure");
+
+                    b.HasKey("ResultSetId", "LineNo")
+                        .HasName("pk_actuarial_result_line");
+
+                    b.ToTable("actuarial_result_line", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_actuarial_result_line_measure", "measure IN ('IBNR','LIC_ADJUSTMENT')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.ActuarialResultSetRow", b =>
+                {
+                    b.Property<Guid>("ResultSetId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("result_set_id");
+
+                    b.Property<Guid?>("ApprovalRequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("approval_request_id");
+
+                    b.Property<string>("Book")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("book");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecisionReason")
+                        .HasColumnType("text")
+                        .HasColumnName("decision_reason");
+
+                    b.Property<Guid?>("ExtractId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extract_id");
+
+                    b.Property<string>("Findings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("findings");
+
+                    b.Property<decimal>("IbnrTotal")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("ibnr_total");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<decimal>("LicAdjustmentTotal")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("lic_adjustment_total");
+
+                    b.Property<decimal>("LicBalance")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("lic_balance");
+
+                    b.Property<decimal>("LrcBalance")
+                        .HasColumnType("numeric(19,2)")
+                        .HasColumnName("lrc_balance");
+
+                    b.Property<string>("PeriodCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("period_code");
+
+                    b.PrimitiveCollection<Guid[]>("PostedJournalIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("posted_journal_ids");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<Guid>("RunId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("run_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<string>("SubmittedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("submitted_by");
+
+                    b.Property<DateOnly>("ValuationDate")
+                        .HasColumnType("date")
+                        .HasColumnName("valuation_date");
+
+                    b.HasKey("ResultSetId")
+                        .HasName("pk_actuarial_result_set");
+
+                    b.HasIndex("LegalEntityId", "RunId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_actuarial_result_set_posted_run")
+                        .HasFilter("status = 'POSTED'");
+
+                    b.ToTable("actuarial_result_set", "fin", t =>
+                        {
+                            t.HasCheckConstraint("ck_actuarial_result_set_hash", "content_hash ~ '^[0-9a-f]{64}$'");
+
+                            t.HasCheckConstraint("ck_actuarial_result_set_period", "period_code ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'");
+
+                            t.HasCheckConstraint("ck_actuarial_result_set_status", "status IN ('INVALID','VALIDATED','POSTED','REJECTED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.BookProfileRow", b =>
                 {
                     b.Property<string>("LegalEntityCode")
@@ -2946,6 +3200,16 @@ namespace CoreIns.Modules.Finance.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_account_derivation_account");
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.ActuarialResultLineRow", b =>
+                {
+                    b.HasOne("CoreIns.Modules.Finance.Persistence.ActuarialResultSetRow", null)
+                        .WithMany()
+                        .HasForeignKey("ResultSetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_actuarial_result_line_set");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Finance.Persistence.EarnedPremiumRow", b =>

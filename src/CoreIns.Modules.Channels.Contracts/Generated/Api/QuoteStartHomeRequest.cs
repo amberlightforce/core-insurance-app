@@ -4,28 +4,32 @@
 
 namespace CoreIns.Modules.Channels.Contracts.Api;
 
-/// <summary>chn.Quote.startHome request. PRD inputs: "product, effective date, minimum data"</summary>
+/// <summary>chn.Quote.startHome request (BO-CHN-06): starts a POL submission and quotes it.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record QuoteStartHomeRequest
 {
-    /// <summary>PRD: "product"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'product'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("product")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Product { get; init; }
+    public required string Product { get; init; }
 
-    /// <summary>PRD: "effective date"</summary>
+    /// <summary>Contract member 'effectiveDate'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("effectiveDate")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? EffectiveDate { get; init; }
+    public required global::CoreIns.SharedKernel.BusinessDate EffectiveDate { get; init; }
 
-    /// <summary>PRD: "minimum data"</summary>
+    /// <summary>An open journey of the same type; one is started when absent.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'journeyId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("minimumData")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("journeyId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? MinimumData { get; init; }
+    public global::System.Guid? JourneyId { get; init; }
+
+    /// <summary>Contract member 'instructions'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("instructions")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Channels.Contracts.Api.ChangeInstruction> Instructions { get; init; }
+
+    /// <summary>Proof from the bot-protection check (required for anonymous callers when the stamp enforces it).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("botToken")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? BotToken { get; init; }
 }
