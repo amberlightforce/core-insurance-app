@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CoreIns.Modules.Migration.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class MisdirectedPayments : Migration
+    public partial class MisdirectedPayments : Microsoft.EntityFrameworkCore.Migrations.Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
