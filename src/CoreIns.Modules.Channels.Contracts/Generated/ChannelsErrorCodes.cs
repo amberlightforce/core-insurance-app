@@ -100,13 +100,13 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 53 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, chn.Client.suspend, chn.CoView.consent, chn.Dsar.erase, ….</para>
+    /// <para>Declared by 59 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Client.approve, chn.Client.request, chn.Client.revoke, chn.Client.suspend, chn.CoView.consent, chn.Dsar.erase, ….</para>
     /// </remarks>
     public const string NotFound = "CHN-ERR-NOT-FOUND";
 
     /// <summary>CHN-ERR-NOT-PERMITTED (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 14 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Message.list, chn.Message.send, chn.PortalCancellation.submit, chn.PortalClaim.proposePayee, chn.PortalClaim.report, chn.PortalContact.update, chn.PortalRenewal.accept, chn.PortalRenewal.decline, chn.Purchase.confirm, ….</para>
+    /// <para>Declared by 18 operation(s): chn.Change.confirm, chn.Change.preview, chn.Change.refer, chn.Message.list, chn.Message.send, chn.PartnerPolicy.change, chn.PartnerPolicy.requestCancellation, chn.PartnerQuote.bind, chn.PartnerQuote.create, chn.PortalCancellation.submit, chn.PortalClaim.proposePayee, chn.PortalClaim.report, ….</para>
     /// </remarks>
     public const string NotPermitted = "CHN-ERR-NOT-PERMITTED";
 
@@ -118,13 +118,13 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-PRICE-CHANGED (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): chn.Purchase.confirm.</para>
+    /// <para>Declared by 2 operation(s): chn.PartnerQuote.bind, chn.Purchase.confirm.</para>
     /// </remarks>
     public const string PriceChanged = "CHN-ERR-PRICE-CHANGED";
 
     /// <summary>CHN-ERR-QUOTE-STALE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): chn.Purchase.confirm.</para>
+    /// <para>Declared by 2 operation(s): chn.PartnerQuote.bind, chn.Purchase.confirm.</para>
     /// </remarks>
     public const string QuoteStale = "CHN-ERR-QUOTE-STALE";
 
@@ -202,7 +202,7 @@ public static class ChannelsErrorCodes
 
     /// <summary>CHN-ERR-WRONG-STATE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 13 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Client.approve, chn.Client.revoke, chn.Client.suspend, chn.Journey.save, chn.Purchase.confirm, chn.Webhook.pause, chn.Webhook.replay, chn.Webhook.subscribe, chn.Webhook.verify, ….</para>
+    /// <para>Declared by 15 operation(s): chn.ApiProduct.deprecate, chn.ApiProduct.publish, chn.ApiProduct.retire, chn.Client.approve, chn.Client.revoke, chn.Client.suspend, chn.Journey.save, chn.PartnerQuote.bind, chn.PartnerQuote.newVersion, chn.Purchase.confirm, chn.Webhook.pause, chn.Webhook.replay, ….</para>
     /// </remarks>
     public const string WrongState = "CHN-ERR-WRONG-STATE";
 
