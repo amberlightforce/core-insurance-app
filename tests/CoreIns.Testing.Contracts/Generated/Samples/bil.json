@@ -185,13 +185,69 @@
       }
     },
     "bil.Commission.dispute": {
-      "dispute": "unspecified",
-      "adjustmentLineWhenAccepted": "unspecified"
+      "dispute": {
+        "disputeId": "0192e6d2-e97e-75fc-88c3-d49aadaf7eec",
+        "statementId": "0192ddc5-18a6-7a5d-8ca5-5c202a3881e6",
+        "reason": "sample",
+        "state": "OPEN",
+        "openedBy": "sample",
+        "openedAt": "2026-10-07T09:00:00Z"
+      },
+      "heldLines": [
+        "01929850-3ebe-7541-865d-724685279e00"
+      ]
     },
     "bil.Commission.statements": {
       "items": [
         {
-          "statementsLines": "unspecified"
+          "statement": {
+            "statementId": "01926552-d721-7207-8fe7-9c1a3375481b",
+            "producerCode": "sample",
+            "period": "sample",
+            "currency": "sample",
+            "commission": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "earned": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "clawedBack": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "lineCount": 1,
+            "state": "CALCULATED",
+            "calculatedAt": "2026-10-07T09:00:00Z"
+          },
+          "lines": [
+            {
+              "lineId": "0192087d-5777-72e0-831f-bfa0f941cddc",
+              "kind": "COMMISSION",
+              "producerCode": "sample",
+              "period": "sample",
+              "currency": "sample",
+              "policyId": "0192db9f-e318-76b9-89bf-8e48b5b12d35",
+              "invoiceNumber": "sample",
+              "sourceId": "01929fdc-8805-77ff-8e51-28484a4efb4b",
+              "base": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "sharePct": "12.50",
+              "ratePct": "12.50",
+              "commission": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "agreementVersionId": "01920502-ba46-7a87-803e-cbaa2829dfe1",
+              "explanation": [
+                "sample"
+              ],
+              "disputed": true
+            }
+          ]
         }
       ],
       "nextCursor": "sample",
@@ -2174,36 +2230,178 @@
         "to": "2027-01-01"
       }
     },
-    "CommissionCalculationsItem": {
-      "lines": [
-        "unspecified"
+    "CommissionCalculateRequest": {
+      "producerCode": "sample",
+      "period": "samplex",
+      "currency": "sam"
+    },
+    "CommissionCalculateResponse": {
+      "statements": [
+        {
+          "statementId": "01922654-9059-7782-81ee-c7541500ce09",
+          "producerCode": "sample",
+          "period": "sample",
+          "currency": "sample",
+          "commission": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "earned": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "clawedBack": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "lineCount": 1,
+          "state": "CALCULATED",
+          "calculatedAt": "2026-10-07T09:00:00Z"
+        }
       ],
-      "statements": "unspecified",
-      "run": "unspecified"
+      "addedLines": [
+        {
+          "lineId": "019287ee-f08f-7717-8ce2-41032aabb4f2",
+          "kind": "COMMISSION",
+          "producerCode": "sample",
+          "period": "sample",
+          "currency": "sample",
+          "policyId": "019241f5-34dc-7683-827b-0b11300f36a9",
+          "invoiceNumber": "sample",
+          "sourceId": "019298ea-72c6-71c6-8b99-0ba304ee1b97",
+          "base": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "sharePct": "12.50",
+          "ratePct": "12.50",
+          "commission": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "agreementVersionId": "01921492-a15d-7fd7-8b32-b63d68cd5262",
+          "explanation": [
+            "sample"
+          ],
+          "disputed": true
+        }
+      ],
+      "skipped": [
+        "sample"
+      ]
+    },
+    "CommissionCalculationsItem": {
+      "line": {
+        "lineId": "01921801-038a-77cd-85b3-878f661c111b",
+        "kind": "COMMISSION",
+        "producerCode": "sample",
+        "period": "sample",
+        "currency": "sample",
+        "policyId": "019282da-b20f-7f07-8e2a-af569ad38166",
+        "invoiceNumber": "sample",
+        "sourceId": "0192615d-e308-7a32-8ba1-f9bb491f7368",
+        "base": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "sharePct": "12.50",
+        "ratePct": "12.50",
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "agreementVersionId": "01920814-5d57-7f0a-8c9f-1964931da9c2",
+        "explanation": [
+          "sample"
+        ],
+        "disputed": true
+      }
     },
     "CommissionCalculationsPage": {
       "items": [
         {
-          "lines": [
-            "unspecified"
-          ],
-          "statements": "unspecified",
-          "run": "unspecified"
+          "line": {
+            "lineId": "01921b1e-b22e-76c2-8d02-564a9829964e",
+            "kind": "COMMISSION",
+            "producerCode": "sample",
+            "period": "sample",
+            "currency": "sample",
+            "policyId": "01925e50-9287-7fac-8406-bb3bb8b6fe37",
+            "invoiceNumber": "sample",
+            "sourceId": "0192db16-cbf4-7026-897f-1e71c43fd457",
+            "base": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "sharePct": "12.50",
+            "ratePct": "12.50",
+            "commission": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "agreementVersionId": "0192d373-8ccf-70b6-8f71-f782e0be6c09",
+            "explanation": [
+              "sample"
+            ],
+            "disputed": true
+          }
         }
       ],
       "nextCursor": "sample",
       "limit": 1
+    },
+    "CommissionDispute": {
+      "disputeId": "01928559-a976-75b2-8c62-b945eec74eae",
+      "statementId": "0192fc74-df85-7ec0-8142-22d8e9f1a8da",
+      "reason": "sample",
+      "state": "OPEN",
+      "openedBy": "sample",
+      "openedAt": "2026-10-07T09:00:00Z"
     },
     "CommissionDisputeRequest": {
       "statementId": "01923cec-c87b-75eb-8a24-6766a3e2fca0",
       "lineIds": [
         "01922d12-9671-7f02-89fb-136f7782c50e"
       ],
-      "reason": "unspecified"
+      "reason": "sample"
     },
     "CommissionDisputeResponse": {
-      "dispute": "unspecified",
-      "adjustmentLineWhenAccepted": "unspecified"
+      "dispute": {
+        "disputeId": "0192658d-42c4-7b0c-8773-19cad67081a5",
+        "statementId": "019286fc-c4a6-7d60-8d53-441acecd7ca5",
+        "reason": "sample",
+        "state": "OPEN",
+        "openedBy": "sample",
+        "openedAt": "2026-10-07T09:00:00Z"
+      },
+      "heldLines": [
+        "0192cdea-740d-746e-86be-dc1c50a11b95"
+      ]
+    },
+    "CommissionLine": {
+      "lineId": "0192db6a-4386-7d06-84bc-c2e078f4e639",
+      "kind": "COMMISSION",
+      "producerCode": "sample",
+      "period": "sample",
+      "currency": "sample",
+      "policyId": "01926c1b-b0a1-7323-88e9-83b784a954a4",
+      "invoiceNumber": "sample",
+      "sourceId": "01925386-0731-73a4-8f36-2b1f85efd7fb",
+      "base": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "sharePct": "12.50",
+      "ratePct": "12.50",
+      "commission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "agreementVersionId": "019223c1-9bbb-74f2-8b34-34cc4800bad1",
+      "explanation": [
+        "sample"
+      ],
+      "disputed": true
     },
     "CommissionRunPaymentsRequest": {
       "intermediary": "unspecified",
@@ -2217,19 +2415,152 @@
       "run": "unspecified"
     },
     "CommissionSimulateRequest": {
-      "draftVersion": "unspecified",
-      "period": "unspecified"
+      "producerCode": "sample",
+      "period": "samplex",
+      "currency": "sam",
+      "draftRatePct": "12.50"
     },
     "CommissionSimulateResponse": {
-      "totals": "unspecified"
+      "base": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "currentCommission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "draftCommission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "difference": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "itemCount": 1
+    },
+    "CommissionStatement": {
+      "statementId": "0192d628-f439-7c96-811f-37c3346f29aa",
+      "producerCode": "sample",
+      "period": "sample",
+      "currency": "sample",
+      "commission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "earned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "clawedBack": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "lineCount": 1,
+      "state": "CALCULATED",
+      "calculatedAt": "2026-10-07T09:00:00Z"
     },
     "CommissionStatementsItem": {
-      "statementsLines": "unspecified"
+      "statement": {
+        "statementId": "01926d5f-c33b-729a-8921-e35ce917a3d9",
+        "producerCode": "sample",
+        "period": "sample",
+        "currency": "sample",
+        "commission": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "earned": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "clawedBack": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "lineCount": 1,
+        "state": "CALCULATED",
+        "calculatedAt": "2026-10-07T09:00:00Z"
+      },
+      "lines": [
+        {
+          "lineId": "0192f594-a42d-76f0-8e42-ed5c39557545",
+          "kind": "COMMISSION",
+          "producerCode": "sample",
+          "period": "sample",
+          "currency": "sample",
+          "policyId": "01922411-14d1-7068-83ae-89837138119e",
+          "invoiceNumber": "sample",
+          "sourceId": "01927c14-38e9-7089-81f7-9c73a3015f0e",
+          "base": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "sharePct": "12.50",
+          "ratePct": "12.50",
+          "commission": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "agreementVersionId": "0192c3ee-49e7-7ceb-860b-0807cdecf607",
+          "explanation": [
+            "sample"
+          ],
+          "disputed": true
+        }
+      ]
     },
     "CommissionStatementsPage": {
       "items": [
         {
-          "statementsLines": "unspecified"
+          "statement": {
+            "statementId": "0192b37e-7a0f-791c-8393-26e64456a47b",
+            "producerCode": "sample",
+            "period": "sample",
+            "currency": "sample",
+            "commission": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "earned": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "clawedBack": {
+              "amount": "120.50",
+              "currency": "EUR"
+            },
+            "lineCount": 1,
+            "state": "CALCULATED",
+            "calculatedAt": "2026-10-07T09:00:00Z"
+          },
+          "lines": [
+            {
+              "lineId": "019243da-e127-7822-88f4-9b0c3e4fbedd",
+              "kind": "COMMISSION",
+              "producerCode": "sample",
+              "period": "sample",
+              "currency": "sample",
+              "policyId": "0192936f-59f9-75d1-8aa0-fe4587201232",
+              "invoiceNumber": "sample",
+              "sourceId": "01923674-a2ea-7e10-88d4-f93bc22ff6fe",
+              "base": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "sharePct": "12.50",
+              "ratePct": "12.50",
+              "commission": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "agreementVersionId": "019282f0-ed82-7bb9-86a9-258440487db1",
+              "explanation": [
+                "sample"
+              ],
+              "disputed": true
+            }
+          ]
         }
       ],
       "nextCursor": "sample",

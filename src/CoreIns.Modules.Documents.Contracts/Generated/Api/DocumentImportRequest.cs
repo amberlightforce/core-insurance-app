@@ -4,31 +4,53 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Document.import request. PRD inputs: "binary, metadata, legacy refs"</summary>
+/// <summary>doc.Document.import request (BO-DOC-09): an external file from a legacy system becomes an archive entry and a document row. legacyRef is the idempotency key (one import per document type and reference). Nothing is sent and no template is used.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DocumentImportRequest
 {
-    /// <summary>PRD: "binary"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("binary")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Binary { get; init; }
+    /// <summary>Contract member 'legacyRef'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legacyRef")]
+    public required string LegacyRef { get; init; }
 
-    /// <summary>PRD: "metadata"</summary>
+    /// <summary>File content, base64 (at most 5 MB).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("binary")]
+    public required string Binary { get; init; }
+
+    /// <summary>application/pdf, text/html, text/plain, image/png or image/jpeg.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("contentType")]
+    public required string ContentType { get; init; }
+
+    /// <summary>Contract member 'declaredHash'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("declaredHash")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Identifiers.Sha256Hash? DeclaredHash { get; init; }
+
+    /// <summary>Contract member 'documentType'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("documentType")]
+    public required string DocumentType { get; init; }
+
+    /// <summary>Contract member 'subject'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("subject")]
+    public required global::CoreIns.SharedKernel.Identifiers.ObjectRef Subject { get; init; }
+
+    /// <summary>Contract member 'recipientPartyId'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("recipientPartyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId RecipientPartyId { get; init; }
+
+    /// <summary>Contract member 'language'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("language")]
+    public required string Language { get; init; }
+
+    /// <summary>Contract member 'issuedOn'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("issuedOn")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.BusinessDate? IssuedOn { get; init; }
+
+    /// <summary>Contract member 'metadata'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Open structure (OpenObject): consumers must not rely on its members until the producer defines them in a minor version.</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("metadata")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? Metadata { get; init; }
-
-    /// <summary>PRD: "legacy refs"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("legacyRefs")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? LegacyRefs { get; init; }
 }

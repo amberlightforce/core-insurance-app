@@ -93,7 +93,9 @@ public static class PlatformModule
         services.AddExceptionHandler<CoreInsExceptionHandler>();
 
         services.TryAddSingleton<IAuthorityTypeRegistry, AuthorityTypeRegistry>();
-        services.TryAddSingleton<IAuthorityService, ConfiguredAuthorityService>();
+        services.TryAddSingleton<ConfiguredAuthorityService>();
+        services.TryAddSingleton<IAuthorityService>(sp => sp.GetRequiredService<ConfiguredAuthorityService>());
+        services.TryAddSingleton<IAuthorityGrantReader>(sp => sp.GetRequiredService<ConfiguredAuthorityService>());
         services.TryAddSingleton<IConfigurationResolver, InMemoryConfigurationResolver>();
 
         // Legal entity directory (D-CON-33; MKT registry later), permissions (REQ-PLT-075/079 subset), numbering (REQ-PLT-014).
@@ -124,6 +126,7 @@ public static class PlatformModule
         services.AddAuditApi();
         services.AddAiControlPlane();
         services.AddSupportAuthorityTypes();
+        services.AddAuthorityOperations();
         return services;
     }
 
@@ -348,6 +351,8 @@ public static class PlatformModule
         // Number reservations and voids (BO-PLT-09) are append-only; job runs and schedules are written by the api and the worker.
         $"GRANT SELECT, INSERT ON {Schema}.number_reservation, {Schema}.number_void TO {appRole}",
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.job_run, {Schema}.job_schedule TO {appRole}",
+        // Stored authority checks (BO-PLT-03): written by plt.Authority.check, attached once by plt.Authority.attachDecision; never deleted.
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.authority_check TO {appRole}",
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.message_exchange, {Schema}.file_transfer TO {appRole}",
         $"GRANT SELECT, INSERT ON {Schema}.audit_event TO {appRole}",
         $"GRANT SELECT ON {Schema}.audit_chain_head TO {appRole}",

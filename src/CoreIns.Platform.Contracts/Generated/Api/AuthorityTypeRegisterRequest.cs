@@ -8,11 +8,58 @@ namespace CoreIns.Platform.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AuthorityTypeRegisterRequest
 {
-    /// <summary>PRD: "type definition"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("typeDefinition")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? TypeDefinition { get; init; }
+    /// <summary>Authority type code, e.g. CLM.PAYMENT (upper case, MOD.NAME)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("code")]
+    public required string Code { get; init; }
+
+    /// <summary>Contract member 'owningModule'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("owningModule")]
+    public required global::CoreIns.SharedKernel.Identifiers.ModuleCode OwningModule { get; init; }
+
+    /// <summary>Contract member 'nameEl'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("nameEl")]
+    public required string NameEl { get; init; }
+
+    /// <summary>Contract member 'nameEn'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("nameEn")]
+    public required string NameEn { get; init; }
+
+    /// <summary>Contract member 'dimensions'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dimensions")]
+    public required global::System.Collections.Generic.IReadOnlyList<DimensionItem> Dimensions { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record DimensionItem
+    {
+        /// <summary>Dimension name, lower camel case</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("name")]
+        public required string Name { get; init; }
+
+        /// <summary>Contract member 'kind'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("kind")]
+        public required KindValue Kind { get; init; }
+
+        /// <summary>Generated contract member.</summary>
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<KindValue>))]
+        [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+        public enum KindValue
+        {
+            /// <summary><c>MONEY</c></summary>
+            [global::System.Text.Json.Serialization.JsonStringEnumMemberName("MONEY")]
+            Money,
+
+            /// <summary><c>NUMBER</c></summary>
+            [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NUMBER")]
+            Number,
+
+            /// <summary><c>CODE</c></summary>
+            [global::System.Text.Json.Serialization.JsonStringEnumMemberName("CODE")]
+            Code,
+
+            /// <summary><c>FLAG</c></summary>
+            [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FLAG")]
+            Flag,
+        }
+    }
 }

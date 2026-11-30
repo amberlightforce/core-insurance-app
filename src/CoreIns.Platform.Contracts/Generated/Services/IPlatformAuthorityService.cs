@@ -15,18 +15,18 @@ public interface IPlatformAuthorityService
     /// <remarks>
     /// <para>Operation plt.Authority.attachDecision (command; HTTP POST /api/plt/v1/authorities/attach-decision).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: minimal. Wave W1.</para>
+    /// <para>Status: minimal; fully typed from BO-PLT-03 (a check can be attached once, within one hour of the check). Wave W1.</para>
     /// <para>Exposure: internal; consumers: .</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PLT-ERR-CHECK-EXPIRED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PLT-ERR-CHECK-EXPIRED (422), PLT-ERR-NOT-FOUND (404), PLT-ERR-CHECK-ATTACHED (409), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> AttachDecisionAsync(global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionResponse> AttachDecisionAsync(global::CoreIns.Platform.Contracts.Api.AuthorityAttachDecisionRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>Authority decision</summary>
     /// <remarks>
     /// <para>Operation plt.Authority.check (query; HTTP POST /api/plt/v1/authorities/check).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: full; fully typed from REQ-PLT-003, REQ-PLT-103. Wave W1.</para>
+    /// <para>Status: full; fully typed from REQ-PLT-003, REQ-PLT-103, BO-PLT-03. Wave W1.</para>
     /// <para>Exposure: ui; consumers: BIL, CLM, CMP, DOC, FIN, MIG, MKT, PFC, POL, PTY, RAT, RI, UW, WRK.</para>
     /// <para>Errors: PLT-ERR-UNKNOWN-TYPE (422).</para>
     /// </remarks>

@@ -3,8 +3,6 @@
 # TODO(hardening): this file is the HD-08 backlog. Fix an item, delete its line; the test fails on stale lines and on any NEW drift.
 # SERVED_NOT_IN_CONTRACT: implemented but missing from the contract (dev-only /dev/ routes may stay here permanently).
 # CONTRACT_NOT_SERVED: specified but not implemented yet.
-CONTRACT_NOT_SERVED GET /api/bil/v1/commission/calculations
-CONTRACT_NOT_SERVED GET /api/bil/v1/commission/statements
 CONTRACT_NOT_SERVED GET /api/chn/v1/account-current
 CONTRACT_NOT_SERVED GET /api/chn/v1/billing-accounts/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/book/changes
@@ -37,7 +35,6 @@ CONTRACT_NOT_SERVED GET /api/mkt/v1/spis/catalogue
 CONTRACT_NOT_SERVED GET /api/mkt/v1/terminology
 CONTRACT_NOT_SERVED GET /api/pfc/v1/pogs/get
 CONTRACT_NOT_SERVED GET /api/pfc/v1/regulatory-mappings/{}
-CONTRACT_NOT_SERVED GET /api/plt/v1/authorities/who-can-approve
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/add-business-days
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/business-days-between
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/end-of-period
@@ -69,9 +66,7 @@ CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
 CONTRACT_NOT_SERVED PATCH /api/pfc/v1/pogs/{}
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
-CONTRACT_NOT_SERVED POST /api/bil/v1/commission/dispute
 CONTRACT_NOT_SERVED POST /api/bil/v1/commission/run-payments
-CONTRACT_NOT_SERVED POST /api/bil/v1/commission/simulate
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
 CONTRACT_NOT_SERVED POST /api/chn/v1/collections
 CONTRACT_NOT_SERVED POST /api/chn/v1/deep-links/open
@@ -104,9 +99,6 @@ CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/request
 CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/revoke
 CONTRACT_NOT_SERVED POST /api/dat/v1/synthetic/generate
 CONTRACT_NOT_SERVED POST /api/doc/v1/documents/delete-draft
-CONTRACT_NOT_SERVED POST /api/doc/v1/documents/import
-CONTRACT_NOT_SERVED POST /api/doc/v1/documents/render-as-of
-CONTRACT_NOT_SERVED POST /api/doc/v1/documents/request-batch
 CONTRACT_NOT_SERVED POST /api/doc/v1/form-patterns/validate-references
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/add-manual
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/infer
@@ -137,9 +129,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/adapters/invoke
 CONTRACT_NOT_SERVED POST /api/plt/v1/approval/request
 # plt.Audit.append is in-process only (IAuditWriter, D-ARC-16): deliberately no REST route (BO-PLT-01).
 CONTRACT_NOT_SERVED POST /api/plt/v1/audit/append
-CONTRACT_NOT_SERVED POST /api/plt/v1/authorities/attach-decision
-CONTRACT_NOT_SERVED POST /api/plt/v1/authorities/check
-CONTRACT_NOT_SERVED POST /api/plt/v1/authority-types/register
 CONTRACT_NOT_SERVED POST /api/plt/v1/calendars/generate
 CONTRACT_NOT_SERVED POST /api/plt/v1/calendars/publish
 CONTRACT_NOT_SERVED POST /api/plt/v1/decision-tables/activate
@@ -156,7 +145,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/import/identity-invitations
 CONTRACT_NOT_SERVED POST /api/plt/v1/import/role-assignments
 CONTRACT_NOT_SERVED POST /api/plt/v1/import/users
 CONTRACT_NOT_SERVED POST /api/plt/v1/pipeline/e2e-gate
-CONTRACT_NOT_SERVED POST /api/plt/v1/policies/evaluate
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/approve
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/request
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/revoke

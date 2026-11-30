@@ -29,6 +29,8 @@
     "quotes": "Quotes",
     "fsStatements": "FS statements",
     "claimCertificates": "Claims certificates",
+    "claimTracking": "Claim tracking",
+    "catEvents": "CAT events",
     "bankReconciliation": "Bank reconciliation",
     "writeOffs": "Write-offs",
     "withdrawals": "Withdrawals",

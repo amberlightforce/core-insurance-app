@@ -54,6 +54,9 @@ internal static class DocumentsPermissions
     public const string EvidencePackExport = "doc.EvidencePack.export";
     public const string ProofOfCoverIssue = "doc.ProofOfCover.issue";
     public const string IpidGet = "doc.Ipid.get";
+    public const string DocumentRequestBatch = "doc.Document.requestBatch";
+    public const string DocumentRenderAsOf = "doc.Document.renderAsOf";
+    public const string DocumentImport = "doc.Document.import";
 }
 
 /// <summary>REST facade of the SL6-DOC-CORE operations (contracts/openapi/doc.yaml).</summary>
@@ -104,6 +107,48 @@ internal sealed class DocumentsController : ControllerBase
                 Channels = [result.Value.Medium],
             });
     }
+
+    /// <summary>doc.Document.requestBatch: many requests, one outcome per item.</summary>
+    [HttpPost("documents/request-batch")]
+    [Authorize(Policy = DocumentsPermissions.DocumentRequestBatch)]
+    public async Task<IResult> RequestBatchAsync(
+        [FromBody] DocumentRequestBatchRequest request,
+        [FromServices] ICommandHandler<RequestBatch, DocumentRequestBatchResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new RequestBatch(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Document.renderAsOf: a letter rendered with the template version of a past date.</summary>
+    [HttpPost("documents/render-as-of")]
+    [Authorize(Policy = DocumentsPermissions.DocumentRenderAsOf)]
+    public async Task<IResult> RenderAsOfAsync(
+        [FromBody] DocumentRenderAsOfRequest request,
+        [FromQuery] string? validAt,
+        [FromQuery] string? knownAt,
+        [FromServices] ICommandHandler<RenderAsOf, DocumentRenderAsOfResponse> handler,
+        CancellationToken cancellationToken)
+    {
+        BusinessDate? valid = null;
+        if (validAt is { Length: > 0 })
+        {
+            if (!DateOnly.TryParse(validAt.Length >= 10 ? validAt[..10] : validAt, System.Globalization.CultureInfo.InvariantCulture, out var date))
+            {
+                return Problem(DomainError.Of(ModuleCode.DOC, "PAYLOAD-INVALID", "validAt must be a date."));
+            }
+
+            valid = new BusinessDate(date);
+        }
+
+        return (await handler.HandleAsync(new RenderAsOf(request, valid, knownAt), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+    }
+
+    /// <summary>doc.Document.import: a legacy file becomes an archive entry and a document.</summary>
+    [HttpPost("documents/import")]
+    [Authorize(Policy = DocumentsPermissions.DocumentImport)]
+    public async Task<IResult> ImportAsync(
+        [FromBody] DocumentImportRequest request,
+        [FromServices] ICommandHandler<ImportDocument, DocumentImportResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new ImportDocument(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     /// <summary>doc.ProofOfCover.issue: the cover note of a bound transaction, idempotent per policy and term.</summary>
     [HttpPost("proof-of-covers/issue")]

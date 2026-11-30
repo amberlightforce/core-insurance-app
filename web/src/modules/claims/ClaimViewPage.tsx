@@ -59,6 +59,10 @@ import { MtplTab } from './mtpl/MtplTab';
 import { RecoveriesTab } from './recoveries/RecoveriesTab';
 import { RiRecoverableCard } from './recoveries/RiRecoverableCard';
 import { ReverifyBanner } from './reverify/ReverifyBanner';
+import { DiaryPanel } from './service/DiaryTab';
+import { FraudPanel } from './service/FraudPanel';
+import { MessagesPanel } from './service/MessagesPanel';
+import { VendorsTab } from './service/VendorsTab';
 import { StageStrip } from './StageStrip';
 import { amountOf, claimStages } from './stages';
 import { TruncatedRef } from './TruncatedRef';
@@ -320,6 +324,8 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
       { id: 'financials', label: t('view.tabs.financials') },
       { id: 'recoveries', label: t('recovery.tab') },
       { id: 'mtpl', label: t('mtpl.tab') },
+      { id: 'vendors', label: t('svc.tab') },
+      { id: 'diary', label: t('diary.tab') },
       { id: 'documents', label: t('view.tabs.documents') },
       { id: 'notes', label: t('view.tabs.notes') },
     ],
@@ -449,6 +455,13 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
             <RecoveriesTab claim={claim} />
           ) : item.id === 'mtpl' ? (
             <MtplTab claim={claim} />
+          ) : item.id === 'vendors' ? (
+            <VendorsTab claim={claim} />
+          ) : item.id === 'diary' ? (
+            <div className={styles.stack}>
+              <DiaryPanel claim={claim} />
+              <MessagesPanel claim={claim} />
+            </div>
           ) : item.id === 'notes' ? (
             <NotesPanel subjectModule="CLM" subjectType="Claim" subjectId={summary.claimId} />
           ) : item.id === 'documents' ? (
@@ -622,6 +635,7 @@ function ClaimDetails({ claim }: { claim: ClaimView }) {
                 </Section>
                 <RiRecoverableCard claimId={summary.claimId} />
                 <FsCasePanel claim={claim} />
+                <FraudPanel claim={claim} />
                 <Section title={t('file.history.title')}>
                   <ClaimHistory claim={claim} />
                 </Section>

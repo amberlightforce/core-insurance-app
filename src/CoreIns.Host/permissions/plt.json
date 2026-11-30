@@ -67,6 +67,12 @@
         "plt.Erasure.execute": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
         "plt.Subject.export": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
         "plt.Ror.export": [ "Platform.Admin", "Staff.ComplianceOfficer" ],
+        // BO-PLT-03: authority checks, who-can-approve and the policy probe are for administrators, managers and the compliance officer; type registration is administrator only.
+        "plt.Authority.check": [ "Platform.Admin", "Platform.DesignAuthority", "Staff.UnderwritingManager", "Staff.BillingManager", "Staff.ClaimsManager", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer" ],
+        "plt.Authority.attachDecision": [ "Platform.Admin", "Platform.DesignAuthority", "Staff.UnderwritingManager", "Staff.BillingManager", "Staff.ClaimsManager", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer" ],
+        "plt.Authority.whoCanApprove": [ "Platform.Admin", "Platform.DesignAuthority", "Staff.UnderwritingManager", "Staff.BillingManager", "Staff.ClaimsManager", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer" ],
+        "plt.AuthorityType.register": [ "Platform.Admin" ],
+        "plt.Policy.evaluate": [ "Platform.Admin", "Platform.DesignAuthority" ],
         "plt.DevClock.advance": [ "Platform.Admin" ],
         "plt.DevClock.get": [ "Platform.Admin" ]
       }

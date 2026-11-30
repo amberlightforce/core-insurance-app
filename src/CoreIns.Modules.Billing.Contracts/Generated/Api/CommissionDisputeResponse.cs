@@ -4,23 +4,18 @@
 
 namespace CoreIns.Modules.Billing.Contracts.Api;
 
-/// <summary>bil.Commission.dispute result. PRD outputs: "dispute; adjustment line when accepted"</summary>
+/// <summary>bil.Commission.dispute result: the dispute and the lines it holds (an adjustment line is added when a dispute is accepted; acceptance is not built yet)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CommissionDisputeResponse
 {
-    /// <summary>PRD: "dispute"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'dispute'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("dispute")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Dispute { get; init; }
+    public required global::CoreIns.Modules.Billing.Contracts.Api.CommissionDispute Dispute { get; init; }
 
-    /// <summary>PRD: "adjustment line when accepted"</summary>
+    /// <summary>Contract member 'heldLines'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'heldLine' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("adjustmentLineWhenAccepted")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? AdjustmentLineWhenAccepted { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("heldLines")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::System.Guid> HeldLines { get; init; }
 }

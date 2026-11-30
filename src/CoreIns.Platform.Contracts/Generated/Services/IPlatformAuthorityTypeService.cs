@@ -15,10 +15,10 @@ public interface IPlatformAuthorityTypeService
     /// <remarks>
     /// <para>Operation plt.AuthorityType.register (command; HTTP POST /api/plt/v1/authority-types/register).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: minimal. Wave W1.</para>
+    /// <para>Status: minimal; fully typed from BO-PLT-03 (administrator only; audited; runtime registration lives in memory until the next restart). Wave W1.</para>
     /// <para>Exposure: internal; consumers: MKT, PFC, PTY, RAT.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
     /// <para>Errors: PLT-ERR-TYPE-EXISTS (409), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RegisterAsync(global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterResponse> RegisterAsync(global::CoreIns.Platform.Contracts.Api.AuthorityTypeRegisterRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

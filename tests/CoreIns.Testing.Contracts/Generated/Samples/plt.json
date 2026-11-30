@@ -229,7 +229,13 @@
       ]
     },
     "plt.Authority.attachDecision": {
-      "key": "value"
+      "checkId": "0192a730-7e8c-7691-8844-73dda6a99111",
+      "decisionRef": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "0192eeef-4b47-7d09-8431-1d7339930e83"
+      },
+      "attachedAt": "2026-10-07T09:00:00Z"
     },
     "plt.Authority.check": {
       "decision": "ALLOW",
@@ -249,7 +255,9 @@
       "checkId": "0192964c-4942-7e34-8fd6-bb409fe7229e"
     },
     "plt.AuthorityType.register": {
-      "key": "value"
+      "code": "sample",
+      "owningModule": "PTY",
+      "alreadyRegistered": true
     },
     "plt.Calendar.addBusinessDays": {
       "date": "2026-10-07",
@@ -458,9 +466,9 @@
       "lineageKey": "unspecified"
     },
     "plt.Policy.evaluate": {
-      "permitDeny": "unspecified",
-      "reason": "unspecified",
-      "policyVersion": "unspecified"
+      "decision": "PERMIT",
+      "reason": "SAMPLE_CODE",
+      "policyVersion": "sample"
     },
     "plt.Retention.registerDataset": {
       "dataset": {
@@ -1160,7 +1168,20 @@
     },
     "AuthorityAttachDecisionRequest": {
       "checkId": "0192c5c4-f8eb-789a-8e7f-abd164528b26",
-      "decisionRef": "unspecified"
+      "decisionRef": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "01929671-06d4-7051-875c-c156afbd9ea5"
+      }
+    },
+    "AuthorityAttachDecisionResponse": {
+      "checkId": "0192a9b8-4bc0-7866-8431-43e43b25d54a",
+      "decisionRef": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "019221dd-a196-78d9-8dac-1ab43b6600e2"
+      },
+      "attachedAt": "2026-10-07T09:00:00Z"
     },
     "AuthorityCheckRequest": {
       "actor": {
@@ -1195,7 +1216,35 @@
       "checkId": "01920365-b4bb-7b31-859b-0e71971519f2"
     },
     "AuthorityTypeRegisterRequest": {
-      "typeDefinition": "unspecified"
+      "code": "sample",
+      "owningModule": "PTY",
+      "nameEl": "sample",
+      "nameEn": "sample",
+      "dimensions": [
+        {
+          "name": "sample",
+          "kind": "MONEY"
+        }
+      ]
+    },
+    "AuthorityTypeRegisterResponse": {
+      "code": "sample",
+      "owningModule": "PTY",
+      "alreadyRegistered": true
+    },
+    "AuthorityWhoCanApproveResponse": {
+      "authorityType": "sample",
+      "approvers": [
+        {
+          "userId": "sample",
+          "displayName": "sample",
+          "grantId": "sample",
+          "roleCode": "sample"
+        }
+      ],
+      "referralRoles": [
+        "sample"
+      ]
     },
     "CalendarAddBusinessDaysResponse": {
       "date": "2026-10-07",
@@ -1819,14 +1868,19 @@
       "lineageKey": "unspecified"
     },
     "PolicyEvaluateRequest": {
-      "principal": "unspecified",
-      "action": "unspecified",
-      "resourceAttributes": "unspecified"
+      "principal": {
+        "kind": "USER",
+        "id": "user-sample"
+      },
+      "action": "sample",
+      "resourceAttributes": {
+        "sample": "sample"
+      }
     },
     "PolicyEvaluateResponse": {
-      "permitDeny": "unspecified",
-      "reason": "unspecified",
-      "policyVersion": "unspecified"
+      "decision": "PERMIT",
+      "reason": "SAMPLE_CODE",
+      "policyVersion": "sample"
     },
     "RetentionDatasetView": {
       "datasetId": "01920255-240f-7c95-87f2-200de946fb77",
