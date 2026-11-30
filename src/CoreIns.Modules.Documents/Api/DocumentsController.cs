@@ -57,6 +57,9 @@ internal static class DocumentsPermissions
     public const string DocumentRequestBatch = "doc.Document.requestBatch";
     public const string DocumentRenderAsOf = "doc.Document.renderAsOf";
     public const string DocumentImport = "doc.Document.import";
+    public const string SubjectExport = "doc.Subject.export";
+    public const string SubjectRestrict = "doc.Subject.restrict";
+    public const string SubjectErase = "doc.Subject.erase";
 }
 
 /// <summary>REST facade of the SL6-DOC-CORE operations (contracts/openapi/doc.yaml).</summary>
@@ -651,4 +654,31 @@ internal sealed class DocumentsController : ControllerBase
 
     private IResult Problem(DomainError error) =>
         HttpContext.RequestServices.GetRequiredService<ProblemDetailsMapper>().ToResult(error, HttpContext);
+
+    /// <summary>doc.Subject.export (BO-DOC-11): the DOC data package of a party.</summary>
+    [HttpPost("subject/export")]
+    [Authorize(Policy = DocumentsPermissions.SubjectExport)]
+    public async Task<IResult> SubjectExportAsync(
+        [FromBody] SubjectExportRequest request,
+        [FromServices] ICommandHandler<ExportSubject, SubjectExportResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new ExportSubject(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Subject.restrict (BO-DOC-11).</summary>
+    [HttpPost("subject/restrict")]
+    [Authorize(Policy = DocumentsPermissions.SubjectRestrict)]
+    public async Task<IResult> SubjectRestrictAsync(
+        [FromBody] SubjectRestrictRequest request,
+        [FromServices] ICommandHandler<RestrictSubject, SubjectRestrictResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new RestrictSubject(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>doc.Subject.erase (BO-DOC-11): statutory records are restricted (tombstone), never deleted.</summary>
+    [HttpPost("subject/erase")]
+    [Authorize(Policy = DocumentsPermissions.SubjectErase)]
+    public async Task<IResult> SubjectEraseAsync(
+        [FromBody] SubjectEraseRequest request,
+        [FromServices] ICommandHandler<EraseSubject, SubjectEraseResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new EraseSubject(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 }

@@ -103,9 +103,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/create-envelope
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/remind
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/send
 CONTRACT_NOT_SERVED POST /api/doc/v1/signatures/void
-CONTRACT_NOT_SERVED POST /api/doc/v1/subject/erase
-CONTRACT_NOT_SERVED POST /api/doc/v1/subject/export
-CONTRACT_NOT_SERVED POST /api/doc/v1/subject/restrict
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/fin/v1/dsar/restrict
 CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run

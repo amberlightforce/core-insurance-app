@@ -36,7 +36,10 @@
         "doc.Ipid.get": [ "Staff.Billing", "Platform.Admin" ],
         "doc.Document.requestBatch": [ "Staff.Billing", "Platform.Admin" ],
         "doc.Document.renderAsOf": [ "Staff.Billing", "Platform.Admin" ],
-        "doc.Document.import": [ "Platform.Admin" ]
+        "doc.Document.import": [ "Platform.Admin" ],
+        "doc.Subject.export": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "doc.Subject.restrict": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "doc.Subject.erase": [ "Staff.ComplianceOfficer", "Platform.Admin" ]
       }
     },
     "Authority": {
