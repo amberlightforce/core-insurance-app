@@ -22,9 +22,21 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-BATCH-STATE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 17 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Handover.confirm, mig.Handover.handoff, mig.Handover.register, mig.Mapping.preview, mig.Mapping.publish, mig.MisdirectedPayment.acknowledge, mig.Signoff.approve, mig.Signoff.reject, ….</para>
+    /// <para>Declared by 18 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Decommission.attest, mig.Handover.confirm, mig.Handover.handoff, mig.Handover.register, mig.Mapping.preview, mig.Mapping.publish, mig.MisdirectedPayment.acknowledge, mig.Signoff.approve, ….</para>
     /// </remarks>
     public const string BatchState = "MIG-ERR-BATCH-STATE";
+
+    /// <summary>MIG-ERR-DECOMMISSION-BLOCKED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): mig.Decommission.confirm.</para>
+    /// </remarks>
+    public const string DecommissionBlocked = "MIG-ERR-DECOMMISSION-BLOCKED";
+
+    /// <summary>MIG-ERR-DECOMMISSION-SOD (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): mig.Decommission.confirm.</para>
+    /// </remarks>
+    public const string DecommissionSod = "MIG-ERR-DECOMMISSION-SOD";
 
     /// <summary>MIG-ERR-DEPENDENCY (HTTP 422).</summary>
     /// <remarks>
@@ -40,7 +52,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 38 operation(s): mig.Archive.erase, mig.Archive.rectificationNote, mig.Archive.restrict, mig.Archive.subjectExport, mig.Batch.approve, mig.Batch.create, mig.Batch.pause, mig.Batch.redrive, mig.Batch.resume, mig.Batch.reverse, mig.Batch.start, mig.Cutover.completeStep, ….</para>
+    /// <para>Declared by 42 operation(s): mig.Archive.erase, mig.Archive.load, mig.Archive.rectificationNote, mig.Archive.restrict, mig.Archive.subjectExport, mig.Archive.verify, mig.Batch.approve, mig.Batch.create, mig.Batch.pause, mig.Batch.redrive, mig.Batch.resume, mig.Batch.reverse, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "MIG-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -82,7 +94,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-VALIDATION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 31 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Handover.confirm, mig.Handover.handoff, mig.Handover.list, mig.Handover.register, mig.Mapping.create, mig.Mapping.list, mig.Mapping.preview, ….</para>
+    /// <para>Declared by 35 operation(s): mig.Archive.load, mig.Archive.verify, mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.startStep, mig.Decommission.attest, mig.Decommission.confirm, mig.Dq.findings, mig.Dq.waive, mig.Handover.confirm, mig.Handover.handoff, mig.Handover.list, ….</para>
     /// </remarks>
     public const string Validation = "MIG-ERR-VALIDATION";
 
@@ -96,7 +108,7 @@ public static class MigrationErrorCodes
     public const string Prefix = "MIG-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AmbiguousKey, ApprovalRequired, BatchState, Dependency, DryrunRequired, IdempotencyMismatch, LegacyUnavailable, LegalHold, NotFound, Permission, SignoffSod, SignoffStale, Validation, XrefConflict];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AmbiguousKey, ApprovalRequired, BatchState, DecommissionBlocked, DecommissionSod, Dependency, DryrunRequired, IdempotencyMismatch, LegacyUnavailable, LegalHold, NotFound, Permission, SignoffSod, SignoffStale, Validation, XrefConflict];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -104,6 +116,8 @@ public static class MigrationErrorCodes
         [AmbiguousKey] = 422,
         [ApprovalRequired] = 422,
         [BatchState] = 409,
+        [DecommissionBlocked] = 422,
+        [DecommissionSod] = 403,
         [Dependency] = 422,
         [DryrunRequired] = 422,
         [IdempotencyMismatch] = 409,

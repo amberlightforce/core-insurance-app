@@ -43,6 +43,58 @@
     "ArchiveGetResponse": {
       "records": "unspecified"
     },
+    "ArchiveLoadItem": {
+      "module": "sample",
+      "objectType": "sample",
+      "legacyKey": "sample",
+      "retentionClass": "CLAIM_CLOSED",
+      "closedOn": "2026-10-07",
+      "partyId": "0192070f-5127-7a50-8311-00c4e4559598",
+      "data": {
+        "key": "value"
+      }
+    },
+    "ArchiveLoadOutcome": {
+      "module": "sample",
+      "objectType": "sample",
+      "legacyKeyMasked": "sample",
+      "outcome": "LOADED",
+      "id": "01923dc4-0e6f-77d7-8ed8-7d27ff82da13",
+      "retentionEnd": "2026-10-07",
+      "message": "sample"
+    },
+    "ArchiveLoadRequest": {
+      "items": [
+        {
+          "module": "sample",
+          "objectType": "sample",
+          "legacyKey": "sample",
+          "retentionClass": "CLAIM_CLOSED",
+          "closedOn": "2026-10-07",
+          "partyId": "0192a61b-a457-7a49-8a08-cfc880164639",
+          "data": {
+            "key": "value"
+          }
+        }
+      ]
+    },
+    "ArchiveLoadResponse": {
+      "loaded": 1,
+      "alreadyArchived": 1,
+      "conflicts": 1,
+      "rejected": 1,
+      "items": [
+        {
+          "module": "sample",
+          "objectType": "sample",
+          "legacyKeyMasked": "sample",
+          "outcome": "LOADED",
+          "id": "0192ec5e-f194-7dc1-8d02-c48ca9c069c3",
+          "retentionEnd": "2026-10-07",
+          "message": "sample"
+        }
+      ]
+    },
     "ArchiveRectificationNoteRequest": {
       "dsarId": "0192cac4-138e-71bd-8af9-f9c69bb9d8a3",
       "taskId": "019260db-482c-7a67-841b-4b7f63ad900b",
@@ -87,6 +139,15 @@
     },
     "ArchiveSubjectExportResponse": {
       "perItemOutcomes": "unspecified"
+    },
+    "ArchiveVerifyRequest": {
+      "limit": 1
+    },
+    "ArchiveVerifyResponse": {
+      "checked": 1,
+      "verified": 1,
+      "failed": 1,
+      "unverifiedRemaining": 1
     },
     "BatchApproveRequest": {
       "batchId": "0192a676-5ab6-7f1d-8911-ae31ca92f63b",
@@ -270,6 +331,44 @@
       "planId": "0192f751-02e8-725e-829a-7eedaabef6e0",
       "seq": 1,
       "note": "sample"
+    },
+    "DecommissionAttestRequest": {
+      "code": "REGULATORY_REPORTS_FILED",
+      "evidenceRef": "sample"
+    },
+    "DecommissionChecklist": {
+      "ready": true,
+      "decommissioned": true,
+      "confirmedBy": "sample",
+      "confirmedAt": "2026-10-07T09:00:00Z",
+      "generatedAt": "2026-10-07T09:00:00Z",
+      "items": [
+        {
+          "code": "NO_LEGACY_MASTERED",
+          "phase": "PREREQUISITE",
+          "source": "SYSTEM",
+          "met": true,
+          "remaining": 1,
+          "detail": "sample",
+          "evidenceRef": "sample",
+          "attestedBy": "sample",
+          "attestedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
+    "DecommissionConfirmRequest": {
+      "evidenceRef": "sample"
+    },
+    "DecommissionItem": {
+      "code": "NO_LEGACY_MASTERED",
+      "phase": "PREREQUISITE",
+      "source": "SYSTEM",
+      "met": true,
+      "remaining": 1,
+      "detail": "sample",
+      "evidenceRef": "sample",
+      "attestedBy": "sample",
+      "attestedAt": "2026-10-07T09:00:00Z"
     },
     "DqFieldProfile": {
       "field": "sample",

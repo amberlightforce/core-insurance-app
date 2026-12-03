@@ -61,6 +61,8 @@ internal static class MigrationErrors
     public const string RoutingOverlap = "ROUTING-OVERLAP";
     public const string ReversalBlocked = "REVERSAL-BLOCKED";
     public const string NotReversible = "NOT-REVERSIBLE";
+    public const string DecommissionBlocked = "DECOMMISSION-BLOCKED";
+    public const string DecommissionSod = "DECOMMISSION-SOD";
 
     public static DomainError NotFound(string what) => DomainError.Of(ModuleCode.MIG, "NOT-FOUND", $"{what} does not exist in your legal entity.");
 
@@ -94,6 +96,10 @@ internal static class MigrationErrors
             .Describe("Υπάρχει νεότερη εκτέλεση ή τα αποτελέσματα άλλαξαν· ζητήστε νέα υπογραφή.", "A newer run exists or the results changed; request sign-off again."),
         ErrorDefinition.For(ModuleCode.MIG, NotReversible, 422, "Η δέσμη δεν αναιρείται", "The batch is not reversible")
             .Describe("Μονάδα της δέσμης δεν διαθέτει αναιρέτη.", "A module of the batch has no reverser."),
+        ErrorDefinition.For(ModuleCode.MIG, DecommissionBlocked, 422, "Ο παροπλισμός του παλαιού συστήματος δεν επιτρέπεται ακόμη", "Decommissioning is not allowed yet")
+            .Describe("Εκκρεμούν προαπαιτούμενα του παροπλισμού· δείτε τη λίστα ελέγχου.", "Prerequisites of the decommissioning are open; see the checklist."),
+        ErrorDefinition.For(ModuleCode.MIG, DecommissionSod, 403, "Διαχωρισμός καθηκόντων στον παροπλισμό", "Separation of duties in the decommissioning")
+            .Describe("Όποιος βεβαίωσε προαπαιτούμενο δεν μπορεί να επιβεβαιώσει τον παροπλισμό.", "Whoever attested a prerequisite cannot confirm the decommissioning."),
     ];
 }
 

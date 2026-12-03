@@ -23,9 +23,9 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 102 | 74 | 28 | 66 | 36 | 24 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
-| [MIG](#mig) | 57 | 57 | 0 | 38 | 19 | 5 | 0 | 12 |
+| [MIG](#mig) | 62 | 62 | 0 | 42 | 20 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1279 | 1056 | 223 | 815 | 464 | 125 | 69 | 63 |
+| **Total** | 1284 | 1061 | 223 | 819 | 465 | 125 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -1405,10 +1405,12 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 |---|---|---|---|---|---|---|---|---|
 | `mig.Archive.erase` | POST `/api/mig/v1/archives/erase` | C | yes | internal |  | W9 | full | REQ-MIG-006 |
 | `mig.Archive.get` | GET `/api/mig/v1/archives/{id}` | Q |  | ui |  | W9 | full | REQ-MIG-196 |
+| `mig.Archive.load` | POST `/api/mig/v1/archives/load` | C |  | ui |  | W9 | full | REQ-MIG-195, REQ-MIG-197 |
 | `mig.Archive.rectificationNote` | POST `/api/mig/v1/archives/rectification-note` | C |  | internal |  | W9 | full | REQ-MIG-006 |
 | `mig.Archive.restrict` | POST `/api/mig/v1/archives/restrict` | C |  | internal |  | W9 | full | REQ-MIG-006 |
 | `mig.Archive.search` | GET `/api/mig/v1/archives/search` | Q |  | ui |  | W9 | full | REQ-MIG-196 |
 | `mig.Archive.subjectExport` | POST `/api/mig/v1/archives/subject-export` | C |  | internal |  | W9 | full | REQ-MIG-006 |
+| `mig.Archive.verify` | POST `/api/mig/v1/archives/verify` | C |  | ui |  | W9 | full | REQ-MIG-195 |
 | `mig.Batch.approve` | POST `/api/mig/v1/batches/approve` | C |  | ui |  | W9 | full | REQ-MIG-066..REQ-MIG-078 |
 | `mig.Batch.create` | POST `/api/mig/v1/batches` | C |  | ui |  | W9 | full | REQ-MIG-066..REQ-MIG-078 |
 | `mig.Batch.get` | GET `/api/mig/v1/batches/{id}` | Q |  | ui |  | W9 | full | REQ-MIG-066..REQ-MIG-078 |
@@ -1423,6 +1425,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mig.Cutover.plan` | POST `/api/mig/v1/cutover/plan` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
 | `mig.Cutover.rollback` | POST `/api/mig/v1/cutover/rollback` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
 | `mig.Cutover.startStep` | POST `/api/mig/v1/cutover/start-step` | C |  | ui |  | W9 | full | REQ-MIG-186..REQ-MIG-190 |
+| `mig.Decommission.attest` | POST `/api/mig/v1/decommission/attest` | C |  | ui |  | W9 | full | REQ-MIG-193, REQ-MIG-194, REQ-MIG-201 |
+| `mig.Decommission.checklist` | GET `/api/mig/v1/decommission/checklist` | Q |  | ui |  | W9 | full | REQ-MIG-039, REQ-MIG-193, REQ-MIG-201 |
+| `mig.Decommission.confirm` | POST `/api/mig/v1/decommission/confirm` | C |  | ui |  | W9 | full | REQ-MIG-193, REQ-MIG-201 |
 | `mig.Dq.findings` | GET `/api/mig/v1/quality/findings` | Q |  | ui |  | W9 | full | REQ-MIG-047..REQ-MIG-050 |
 | `mig.Dq.waive` | POST `/api/mig/v1/quality/waive` | C |  | ui |  | W9 | full | REQ-MIG-047..REQ-MIG-050 |
 | `mig.Enquiry.get` | GET `/api/mig/v1/enquiries/get` | Q |  | ui |  | W9 | full | REQ-MIG-152 |

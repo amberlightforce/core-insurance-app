@@ -32,6 +32,7 @@ tags:
 - name: Wave
 - name: Cutover
 - name: Coexistence
+- name: Decommission
 paths:
   /api/mig/v1/xrefs/register:
     post:
@@ -1374,6 +1375,303 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArchiveEraseResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/archives/load:
+    post:
+      operationId: mig.Archive.load
+      summary: Load legacy objects into the archive
+      description: |-
+        Load legacy objects into the archive
+
+        Inputs: up to 200 legacy objects that were not converted (module, object type, legacy key, retention class, closed date, optional core party id and the data). Outputs: one outcome per object (LOADED, ALREADY_ARCHIVED, CONFLICT). Each object is sealed: the data goes to the document archive with its SHA-256 hash, MIG keeps the key, the field names and the hash, never the values. Loading the same key with the same content again changes nothing; different content under a key already archived is a CONFLICT and the sealed copy is kept. The retention end is the closed date plus the years of the retention class; the years are placeholders and Unverified (OI-MIG-06).
+      tags:
+      - Archive
+      x-requirement:
+      - REQ-MIG-195
+      - REQ-MIG-197
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-15: stores sealed read-only copies; nothing is read from or written to any legacy system'
+      x-exposure:
+      - ui
+      x-permission: mig.Archive.load
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      x-source:
+      - BO-MIG-15
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArchiveLoadRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArchiveLoadResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/archives/verify:
+    post:
+      operationId: mig.Archive.verify
+      summary: Verify the sealed archive copies
+      description: |-
+        Verify the sealed archive copies
+
+        Inputs: optional limit (1 to 200, default 100). Outputs: how many archived objects were checked, verified and failed. Each unverified object is read back from the document archive and its hash compared with the sealed hash; the result is stamped on the object. A failed object stays unverified and blocks decommissioning.
+      tags:
+      - Archive
+      x-requirement:
+      - REQ-MIG-195
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-15: re-reads the sealed copies and stamps the check'
+      x-exposure:
+      - ui
+      x-permission: mig.Archive.verify
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      x-source:
+      - BO-MIG-15
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArchiveVerifyRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArchiveVerifyResponse'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/decommission/checklist:
+    get:
+      operationId: mig.Decommission.checklist
+      summary: Legacy decommissioning checklist
+      description: |-
+        Legacy decommissioning checklist
+
+        Outputs: every prerequisite of switching the legacy system off with whether it is met and the remaining count: no object mastered by legacy (CORE routes only), all waves closed with a signed reconciliation, the archive verified, regulatory reports for legacy periods filed, the DORA exit plan executed, legacy read-only verified; and the shut-down tasks (licences, infrastructure, interfaces, credentials) that follow the decommission decision. Fails closed: ready is true only when every prerequisite is met.
+      tags:
+      - Decommission
+      x-requirement:
+      - REQ-MIG-039
+      - REQ-MIG-193
+      - REQ-MIG-201
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-15: a read'
+      x-exposure:
+      - ui
+      x-permission: mig.Decommission.checklist
+      x-error-codes:
+      x-source:
+      - BO-MIG-15
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecommissionChecklist'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/decommission/attest:
+    post:
+      operationId: mig.Decommission.attest
+      summary: Attest a decommissioning step
+      description: |-
+        Attest a decommissioning step
+
+        Inputs: the step code and an evidence reference (1 to 100 characters). Outputs: the refreshed checklist. Records who attested a step that the system cannot see itself (reports filed, DORA exit plan executed, legacy read-only verified, and after the decommission decision the shut-down tasks). Attesting again with the same evidence changes nothing; a different evidence reference is refused.
+      tags:
+      - Decommission
+      x-requirement:
+      - REQ-MIG-193
+      - REQ-MIG-194
+      - REQ-MIG-201
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-15: records an attestation; nothing is executed in any legacy system'
+      x-exposure:
+      - ui
+      x-permission: mig.Decommission.attest
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      - code: MIG-ERR-BATCH-STATE
+        status: 409
+      x-source:
+      - BO-MIG-15
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecommissionAttestRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecommissionChecklist'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/decommission/confirm:
+    post:
+      operationId: mig.Decommission.confirm
+      summary: Confirm the legacy decommissioning
+      description: |-
+        Confirm the legacy decommissioning
+
+        Inputs: an optional evidence reference. Outputs: the refreshed checklist with decommissioned true. Refused with MIG-ERR-DECOMMISSION-BLOCKED, listing what remains, while any prerequisite is unmet. A second person decides: whoever attested a prerequisite cannot confirm (MIG-ERR-DECOMMISSION-SOD). Confirming again returns the recorded decision.
+      tags:
+      - Decommission
+      x-requirement:
+      - REQ-MIG-193
+      - REQ-MIG-201
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-15: records the decision; the shut-down itself is carried out outside the system'
+      x-exposure:
+      - ui
+      x-permission: mig.Decommission.confirm
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      - code: MIG-ERR-DECOMMISSION-BLOCKED
+        status: 422
+      - code: MIG-ERR-DECOMMISSION-SOD
+        status: 403
+      x-source:
+      - BO-MIG-15
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecommissionConfirmRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecommissionChecklist'
         '400':
           $ref: common.yaml#/components/responses/BadRequest
         '401':
@@ -4357,6 +4655,163 @@ components:
         perItemOutcomes:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "per-item outcomes"'
+    ArchiveLoadRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/ArchiveLoadItem'
+      required: [items]
+    ArchiveLoadItem:
+      type: object
+      properties:
+        module:
+          type: string
+          description: Owning module of the legacy object, for example CLM or POL (1 to 20 letters or digits).
+        objectType:
+          type: string
+          description: Object type, for example Claim or Policy.
+        legacyKey:
+          type: string
+          description: 'The legacy key, 1 to 100 characters: letters, digits, dot, underscore, colon, slash, hyphen.'
+        retentionClass:
+          type: string
+          enum: [CLAIM_CLOSED, POLICY_EXPIRED, QUOTE_LAPSED]
+        closedOn:
+          type: string
+          format: date
+          description: The day the object closed, expired or lapsed; the retention end counts from it.
+        partyId:
+          type: [string, 'null']
+          format: uuid
+          description: The core party the object belongs to, when known; it links the object to data-subject requests.
+        data:
+          type: object
+          additionalProperties: true
+          description: The legacy record (at most 1 MB). Sealed into the document archive; never returned by search.
+      required: [module, objectType, legacyKey, retentionClass, closedOn, data]
+    ArchiveLoadOutcome:
+      type: object
+      properties:
+        module:
+          type: string
+        objectType:
+          type: string
+        legacyKeyMasked:
+          type: string
+        outcome:
+          type: string
+          enum: [LOADED, ALREADY_ARCHIVED, CONFLICT, REJECTED]
+        id:
+          type: [string, 'null']
+          format: uuid
+        retentionEnd:
+          type: [string, 'null']
+          format: date
+        message:
+          type: [string, 'null']
+      required: [module, objectType, legacyKeyMasked, outcome]
+    ArchiveLoadResponse:
+      type: object
+      properties:
+        loaded:
+          type: integer
+        alreadyArchived:
+          type: integer
+        conflicts:
+          type: integer
+        rejected:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArchiveLoadOutcome'
+      required: [loaded, alreadyArchived, conflicts, rejected, items]
+    ArchiveVerifyRequest:
+      type: object
+      properties:
+        limit:
+          type: [integer, 'null']
+          description: Objects to check in this call, 1 to 200 (default 100).
+    ArchiveVerifyResponse:
+      type: object
+      properties:
+        checked:
+          type: integer
+        verified:
+          type: integer
+        failed:
+          type: integer
+        unverifiedRemaining:
+          type: integer
+      required: [checked, verified, failed, unverifiedRemaining]
+    DecommissionItem:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [NO_LEGACY_MASTERED, WAVES_CLOSED_AND_SIGNED, ARCHIVE_VERIFIED, REGULATORY_REPORTS_FILED, DORA_EXIT_PLAN_EXECUTED, LEGACY_READ_ONLY_VERIFIED, LICENCES_TERMINATED, INFRASTRUCTURE_DECOMMISSIONED, INTERFACES_CLOSED, CREDENTIALS_REVOKED]
+        phase:
+          type: string
+          enum: [PREREQUISITE, SHUTDOWN]
+        source:
+          type: string
+          enum: [SYSTEM, ATTESTED]
+        met:
+          type: boolean
+        remaining:
+          type: [integer, 'null']
+          description: What is still open for a system-checked step (objects, waves, archive copies).
+        detail:
+          type: string
+        evidenceRef:
+          type: [string, 'null']
+        attestedBy:
+          type: [string, 'null']
+        attestedAt:
+          type: [string, 'null']
+          format: date-time
+      required: [code, phase, source, met, detail]
+    DecommissionChecklist:
+      type: object
+      properties:
+        ready:
+          type: boolean
+          description: Every prerequisite is met; true is the only state in which the decommissioning can be confirmed.
+        decommissioned:
+          type: boolean
+        confirmedBy:
+          type: [string, 'null']
+        confirmedAt:
+          type: [string, 'null']
+          format: date-time
+        generatedAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DecommissionItem'
+      required: [ready, decommissioned, generatedAt, items]
+    DecommissionAttestRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [REGULATORY_REPORTS_FILED, DORA_EXIT_PLAN_EXECUTED, LEGACY_READ_ONLY_VERIFIED, LICENCES_TERMINATED, INFRASTRUCTURE_DECOMMISSIONED, INTERFACES_CLOSED, CREDENTIALS_REVOKED]
+        evidenceRef:
+          type: string
+          description: Reference of the evidence (certificate, filing receipt, ticket), 1 to 100 characters.
+      required: [code, evidenceRef]
+    DecommissionConfirmRequest:
+      type: object
+      properties:
+        evidenceRef:
+          type: [string, 'null']
+          description: Optional reference of the decision record, at most 100 characters.
     ImportContractConformanceRequest:
       type: object
       description: 'mig.ImportContract.conformance request. PRD inputs: "module, operation"'
