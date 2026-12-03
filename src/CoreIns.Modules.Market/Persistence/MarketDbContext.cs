@@ -29,6 +29,8 @@ internal sealed class MarketDbContext(DbContextOptions<MarketDbContext> options)
 
     public DbSet<SpiChangeRow> SpiChanges => Set<SpiChangeRow>();
 
+    public DbSet<TerminologyEntryRow> TerminologyEntries => Set<TerminologyEntryRow>();
+
     protected override string Schema => MarketModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -106,6 +108,31 @@ internal sealed class MarketDbContext(DbContextOptions<MarketDbContext> options)
             entity.HasIndex(e => new { e.LegalEntityId, e.Spi, e.Kind }).IsUnique().HasFilter("status = 'PENDING_APPROVAL'").HasDatabaseName("ux_spi_change_pending");
             entity.HasIndex(e => new { e.LegalEntityId, e.Spi, e.Kind, e.Status }).HasDatabaseName("ix_spi_change_entity_spi");
             entity.HasOne<LegalEntityRow>().WithMany().HasForeignKey(e => e.LegalEntityId).HasConstraintName("fk_spi_change_legal_entity").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Terminology base of record (BO-MKT-07): one row per version of a term; a proposal waits PENDING_APPROVAL for a second person.
+        modelBuilder.Entity<TerminologyEntryRow>(entity =>
+        {
+            entity.ToTable("terminology_entry", table =>
+            {
+                table.HasCheckConstraint("ck_terminology_entry_status", "status IN ('PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'SUPERSEDED')");
+            });
+            entity.HasKey(e => e.Id).HasName("pk_terminology_entry");
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.TermKey).HasColumnName("term_key").HasMaxLength(120);
+            entity.Property(e => e.Term).HasColumnName("term").HasMaxLength(120);
+            entity.Property(e => e.Version).HasColumnName("version");
+            entity.Property(e => e.Status).HasColumnName("status").HasMaxLength(16);
+            entity.Property(e => e.RenderingsJson).HasColumnName("renderings").HasColumnType("jsonb");
+            entity.Property(e => e.ProposedBy).HasColumnName("proposed_by").HasMaxLength(200);
+            entity.Property(e => e.ProposedPrincipal).HasColumnName("proposed_principal").HasMaxLength(200);
+            entity.Property(e => e.ProposedAt).HasColumnName("proposed_at").HasColumnType("timestamptz");
+            entity.Property(e => e.DecidedBy).HasColumnName("decided_by").HasMaxLength(200);
+            entity.Property(e => e.DecidedPrincipal).HasColumnName("decided_principal").HasMaxLength(200);
+            entity.Property(e => e.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            entity.Property(e => e.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.TermKey, e.Version }).IsUnique().HasDatabaseName("ux_terminology_entry_version");
+            entity.HasIndex(e => e.TermKey).IsUnique().HasFilter("status = 'PENDING_APPROVAL'").HasDatabaseName("ux_terminology_entry_pending");
         });
 
         // Append-only lifecycle of a pack version (BO-MKT-04): pack_version itself never changes, so the current status is the newest event.
@@ -520,4 +547,37 @@ internal sealed class MarketDbContextDesignTimeFactory : IDesignTimeDbContextFac
 {
     public MarketDbContext CreateDbContext(string[] args) =>
         new(ModuleDbContextRegistration.MigrationOptions<MarketDbContext>("Host=localhost;Database=coreins_design;Username=design", MarketModule.Schema));
+}
+
+/// <summary><c>mkt.terminology_entry</c>: a version of a term with its bilingual renderings (BO-MKT-07). Platform-wide, not per legal entity.</summary>
+internal sealed class TerminologyEntryRow
+{
+    public Guid Id { get; set; }
+
+    /// <summary>The term, trimmed and lower-cased with the invariant culture: the identity of the term.</summary>
+    public string TermKey { get; set; } = string.Empty;
+
+    /// <summary>The term as proposed.</summary>
+    public string Term { get; set; } = string.Empty;
+
+    public int Version { get; set; }
+
+    public string Status { get; set; } = string.Empty;
+
+    /// <summary>Language to wording, as a JSON object.</summary>
+    public string RenderingsJson { get; set; } = "{}";
+
+    public string ProposedBy { get; set; } = string.Empty;
+
+    public string? ProposedPrincipal { get; set; }
+
+    public Instant ProposedAt { get; set; }
+
+    public string? DecidedBy { get; set; }
+
+    public string? DecidedPrincipal { get; set; }
+
+    public Instant? DecidedAt { get; set; }
+
+    public int RecordVersion { get; set; } = 1;
 }

@@ -4,28 +4,41 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.L10nUiLanguage.resolve result. PRD outputs: "language, source (PROFILE, DEVICE, BROWSER, ENTITY_DEFAULT), allowed languages"</summary>
+/// <summary>mkt.L10nUiLanguage.resolve result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record L10nUiLanguageResolveResponse
 {
-    /// <summary>PRD: "language"</summary>
+    /// <summary>Contract member 'language'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("language")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public string? Language { get; init; }
+    public required string Language { get; init; }
 
-    /// <summary>PRD: "source (PROFILE, DEVICE, BROWSER, ENTITY_DEFAULT)"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'source'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("source")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Source { get; init; }
+    public required SourceValue Source { get; init; }
 
-    /// <summary>PRD: "allowed languages"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'allowedLanguages'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("allowedLanguages")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? AllowedLanguages { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<string> AllowedLanguages { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<SourceValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum SourceValue
+    {
+        /// <summary><c>PROFILE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PROFILE")]
+        Profile,
+
+        /// <summary><c>DEVICE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DEVICE")]
+        Device,
+
+        /// <summary><c>BROWSER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BROWSER")]
+        Browser,
+
+        /// <summary><c>ENTITY_DEFAULT</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ENTITY_DEFAULT")]
+        EntityDefault,
+    }
 }

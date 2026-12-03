@@ -17,6 +17,8 @@ COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY tools/ tools/
 COPY infra/database/ infra/database/
 COPY src/ src/
+# BO-MKT-07: the Market module embeds the web i18n JSON as the UI message bundle.
+COPY web/src/ web/src/
 RUN dotnet restore src/CoreIns.Host/CoreIns.Host.csproj
 RUN dotnet publish src/CoreIns.Host/CoreIns.Host.csproj --configuration Release --no-restore --output /app \
     -p:ContinuousIntegrationBuild=true

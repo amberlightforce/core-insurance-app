@@ -4,39 +4,27 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.L10nUiLanguage.resolve request. PRD inputs: "user id or device choice, browser languages, legal entity"</summary>
-/// <remarks>
-/// <para>Exactly one of: userId | deviceChoice.</para>
-/// </remarks>
+/// <summary>mkt.L10nUiLanguage.resolve request. Order: the stored profile language, the device choice, the first browser language that is allowed, then the legal entity default. The profile language is read by the caller from the user profile (MKT holds no profile data).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record L10nUiLanguageResolveRequest
 {
-    /// <summary>PRD: "user id or device choice" (optional)</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("userId")]
+    /// <summary>The user's stored UI language, when there is one.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("profileLanguage")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.UserId? UserId { get; init; }
+    public string? ProfileLanguage { get; init; }
 
-    /// <summary>PRD: "user id or device choice" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The language chosen on this device.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("deviceChoice")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DeviceChoice { get; init; }
+    public string? DeviceChoice { get; init; }
 
-    /// <summary>PRD: "browser languages"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Accept-Language tags in order of preference.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("browserLanguages")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? BrowserLanguages { get; init; }
+    public global::System.Collections.Generic.IReadOnlyList<string>? BrowserLanguages { get; init; }
 
-    /// <summary>PRD: "legal entity"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Legal entity code; defaults to the caller's entity.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("legalEntity")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? LegalEntity { get; init; }
+    public string? LegalEntity { get; init; }
 }

@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
 
+import { RequireRole } from '../../auth/RequireRole';
+import { complianceRoles } from '../../auth/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -14,6 +16,18 @@ const routes: RouteObject[] = [
     lazy: async () => ({
       Component: (await import('../party/PartyCreatePage')).PartyCreatePage,
     }),
+  },
+  {
+    path: 'parties/screening',
+    element: <RequireRole roles={complianceRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../party/screening/ScreeningQueuePage')).ScreeningQueuePage,
+        }),
+      },
+    ],
   },
   {
     path: 'parties/:partyId/edit',

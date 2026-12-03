@@ -20,6 +20,18 @@ public static class MarketErrorCodes
     /// </remarks>
     public const string IdempotencyMismatch = "MKT-ERR-IDEMPOTENCY-MISMATCH";
 
+    /// <summary>MKT-ERR-L10N-UNSUPPORTED-LANGUAGE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 7 operation(s): mkt.L10n.bundle, mkt.L10n.caseMap, mkt.L10n.format, mkt.L10n.searchKeys, mkt.L10nUiLanguage.resolve, mkt.Terminology.list, mkt.Translation.gate.</para>
+    /// </remarks>
+    public const string L10nUnsupportedLanguage = "MKT-ERR-L10N-UNSUPPORTED-LANGUAGE";
+
+    /// <summary>MKT-ERR-L10N-VALIDATION (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 7 operation(s): mkt.L10n.bundle, mkt.L10n.caseMap, mkt.L10n.format, mkt.L10n.searchKeys, mkt.L10nUiLanguage.resolve, mkt.Terminology.list, mkt.Translation.gate.</para>
+    /// </remarks>
+    public const string L10nValidation = "MKT-ERR-L10N-VALIDATION";
+
     /// <summary>MKT-ERR-PACK-ACTIVATION-STATE (HTTP 409).</summary>
     /// <remarks>
     /// <para>Declared by 2 operation(s): mkt.Pack.rollback, mkt.Pack.scheduleActivation.</para>
@@ -76,7 +88,7 @@ public static class MarketErrorCodes
 
     /// <summary>MKT-ERR-SOD-VIOLATION (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// <para>Declared by 4 operation(s): mkt.Spi.bind, mkt.Spi.suspend, mkt.Terminology.approve, mkt.Terminology.propose.</para>
     /// </remarks>
     public const string SodViolation = "MKT-ERR-SOD-VIOLATION";
 
@@ -112,9 +124,21 @@ public static class MarketErrorCodes
 
     /// <summary>MKT-ERR-STALE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): mkt.Spi.bind, mkt.Spi.suspend.</para>
+    /// <para>Declared by 4 operation(s): mkt.Spi.bind, mkt.Spi.suspend, mkt.Terminology.approve, mkt.Terminology.propose.</para>
     /// </remarks>
     public const string Stale = "MKT-ERR-STALE";
+
+    /// <summary>MKT-ERR-TERM-NOT-FOUND (HTTP 404).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Terminology.approve, mkt.Terminology.propose.</para>
+    /// </remarks>
+    public const string TermNotFound = "MKT-ERR-TERM-NOT-FOUND";
+
+    /// <summary>MKT-ERR-TERM-VALIDATION (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): mkt.Terminology.approve, mkt.Terminology.propose.</para>
+    /// </remarks>
+    public const string TermValidation = "MKT-ERR-TERM-VALIDATION";
 
     /// <summary>MKT-ERR-VALIDATION (HTTP 400).</summary>
     /// <remarks>
@@ -126,13 +150,15 @@ public static class MarketErrorCodes
     public const string Prefix = "MKT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [CfgValidation, IdempotencyMismatch, PackActivationState, PackAlreadyActive, PackInUse, PackLifecycle, PackNotPublished, PackNotSettled, PackRollbackInstant, PackSynthetic, PackVersionUnknown, SodViolation, SpiChangeNotFound, SpiNotInPackSet, SpiProductionBound, SpiUnknown, SpiValidation, Stale, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [CfgValidation, IdempotencyMismatch, L10nUnsupportedLanguage, L10nValidation, PackActivationState, PackAlreadyActive, PackInUse, PackLifecycle, PackNotPublished, PackNotSettled, PackRollbackInstant, PackSynthetic, PackVersionUnknown, SodViolation, SpiChangeNotFound, SpiNotInPackSet, SpiProductionBound, SpiUnknown, SpiValidation, Stale, TermNotFound, TermValidation, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
         [CfgValidation] = 422,
         [IdempotencyMismatch] = 409,
+        [L10nUnsupportedLanguage] = 422,
+        [L10nValidation] = 422,
         [PackActivationState] = 409,
         [PackAlreadyActive] = 409,
         [PackInUse] = 409,
@@ -149,6 +175,8 @@ public static class MarketErrorCodes
         [SpiUnknown] = 422,
         [SpiValidation] = 422,
         [Stale] = 409,
+        [TermNotFound] = 404,
+        [TermValidation] = 422,
         [Validation] = 400,
     };
 }

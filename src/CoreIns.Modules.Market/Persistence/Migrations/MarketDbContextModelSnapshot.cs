@@ -707,6 +707,92 @@ namespace CoreIns.Modules.Market.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Market.Persistence.TerminologyEntryRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecidedPrincipal")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decided_principal");
+
+                    b.Property<DateTime>("ProposedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("proposed_at");
+
+                    b.Property<string>("ProposedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("proposed_by");
+
+                    b.Property<string>("ProposedPrincipal")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("proposed_principal");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<string>("RenderingsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("renderings");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("term");
+
+                    b.Property<string>("TermKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("term_key");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_terminology_entry");
+
+                    b.HasIndex("TermKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_terminology_entry_pending")
+                        .HasFilter("status = 'PENDING_APPROVAL'");
+
+                    b.HasIndex("TermKey", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ux_terminology_entry_version");
+
+                    b.ToTable("terminology_entry", "mkt", t =>
+                        {
+                            t.HasCheckConstraint("ck_terminology_entry_status", "status IN ('PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'SUPERSEDED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Market.Persistence.ConfigChangeItemRow", b =>
                 {
                     b.HasOne("CoreIns.Modules.Market.Persistence.ConfigChangeRequestRow", null)

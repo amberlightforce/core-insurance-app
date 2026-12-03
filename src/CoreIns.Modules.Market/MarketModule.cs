@@ -54,7 +54,7 @@ public static class MarketModule
             appRole =>
             [
                 $"REVOKE ALL ON ALL TABLES IN SCHEMA {Schema} FROM {appRole}",
-                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.legal_entity, {Schema}.pack_activation, {Schema}.config_change_request, {Schema}.spi_change TO {appRole}",
+                $"GRANT SELECT, INSERT, UPDATE ON {Schema}.legal_entity, {Schema}.pack_activation, {Schema}.config_change_request, {Schema}.spi_change, {Schema}.terminology_entry TO {appRole}",
                 $"GRANT SELECT, INSERT, UPDATE, DELETE ON {Schema}.config_change_item TO {appRole}",
                 $"GRANT SELECT, INSERT ON {Schema}.pack_version, {Schema}.pack_version_event, {Schema}.config_state TO {appRole}",
                 $"GRANT UPDATE ON {Schema}.config_state_writer_lock TO {appRole}",
@@ -146,6 +146,15 @@ public static class MarketModule
         services.AddCommand<BindSpi, SpiBindResponse, BindSpiHandler>(CommandDescriptor.For("mkt.Spi.bind"));
         services.AddCommandAuditor<SuspendSpi, SpiSuspendResponse, SuspendSpiAuditor>();
         services.AddCommand<SuspendSpi, SpiSuspendResponse, SuspendSpiHandler>(CommandDescriptor.For("mkt.Spi.suspend") with { SupportsDryRun = true });
+        // Localisation and terminology (BO-MKT-07): the web i18n JSON as the el/en bundle, language rules from the bound pack, maker-checker terminology.
+        services.TryAddSingleton(_ => UiBundles.FromAssembly());
+        services.AddScoped<MarketL10nService>();
+        services.AddScoped<IMarketL10nService>(sp => sp.GetRequiredService<MarketL10nService>());
+        services.AddScoped<TerminologyEngine>();
+        services.AddCommandAuditor<ProposeTerm, TerminologyProposeResponse, ProposeTermAuditor>();
+        services.AddCommand<ProposeTerm, TerminologyProposeResponse, ProposeTermHandler>(CommandDescriptor.For("mkt.Terminology.propose") with { SupportsDryRun = true });
+        services.AddCommandAuditor<ApproveTerm, TerminologyApproveResponse, ApproveTermAuditor>();
+        services.AddCommand<ApproveTerm, TerminologyApproveResponse, ApproveTermHandler>(CommandDescriptor.For("mkt.Terminology.approve"));
         services.AddCommandAuditor<DecidePackActivation, PackActivationDecideResponse, DecidePackActivationAuditor>();
         services.AddCommand<DecidePackActivation, PackActivationDecideResponse, DecidePackActivationHandler>(CommandDescriptor.For("mkt.PackActivation.decide"));
 
@@ -198,6 +207,14 @@ public static class MarketModule
             .Describe("Το hash ρυθμίσεων δεν είναι γνωστό σε αυτό το stamp.", "The configuration hash is not known to this stamp."),
         ErrorDefinition.For(ModuleCode.MKT, "CFG-RULE-MISSING", 422, "Λείπει κανόνας", "A rule is missing")
             .Describe("Δεν υπάρχει κανόνας· η λειτουργία αποτυγχάνει κλειστά.", "No rule exists; the operation fails closed."),
+        ErrorDefinition.For(ModuleCode.MKT, "L10N-VALIDATION", 422, "Μη έγκυρο αίτημα εντοπισμού", "The localisation request is invalid")
+            .Describe("Ελέγξτε τις παραμέτρους του αιτήματος.", "Check the request parameters."),
+        ErrorDefinition.For(ModuleCode.MKT, "L10N-UNSUPPORTED-LANGUAGE", 422, "Μη υποστηριζόμενη γλώσσα", "Unsupported language")
+            .Describe("Δεν υπάρχει πακέτο μηνυμάτων ή κανόνες για τη γλώσσα.", "No message bundle or language rules are held for the language."),
+        ErrorDefinition.For(ModuleCode.MKT, "TERM-VALIDATION", 422, "Μη έγκυρος όρος", "The term is invalid")
+            .Describe("Απαιτούνται όρος και απόδοση στα ελληνικά και στα αγγλικά.", "A term and a wording in Greek and English are required."),
+        ErrorDefinition.For(ModuleCode.MKT, "TERM-NOT-FOUND", 404, "Άγνωστη πρόταση όρου", "Unknown term proposal")
+            .Describe("Δεν υπάρχει τέτοια πρόταση.", "No such proposal exists."),
         ErrorDefinition.For(ModuleCode.MKT, "SPI-VALIDATION", 422, "Μη έγκυρο αίτημα SPI", "The SPI request is invalid")
             .Describe("Ελέγξτε τον τύπο συναλλαγής και την πηγή ακύρωσης.", "Check the transaction kind and the cancellation source."),
         ErrorDefinition.For(ModuleCode.MKT, "SPI-RULE-MISSING", 422, "Λείπει κανόνας SPI", "An SPI rule is missing")
