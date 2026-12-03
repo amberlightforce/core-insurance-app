@@ -84,6 +84,7 @@ public static class DataModule
         services.AddScoped<ConformedProjector>();
         services.AddScoped<EventIngestion>();
         services.AddScoped<AnalyticsReader>();
+        services.AddScoped<AccumulationReader>();
         services.AddScoped<IMartDefinition, PortfolioPremiumMart>();
         services.AddScoped<IMartDefinition, ClaimsExperienceMart>();
         services.AddScoped<IMartDefinition, RiCessionSummaryMart>();

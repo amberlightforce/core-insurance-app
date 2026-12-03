@@ -5,9 +5,6 @@
 # CONTRACT_NOT_SERVED: specified but not implemented yet.
 CONTRACT_NOT_SERVED GET /api/chn/v1/languages/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/wallets/status
-CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/footprint
-CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/snapshot
-CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/trend
 CONTRACT_NOT_SERVED GET /api/dat/v1/feature-store/get-online
 CONTRACT_NOT_SERVED GET /api/doc/v1/forms/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
