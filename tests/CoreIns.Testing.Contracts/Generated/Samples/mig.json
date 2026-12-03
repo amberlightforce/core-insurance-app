@@ -415,9 +415,65 @@
       "waivedBy": "sample",
       "waivedAt": "2026-10-07T09:00:00Z"
     },
+    "EnquiryFreshness": {
+      "answeredAt": "sample",
+      "lastMigratedAt": "sample"
+    },
     "EnquiryGetResponse": {
-      "summaryMasterMarks": "unspecified",
-      "freshness": "unspecified"
+      "summaryMasterMarks": [
+        {
+          "objectType": "Party",
+          "key": "sample",
+          "master": "NONE",
+          "validFrom": "sample",
+          "validTo": "sample",
+          "coreId": "sample",
+          "source": "sample"
+        }
+      ],
+      "freshness": {
+        "answeredAt": "sample",
+        "lastMigratedAt": "sample"
+      },
+      "legacySummaries": [
+        {
+          "objectType": "Policy",
+          "key": "sample",
+          "sourceSystem": "sample",
+          "answeredAt": "sample",
+          "status": "sample",
+          "description": "sample",
+          "holderMasked": "sample",
+          "effectiveFrom": "sample",
+          "effectiveTo": "sample",
+          "amount": "sample",
+          "currency": "sample"
+        }
+      ],
+      "degraded": true,
+      "degradedReason": "sample"
+    },
+    "EnquiryLegacySummary": {
+      "objectType": "Policy",
+      "key": "sample",
+      "sourceSystem": "sample",
+      "answeredAt": "sample",
+      "status": "sample",
+      "description": "sample",
+      "holderMasked": "sample",
+      "effectiveFrom": "sample",
+      "effectiveTo": "sample",
+      "amount": "sample",
+      "currency": "sample"
+    },
+    "EnquiryMark": {
+      "objectType": "Party",
+      "key": "sample",
+      "master": "NONE",
+      "validFrom": "sample",
+      "validTo": "sample",
+      "coreId": "sample",
+      "source": "sample"
     },
     "HandoverUnit": {
       "id": "019248c4-04df-7437-89c3-33e983114d17",

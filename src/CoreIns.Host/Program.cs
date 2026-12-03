@@ -1,4 +1,5 @@
 using CoreIns.Modules.Compliance.Bureau;
+using CoreIns.Modules.Migration.Services.Enquiry;
 using CoreIns.Host.Database;
 using CoreIns.Host.Health;
 using CoreIns.Host.Hosting;
@@ -65,6 +66,8 @@ builder.Services.AddBillingPaymentAdapters(builder.Environment);
 builder.Services.AddWorkMalwareScanner(builder.Configuration, builder.Environment);
 // BO-CMP-08: motor bureau adapter stub outside Production; none in Production = fail closed (facts stay pending).
 builder.Services.AddComplianceBureauAdapter(builder.Environment);
+// BO-MIG-16: read-only legacy enquiry adapter stub outside Production; none in Production = the enquiry answers degraded (fail closed).
+builder.Services.AddMigrationLegacyEnquiryAdapter(builder.Environment);
 // D-SL2-05: PTY sanctions screening is a stub (Clear, marked) outside Production; in Production it fails closed.
 builder.Services.AddPartyScreening(builder.Environment);
 builder.Services.AddCoreInsDataProtection(builder.Configuration, builder.Environment);

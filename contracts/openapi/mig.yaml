@@ -353,6 +353,9 @@ paths:
 
         PRD inputs: party, policy or claim key
         PRD outputs: summary with master marks, freshness
+
+        Read-only. Objects mastered by a legacy system also carry a masked legacy summary read through the legacy enquiry
+        adapter; the access is audited. A legacy timeout answers 200 with degraded true.
       tags:
       - Enquiry
       x-requirement:
@@ -371,7 +374,7 @@ paths:
       x-permission: mig.Enquiry.get
       x-error-codes:
       - code: MIG-ERR-LEGACY-UNAVAILABLE
-        note: degraded result
+        note: carried in degradedReason of a 200 answer; the marks are still returned
         status: 503
       x-source:
       - PRD-16 §9.1 l.1285
@@ -4051,14 +4054,97 @@ components:
       required: [masterState]
     EnquiryGetResponse:
       type: object
-      description: 'mig.Enquiry.get result. PRD outputs: "summary with master marks, freshness"'
+      description: >-
+        mig.Enquiry.get result: the master mark of each requested object, the freshness of the migrated data and, for objects a
+        legacy system still masters, a read-only legacy summary (BO-MIG-16). When the legacy read fails or times out the marks
+        still come back (HTTP 200) with degraded true and degradedReason MIG-ERR-LEGACY-UNAVAILABLE.
       properties:
         summaryMasterMarks:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "summary with master marks"'
+          type: array
+          items:
+            $ref: '#/components/schemas/EnquiryMark'
         freshness:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "freshness"'
+          $ref: '#/components/schemas/EnquiryFreshness'
+        legacySummaries:
+          type: array
+          description: One summary per object with a legacy or transitioning master that the legacy adapter could answer.
+          items:
+            $ref: '#/components/schemas/EnquiryLegacySummary'
+        degraded:
+          type: boolean
+          description: True when a legacy read failed or timed out; the marks are still valid.
+        degradedReason:
+          type: [string, 'null']
+          description: MIG-ERR-LEGACY-UNAVAILABLE when degraded.
+      required: [summaryMasterMarks, freshness, legacySummaries, degraded]
+    EnquiryMark:
+      type: object
+      properties:
+        objectType:
+          type: string
+          enum: [Party, Policy, Claim]
+        key:
+          type: string
+        master:
+          type: string
+          enum: [NONE, TRANSITIONING, CORE]
+          description: NONE means no routing period exists, so the legacy system still owns the object.
+        validFrom:
+          type: [string, 'null']
+        validTo:
+          type: [string, 'null']
+        coreId:
+          type: [string, 'null']
+          description: The core object the key is cross-referenced to, when migrated.
+        source:
+          type: [string, 'null']
+          description: The legacy system of the cross-reference.
+      required: [objectType, key, master]
+    EnquiryFreshness:
+      type: object
+      properties:
+        answeredAt:
+          type: string
+          description: When the enquiry was answered (ISO instant).
+        lastMigratedAt:
+          type: [string, 'null']
+          description: When the newest active cross-reference of the requested objects was created.
+      required: [answeredAt]
+    EnquiryLegacySummary:
+      type: object
+      description: >-
+        Read-only legacy view of one policy or claim. The holder name is always masked and no identifier of the holder is
+        returned; the object carries its source system and the time the legacy system answered.
+      properties:
+        objectType:
+          type: string
+          enum: [Policy, Claim]
+        key:
+          type: string
+        sourceSystem:
+          type: string
+          description: The legacy system that answered.
+        answeredAt:
+          type: string
+          description: When the legacy system answered (ISO instant).
+        status:
+          type: string
+        description:
+          type: [string, 'null']
+          description: Product (policy) or cause of loss (claim).
+        holderMasked:
+          type: [string, 'null']
+          description: The holder name with all but the first letter of each word hidden.
+        effectiveFrom:
+          type: [string, 'null']
+        effectiveTo:
+          type: [string, 'null']
+        amount:
+          type: [string, 'null']
+          description: Annual premium (policy) or outstanding reserve (claim), a decimal string.
+        currency:
+          type: [string, 'null']
+      required: [objectType, key, sourceSystem, answeredAt, status]
     BatchItemInput:
       type: object
       properties:
