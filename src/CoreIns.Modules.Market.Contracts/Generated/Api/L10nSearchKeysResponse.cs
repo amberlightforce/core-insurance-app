@@ -4,15 +4,15 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.L10n.searchKeys result. PRD outputs: "normalised keys"</summary>
+/// <summary>mkt.L10n.searchKeys result: the search keys of the text (case, accent and punctuation folded by the language rules; Latin-script variants of Greek text from the bound name transliterator).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record L10nSearchKeysResponse
 {
-    /// <summary>PRD: "normalised keys"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'normalisedKeys'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("normalisedKeys")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? NormalisedKeys { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<string> NormalisedKeys { get; init; }
+
+    /// <summary>Contract member 'ruleVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ruleVersion")]
+    public required string RuleVersion { get; init; }
 }

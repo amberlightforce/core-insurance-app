@@ -14,8 +14,8 @@ public sealed class FakeMarketL10nService : global::CoreIns.Testing.Contracts.Fa
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nBundleResponse> BundleAsync(string? language = null, string? version = null, string? @value = null, string? regionFormat = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.L10nBundleResponse>("mkt.L10n.bundle", [language, version, @value, regionFormat], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nBundleResponse> BundleAsync(string? language = null, string? version = null, string? @namespace = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.L10nBundleResponse>("mkt.L10n.bundle", [language, version, @namespace], cancellationToken);
 
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nFormatResponse> FormatAsync(string? language = null, string? version = null, string? @value = null, string? regionFormat = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.L10nFormatResponse>("mkt.L10n.format", [language, version, @value, regionFormat], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nFormatResponse> FormatAsync(global::CoreIns.Modules.Market.Contracts.Api.L10nFormatKind kind, string @value, string? language = null, global::CoreIns.Modules.Market.Contracts.Api.L10nFormatRegionFormat? regionFormat = null, string? currency = null, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Market.Contracts.Api.L10nFormatResponse>("mkt.L10n.format", [kind, @value, language, regionFormat, currency], cancellationToken);
 }

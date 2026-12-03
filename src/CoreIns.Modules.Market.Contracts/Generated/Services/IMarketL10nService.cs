@@ -11,29 +11,31 @@ namespace CoreIns.Modules.Market.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public interface IMarketL10nService
 {
-    /// <summary>Translations and formatting</summary>
+    /// <summary>UI message bundle</summary>
     /// <remarks>
     /// <para>Operation mkt.L10n.bundle (query; HTTP GET /api/mkt/v1/l10n/bundle).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
+    /// <para>Errors: MKT-ERR-L10N-VALIDATION (422), MKT-ERR-L10N-UNSUPPORTED-LANGUAGE (422).</para>
     /// </remarks>
-    /// <param name="language">PRD: "language"</param>
-    /// <param name="version">PRD: "version"</param>
-    /// <param name="value">PRD: "value"</param>
-    /// <param name="regionFormat">PRD: "region format"</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nBundleResponse> BundleAsync(string? language = null, string? version = null, string? @value = null, string? regionFormat = null, global::System.Threading.CancellationToken cancellationToken = default);
+    /// <param name="language">UI language (el or en).</param>
+    /// <param name="version">The bundle version the client already holds; when equal to the current one the response has notModified true and no namespaces.</param>
+    /// <param name="namespace">Only this namespace (a web module such as billing, or shell, ds, common, terminology).</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nBundleResponse> BundleAsync(string? language = null, string? version = null, string? @namespace = null, global::System.Threading.CancellationToken cancellationToken = default);
 
-    /// <summary>Translations and formatting</summary>
+    /// <summary>Region formatting</summary>
     /// <remarks>
     /// <para>Operation mkt.L10n.format (query; HTTP GET /api/mkt/v1/l10n/format).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN, DOC.</para>
+    /// <para>Errors: MKT-ERR-L10N-VALIDATION (422), MKT-ERR-L10N-UNSUPPORTED-LANGUAGE (422).</para>
     /// </remarks>
-    /// <param name="language">PRD: "language"</param>
-    /// <param name="version">PRD: "version"</param>
-    /// <param name="value">PRD: "value"</param>
-    /// <param name="regionFormat">PRD: "region format"</param>
-    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nFormatResponse> FormatAsync(string? language = null, string? version = null, string? @value = null, string? regionFormat = null, global::System.Threading.CancellationToken cancellationToken = default);
+    /// <param name="language">UI language (el or en).</param>
+    /// <param name="kind">What the value is.</param>
+    /// <param name="value">A plain number (1234.5), a ratio for PERCENT (0.24 is 24%), a date (yyyy-MM-dd) or an amount.</param>
+    /// <param name="regionFormat">Region format (GR or GB); defaults from the language. Formats follow the region, never the language.</param>
+    /// <param name="currency">ISO 4217 code, required for MONEY.</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.L10nFormatResponse> FormatAsync(global::CoreIns.Modules.Market.Contracts.Api.L10nFormatKind kind, string @value, string? language = null, global::CoreIns.Modules.Market.Contracts.Api.L10nFormatRegionFormat? regionFormat = null, string? currency = null, global::System.Threading.CancellationToken cancellationToken = default);
 }

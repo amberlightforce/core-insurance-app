@@ -18,6 +18,21 @@
     <ProjectReference Include="..\CoreIns.Rules\CoreIns.Rules.csproj" />
   </ItemGroup>
 
+  <!-- BO-MKT-07: the web i18n JSON (web/src/**/i18n, web/src/i18n/locales) is embedded and served as the el/en bundle. The Dockerfile copies web/src into the build stage. -->
+  <PropertyGroup>
+    <WebSrc>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..', '..', 'web', 'src'))</WebSrc>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(WebSrc)')">
+    <UiMessageFile Include="$(WebSrc)i18n\locales\**\*.json" />
+    <UiMessageFile Include="$(WebSrc)*\i18n\*\*.json" />
+    <UiMessageFile Include="$(WebSrc)modules\*\i18n\*\*.json" />
+  </ItemGroup>
+  <Target Name="EmbedUiMessages" BeforeTargets="AssignTargetPaths" Condition="'@(UiMessageFile)' != ''">
+    <ItemGroup>
+      <EmbeddedResource Include="@(UiMessageFile)" LogicalName="uimessages/$([MSBuild]::MakeRelative('$(WebSrc)', '%(FullPath)').Replace('\', '/'))" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="CoreIns.IntegrationTests" />
     <InternalsVisibleTo Include="CoreIns.ArchitectureTests" />

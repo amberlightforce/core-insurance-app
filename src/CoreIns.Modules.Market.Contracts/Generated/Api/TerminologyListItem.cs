@@ -4,15 +4,39 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.Terminology.list result. PRD outputs: "entries"</summary>
+/// <summary>One version of a term in the terminology base of record.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TerminologyListItem
 {
-    /// <summary>PRD: "entries"</summary>
+    /// <summary>Contract member 'entryId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'entryId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("entries")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("entryId")]
+    public required global::System.Guid EntryId { get; init; }
+
+    /// <summary>Contract member 'term'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("term")]
+    public required string Term { get; init; }
+
+    /// <summary>Contract member 'version'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("version")]
+    public required int Version { get; init; }
+
+    /// <summary>Contract member 'status'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required global::CoreIns.Modules.Market.Contracts.Api.TerminologyStatus Status { get; init; }
+
+    /// <summary>Language to approved wording.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("renderings")]
+    public required global::System.Collections.Generic.IReadOnlyDictionary<string, string> Renderings { get; init; }
+
+    /// <summary>Contract member 'proposedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("proposedAt")]
+    public required global::CoreIns.SharedKernel.Instant ProposedAt { get; init; }
+
+    /// <summary>Contract member 'decidedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("decidedAt")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Entries { get; init; }
+    public global::CoreIns.SharedKernel.Instant? DecidedAt { get; init; }
 }

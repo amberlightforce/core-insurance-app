@@ -4,15 +4,11 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.Terminology.propose result. PRD outputs: "entries"</summary>
+/// <summary>mkt.Terminology.propose result: the pending entry.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TerminologyProposeResponse
 {
-    /// <summary>PRD: "entries"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("entries")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Collections.Generic.IReadOnlyList<global::System.Text.Json.JsonElement>? Entries { get; init; }
+    /// <summary>Contract member 'entry'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("entry")]
+    public required global::CoreIns.Modules.Market.Contracts.Api.TerminologyListItem Entry { get; init; }
 }

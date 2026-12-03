@@ -4,23 +4,29 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.L10n.format result. PRD outputs: "bundle / formatted string"</summary>
+/// <summary>mkt.L10n.format result: the formatted text.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record L10nFormatResponse
 {
-    /// <summary>PRD: "bundle"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("bundle")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Bundle { get; init; }
-
-    /// <summary>PRD: "formatted string"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'formattedString'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("formattedString")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FormattedString { get; init; }
+    public required string FormattedString { get; init; }
+
+    /// <summary>Contract member 'regionFormat'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("regionFormat")]
+    public required RegionFormatValue RegionFormat { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<RegionFormatValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum RegionFormatValue
+    {
+        /// <summary><c>GR</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("GR")]
+        Gr,
+
+        /// <summary><c>GB</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("GB")]
+        Gb,
+    }
 }
