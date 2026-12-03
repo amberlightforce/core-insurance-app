@@ -1,0 +1,106 @@
+{
+  "recon": {
+    "title": "Reconciliation and breaks",
+    "lead": "Control totals from billing, claims and reinsurance are compared with the ledger for each month and currency. A difference is a break: explain it and clear it, or accept it for the close with a reason.",
+    "periodSection": "Period",
+    "period": "Period",
+    "periodHelp": "Calendar month as yyyy-mm, e.g. 2026-10",
+    "periodInvalid": "Use the form yyyy-mm, e.g. 2026-10",
+    "toClose": "Go to period close",
+    "reason": "Reason",
+    "reasonRequired": "Enter a reason",
+    "definitions": "Reconciliations",
+    "definitionsHelp": "Choose a reconciliation to see its amounts per currency and its runs.",
+    "definition": "Reconciliation",
+    "description": "What is compared",
+    "source": "Source",
+    "latestRun": "Latest run",
+    "neverRun": "Not run yet",
+    "openBreaks": "Open breaks",
+    "acceptedBreaks": "Accepted breaks",
+    "emptyDefinitionsTitle": "No reconciliations defined",
+    "emptyDefinitionsBody": "Definitions come from the country pack and finance configuration.",
+    "selectedTitle": "{definition}: amounts and runs",
+    "selectedLead": "Source module {source} against ledger accounts {accounts}.",
+    "clearSelection": "Show all reconciliations",
+    "totalsTitle": "Amounts of {definition}",
+    "currency": "Currency",
+    "sourceAmount": "Source",
+    "ledgerAmount": "Ledger",
+    "difference": "Difference",
+    "counts": "Items",
+    "countsValue": "{source} source, {ledger} ledger",
+    "history": "Run history",
+    "runNo": "Run",
+    "runStateLabel": "Result",
+    "ranBy": "Run by",
+    "ranAt": "Run at",
+    "runState": {
+      "CLEAN": "Clean",
+      "BREAKS": "Breaks"
+    },
+    "run": {
+      "all": "Run all reconciliations",
+      "one": "Run {definition} again",
+      "done": "Reconciliations for {period} were run.",
+      "failed": "The reconciliation was not run"
+    },
+    "openBanner": {
+      "body": "The period cannot be closed while breaks are open. Clear each one with an explanation, or accept them for the close.",
+      "title": "{count, plural, one {# open break} other {# open breaks}}"
+    },
+    "cleanBanner": {
+      "title": "No open breaks",
+      "body": "{accepted, plural, one {Every difference is cleared. # accepted break stays on record.} other {Every difference is cleared. # accepted breaks stay on record.}}"
+    },
+    "breaks": "Breaks",
+    "stateLabel": "State",
+    "allStates": "All states",
+    "kindLabel": "Kind",
+    "kind": {
+      "AMOUNT": "Amounts differ",
+      "COUNT": "Item counts differ",
+      "MISSING_SOURCE": "Missing in the source",
+      "MISSING_LEDGER": "Missing in the ledger"
+    },
+    "breakState": {
+      "OPEN": "Open",
+      "ACCEPTED": "Accepted",
+      "RESOLVED": "Resolved"
+    },
+    "foundAt": "Found",
+    "emptyBreaksTitle": "No breaks",
+    "emptyBreaksBody": "Nothing matches this period and state.",
+    "backToList": "Back to reconciliation",
+    "match": {
+      "open": "Explain and clear",
+      "title": "Explain and clear this break",
+      "lead": "Use this when the difference is explained and nothing is left to correct. The reason is kept with your name.",
+      "reasonHelp": "For example the timing difference and the entry that explains it.",
+      "submit": "Clear break",
+      "done": "The break was cleared.",
+      "failed": "The break was not cleared"
+    },
+    "accept": {
+      "open": "Accept open breaks",
+      "title": "Accept the open breaks of {period}",
+      "reasonHelp": "Why the differences can be left as they are. Audited with your name.",
+      "submit": "Accept breaks",
+      "done": "The breaks of {period} were accepted.",
+      "failed": "The breaks were not accepted",
+      "lead": "{count, plural, one {# open break stays on record as accepted and the reconciliation task of the close is signed off. Nothing is corrected in the ledger.} other {# open breaks stay on record as accepted and the reconciliation task of the close is signed off. Nothing is corrected in the ledger.}}"
+    },
+    "detail": {
+      "title": "Reconciliation break",
+      "notFoundTitle": "Break not found",
+      "notFoundBody": "It is not in this month. Go back to the list and open it again.",
+      "openTitle": "This break is open",
+      "openBody": "It blocks the sign-off of the reconciliation task. Clear it with an explanation, or accept the open breaks of the month for the close.",
+      "figures": "Figures",
+      "decision": "Decision",
+      "undecided": "Nobody has decided this break yet.",
+      "decidedBy": "Decided by",
+      "decidedAt": "Decided"
+    }
+  }
+}

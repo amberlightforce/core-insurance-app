@@ -120,13 +120,58 @@
   },
   "schemas": {
     "AccumulationFootprintResponse": {
-      "aggregates": "unspecified"
+      "areas": [
+        "sample"
+      ],
+      "aggregates": [
+        {
+          "area": "sample",
+          "productCode": "sample",
+          "currency": "EUR",
+          "policies": 1,
+          "sumInsured": "12.50"
+        }
+      ],
+      "as": {
+        "validAt": "2026-10-07T09:00:00Z",
+        "knownAt": "2026-10-07T09:00:00Z"
+      },
+      "claims": {
+        "reportedClaims": 1,
+        "currency": "EUR",
+        "netReserve": "12.50"
+      }
     },
     "AccumulationSnapshotResponse": {
-      "aggregates": "unspecified"
+      "aggregates": [
+        {
+          "area": "sample",
+          "productCode": "sample",
+          "currency": "EUR",
+          "policies": 1,
+          "sumInsured": "12.50"
+        }
+      ],
+      "as": {
+        "validAt": "2026-10-07T09:00:00Z",
+        "knownAt": "2026-10-07T09:00:00Z"
+      },
+      "snapshotHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "truncated": true
     },
     "AccumulationTrendResponse": {
-      "aggregates": "unspecified"
+      "aggregates": [
+        {
+          "month": "2026-10",
+          "area": "sample",
+          "currency": "EUR",
+          "policies": 1,
+          "sumInsured": "12.50"
+        }
+      ],
+      "as": {
+        "knownAt": "2026-10-07T09:00:00Z"
+      }
     },
     "ActuarialFinAck": {
       "extractId": "01926668-1542-79eb-8d18-bd7fdb62ffbc",

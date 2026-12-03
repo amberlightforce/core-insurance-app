@@ -70,6 +70,16 @@ public sealed record PolicyChangedV1 : global::CoreIns.Platform.Contracts.Events
     [global::System.Text.Json.Serialization.JsonPropertyName("priorTerm")]
     public required bool PriorTerm { get; init; }
 
+    /// <summary>Optional. Coarse postcode area of the insured risk (Greek 5-digit postcode: first 3 digits). Never the full postcode. DAT groups accumulation by it (BO-DAT-08).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("riskPostcodeArea")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? RiskPostcodeArea { get; init; }
+
+    /// <summary>Optional. Total sum insured of the term at the event's valid time (BO-DAT-08 accumulation). A change event without it keeps the prior value.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("sumInsured")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Money? SumInsured { get; init; }
+
     /// <summary>Generated contract member.</summary>
     [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<KindValue>))]
     [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]

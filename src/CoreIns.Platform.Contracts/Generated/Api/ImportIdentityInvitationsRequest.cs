@@ -16,7 +16,7 @@ public sealed record ImportIdentityInvitationsRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? BatchId { get; init; }
 
-    /// <summary>PRD: "records"</summary>
+    /// <summary>Array of {legacyKey, partyId, partyKind (PARTY|INTERMEDIARY), contactKind (EMAIL|PHONE), contact, contactVerified, population, scope?, wave?}.</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>

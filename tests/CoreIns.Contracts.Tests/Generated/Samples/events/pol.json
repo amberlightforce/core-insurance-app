@@ -750,7 +750,12 @@
           "Sample text"
         ]
       },
-      "priorTerm": true
+      "priorTerm": true,
+      "riskPostcodeArea": "104",
+      "sumInsured": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     }
   },
   {
@@ -839,7 +844,12 @@
       "issuedAt": "2026-10-07T09:00:00Z",
       "documentIds": [
         "0192d00e-6b08-796a-88be-cd2816b1dd1c"
-      ]
+      ],
+      "riskPostcodeArea": "104",
+      "sumInsured": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
     }
   },
   {

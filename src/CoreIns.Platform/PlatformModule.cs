@@ -5,6 +5,7 @@ using CoreIns.Platform.DeadLetters;
 using CoreIns.Platform.Audit;
 using CoreIns.Platform.Authorization;
 using CoreIns.Platform.Authority;
+using CoreIns.Platform.MigrationImport;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Configuration;
 using CoreIns.Platform.Contracts;
@@ -119,6 +120,7 @@ public static class PlatformModule
         services.AddApprovals();
         services.AddUserDirectory();
         services.AddIdentityAccess(configuration);
+        services.AddPlatformImports(configuration);
         services.AddRetention();
         services.AddDeadLetters(configuration);
         services.AddOperations();
@@ -347,6 +349,8 @@ public static class PlatformModule
         // External users, privileged access and agent scopes (BO-PLT-06): never deleted (ended, expired or superseded instead); grants and delegations are append-only.
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.external_user, {Schema}.external_invitation, {Schema}.privileged_access TO {appRole}",
         $"GRANT SELECT, INSERT ON {Schema}.external_user_link, {Schema}.agent_scope_grant, {Schema}.agent_delegation TO {appRole}",
+        // Migration imports (BO-PLT-11): the legacy cross-reference, imported authority grants and identity invitations; never deleted.
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.migration_xref, {Schema}.imported_authority_grant, {Schema}.identity_invitation TO {appRole}",
         // Retention catalogue, legal holds and erasure runs (BO-PLT-07): never deleted (holds are released, runs are history).
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.retention_dataset, {Schema}.legal_hold TO {appRole}",
         $"GRANT SELECT, INSERT ON {Schema}.retention_run TO {appRole}",

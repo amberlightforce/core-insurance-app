@@ -61,4 +61,14 @@ public sealed record PolicyIssuedV1 : global::CoreIns.Platform.Contracts.Events.
     /// <summary>Contract member 'documentIds'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("documentIds")]
     public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.SharedKernel.Identifiers.DocumentId> DocumentIds { get; init; }
+
+    /// <summary>Optional. Coarse postcode area of the insured risk (Greek 5-digit postcode: first 3 digits). Never the full postcode. DAT groups accumulation by it (BO-DAT-08).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("riskPostcodeArea")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? RiskPostcodeArea { get; init; }
+
+    /// <summary>Optional. Total sum insured of the term at the event's valid time (BO-DAT-08 accumulation). A change event without it keeps the prior value.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("sumInsured")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Money? SumInsured { get; init; }
 }

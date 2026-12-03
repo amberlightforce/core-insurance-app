@@ -4,15 +4,63 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.Accumulation.snapshot result. PRD outputs: "aggregates"</summary>
+/// <summary>dat.Accumulation.snapshot result (BO-DAT-08): in-force exposure by postcode area, product and currency, as at validAt/knownAt. PRD outputs: "aggregates"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AccumulationSnapshotResponse
 {
-    /// <summary>PRD: "aggregates"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'aggregates'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("aggregates")]
+    public required global::System.Collections.Generic.IReadOnlyList<AggregateItem> Aggregates { get; init; }
+
+    /// <summary>Contract member 'as'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("as")]
+    public required AsDetail As { get; init; }
+
+    /// <summary>Hash of the aggregates, so a snapshot can be cited.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("snapshotHash")]
+    public required global::CoreIns.SharedKernel.Identifiers.Sha256Hash SnapshotHash { get; init; }
+
+    /// <summary>True when more than 1000 groups matched and the list was cut (TODO(hardening): paging).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("truncated")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Aggregates { get; init; }
+    public bool? Truncated { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record AggregateItem
+    {
+        /// <summary>Postcode area, or UNKNOWN for in-force terms without a recorded risk location.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("area")]
+        public required string Area { get; init; }
+
+        /// <summary>Contract member 'productCode'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("productCode")]
+        public required string ProductCode { get; init; }
+
+        /// <summary>Contract member 'currency'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public required global::CoreIns.SharedKernel.Currency Currency { get; init; }
+
+        /// <summary>Distinct in-force policy terms.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("policies")]
+        public required int Policies { get; init; }
+
+        /// <summary>Sum of the terms sums insured in `currency` (gross; net of reinsurance is BO-RI scope).</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("sumInsured")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::CoreIns.Platform.Contracts.DecimalStringJsonConverter))]
+        public required decimal SumInsured { get; init; }
+    }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record AsDetail
+    {
+        /// <summary>Contract member 'validAt'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("validAt")]
+        public required global::CoreIns.SharedKernel.Instant ValidAt { get; init; }
+
+        /// <summary>Contract member 'knownAt'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("knownAt")]
+        public required global::CoreIns.SharedKernel.Instant KnownAt { get; init; }
+    }
 }

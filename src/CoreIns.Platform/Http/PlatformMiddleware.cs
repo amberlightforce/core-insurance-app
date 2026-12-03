@@ -356,6 +356,12 @@ public sealed class UserProvisioningMiddleware(RequestDelegate next)
             return DomainError.Of(ModuleCode.PLT, UserErrors.Disabled, "Your user is disabled.");
         }
 
+        // A user imported from the legacy system (status Invited) becomes Active when they first sign in with the pre-linked identity.
+        if (row.Status == UserDirectoryStore.Invited)
+        {
+            await UserDirectoryStore.TrySetStatusAsync(connection, null, row.UserId, [UserDirectoryStore.Invited], UserDirectoryStore.Active, "First sign-in", now, http.RequestAborted).ConfigureAwait(false);
+        }
+
         await UserDirectoryStore.TouchAsync(connection, row.UserId, now, http.RequestAborted).ConfigureAwait(false);
         return null;
     }

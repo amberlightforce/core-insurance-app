@@ -478,6 +478,10 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("policy_id");
 
+                    b.Property<string>("PostcodeArea")
+                        .HasColumnType("text")
+                        .HasColumnName("postcode_area");
+
                     b.Property<string>("ProductCode")
                         .IsRequired()
                         .HasColumnType("text")
@@ -503,6 +507,14 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("status");
+
+                    b.Property<decimal?>("SumInsured")
+                        .HasColumnType("numeric(20,2)")
+                        .HasColumnName("sum_insured");
+
+                    b.Property<string>("SumInsuredCurrency")
+                        .HasColumnType("text")
+                        .HasColumnName("sum_insured_currency");
 
                     b.Property<Guid>("TermId")
                         .HasColumnType("uuid")

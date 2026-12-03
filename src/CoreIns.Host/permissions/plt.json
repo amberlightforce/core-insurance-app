@@ -30,6 +30,11 @@
         // BO-PLT-06: agent tokens. Agent applications exchange for a delegation; an administrator grants their scopes (approve/decide/administer scopes are never grantable).
         "plt.Token.exchange": [ "Service.Agent" ],
         "plt.Token.grantAgentScope": [ "Platform.Admin" ],
+        // BO-PLT-11: migration imports of users, role assignments, authority grants and identity invitations (the migration service actor).
+        "plt.Import.users": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "plt.Import.roleAssignments": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "plt.Import.authorityGrants": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "plt.Import.identityInvitations": [ "Staff.MigrationManager", "Platform.Admin" ],
         // Every signed-in person reads and sets their own language.
         "plt.UserProfile.getPreferences": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer", "Staff.MigrationManager", "Staff.DataSteward", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
         "plt.UserProfile.setLanguage": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer", "Staff.MigrationManager", "Staff.DataSteward", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
@@ -95,6 +100,7 @@
       // ILLUSTRATIVE (no approved authority matrix; ignored in Production, so role grants fail closed there until an approved grant is configured).
       "Grants": [
         { "Id": "plt-admin-role-grant", "Role": "Platform.Admin", "Type": "PLT.ROLE_GRANT", "Illustrative": true },
+        { "Id": "plt-admin-authority-grant-batch", "Role": "Platform.Admin", "Type": "PLT.AUTHORITY_GRANT_BATCH", "Illustrative": true },
         // BO-PLT-07: a retention schedule change is decided by an administrator other than the requester.
         { "Id": "plt-admin-retention-schedule", "Role": "Platform.Admin", "Type": "PLT.RETENTION_SCHEDULE", "Illustrative": true }
       ]

@@ -105,6 +105,18 @@
         "priorTerm": {
           "type": "boolean",
           "x-classification": "P0"
+        },
+        "riskPostcodeArea": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]+$",
+          "maxLength": 6,
+          "x-classification": "P0",
+          "description": "Optional. Coarse postcode area of the insured risk (Greek 5-digit postcode: first 3 digits). Never the full postcode. DAT groups accumulation by it (BO-DAT-08)."
+        },
+        "sumInsured": {
+          "$ref": "../common.schema.json#/$defs/Money",
+          "x-classification": "P0",
+          "description": "Optional. Total sum insured of the term at the event's valid time (BO-DAT-08 accumulation). A change event without it keeps the prior value."
         }
       }
     }

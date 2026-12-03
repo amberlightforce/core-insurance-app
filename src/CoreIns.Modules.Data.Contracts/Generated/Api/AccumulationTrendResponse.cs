@@ -4,15 +4,50 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.Accumulation.trend result. PRD outputs: "aggregates"</summary>
+/// <summary>dat.Accumulation.trend result (BO-DAT-08): month-end snapshots as known now (or at knownAt). PRD outputs: "aggregates"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record AccumulationTrendResponse
 {
-    /// <summary>PRD: "aggregates"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'aggregates'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("aggregates")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Aggregates { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<AggregateItem> Aggregates { get; init; }
+
+    /// <summary>Contract member 'as'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("as")]
+    public required AsDetail As { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record AggregateItem
+    {
+        /// <summary>Month; measured at its last instant.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("month")]
+        public required string Month { get; init; }
+
+        /// <summary>Contract member 'area'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("area")]
+        public required string Area { get; init; }
+
+        /// <summary>Contract member 'currency'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public required global::CoreIns.SharedKernel.Currency Currency { get; init; }
+
+        /// <summary>Contract member 'policies'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("policies")]
+        public required int Policies { get; init; }
+
+        /// <summary>Contract member 'sumInsured'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("sumInsured")]
+        [global::System.Text.Json.Serialization.JsonConverter(typeof(global::CoreIns.Platform.Contracts.DecimalStringJsonConverter))]
+        public required decimal SumInsured { get; init; }
+    }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public sealed record AsDetail
+    {
+        /// <summary>Contract member 'knownAt'.</summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("knownAt")]
+        public required global::CoreIns.SharedKernel.Instant KnownAt { get; init; }
+    }
 }
