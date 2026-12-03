@@ -2908,16 +2908,18 @@ export interface components {
             /** @description When the exposure was counted */
             dataAs?: components["schemas"]["Instant"];
         };
-        /** @description uw.ExternalReport.order request. PRD inputs: "type, subject, provider, consent ref" */
+        /** @description uw.ExternalReport.order request (BO-UW-10): order an external report on a subject for a job from a provider. The customer's consent must be on file (consentRef); an inactive provider is refused. */
         ExternalReportOrderRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "subject" */
-            subject?: components["schemas"]["Unspecified"];
-            /** @description PRD: "provider" */
-            provider?: components["schemas"]["Unspecified"];
-            /** @description PRD: "consent ref" */
-            consentRef?: components["schemas"]["Unspecified"];
+            /** @description Job the report is for */
+            jobRef: components["schemas"]["Uuid"];
+            /** @description Report type code, e.g. MVR, CLAIMS_HISTORY, CREDIT, VEHICLE_HISTORY */
+            reportType: components["schemas"]["Code"];
+            /** @description Reference of the subject the report is about (a party reference, plate or VIN) */
+            subjectRef: string;
+            /** @description Provider code; it must be active */
+            provider: components["schemas"]["Code"];
+            /** @description Reference of the customer's consent to the enquiry. Missing is UW-ERR-CONSENT-MISSING. */
+            consentRef?: string;
         };
         /** @description uw.ExternalReport.order result. PRD outputs: "order" */
         ExternalReportOrderResponse: {
@@ -2938,54 +2940,75 @@ export interface components {
         ExternalReportListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["ExternalReportListItem"][];
         };
-        /** @description uw.ExternalReport.reorder request. PRD inputs: "type, subject, provider, consent ref" */
+        /** @description uw.ExternalReport.reorder request (BO-UW-10): a new order for a report whose provider failed. A delivered, pending or cancelled report is not reordered. */
         ExternalReportReorderRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "subject" */
-            subject?: components["schemas"]["Unspecified"];
-            /** @description PRD: "provider" */
-            provider?: components["schemas"]["Unspecified"];
-            /** @description PRD: "consent ref" */
-            consentRef?: components["schemas"]["Unspecified"];
+            /** @description The Failed report to order again */
+            reportId: components["schemas"]["Uuid"];
+            /** @description Another provider to try (default the same one) */
+            provider?: components["schemas"]["Code"];
         };
         /** @description uw.ExternalReport.reorder result. PRD outputs: "order" */
         ExternalReportReorderResponse: {
             /** @description PRD: "order" */
             order?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.ExternalReport.cancel request. PRD inputs: "type, subject, provider, consent ref" */
+        /** @description uw.ExternalReport.cancel request (BO-UW-10): withdraw an order that has not been delivered yet. */
         ExternalReportCancelRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "subject" */
-            subject?: components["schemas"]["Unspecified"];
-            /** @description PRD: "provider" */
-            provider?: components["schemas"]["Unspecified"];
-            /** @description PRD: "consent ref" */
-            consentRef?: components["schemas"]["Unspecified"];
+            /** @description The Ordered report to cancel */
+            reportId: components["schemas"]["Uuid"];
+            /** @description Why the order is cancelled */
+            reason: string;
         };
         /** @description uw.ExternalReport.cancel result. PRD outputs: "order" */
         ExternalReportCancelResponse: {
             /** @description PRD: "order" */
             order?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.Inspection.order request. PRD inputs: "per operation" */
-        InspectionOrderRequest: Record<string, never>;
+        /** @description uw.Inspection.order request (BO-UW-10): an inspection of the risk of a job, optionally of a policy term. */
+        InspectionOrderRequest: {
+            /** @description Job the inspection is for */
+            jobRef: components["schemas"]["Uuid"];
+            /** @description Policy term the inspection is about (optional) */
+            termRef?: components["schemas"]["Uuid"];
+            /** @description Inspection type code, e.g. VEHICLE, PROPERTY_SURVEY */
+            inspectionType: components["schemas"]["Code"];
+            /** @description Who inspects (a person or firm reference), optional */
+            inspector?: string;
+            /** @description Date the inspection is booked for, optional */
+            scheduledDate?: components["schemas"]["LocalDate"];
+            /** @description What to look at, optional */
+            instructions?: string;
+        };
         /** @description uw.Inspection.order result. PRD outputs: "inspection" */
         InspectionOrderResponse: {
             /** @description PRD: "inspection" */
             inspection?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.Inspection.submitResult request. PRD inputs: "per operation" */
-        InspectionSubmitResultRequest: Record<string, never>;
+        /** @description uw.Inspection.submitResult request (BO-UW-10): the inspector's result for an Ordered inspection. */
+        InspectionSubmitResultRequest: {
+            /** @description The inspection */
+            inspectionId: components["schemas"]["Uuid"];
+            /** @description Condition rating code, e.g. GOOD, FAIR, POOR */
+            conditionRatingCode: components["schemas"]["Code"];
+            /** @description Reference of the report document (DOC reference or the inspector's report number) */
+            resultRef: string;
+            /** @description Findings in words, optional */
+            findings?: string;
+            /** @description Date of the inspection, optional (default today) */
+            inspectedOn?: components["schemas"]["LocalDate"];
+        };
         /** @description uw.Inspection.submitResult result. PRD outputs: "inspection" */
         InspectionSubmitResultResponse: {
             /** @description PRD: "inspection" */
             inspection?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.Inspection.complete request. PRD inputs: "per operation" */
-        InspectionCompleteRequest: Record<string, never>;
+        /** @description uw.Inspection.complete request (BO-UW-10): an underwriter accepts the submitted result and closes the inspection. */
+        InspectionCompleteRequest: {
+            /** @description The inspection with a submitted result */
+            inspectionId: components["schemas"]["Uuid"];
+            /** @description Underwriter's note, optional */
+            note?: string;
+        };
         /** @description uw.Inspection.complete result. PRD outputs: "inspection" */
         InspectionCompleteResponse: {
             /** @description PRD: "inspection" */
@@ -2996,21 +3019,41 @@ export interface components {
             /** @description PRD: "inspection" */
             inspection?: components["schemas"]["Unspecified"];
         };
-        /** @description uw.Valuation.compute request. PRD inputs: "subject, method, inputs" */
+        /** @description uw.Valuation.compute request (BO-UW-10): the value of a vehicle from the reference tables: its make group, the group's base value, less yearly depreciation down to the residual floor. */
         ValuationComputeRequest: {
-            /** @description PRD: "subject" */
-            subject?: components["schemas"]["Unspecified"];
-            /** @description PRD: "method" */
-            method?: components["schemas"]["Unspecified"];
-            /** @description PRD: "inputs" */
-            inputs?: components["schemas"]["Unspecified"];
+            /**
+             * @description What is valued
+             * @enum {string}
+             */
+            subject: "VEHICLE";
+            /**
+             * @description How it is valued
+             * @enum {string}
+             */
+            method: "TABLE_DEPRECIATION";
+            inputs: components["schemas"]["ValuationInputs"];
+        };
+        /** @description Inputs of a vehicle valuation by table */
+        ValuationInputs: {
+            /** @description Vehicle make, as in the make-group table */
+            make: string;
+            /** @description Model (first registration) year */
+            modelYear: number;
+            /** @description Date of the valuation (default today) */
+            valuationDate?: components["schemas"]["LocalDate"];
+            /** @description ISO 4217 currency of the amount (default EUR) */
+            currency?: string;
         };
         /** @description uw.Valuation.compute result. PRD outputs: "amount, table version" */
         ValuationComputeResponse: {
-            /** @description PRD: "amount" */
-            amount?: components["schemas"]["Money"];
-            /** @description PRD: "table version" */
-            tableVersion?: components["schemas"]["Unspecified"];
+            /** @description The value, rounded to the minor unit */
+            amount: components["schemas"]["Money"];
+            /** @description The reference table versions used, as CODE@VERSION joined by semicolons */
+            tableVersion: string;
+            /** @description Rating group of the make */
+            makeGroup?: string;
+            /** @description Whole years between the model year and the valuation date */
+            ageYears?: number;
         };
         /** @description uw.Intake.create request. PRD inputs: "envelope ref / value decisions" */
         IntakeCreateRequest: {
@@ -5713,6 +5756,12 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                /** @description Only reports of this job */
+                jobRef?: string;
+                /** @description Ordered, Delivered, Failed or Cancelled */
+                status?: string;
+                /** @description Only reports of this type */
+                reportType?: string;
             };
             header?: {
                 /**

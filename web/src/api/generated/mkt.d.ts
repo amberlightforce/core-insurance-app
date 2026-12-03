@@ -375,6 +375,9 @@ export interface paths {
          * SPI list
          * @description SPI list
          *
+         *     Lists the SPI kinds MKT governs (IdValidator, TaxCalculator, FiscalDocumentChannel, FriendlySettlementClearing) for the caller's legal entity with
+         *     the implementation currently bound (read from the deployed country-pack set), its version, the status (BOUND, UNBOUND or SUSPENDED), the live
+         *     suspension and any pending maker-checker change.
          *     PRD inputs: filters
          *     PRD outputs: SPIs, status
          */
@@ -397,9 +400,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Binding resolution (in-process only)
-         * @description Binding resolution (in-process only)
+         * SPI binding change (maker-checker)
+         * @description SPI binding change (maker-checker)
          *
+         *     Binds one implementation of an SPI kind. Two calls: the maker sends spi, implementation and reason and gets a PENDING_APPROVAL change; a different
+         *     user confirms it by sending the bindingId, and only then is the binding live. The implementation must be one the deployed country-pack set provides for the SPI
+         *     (never an arbitrary type). Refused in Production, where the host configuration binding stays authoritative. Audited. Idempotency-Key required.
          *     PRD inputs: entity, SPI, axis value, qualifier, date, hash
          *     PRD outputs: implementation handle, pack version, binding id
          */
@@ -420,9 +426,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Emergency suspension
-         * @description Emergency suspension
+         * Emergency suspension (maker-checker)
+         * @description Emergency suspension (maker-checker)
          *
+         *     Suspends an SPI for the legal entity until an expiry (at most 30 days ahead). Two calls: the maker sends spi, reason and expiry and gets a PENDING_APPROVAL change;
+         *     a different user confirms it with the bindingId. While suspended, every caller of the SPI fails closed (the call raises an SPI error SPI_SUSPENDED, category UNAVAILABLE;
+         *     no default is substituted). The suspension ends at its expiry. Allowed in every environment. With dryRun it validates and creates nothing. Audited. Idempotency-Key required.
          *     PRD inputs: entity, SPI, reason, expiry
          *     PRD outputs: binding
          */
@@ -632,11 +641,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Translations and formatting
-         * @description Translations and formatting
+         * UI message bundle
+         * @description UI message bundle of a language: the web i18n namespaces plus the approved terminology renderings (REQ-MKT-005).
          *
-         *     PRD inputs: language, version / value, region format
-         *     PRD outputs: bundle / formatted string
+         *     PRD inputs: language, version
+         *     PRD outputs: bundle
          */
         get: operations["mkt.L10n.bundle"];
         put?: never;
@@ -655,11 +664,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Translations and formatting
-         * @description Translations and formatting
+         * Region formatting
+         * @description Region-format display of a number, percentage, date or amount (display only: no rounding rule is applied).
          *
-         *     PRD inputs: language, version / value, region format
-         *     PRD outputs: bundle / formatted string
+         *     PRD inputs: language, value, region format
+         *     PRD outputs: formatted string
          */
         get: operations["mkt.L10n.format"];
         put?: never;
@@ -771,7 +780,7 @@ export interface paths {
         };
         /**
          * Terminology base of record
-         * @description Terminology base of record
+         * @description Terminology base of record: the approved bilingual renderings of a term and the proposals waiting for a second approver.
          *
          *     PRD inputs: term, renderings / decision
          *     PRD outputs: entries
@@ -1030,6 +1039,11 @@ export interface paths {
          *
          *     PRD inputs: risk type, attributes, policyholder
          *     PRD outputs: jurisdiction(+subdivision), rule applied
+         *
+         *     BO-MKT-10. Applies the Solvency II Art. 13(13) rule by risk type: buildings in the State where the property is, vehicles in the
+         *     State of registration, travel of four months or less in the State where the policy was taken out, otherwise the policyholder's
+         *     residence (the establishment for a legal person). Also returns the canonical risk location (country, NUTS subdivision, postcode
+         *     area) that accumulation views and policy events can use. The rule values are Unverified, so the answer carries failClosed.
          */
         post: operations["mkt.RiskLocation.resolve"];
         delete?: never;
@@ -1053,6 +1067,10 @@ export interface paths {
          *
          *     PRD inputs: entity, host State, class, date
          *     PRD outputs: authorised + reason; DOMESTIC/FOS/FOE
+         *
+         *     BO-MKT-10. DOMESTIC when the host State is the entity's home State, FOE when an establishment authorisation covers the host
+         *     State and class on the date, otherwise FOS. Authorised only when a registered authorisation covers the date and class. The
+         *     answer also names the State whose premium tax applies. Values that are not Settled carry failClosed.
          */
         post: operations["mkt.CrossBorder.check"];
         delete?: never;
@@ -1437,50 +1455,87 @@ export interface components {
             /** @description The DRAFT request created (null when the import is not valid) */
             request: components["schemas"]["ConfigChangeRequestView"] | null;
         };
+        /**
+         * @description The SPI kinds MKT governs.
+         * @enum {string}
+         */
+        SpiKind: "IdValidator" | "TaxCalculator" | "FiscalDocumentChannel" | "FriendlySettlementClearing";
+        /**
+         * @description BOUND (an implementation is bound), UNBOUND (none, the caller fails closed) or SUSPENDED (an approved suspension is live).
+         * @enum {string}
+         */
+        SpiStatus: "BOUND" | "UNBOUND" | "SUSPENDED";
+        /**
+         * @description PENDING_APPROVAL (waiting for the checker), APPLIED (the binding or suspension is in effect).
+         * @enum {string}
+         */
+        SpiChangeStatus: "PENDING_APPROVAL" | "APPLIED";
+        /** @description A maker-checker change of an SPI (a bind or a suspension). */
+        SpiChangeView: {
+            bindingId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "BIND" | "SUSPEND";
+            status: components["schemas"]["SpiChangeStatus"];
+            /** @description The implementation handle (BIND only). */
+            implementation?: string;
+            reason: string;
+            /** @description When a suspension ends (SUSPEND only). */
+            expiry?: components["schemas"]["Instant"];
+        };
+        /** @description One SPI kind of the catalogue. */
+        SpiCatalogueItem: {
+            spi: components["schemas"]["SpiKind"];
+            /** @description The binding axis of the SPI (spi.md). */
+            axis: string;
+            /** @description The bound implementation handle; absent when unbound. */
+            implementation?: string;
+            /** @description The version of the assembly that provides the implementation; absent when unbound. */
+            packVersion?: string;
+            /** @description The implementations of this SPI the deployed pack set provides (what bind accepts). */
+            alternatives: string[];
+            status: components["schemas"]["SpiStatus"];
+            suspension?: components["schemas"]["SpiChangeView"];
+            /** @description Changes waiting for a checker. */
+            pending: components["schemas"]["SpiChangeView"][];
+        };
         /** @description mkt.Spi.catalogue result. PRD outputs: "SPIs, status" */
         SpiCatalogueResponse: {
-            /** @description PRD: "SPIs" */
-            sPIs?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            spis: components["schemas"]["SpiCatalogueItem"][];
         };
-        /** @description mkt.Spi.bind request. PRD inputs: "entity, SPI, axis value, qualifier, date, hash" */
+        /** @description mkt.Spi.bind request. The maker sends spi, implementation and reason; the checker sends bindingId (the other fields are then ignored). */
         SpiBindRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "SPI" */
-            spi?: components["schemas"]["Unspecified"];
-            /** @description PRD: "axis value" */
-            axisValue?: components["schemas"]["Unspecified"];
-            /** @description PRD: "qualifier" */
-            qualifier?: components["schemas"]["Unspecified"];
-            /** @description PRD: "hash" */
-            hash?: components["schemas"]["Sha256"];
+            spi?: components["schemas"]["SpiKind"];
+            /** @description An implementation handle from the catalogue alternatives. */
+            implementation?: string;
+            /** @description Why (20 to 128 characters; carried into the audit). No personal data. */
+            reason?: string;
+            /** @description The pending change to confirm (checker call). */
+            bindingId?: components["schemas"]["Uuid"];
         };
         /** @description mkt.Spi.bind result. PRD outputs: "implementation handle, pack version, binding id" */
         SpiBindResponse: {
-            /** @description PRD: "implementation handle" */
-            implementationHandle?: components["schemas"]["Unspecified"];
-            /** @description PRD: "pack version" */
-            packVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "binding id" */
-            bindingId?: components["schemas"]["Uuid"];
+            bindingId: components["schemas"]["Uuid"];
+            spi: components["schemas"]["SpiKind"];
+            implementationHandle: string;
+            packVersion?: string;
+            status: components["schemas"]["SpiChangeStatus"];
         };
-        /** @description mkt.Spi.suspend request. PRD inputs: "entity, SPI, reason, expiry" */
+        /** @description mkt.Spi.suspend request. The maker sends spi, reason and expiry; the checker sends bindingId. */
         SpiSuspendRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "SPI" */
-            spi?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
-            /** @description PRD: "expiry" */
-            expiry?: components["schemas"]["Unspecified"];
+            spi?: components["schemas"]["SpiKind"];
+            /** @description Why (20 to 128 characters; carried into the audit). No personal data. */
+            reason?: string;
+            /** @description When the suspension ends; in the future and at most 30 days ahead. */
+            expiry?: components["schemas"]["Instant"];
+            /** @description The pending change to confirm (checker call). */
+            bindingId?: components["schemas"]["Uuid"];
         };
         /** @description mkt.Spi.suspend result. PRD outputs: "binding" */
         SpiSuspendResponse: {
-            /** @description PRD: "binding" */
-            binding?: components["schemas"]["Unspecified"];
+            bindingId: components["schemas"]["Uuid"];
+            spi: components["schemas"]["SpiKind"];
+            status: components["schemas"]["SpiChangeStatus"];
+            expiry: components["schemas"]["Instant"];
         };
         /** @description mkt.Pack.list result. PRD outputs: "pack/version/activation" */
         PackListItem: {
@@ -1639,104 +1694,124 @@ export interface components {
             /** @description PRD: "source" */
             source?: components["schemas"]["Unspecified"];
         };
-        /** @description mkt.L10n.bundle result. PRD outputs: "bundle / formatted string" */
+        /** @description mkt.L10n.bundle result: the messages of one language, flattened to dotted keys per namespace. */
         L10nBundleResponse: {
-            /** @description PRD: "bundle" */
-            bundle?: components["schemas"]["Unspecified"];
-            /** @description PRD: "formatted string" */
-            formattedString?: components["schemas"]["Unspecified"];
+            language: components["schemas"]["LanguageCode"];
+            /** @description Content digest of the bundle; send it back as `version` to learn whether it changed. */
+            version: string;
+            /** @description True when the requested version is the current one; `namespaces` is then absent. */
+            notModified?: boolean;
+            /** @description Namespace to (dotted key to message). ICU message syntax is kept as is. */
+            namespaces?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
         };
-        /** @description mkt.L10n.format result. PRD outputs: "bundle / formatted string" */
+        /** @description mkt.L10n.format result: the formatted text. */
         L10nFormatResponse: {
-            /** @description PRD: "bundle" */
-            bundle?: components["schemas"]["Unspecified"];
-            /** @description PRD: "formatted string" */
-            formattedString?: components["schemas"]["Unspecified"];
+            formattedString: string;
+            /** @enum {string} */
+            regionFormat: "GR" | "GB";
         };
-        /** @description mkt.L10n.searchKeys result. PRD outputs: "normalised keys" */
+        /** @description mkt.L10n.searchKeys result: the search keys of the text (case, accent and punctuation folded by the language rules; Latin-script variants of Greek text from the bound name transliterator). */
         L10nSearchKeysResponse: {
-            /** @description PRD: "normalised keys" */
-            normalisedKeys?: components["schemas"]["Unspecified"];
+            normalisedKeys: string[];
+            ruleVersion: string;
         };
-        /** @description mkt.L10n.caseMap result. PRD outputs: "mapped text, rule version" */
+        /** @description mkt.L10n.caseMap result: the text under the language rules. */
         L10nCaseMapResponse: {
-            /** @description PRD: "mapped text" */
-            mappedText?: components["schemas"]["Unspecified"];
-            /** @description PRD: "rule version" */
-            ruleVersion?: components["schemas"]["Unspecified"];
+            mappedText: string;
+            ruleVersion: string;
         };
-        /** @description mkt.L10nUiLanguage.resolve request. PRD inputs: "user id or device choice, browser languages, legal entity" */
+        /** @description mkt.L10nUiLanguage.resolve request. Order: the stored profile language, the device choice, the first browser language that is allowed, then the legal entity default. The profile language is read by the caller from the user profile (MKT holds no profile data). */
         L10nUiLanguageResolveRequest: {
-            /** @description PRD: "user id or device choice" (optional) */
-            userId?: components["schemas"]["Uuid"];
-            /** @description PRD: "user id or device choice" (optional) */
-            deviceChoice?: components["schemas"]["Unspecified"];
-            /** @description PRD: "browser languages" */
-            browserLanguages?: components["schemas"]["Unspecified"];
-            /** @description PRD: "legal entity" */
-            legalEntity?: components["schemas"]["Unspecified"];
-        } & (unknown | unknown);
-        /** @description mkt.L10nUiLanguage.resolve result. PRD outputs: "language, source (PROFILE, DEVICE, BROWSER, ENTITY_DEFAULT), allowed languages" */
+            /** @description The user's stored UI language, when there is one. */
+            profileLanguage?: components["schemas"]["LanguageCode"];
+            /** @description The language chosen on this device. */
+            deviceChoice?: components["schemas"]["LanguageCode"];
+            /** @description Accept-Language tags in order of preference. */
+            browserLanguages?: string[];
+            /** @description Legal entity code; defaults to the caller's entity. */
+            legalEntity?: string;
+        };
+        /** @description mkt.L10nUiLanguage.resolve result. */
         L10nUiLanguageResolveResponse: {
-            /** @description PRD: "language" */
-            language?: components["schemas"]["LanguageCode"];
-            /** @description PRD: "source (PROFILE, DEVICE, BROWSER, ENTITY_DEFAULT)" */
-            source?: components["schemas"]["Unspecified"];
-            /** @description PRD: "allowed languages" */
-            allowedLanguages?: components["schemas"]["Unspecified"];
+            language: components["schemas"]["LanguageCode"];
+            /** @enum {string} */
+            source: "PROFILE" | "DEVICE" | "BROWSER" | "ENTITY_DEFAULT";
+            allowedLanguages: components["schemas"]["LanguageCode"][];
         };
-        /** @description mkt.Translation.gate request. PRD inputs: "release candidate (module or pack, version, build id)" */
+        /** @description mkt.Translation.gate request: the release candidate whose translations are checked. */
         TranslationGateRequest: {
-            /** @description PRD: "release candidate (module or pack, version, build id)" */
-            releaseCandidate?: components["schemas"]["LocalDate"];
+            /** @description Namespace to check (a web module, shell, ds or common); every namespace when absent. */
+            module?: string;
+            /** @description Release version (recorded in the evidence reference). */
+            version?: string;
+            /** @description Build id (recorded in the evidence reference). */
+            buildId?: string;
         };
-        /** @description mkt.Translation.gate result. PRD outputs: "result, failures, bundle versions, evidence ref" */
+        TranslationGateFailure: {
+            namespace: string;
+            key?: string;
+            /** @description The language that lacks the key. */
+            language?: string;
+            /** @enum {string} */
+            reason: "MISSING" | "EMPTY" | "UNKNOWN_NAMESPACE";
+        };
+        TranslationGateBundleVersion: {
+            language: components["schemas"]["LanguageCode"];
+            version: string;
+        };
+        /** @description mkt.Translation.gate result. FAIL when a key is missing or empty in a language: the release does not publish. */
         TranslationGateResponse: {
-            /** @description PRD: "result" */
-            result?: components["schemas"]["Unspecified"];
-            /** @description PRD: "failures" */
-            failures?: components["schemas"]["Unspecified"];
-            /** @description PRD: "bundle versions" */
-            bundleVersions?: components["schemas"]["Unspecified"];
-            /** @description PRD: "evidence ref" */
-            evidenceRef?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            result: "PASS" | "FAIL";
+            failures: components["schemas"]["TranslationGateFailure"][];
+            bundleVersions: components["schemas"]["TranslationGateBundleVersion"][];
+            /** @description Digest of the candidate and the checked bundles, for the release record. */
+            evidenceRef: string;
         };
-        /** @description mkt.Terminology.list result. PRD outputs: "entries" */
+        /** @enum {string} */
+        TerminologyStatus: "PENDING_APPROVAL" | "APPROVED" | "REJECTED" | "SUPERSEDED";
+        /** @description One version of a term in the terminology base of record. */
         TerminologyListItem: {
-            /** @description PRD: "entries" */
-            entries?: components["schemas"]["Unspecified"][];
+            entryId: components["schemas"]["Uuid"];
+            term: string;
+            version: number;
+            status: components["schemas"]["TerminologyStatus"];
+            /** @description Language to approved wording. */
+            renderings: {
+                [key: string]: string;
+            };
+            proposedAt: components["schemas"]["Instant"];
+            decidedAt?: components["schemas"]["Instant"];
         };
         /** @description Page of mkt.Terminology.list results (cursor pagination, contract §3.5.5) */
         TerminologyListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["TerminologyListItem"][];
         };
-        /** @description mkt.Terminology.propose request. PRD inputs: "term, renderings / decision" */
+        /** @description mkt.Terminology.propose request: a new wording of a term. It takes effect only when a different person approves it. */
         TerminologyProposeRequest: {
-            /** @description PRD: "term" */
-            term?: components["schemas"]["Unspecified"];
-            /** @description PRD: "renderings" */
-            renderings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "decision" */
-            decision?: components["schemas"]["Unspecified"];
+            term: string;
+            /** @description Language to wording; el and en are both required. */
+            renderings: {
+                [key: string]: string;
+            };
         };
-        /** @description mkt.Terminology.propose result. PRD outputs: "entries" */
+        /** @description mkt.Terminology.propose result: the pending entry. */
         TerminologyProposeResponse: {
-            /** @description PRD: "entries" */
-            entries?: components["schemas"]["Unspecified"][];
+            entry: components["schemas"]["TerminologyListItem"];
         };
-        /** @description mkt.Terminology.approve request. PRD inputs: "term, renderings / decision" */
+        /** @description mkt.Terminology.approve request: the second approver decides a pending proposal. */
         TerminologyApproveRequest: {
-            /** @description PRD: "term" */
-            term?: components["schemas"]["Unspecified"];
-            /** @description PRD: "renderings" */
-            renderings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "decision" */
-            decision?: components["schemas"]["Unspecified"];
+            entryId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
         };
-        /** @description mkt.Terminology.approve result. PRD outputs: "entries" */
+        /** @description mkt.Terminology.approve result: the decided entry. */
         TerminologyApproveResponse: {
-            /** @description PRD: "entries" */
-            entries?: components["schemas"]["Unspecified"][];
+            entry: components["schemas"]["TerminologyListItem"];
         };
         /** @description mkt.Rounding.apply request. PRD inputs: "amount, currency, purpose, context" (REQ-MKT-195). Precedence: tax-class rule, then purpose rule, then currency default (BR-MKT-027). */
         RoundingApplyRequest: {
@@ -1844,48 +1919,149 @@ export interface components {
             /** @description PRD: "validity" */
             validity?: components["schemas"]["Unspecified"];
         };
+        /** @description Facts of the risk the Art. 13(13) rule reads. Which ones are required depends on the risk type. */
+        RiskLocationAttributes: {
+            /** @description State where the insured property is (BUILDING) */
+            propertyCountry?: string;
+            /** @description State of registration (VEHICLE) */
+            registrationCountry?: string;
+            /** @description State where the policy was taken out (TRAVEL) */
+            policyTakenOutCountry?: string;
+            travelStart?: components["schemas"]["LocalDate"];
+            travelEnd?: components["schemas"]["LocalDate"];
+            /** @description Postcode of the located place, read in the located State; gives the subdivision and postcode area. Optional. */
+            postcode?: string;
+        };
+        /** @description Where the policyholder lives or, for a legal person, is established */
+        RiskLocationPolicyholder: {
+            legalPerson?: boolean;
+            residenceCountry?: string;
+            residencePostcode?: string;
+            establishmentCountry?: string;
+            establishmentPostcode?: string;
+        };
         /** @description mkt.RiskLocation.resolve request. PRD inputs: "risk type, attributes, policyholder" */
         RiskLocationResolveRequest: {
-            /** @description PRD: "risk type" */
-            riskType?: components["schemas"]["Unspecified"];
-            /** @description PRD: "attributes" */
-            attributes?: components["schemas"]["Unspecified"];
-            /** @description PRD: "policyholder" */
-            policyholder?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            riskType: "BUILDING" | "VEHICLE" | "TRAVEL" | "OTHER";
+            attributes?: components["schemas"]["RiskLocationAttributes"];
+            policyholder?: components["schemas"]["RiskLocationPolicyholder"];
+        };
+        /** @description The canonical risk location */
+        RiskLocationJurisdiction: {
+            /** @description ISO 3166-1 alpha-2 State the risk is located in */
+            country: string;
+            /** @description NUTS code (level 2) of the postcode, when the pack data knows it */
+            subdivision?: string | null;
+            subdivisionLegalStatus?: string | null;
+            /** @description Postcode as normalised */
+            postcode?: string | null;
+            /** @description Coarse postcode area for accumulation (Greece, first three digits of the five-digit postcode) */
+            postcodeArea?: string | null;
+        };
+        RiskLocationRule: {
+            /** @description SII-13-13-BUILDINGS, SII-13-13-VEHICLES, SII-13-13-TRAVEL or SII-13-13-RESIDENCE */
+            code: string;
+            name?: string;
+            source?: string;
+            legalStatus?: string;
         };
         /** @description mkt.RiskLocation.resolve result. PRD outputs: "jurisdiction(+subdivision), rule applied" */
         RiskLocationResolveResponse: {
-            /** @description PRD: "jurisdiction(+subdivision)" */
-            jurisdiction?: components["schemas"]["Unspecified"];
-            /** @description PRD: "rule applied" */
-            ruleApplied?: components["schemas"]["Unspecified"];
+            jurisdiction: components["schemas"]["RiskLocationJurisdiction"];
+            ruleApplied: components["schemas"]["RiskLocationRule"];
+            /** @description Weakest legal status of the rule and subdivision data used */
+            legalStatus?: string;
+            /** @description True when a value used is not Settled; callers must not rely on it in Production */
+            failClosed: boolean;
+            usableInProduction?: boolean;
+            notes?: string[];
         };
         /** @description mkt.CrossBorder.check request. PRD inputs: "entity, host State, class, date" */
         CrossBorderCheckRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "host State" */
-            hostState?: components["schemas"]["Unspecified"];
-            /** @description PRD: "class" */
-            class?: components["schemas"]["Unspecified"];
+            /** @description Legal entity code (for example GR-TEST) or its two-letter home State */
+            entity: string;
+            /** @description State of the risk location (ISO 3166-1 alpha-2); from mkt.RiskLocation.resolve */
+            hostState: string;
+            /** @description Class of business, for example MOTOR. Empty means any class. */
+            class?: string;
+        };
+        CrossBorderAuthorisationRef: {
+            ref?: string;
+            /** @enum {string} */
+            basis?: "FOS" | "FOE";
+            effectiveFrom?: components["schemas"]["LocalDate"];
+            effectiveTo?: components["schemas"]["LocalDate"] | null;
+            legalStatus?: string;
+        };
+        /** @description Which State's premium tax applies and why */
+        CrossBorderTaxBasis: {
+            /** @description State whose premium tax applies */
+            jurisdiction?: string;
+            /** @enum {string} */
+            basis?: "HOME_STATE" | "STATE_OF_RISK_LOCATION";
+            legalStatus?: string;
+            source?: string;
         };
         /** @description mkt.CrossBorder.check result. PRD outputs: "authorised + reason; DOMESTIC/FOS/FOE" */
         CrossBorderCheckResponse: {
-            /** @description PRD: "authorised + reason" */
-            authorised?: boolean;
-            /** @description PRD: "authorised + reason" */
-            reason?: components["schemas"]["Unspecified"];
-            /** @description PRD: "DOMESTIC/FOS/FOE" */
-            domesticFosFoe?: components["schemas"]["Unspecified"];
+            /** @description True when the business is domestic or a registered authorisation covers the host State, class and date */
+            authorised: boolean;
+            /**
+             * @description Why the answer is what it is
+             * @enum {string}
+             */
+            reason: "NOT_CROSS_BORDER" | "AUTHORISED" | "NO_AUTHORISATION_ON_RECORD";
+            /**
+             * @description Business basis, DOMESTIC (home State), FOS (freedom to provide services) or FOE (freedom of establishment)
+             * @enum {string}
+             */
+            domesticFosFoe: "DOMESTIC" | "FOS" | "FOE";
+            /** @description Home State of the legal entity */
+            entityCountry?: string;
+            /** @description Host State as normalised (ISO 3166-1 alpha-2) */
+            hostState?: string;
+            class?: string | null;
+            validAt?: components["schemas"]["LocalDate"];
+            /** @description The registered authorisation relied on, when there is one */
+            authorisation?: components["schemas"]["CrossBorderAuthorisationRef"] | null;
+            taxBasis?: components["schemas"]["CrossBorderTaxBasis"];
+            /** @description Weakest legal status of the values the answer rests on */
+            legalStatus?: string;
+            /** @description True when the answer rests on a value that is not Settled; callers must not rely on it in Production */
+            failClosed: boolean;
+            usableInProduction?: boolean;
+            notes?: string[];
         };
         /** @description mkt.CrossBorder.basis result. PRD outputs: "authorised + reason; DOMESTIC/FOS/FOE" */
         CrossBorderBasisResponse: {
-            /** @description PRD: "authorised + reason" */
-            authorised?: boolean;
-            /** @description PRD: "authorised + reason" */
-            reason?: components["schemas"]["Unspecified"];
-            /** @description PRD: "DOMESTIC/FOS/FOE" */
-            domesticFosFoe?: components["schemas"]["Unspecified"];
+            /** @description True when the business is domestic or a registered authorisation covers the host State, class and date */
+            authorised: boolean;
+            /**
+             * @description Why the answer is what it is
+             * @enum {string}
+             */
+            reason: "NOT_CROSS_BORDER" | "AUTHORISED" | "NO_AUTHORISATION_ON_RECORD";
+            /**
+             * @description Business basis, DOMESTIC (home State), FOS (freedom to provide services) or FOE (freedom of establishment)
+             * @enum {string}
+             */
+            domesticFosFoe: "DOMESTIC" | "FOS" | "FOE";
+            /** @description Home State of the legal entity */
+            entityCountry?: string;
+            /** @description Host State as normalised (ISO 3166-1 alpha-2) */
+            hostState?: string;
+            class?: string | null;
+            validAt?: components["schemas"]["LocalDate"];
+            /** @description The registered authorisation relied on, when there is one */
+            authorisation?: components["schemas"]["CrossBorderAuthorisationRef"] | null;
+            taxBasis?: components["schemas"]["CrossBorderTaxBasis"];
+            /** @description Weakest legal status of the values the answer rests on */
+            legalStatus?: string;
+            /** @description True when the answer rests on a value that is not Settled; callers must not rely on it in Production */
+            failClosed: boolean;
+            usableInProduction?: boolean;
+            notes?: string[];
         };
         /** @description mkt.StatutoryClockSet.get result. PRD outputs: "values" */
         StatutoryClockSetGetResponse: {
@@ -2977,8 +3153,8 @@ export interface operations {
     "mkt.Spi.catalogue": {
         parameters: {
             query?: {
-                /** @description PRD: "filters" */
-                filters?: string;
+                /** @description Optional filter on the status of the SPI. */
+                status?: components["schemas"]["SpiStatus"];
             };
             header?: {
                 /**
@@ -3011,15 +3187,14 @@ export interface operations {
     };
     "mkt.Spi.bind": {
         parameters: {
-            query?: {
+            query?: never;
+            header: {
                 /**
-                 * @description Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),
-                 *     including what PRD rows call `asOf`, `asAt` or `date` (kept in the operation's `x-prd-param-names`). Given once,
-                 *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
                  */
-                validAt?: components["parameters"]["ValidAt"];
-            };
-            header?: {
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
                  *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
@@ -3049,6 +3224,9 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -3098,6 +3276,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3460,14 +3639,12 @@ export interface operations {
     "mkt.L10n.bundle": {
         parameters: {
             query?: {
-                /** @description PRD: "language" */
+                /** @description UI language (el or en). */
                 language?: components["schemas"]["LanguageCode"];
-                /** @description PRD: "version" */
+                /** @description The bundle version the client already holds; when equal to the current one the response has notModified true and no namespaces. */
                 version?: string;
-                /** @description PRD: "value" */
-                value?: string;
-                /** @description PRD: "region format" */
-                regionFormat?: string;
+                /** @description Only this namespace (a web module such as billing, or shell, ds, common, terminology). */
+                namespace?: string;
             };
             header?: {
                 /**
@@ -3500,15 +3677,17 @@ export interface operations {
     };
     "mkt.L10n.format": {
         parameters: {
-            query?: {
-                /** @description PRD: "language" */
+            query: {
+                /** @description UI language (el or en). */
                 language?: components["schemas"]["LanguageCode"];
-                /** @description PRD: "version" */
-                version?: string;
-                /** @description PRD: "value" */
-                value?: string;
-                /** @description PRD: "region format" */
-                regionFormat?: string;
+                /** @description What the value is. */
+                kind: "NUMBER" | "PERCENT" | "DATE" | "MONEY";
+                /** @description A plain number (1234.5), a ratio for PERCENT (0.24 is 24%), a date (yyyy-MM-dd) or an amount. */
+                value: string;
+                /** @description Region format (GR or GB); defaults from the language. Formats follow the region, never the language. */
+                regionFormat?: "GR" | "GB";
+                /** @description ISO 4217 code, required for MONEY. */
+                currency?: string;
             };
             header?: {
                 /**
@@ -3541,13 +3720,11 @@ export interface operations {
     };
     "mkt.L10n.searchKeys": {
         parameters: {
-            query?: {
-                /** @description PRD: "text" */
-                text?: string;
-                /** @description PRD: "language" */
-                language?: components["schemas"]["LanguageCode"];
-                /** @description PRD: "script" */
-                script?: string;
+            query: {
+                text: string;
+                language: components["schemas"]["LanguageCode"];
+                /** @description ISO 15924 script of the text (Grek or Latn); detected when absent. */
+                script?: "Grek" | "Latn";
             };
             header?: {
                 /**
@@ -3580,13 +3757,10 @@ export interface operations {
     };
     "mkt.L10n.caseMap": {
         parameters: {
-            query?: {
-                /** @description PRD: "text" */
-                text?: string;
-                /** @description PRD: "language" */
-                language?: components["schemas"]["LanguageCode"];
-                /** @description PRD: "mode (UPPER, LOWER, TITLE)" */
-                mode?: string;
+            query: {
+                text: string;
+                language: components["schemas"]["LanguageCode"];
+                mode: "UPPER" | "LOWER" | "TITLE";
             };
             header?: {
                 /**
@@ -3696,6 +3870,9 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                status?: components["schemas"]["TerminologyStatus"];
+                /** @description Only entries of this term (case-insensitive). */
+                term?: string;
             };
             header?: {
                 /**

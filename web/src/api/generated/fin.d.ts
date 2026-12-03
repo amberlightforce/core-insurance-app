@@ -900,6 +900,8 @@ export interface paths {
          *
          *     PRD inputs: period, task, reason
          *     PRD outputs: state, impact, pack
+         *
+         *     BO-FIN-05: refused (FIN-ERR-GATES-FAILED) while the period is OPEN; the archive holds the trial balance, task sign-offs, reconciliation runs and breaks and manual journals of the period.
          */
         post: operations["fin.Close.evidencePack"];
         delete?: never;
@@ -2742,23 +2744,39 @@ export interface components {
             reopenRequestedAt?: components["schemas"]["Instant"];
             reopenReason?: string;
         };
-        /** @description fin.Close.evidencePack request. PRD inputs: "period, task, reason" */
+        /** @description fin.Close.evidencePack request (BO-FIN-05): seals the evidence of one SOFT_CLOSED or LOCKED period into an archive (idempotent: unchanged evidence returns the pack that exists). */
         CloseEvidencePackRequest: {
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
-            /** @description PRD: "task" */
-            task?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
+            /** @description Calendar month, yyyy-MM. */
+            period: string;
+            /** @description Why the pack is made (audited). */
+            reason?: string;
         };
-        /** @description fin.Close.evidencePack result. PRD outputs: "state, impact, pack" */
+        /** @description One file inside the evidence archive, with its own SHA-256 (lower-case hex). */
+        CloseEvidencePackEntry: {
+            name: string;
+            sha256: string;
+            rows: number;
+        };
+        /** @description A sealed close evidence pack (BO-FIN-05). The bytes are in the document archive (archiveId); the hash is the SHA-256 of the archive bytes and is stable for unchanged evidence. */
+        CloseEvidencePackView: {
+            packId: components["schemas"]["Uuid"];
+            archiveId: components["schemas"]["Uuid"];
+            period: string;
+            fileName: string;
+            contentType: string;
+            sha256: string;
+            sizeBytes: number;
+            entries: components["schemas"]["CloseEvidencePackEntry"][];
+            reason?: string;
+            createdAt: components["schemas"]["Instant"];
+            createdBy: string;
+        };
+        /** @description fin.Close.evidencePack result: the period state, and the pack (created is false when the pack of unchanged evidence existed already). */
         CloseEvidencePackResponse: {
-            /** @description PRD: "state" */
-            state?: components["schemas"]["Unspecified"];
-            /** @description PRD: "impact" */
-            impact?: components["schemas"]["Unspecified"];
-            /** @description PRD: "pack" */
-            pack?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            state: "SOFT_CLOSED" | "LOCKED";
+            created: boolean;
+            pack: components["schemas"]["CloseEvidencePackView"];
         };
         /** @description Source and ledger totals of one currency in a reconciliation run (decimal strings with 2 places; counts are items). */
         ReconCurrencyTotal: {
@@ -3715,31 +3733,47 @@ export interface components {
         WrittenPremiumQueryPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["WrittenPremiumQueryItem"][];
         };
-        /** @description fin.Dsar.export request. PRD inputs: "party id" */
+        /** @description Optional scope of a FIN subject-rights call (BO-FIN-16). reason, legalBasis and retentionEnd apply to restrict only; retentionEnd stays UNSET_F404 until F-404 names the ledger retention period. */
+        DsarScope: {
+            reason?: string;
+            legalBasis?: string;
+            retentionEnd?: components["schemas"]["LocalDate"];
+        };
+        /** @description The outcome for one FIN record class of the subject. FIN records are statutory (ledger): they are restricted, never deleted. */
+        DsarOutcome: {
+            recordClass: string;
+            /** @enum {string} */
+            kind: "Erased" | "Anonymised" | "Restricted" | "NotHeld" | "NotBuilt";
+            recordCount: number;
+            legalBasis?: string;
+            /** @description A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set. */
+            retentionEnd?: string;
+            detail?: string;
+        };
+        /** @description fin.Dsar.export request (BO-FIN-16). PRD inputs: "party id". Read only. */
         DsarExportRequest: {
             /** @description PRD: "party id" */
-            partyId?: components["schemas"]["Uuid"];
+            partyId: components["schemas"]["Uuid"];
         };
-        /** @description fin.Dsar.export result. PRD outputs: "references, restriction outcome" */
+        /** @description fin.Dsar.export result. PRD outputs: "references, restriction outcome": one outcome per record class plus the portable export of the ledger lines that name the party. */
         DsarExportResponse: {
-            /** @description PRD: "references" */
-            references?: components["schemas"]["Unspecified"];
-            /** @description PRD: "restriction outcome" */
-            restrictionOutcome?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["DsarOutcome"][];
+            /** @description Portable export of the FIN records (JSON text); holds only lines whose counterparty is the requested party. */
+            exportPayload?: string;
         };
-        /** @description fin.Dsar.restrict request. PRD inputs: "party id, DSAR id" */
+        /** @description fin.Dsar.restrict request (BO-FIN-16). PRD inputs: "party id, DSAR id" */
         DsarRestrictRequest: {
             /** @description PRD: "party id" */
-            partyId?: components["schemas"]["Uuid"];
+            partyId: components["schemas"]["Uuid"];
             /** @description PRD: "DSAR id" */
             dsarId?: components["schemas"]["Uuid"];
+            scope?: components["schemas"]["DsarScope"];
         };
-        /** @description fin.Dsar.restrict result. PRD outputs: "restriction outcome, references restricted" */
+        /** @description fin.Dsar.restrict result. PRD outputs: "restriction outcome, references restricted": one outcome per record class; ledger records are kept (Art. 17(3)(b)) and carry one restriction row. */
         DsarRestrictResponse: {
-            /** @description PRD: "restriction outcome" */
-            restrictionOutcome?: components["schemas"]["Unspecified"];
-            /** @description PRD: "references restricted" */
-            referencesRestricted?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["DsarOutcome"][];
         };
         /** Format: date */
         LocalDate: string;

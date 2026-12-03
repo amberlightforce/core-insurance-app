@@ -1162,19 +1162,45 @@ export interface components {
             /** @description Dry-run preview reference */
             preview?: string;
         };
-        /** @description doc.Document.requestBatch request. PRD inputs: "items[], batch key, window" */
+        /** @description doc.Document.requestBatch request (BO-DOC-09): up to the configured number of document requests in one call. Each item carries its own idempotency key (itemKey); an item that was already requested returns its existing document. One bad item never fails the others. A repeated batchKey returns the stored batch result. */
         DocumentRequestBatchRequest: {
-            /** @description PRD: "items[]" */
-            items?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "batch key" */
-            batchKey?: components["schemas"]["Unspecified"];
-            /** @description PRD: "window" */
+            /** @description Caller's key of the whole batch (one batch per key and legal entity). */
+            batchKey: string;
+            items: components["schemas"]["DocumentBatchItem"][];
+            /** @description Reserved: send window. Not evaluated yet. */
             window?: components["schemas"]["Unspecified"];
         };
-        /** @description doc.Document.requestBatch result. PRD outputs: "batch id" */
+        /** @description One request of a batch. itemKey is the idempotency key of the item (unique per document type). */
+        DocumentBatchItem: {
+            itemKey: string;
+            documentType: string;
+            subject: components["schemas"]["ObjectRef"];
+            recipientPartyId: components["schemas"]["Uuid"];
+            languageOverride?: components["schemas"]["LanguageCode"];
+            channel?: string;
+            placeholders?: {
+                [key: string]: string;
+            };
+        };
+        DocumentBatchItemOutcome: {
+            itemKey: string;
+            /** @enum {string} */
+            outcome: "CREATED" | "DUPLICATE" | "REJECTED";
+            documentId?: components["schemas"]["Uuid"];
+            documentNumber?: components["schemas"]["BusinessNumber"];
+            errorCode?: string;
+            detail?: string;
+        };
+        /** @description doc.Document.requestBatch result (BO-DOC-09): the batch id and the outcome of every item, in request order. */
         DocumentRequestBatchResponse: {
-            /** @description PRD: "batch id" */
-            batchId?: components["schemas"]["Uuid"];
+            batchId: components["schemas"]["Uuid"];
+            /** @description True when the batchKey was seen before and the stored result is returned. */
+            replay?: boolean;
+            itemCount?: number;
+            createdCount?: number;
+            duplicateCount?: number;
+            rejectedCount?: number;
+            outcomes: components["schemas"]["DocumentBatchItemOutcome"][];
         };
         /** @description doc.Document.preview request (BO-DOC-06): render a template with a payload without persisting anything. Payload keys must be declared in the payload dictionary of the document type (unknown keys are refused). Without templateId the approved version in force at validAt is used; with templateId that exact version (also a DRAFT) is rendered. */
         DocumentPreviewRequest: {
@@ -1301,19 +1327,28 @@ export interface components {
             deliveryId: components["schemas"]["Uuid"];
             medium: string;
         };
-        /** @description doc.Document.renderAsOf request. PRD inputs: "subject, type, validAt, knownAt, wording mode" */
+        /** @description doc.Document.renderAsOf request (BO-DOC-09): render a letter again with the template version in force at a past date and store it as a new document (nothing is sent). validAt and knownAt are query parameters (D-API-09; validAt defaults to today, knownAt is not supported yet). wordingMode AS_OF (default) takes the approved version in force at validAt; ORIGINAL takes the version the latest document of that type for the subject was rendered from. */
         DocumentRenderAsOfRequest: {
-            /** @description PRD: "subject" */
-            subject?: components["schemas"]["Unspecified"];
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "wording mode" */
-            wordingMode?: components["schemas"]["Unspecified"];
+            /** @description Idempotency key of the re-rendering (one document per type and key). */
+            requestNo: string;
+            subject: components["schemas"]["ObjectRef"];
+            /** @description Document type (DT-*). */
+            type: string;
+            recipientPartyId: components["schemas"]["Uuid"];
+            language: components["schemas"]["LanguageCode"];
+            /** @enum {string} */
+            wordingMode?: "AS_OF" | "ORIGINAL";
+            /** @description Payload field name to text value, as for doc.Document.preview. */
+            payload: {
+                [key: string]: string;
+            };
         };
-        /** @description doc.Document.renderAsOf result. PRD outputs: "document id" */
+        /** @description doc.Document.renderAsOf result (BO-DOC-09). */
         DocumentRenderAsOfResponse: {
-            /** @description PRD: "document id" */
-            documentId?: components["schemas"]["Uuid"];
+            documentId: components["schemas"]["Uuid"];
+            documentNumber?: components["schemas"]["BusinessNumber"];
+            templateVersion?: number;
+            duplicate?: boolean;
         };
         /** @description doc.Document.hide request (BO-DOC-02): list hygiene only; the document, archive and deliveries are kept. A reason is required. */
         DocumentHideRequest: {
@@ -1565,74 +1600,98 @@ export interface components {
             /** @description Files in the zip, manifest included. */
             entryCount: number;
         };
-        /** @description doc.Signature.createEnvelope request. PRD inputs: "documents, signatories, level, deadline" */
+        /** @description doc.Signature.createEnvelope request (BO-DOC-10): an envelope of one or more issued documents of the same subject, with its signatories, a signature level and an optional deadline. The envelope starts as Draft; doc.Signature.send hands it to the provider. Only the stub provider stub-sign exists (level SIMPLE); any other level is refused (PROVIDER-UNAVAILABLE). AI agents cannot create or change envelopes (HUMAN-SIGNATURE-REQUIRED). */
         SignatureCreateEnvelopeRequest: {
-            /** @description PRD: "documents" */
-            documents?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "signatories" */
-            signatories?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "level" */
-            level?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deadline" */
-            deadline?: components["schemas"]["Unspecified"];
+            documentIds: components["schemas"]["Uuid"][];
+            signatories: components["schemas"]["SignatureSignatoryInput"][];
+            /**
+             * @description Defaults to SIMPLE.
+             * @enum {string}
+             */
+            level?: "SIMPLE" | "ADVANCED" | "QUALIFIED";
+            /** @description After this instant an unfinished envelope is Expired (checked when the envelope is read or a provider event arrives). Must lie in the future. */
+            deadline?: components["schemas"]["Instant"];
         };
-        /** @description doc.Signature.createEnvelope result. PRD outputs: "envelope" */
+        SignatureSignatoryInput: {
+            /** @description Signing role, e.g. POLICYHOLDER, INSURER. */
+            role: components["schemas"]["Code"];
+            partyId: components["schemas"]["Uuid"];
+            /** @description The signatory's email address for the stub provider. Shown masked and never put in events. */
+            identifier: string;
+            /** @description Signing order; defaults to the position in the list. Equal orders sign in parallel. */
+            order?: number;
+        };
+        /** @description A signature envelope with its documents and signatories. Identifiers are masked. */
+        SignatureEnvelope: {
+            envelopeId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            status: "Draft" | "Sent" | "Completed" | "Declined" | "Expired" | "Voided";
+            level: string;
+            provider: string;
+            providerRef?: string;
+            subject?: components["schemas"]["ObjectRef"];
+            deadline?: components["schemas"]["Instant"];
+            documents: components["schemas"]["SignatureEnvelopeDocument"][];
+            signatories: components["schemas"]["SignatureSignatory"][];
+            createdAt?: components["schemas"]["Instant"];
+            sentAt?: components["schemas"]["Instant"];
+            completedAt?: components["schemas"]["Instant"];
+            voidedAt?: components["schemas"]["Instant"];
+            voidReason?: string;
+        };
+        SignatureEnvelopeDocument: {
+            documentId: components["schemas"]["Uuid"];
+            contentHash: components["schemas"]["Sha256"];
+            /** @description The archive rendition holding the signed document; set when the envelope is Completed. */
+            signedArchiveId?: components["schemas"]["Uuid"];
+        };
+        SignatureSignatory: {
+            signerId: components["schemas"]["Uuid"];
+            role: string;
+            partyId: components["schemas"]["Uuid"];
+            maskedIdentifier?: string;
+            order: number;
+            /** @enum {string} */
+            status: "Pending" | "Notified" | "Viewed" | "Signed" | "Declined";
+            reminderCount?: number;
+            lastRemindedAt?: components["schemas"]["Instant"];
+            signedAt?: components["schemas"]["Instant"];
+        };
+        /** @description doc.Signature.createEnvelope result: the new envelope (Draft). */
         SignatureCreateEnvelopeResponse: {
-            /** @description PRD: "envelope" */
-            envelope?: components["schemas"]["Unspecified"];
+            envelope: components["schemas"]["SignatureEnvelope"];
         };
-        /** @description doc.Signature.send request. PRD inputs: "documents, signatories, level, deadline" */
+        /** @description doc.Signature.send request (BO-DOC-10): hands a Draft envelope to the provider; the signatories whose turn it is become Notified. Repeating the call on a Sent envelope changes nothing. */
         SignatureSendRequest: {
-            /** @description PRD: "documents" */
-            documents?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "signatories" */
-            signatories?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "level" */
-            level?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deadline" */
-            deadline?: components["schemas"]["Unspecified"];
+            envelopeId: components["schemas"]["Uuid"];
         };
-        /** @description doc.Signature.send result. PRD outputs: "envelope" */
+        /** @description doc.Signature.send result. */
         SignatureSendResponse: {
-            /** @description PRD: "envelope" */
-            envelope?: components["schemas"]["Unspecified"];
+            envelope: components["schemas"]["SignatureEnvelope"];
         };
-        /** @description doc.Signature.remind request. PRD inputs: "documents, signatories, level, deadline" */
+        /** @description doc.Signature.remind request (BO-DOC-10): reminds the notified signatories of a Sent envelope (or one signatory). At most one reminder per signatory per 24 hours and a limited number overall; a signatory who is not notified is skipped. */
         SignatureRemindRequest: {
-            /** @description PRD: "documents" */
-            documents?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "signatories" */
-            signatories?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "level" */
-            level?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deadline" */
-            deadline?: components["schemas"]["Unspecified"];
+            envelopeId: components["schemas"]["Uuid"];
+            /** @description Remind only this signatory. */
+            signerId?: components["schemas"]["Uuid"];
         };
-        /** @description doc.Signature.remind result. PRD outputs: "envelope" */
+        /** @description doc.Signature.remind result. */
         SignatureRemindResponse: {
-            /** @description PRD: "envelope" */
-            envelope?: components["schemas"]["Unspecified"];
+            envelope: components["schemas"]["SignatureEnvelope"];
+            remindedCount?: number;
         };
-        /** @description doc.Signature.void request. PRD inputs: "documents, signatories, level, deadline" */
+        /** @description doc.Signature.void request (BO-DOC-10): cancels a Draft or Sent envelope. A reason is required. A finished envelope (Completed, Declined, Expired, Voided) cannot be voided. */
         SignatureVoidRequest: {
-            /** @description PRD: "documents" */
-            documents?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "signatories" */
-            signatories?: components["schemas"]["Unspecified"][];
-            /** @description PRD: "level" */
-            level?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deadline" */
-            deadline?: components["schemas"]["Unspecified"];
+            envelopeId: components["schemas"]["Uuid"];
+            reason: string;
         };
-        /** @description doc.Signature.void result. PRD outputs: "envelope" */
+        /** @description doc.Signature.void result. */
         SignatureVoidResponse: {
-            /** @description PRD: "envelope" */
-            envelope?: components["schemas"]["Unspecified"];
+            envelope: components["schemas"]["SignatureEnvelope"];
         };
-        /** @description doc.Signature.get result. PRD outputs: "envelope" */
+        /** @description doc.Signature.get result: the envelope in its current state (an overdue Sent envelope reads as Expired). */
         SignatureGetResponse: {
-            /** @description PRD: "envelope" */
-            envelope?: components["schemas"]["Unspecified"];
+            envelope: components["schemas"]["SignatureEnvelope"];
         };
         /** @description doc.Archive.store request. PRD inputs: "binary stream + declared hash, metadata" */
         ArchiveStoreRequest: {
@@ -1738,59 +1797,80 @@ export interface components {
             /** @description True when the cap on checked documents was reached; narrow the range. */
             truncated: boolean;
         };
-        /** @description doc.Subject.export request. PRD inputs: "party id, scope" */
+        /** @description Optional scope of a subject-rights call (BO-DOC-11). caseId is the DSAR case (generated when absent); approvedBy is the DPO approving an erase; reason, legalBasis and retentionEnd apply to restrict only. */
+        SubjectScope: {
+            caseId?: components["schemas"]["Uuid"];
+            approvedBy?: string;
+            reason?: string;
+            legalBasis?: string;
+            retentionEnd?: components["schemas"]["LocalDate"];
+        };
+        /** @description The outcome for one DOC record class of the subject (documents, deliveries, delivery proof). DOC records are statutory: they are restricted, never deleted. */
+        SubjectOutcome: {
+            recordClass: string;
+            /** @enum {string} */
+            kind: "Erased" | "Anonymised" | "Restricted" | "NotHeld" | "NotBuilt";
+            recordCount: number;
+            legalBasis?: string;
+            /** @description A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set. */
+            retentionEnd?: string;
+            detail?: string;
+        };
+        /** @description doc.Subject.export request (BO-DOC-11): the DOC data package of a party (read only). */
         SubjectExportRequest: {
-            /** @description PRD: "party id" */
-            partyId?: components["schemas"]["Uuid"];
-            /** @description PRD: "scope" */
-            scope?: components["schemas"]["Unspecified"];
+            partyId: components["schemas"]["Uuid"];
+            scope?: components["schemas"]["SubjectScope"];
         };
-        /** @description doc.Subject.export result. PRD outputs: "per-item outcomes" */
+        /** @description doc.Subject.export result: one outcome per record class. */
         SubjectExportResponse: {
-            /** @description PRD: "per-item outcomes" */
-            perItemOutcomes?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["SubjectOutcome"][];
+            /** @description Portable export of the DOC records (JSON text). */
+            exportPayload?: string;
         };
-        /** @description doc.Subject.restrict request. PRD inputs: "party id, scope" */
+        /** @description doc.Subject.restrict request (BO-DOC-11): blocks the party documents, deliveries and delivery proof from further processing, one restriction row per class. */
         SubjectRestrictRequest: {
-            /** @description PRD: "party id" */
-            partyId?: components["schemas"]["Uuid"];
-            /** @description PRD: "scope" */
-            scope?: components["schemas"]["Unspecified"];
+            partyId: components["schemas"]["Uuid"];
+            scope?: components["schemas"]["SubjectScope"];
         };
-        /** @description doc.Subject.restrict result. PRD outputs: "per-item outcomes" */
+        /** @description doc.Subject.restrict result: one outcome per record class. */
         SubjectRestrictResponse: {
-            /** @description PRD: "per-item outcomes" */
-            perItemOutcomes?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["SubjectOutcome"][];
         };
-        /** @description doc.Subject.erase request. PRD inputs: "party id, scope" */
+        /** @description doc.Subject.erase request (BO-DOC-11): DOC records are statutory, so erase restricts them (a tombstone, never a delete); idempotent. */
         SubjectEraseRequest: {
-            /** @description PRD: "party id" */
-            partyId?: components["schemas"]["Uuid"];
-            /** @description PRD: "scope" */
-            scope?: components["schemas"]["Unspecified"];
+            partyId: components["schemas"]["Uuid"];
+            scope?: components["schemas"]["SubjectScope"];
         };
-        /** @description doc.Subject.erase result. PRD outputs: "per-item outcomes" */
+        /** @description doc.Subject.erase result: one outcome per record class. */
         SubjectEraseResponse: {
-            /** @description PRD: "per-item outcomes" */
-            perItemOutcomes?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["SubjectOutcome"][];
         };
-        /** @description doc.Document.import request. PRD inputs: "binary, metadata, legacy refs" */
+        /** @description doc.Document.import request (BO-DOC-09): an external file from a legacy system becomes an archive entry and a document row. legacyRef is the idempotency key (one import per document type and reference). Nothing is sent and no template is used. */
         DocumentImportRequest: {
-            /** @description PRD: "binary" */
-            binary?: components["schemas"]["Unspecified"];
-            /** @description PRD: "metadata" */
-            metadata?: components["schemas"]["Unspecified"];
-            /** @description PRD: "legacy refs" */
-            legacyRefs?: components["schemas"]["Unspecified"];
+            legacyRef: string;
+            /** @description File content, base64 (at most 5 MB). */
+            binary: string;
+            /** @description application/pdf, text/html, text/plain, image/png or image/jpeg. */
+            contentType: string;
+            declaredHash?: components["schemas"]["Sha256"];
+            documentType: string;
+            subject: components["schemas"]["ObjectRef"];
+            recipientPartyId: components["schemas"]["Uuid"];
+            language: components["schemas"]["LanguageCode"];
+            issuedOn?: components["schemas"]["LocalDate"];
+            metadata?: components["schemas"]["OpenObject"];
         };
-        /** @description doc.Document.import result. PRD outputs: "archive and document ids" */
+        /** @description doc.Document.import result (BO-DOC-09). */
         DocumentImportResponse: {
-            /** @description PRD: "archive and document ids" */
-            archiveIds?: components["schemas"]["Uuid"][];
-            /** @description PRD: "archive and document ids" */
-            documentIds?: components["schemas"]["Uuid"][];
+            archiveIds: components["schemas"]["Uuid"][];
+            documentIds: components["schemas"]["Uuid"][];
+            documentNumber?: components["schemas"]["BusinessNumber"];
+            duplicate?: boolean;
         };
-        /** @description Signed provider payload (email, SMS, signature providers); shape is provider-specific */
+        /** @description Signed provider payload (email, SMS, signature providers); shape is provider-specific. stub-sign (BO-DOC-10) carries envelopeId, signerId and eventType (SIGNED, DECLINED, VIEWED) next to providerEventId, signed with an HMAC-SHA256 in the X-Provider-Signature header */
         ProviderEventReceiveRequest: Record<string, never>;
         /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
         Uuid: string;
@@ -2092,8 +2172,8 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Accepted; result or job reference */
-            202: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3439,6 +3519,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             429: components["responses"]["TooManyRequests"];
@@ -3485,6 +3566,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             429: components["responses"]["TooManyRequests"];
@@ -3531,6 +3613,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             429: components["responses"]["TooManyRequests"];
