@@ -75,6 +75,7 @@ internal sealed record RoleAssignmentRow
 /// <summary>SQL of the user directory. Every statement is scoped to a legal entity.</summary>
 internal static class UserDirectoryStore
 {
+    public const string Invited = "Invited";
     public const string Active = "Active";
     public const string Suspended = "Suspended";
     public const string Disabled = "Disabled";

@@ -16,7 +16,7 @@ public sealed record ImportUsersRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? BatchId { get; init; }
 
-    /// <summary>PRD: "records"</summary>
+    /// <summary>Array of {legacyKey, displayName, email?, language?, entraOid?}. Password, hash, secret or authenticator fields are refused with PLT-ERR-IMPORT-CREDENTIAL; users are created Invited.</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>

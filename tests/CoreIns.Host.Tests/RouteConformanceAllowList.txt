@@ -108,10 +108,6 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/external-users/recover
 CONTRACT_NOT_SERVED POST /api/plt/v1/external-users/register
 CONTRACT_NOT_SERVED POST /api/plt/v1/fx/correct
 CONTRACT_NOT_SERVED POST /api/plt/v1/holidays/add-exception
-CONTRACT_NOT_SERVED POST /api/plt/v1/import/authority-grants
-CONTRACT_NOT_SERVED POST /api/plt/v1/import/identity-invitations
-CONTRACT_NOT_SERVED POST /api/plt/v1/import/role-assignments
-CONTRACT_NOT_SERVED POST /api/plt/v1/import/users
 CONTRACT_NOT_SERVED POST /api/plt/v1/pipeline/e2e-gate
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/approve
 CONTRACT_NOT_SERVED POST /api/plt/v1/privileged-accesses/request

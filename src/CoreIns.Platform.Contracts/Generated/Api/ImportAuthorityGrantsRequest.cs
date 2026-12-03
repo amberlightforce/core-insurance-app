@@ -16,11 +16,24 @@ public sealed record ImportAuthorityGrantsRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? BatchId { get; init; }
 
-    /// <summary>PRD: "records"</summary>
+    /// <summary>Array of {legacyKey, authorityType, role or userId or userLegacyKey, validFrom?, validTo?, limits[{dimension, comparison, amount?, currency?, codes?}]}. The whole batch becomes effective only after one approval bound to the batch content hash.</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("records")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? Records { get; init; }
+
+    /// <summary>Directory user id of the named business owner of the batch; the grantor-limit rule is checked against this person.</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'businessOwnerUserId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("businessOwnerUserId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Guid? BusinessOwnerUserId { get; init; }
+
+    /// <summary>Approval of the batch content; without it the batch is staged and the approval requested, with it the approved batch is activated.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("approvalRequestId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Identifiers.ApprovalRequestId? ApprovalRequestId { get; init; }
 }

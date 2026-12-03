@@ -23,4 +23,9 @@ public sealed record ImportAuthorityGrantsResponse
     [global::System.Text.Json.Serialization.JsonPropertyName("legacyXrefEntries")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? LegacyXrefEntries { get; init; }
+
+    /// <summary>The approval request of the staged batch.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("approvalRequestId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Identifiers.ApprovalRequestId? ApprovalRequestId { get; init; }
 }

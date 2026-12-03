@@ -7509,6 +7509,7 @@ components:
       - Active
       - Suspended
       - Disabled
+      - Invited
     UserView:
       type: object
       description: A directory entry (user_profile). Entra ID stays the identity source; no credentials are kept (D-ARC-03).
@@ -10226,7 +10227,7 @@ components:
           description: 'PRD: "batch id"'
         records:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records"'
+          description: 'Array of {legacyKey, displayName, email?, language?, entraOid?}. Password, hash, secret or authenticator fields are refused with PLT-ERR-IMPORT-CREDENTIAL; users are created Invited.'
     ImportUsersResponse:
       type: object
       description: 'plt.Import.users result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate), legacy
@@ -10247,7 +10248,7 @@ components:
           description: 'PRD: "batch id"'
         records:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records"'
+          description: 'Array of {legacyKey, userId or userLegacyKey, role, scope?, validFrom?, validTo?}. Same validation and SoD as plt.RoleAssignment.grant; each assignment needs a second approver (PLT.ROLE_GRANT) and takes effect when the record is re-submitted after approval.'
     ImportRoleAssignmentsResponse:
       type: object
       description: 'plt.Import.roleAssignments result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate),
@@ -10268,7 +10269,13 @@ components:
           description: 'PRD: "batch id"'
         records:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records"'
+          description: 'Array of {legacyKey, authorityType, role or userId or userLegacyKey, validFrom?, validTo?, limits[{dimension, comparison, amount?, currency?, codes?}]}. The whole batch becomes effective only after one approval bound to the batch content hash.'
+        businessOwnerUserId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Directory user id of the named business owner of the batch; the grantor-limit rule is checked against this person.
+        approvalRequestId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Approval of the batch content; without it the batch is staged and the approval requested, with it the approved batch is activated.
     ImportAuthorityGrantsResponse:
       type: object
       description: 'plt.Import.authorityGrants result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate),
@@ -10280,6 +10287,9 @@ components:
         legacyXrefEntries:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "legacy xref entries"'
+        approvalRequestId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The approval request of the staged batch.
     ImportIdentityInvitationsRequest:
       type: object
       description: 'plt.Import.identityInvitations request. PRD inputs: "batch id, records"'
@@ -10289,7 +10299,7 @@ components:
           description: 'PRD: "batch id"'
         records:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records"'
+          description: 'Array of {legacyKey, partyId, partyKind (PARTY|INTERMEDIARY), contactKind (EMAIL|PHONE), contact, contactVerified, population, scope?, wave?}.'
     ImportIdentityInvitationsResponse:
       type: object
       description: 'plt.Import.identityInvitations result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate),
