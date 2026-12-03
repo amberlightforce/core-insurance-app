@@ -132,6 +132,9 @@ export interface paths {
          *
          *     PRD inputs: party, policy or claim key
          *     PRD outputs: summary with master marks, freshness
+         *
+         *     Read-only. Objects mastered by a legacy system also carry a masked legacy summary read through the legacy enquiry
+         *     adapter; the access is audited. A legacy timeout answers 200 with degraded true.
          */
         get: operations["mig.Enquiry.get"];
         put?: never;
@@ -1360,12 +1363,58 @@ export interface components {
             validTo?: components["schemas"]["LocalDate"];
             reason?: string;
         };
-        /** @description mig.Enquiry.get result. PRD outputs: "summary with master marks, freshness" */
+        /** @description mig.Enquiry.get result: the master mark of each requested object, the freshness of the migrated data and, for objects a legacy system still masters, a read-only legacy summary (BO-MIG-16). When the legacy read fails or times out the marks still come back (HTTP 200) with degraded true and degradedReason MIG-ERR-LEGACY-UNAVAILABLE. */
         EnquiryGetResponse: {
-            /** @description PRD: "summary with master marks" */
-            summaryMasterMarks?: components["schemas"]["Unspecified"];
-            /** @description PRD: "freshness" */
-            freshness?: components["schemas"]["Unspecified"];
+            summaryMasterMarks: components["schemas"]["EnquiryMark"][];
+            freshness: components["schemas"]["EnquiryFreshness"];
+            /** @description One summary per object with a legacy or transitioning master that the legacy adapter could answer. */
+            legacySummaries: components["schemas"]["EnquiryLegacySummary"][];
+            /** @description True when a legacy read failed or timed out; the marks are still valid. */
+            degraded: boolean;
+            /** @description MIG-ERR-LEGACY-UNAVAILABLE when degraded. */
+            degradedReason?: string | null;
+        };
+        EnquiryMark: {
+            /** @enum {string} */
+            objectType: "Party" | "Policy" | "Claim";
+            key: string;
+            /**
+             * @description NONE means no routing period exists, so the legacy system still owns the object.
+             * @enum {string}
+             */
+            master: "NONE" | "TRANSITIONING" | "CORE";
+            validFrom?: string | null;
+            validTo?: string | null;
+            /** @description The core object the key is cross-referenced to, when migrated. */
+            coreId?: string | null;
+            /** @description The legacy system of the cross-reference. */
+            source?: string | null;
+        };
+        EnquiryFreshness: {
+            /** @description When the enquiry was answered (ISO instant). */
+            answeredAt: string;
+            /** @description When the newest active cross-reference of the requested objects was created. */
+            lastMigratedAt?: string | null;
+        };
+        /** @description Read-only legacy view of one policy or claim. The holder name is always masked and no identifier of the holder is returned; the object carries its source system and the time the legacy system answered. */
+        EnquiryLegacySummary: {
+            /** @enum {string} */
+            objectType: "Policy" | "Claim";
+            key: string;
+            /** @description The legacy system that answered. */
+            sourceSystem: string;
+            /** @description When the legacy system answered (ISO instant). */
+            answeredAt: string;
+            status: string;
+            /** @description Product (policy) or cause of loss (claim). */
+            description?: string | null;
+            /** @description The holder name with all but the first letter of each word hidden. */
+            holderMasked?: string | null;
+            effectiveFrom?: string | null;
+            effectiveTo?: string | null;
+            /** @description Annual premium (policy) or outstanding reserve (claim), a decimal string. */
+            amount?: string | null;
+            currency?: string | null;
         };
         BatchItemInput: {
             module: string;
