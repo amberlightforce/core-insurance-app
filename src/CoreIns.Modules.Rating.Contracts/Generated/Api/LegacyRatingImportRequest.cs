@@ -4,15 +4,19 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.LegacyRating.import request. PRD inputs: "legacy breakdowns"</summary>
+/// <summary>rat.LegacyRating.import request (BO-RAT-13). PRD inputs: "legacy breakdowns". The legacy premium and rating factors of migrated policies, stored as read-only records for the renewal comparison; nothing is re-rated. All-or-nothing: one invalid breakdown refuses the request.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record LegacyRatingImportRequest
 {
-    /// <summary>PRD: "legacy breakdowns"</summary>
+    /// <summary>Migration batch the records belong to (optional; a new id is made when absent).</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("legacyBreakdowns")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? LegacyBreakdowns { get; init; }
+    public global::System.Guid? BatchId { get; init; }
+
+    /// <summary>PRD: "legacy breakdowns"</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legacyBreakdowns")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.LegacyRatingBreakdown> LegacyBreakdowns { get; init; }
 }

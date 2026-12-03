@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CoreIns.Modules.Rating.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class RateBatches : Migration
+    public partial class RateBatches : Microsoft.EntityFrameworkCore.Migrations.Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

@@ -31,6 +31,8 @@ internal sealed class RatingDbContext(DbContextOptions<RatingDbContext> options)
 
     public DbSet<RateBatchItemRow> RateBatchItems => Set<RateBatchItemRow>();
 
+    public DbSet<LegacyRatingRow> LegacyRatings => Set<LegacyRatingRow>();
+
     public DbSet<WorksheetRow> Worksheets => Set<WorksheetRow>();
 
     public DbSet<WorksheetIndexRow> WorksheetIndex => Set<WorksheetIndexRow>();
@@ -266,6 +268,34 @@ internal sealed class RatingDbContext(DbContextOptions<RatingDbContext> options)
             entity.HasIndex(e => new { e.BatchId, e.Outcome }).HasDatabaseName("ix_rate_batch_item_outcome");
             entity.HasOne<RateBatchRow>().WithMany().HasForeignKey(e => e.BatchId)
                 .HasConstraintName("fk_rate_batch_item_batch").OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<LegacyRatingRow>(entity =>
+        {
+            entity.ToTable("legacy_rating", table =>
+            {
+                table.HasCheckConstraint("ck_legacy_rating_origin", "origin = 'MIGRATION'");
+                table.HasCheckConstraint("ck_legacy_rating_premium", "legacy_premium >= 0");
+            });
+            entity.HasKey(e => e.LegacyRatingId).HasName("pk_legacy_rating");
+            entity.Property(e => e.LegacyRatingId).HasColumnName("legacy_rating_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.SourceKey).HasColumnName("source_key");
+            entity.Property(e => e.PolicyId).HasColumnName("policy_id");
+            entity.Property(e => e.ProductCode).HasColumnName("product_code");
+            entity.Property(e => e.Currency).HasColumnName("currency").HasColumnType("char(3)");
+            entity.Property(e => e.RatedOn).HasColumnName("rated_on").HasColumnType("date");
+            entity.Property(e => e.LegacyPremium).HasColumnName("legacy_premium").HasColumnType("numeric(18,2)");
+            entity.Property(e => e.LegacyTaxTotal).HasColumnName("legacy_tax_total").HasColumnType("numeric(18,2)");
+            entity.Property(e => e.Coverages).HasColumnName("coverages").HasColumnType("jsonb");
+            entity.Property(e => e.Factors).HasColumnName("factors").HasColumnType("jsonb");
+            entity.Property(e => e.BatchId).HasColumnName("batch_id");
+            entity.Property(e => e.Origin).HasColumnName("origin");
+            entity.Property(e => e.ImportedAt).HasColumnName("imported_at").HasColumnType("timestamptz");
+            entity.Property(e => e.ImportedBy).HasColumnName("imported_by");
+            entity.HasIndex(e => new { e.LegalEntityId, e.SourceKey }).IsUnique().HasDatabaseName("ux_legacy_rating_source");
+            entity.HasIndex(e => e.PolicyId).HasDatabaseName("ix_legacy_rating_policy");
+            entity.HasIndex(e => e.BatchId).HasDatabaseName("ix_legacy_rating_batch");
         });
 
         modelBuilder.Entity<WorksheetRow>(entity =>

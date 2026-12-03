@@ -15,7 +15,7 @@ public interface IRatingLegacyRatingService
     /// <remarks>
     /// <para>Operation rat.LegacyRating.import (command; HTTP POST /api/rat/v1/legacy-ratings/import).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: full. Wave unscheduled.</para>
+    /// <para>Status: full. Wave W9.</para>
     /// <para>Exposure: internal; consumers: MIG.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
     /// <para>Errors: RAT-ERR-IMPORT-INVALID (422), RAT-ERR-IDEMPOTENCY-MISMATCH (409).</para>

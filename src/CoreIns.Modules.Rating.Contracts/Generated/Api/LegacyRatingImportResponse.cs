@@ -4,15 +4,30 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.LegacyRating.import result. PRD outputs: "records or dry-run report"</summary>
+/// <summary>rat.LegacyRating.import result (BO-RAT-13). PRD outputs: "records or dry-run report": one entry per breakdown; on a dry run nothing is written and new ones read WOULD_IMPORT.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record LegacyRatingImportResponse
 {
-    /// <summary>PRD: "records or dry-run report"</summary>
+    /// <summary>Contract member 'batchId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("recordsOrDryRunReport")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RecordsOrDryRunReport { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
+    public required global::System.Guid BatchId { get; init; }
+
+    /// <summary>Contract member 'dryRun'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("dryRun")]
+    public required bool DryRun { get; init; }
+
+    /// <summary>Records written (or, on a dry run, that would be).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("imported")]
+    public required int Imported { get; init; }
+
+    /// <summary>Contract member 'alreadyImported'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("alreadyImported")]
+    public required int AlreadyImported { get; init; }
+
+    /// <summary>Contract member 'items'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("items")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.LegacyRatingImportItem> Items { get; init; }
 }

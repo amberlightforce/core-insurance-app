@@ -185,7 +185,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `rat.ImpactAnalysis.get` | GET `/api/rat/v1/impact-analysises/{id}` | Q |  | ui |  | W8 | full | REQ-RAT-007, REQ-RAT-204..REQ-RAT-212 |
 | `rat.ImpactAnalysis.resume` | POST `/api/rat/v1/impact-analysises/resume` | C |  | ui |  | W8 | full | REQ-RAT-007, REQ-RAT-204..REQ-RAT-212 |
 | `rat.ImpactAnalysis.run` | POST `/api/rat/v1/impact-analysises/run` | C |  | ui | MKT, PFC | W8 | full | REQ-RAT-007, REQ-RAT-204..REQ-RAT-212 |
-| `rat.LegacyRating.import` | POST `/api/rat/v1/legacy-ratings/import` | C | yes | internal | MIG | unscheduled | full | REQ-RAT-271 |
+| `rat.LegacyRating.import` | POST `/api/rat/v1/legacy-ratings/import` | C | yes | internal | MIG | W9 | full | REQ-RAT-271 |
 | `rat.PriceReview.decide` | POST `/api/rat/v1/price-reviews/decide` | C |  | ui |  | W3 | full | REQ-RAT-240..REQ-RAT-242 |
 | `rat.PriceReview.request` | POST `/api/rat/v1/price-reviews/request` | C |  | ui | CHN | W3 | full | REQ-RAT-240..REQ-RAT-242 |
 | `rat.PricingModification.get` | GET `/api/rat/v1/pricing-modifications/{id}` | Q |  | ui |  | W3 | full | REQ-RAT-005, REQ-RAT-124..REQ-RAT-130 |

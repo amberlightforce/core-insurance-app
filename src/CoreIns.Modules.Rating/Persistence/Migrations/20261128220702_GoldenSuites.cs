@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CoreIns.Modules.Rating.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class GoldenSuites : Migration
+    public partial class GoldenSuites : Microsoft.EntityFrameworkCore.Migrations.Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
