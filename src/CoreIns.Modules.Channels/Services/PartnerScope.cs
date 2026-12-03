@@ -120,6 +120,35 @@ internal sealed class PartnerScope(RequestContext context, ChannelsDbContext db,
         return found is null ? null : await InBookAsync(caller, found.PolicyId, found.PolicyNumber, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// The policy with this id when it is in the partner book (BO-CHN-10: book feed, billing, claims); null otherwise. The producer of record is checked
+    /// first, and the policy number is read only for a policy that is in the book.
+    /// </summary>
+    public async Task<PartnerPolicy?> FindPolicyByIdAsync(PartnerCaller caller, PolicyId policyId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(caller);
+        if (services.GetService<IPartyProducerOfRecordService>() is not { } producers || services.GetService<IPolicyPolicyService>() is not { } policies)
+        {
+            return null;
+        }
+
+        try
+        {
+            var response = await producers.GetAsync(policyId.Value.ToString("D"), null, cancellationToken).ConfigureAwait(false);
+            if (response.Current is not { } current || !caller.ProducerCodes.Contains(current.ProducerCode))
+            {
+                return null;
+            }
+
+            var policy = await policies.GetAsync(policyId.Value.ToString("D"), null, null, cancellationToken).ConfigureAwait(false);
+            return policy.Policy.PolicyId == policyId ? new PartnerPolicy(policyId, policy.Policy.PolicyNumber, current.ProducerCode) : null;
+        }
+        catch (DomainException)
+        {
+            return null;
+        }
+    }
+
     private async Task<PartnerPolicy?> InBookAsync(PartnerCaller caller, PolicyId policyId, PolicyNumber number, CancellationToken cancellationToken)
     {
         if (services.GetService<IPartyProducerOfRecordService>() is not { } producers)

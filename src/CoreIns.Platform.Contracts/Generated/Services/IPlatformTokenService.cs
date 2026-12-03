@@ -13,20 +13,12 @@ public interface IPlatformTokenService
 {
     /// <summary>Delegated tokens for AI agents and services</summary>
     /// <remarks>
-    /// <para>Operation plt.Token.exchange (query; HTTP POST /api/plt/v1/tokens/exchange).</para>
+    /// <para>Operation plt.Token.exchange (command; HTTP POST /api/plt/v1/tokens/exchange).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
+    /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
+    /// <para>Errors: PLT-ERR-AGENT-CLIENT-NOT-REGISTERED (422), PLT-ERR-AGENT-INVALID-SCOPE (422), PLT-ERR-AGENT-ACTOR-REQUIRED (403), PLT-ERR-DELEGATION-INVALID (403), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TokenExchangeResponse> ExchangeAsync(global::CoreIns.Platform.Contracts.Api.TokenExchangeRequest request, global::System.Threading.CancellationToken cancellationToken = default);
-
-    /// <summary>Scope gate for agent clients</summary>
-    /// <remarks>
-    /// <para>Operation plt.Token.grantAgentScope (query; HTTP POST /api/plt/v1/tokens/grant-agent-scope).</para>
-    /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: full. Wave W1.</para>
-    /// <para>Exposure: internal; consumers: .</para>
-    /// <para>Errors: PLT-ERR-AGENT-CLIENT-NOT-REGISTERED (422).</para>
-    /// </remarks>
-    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TokenGrantAgentScopeResponse> GrantAgentScopeAsync(global::CoreIns.Platform.Contracts.Api.TokenGrantAgentScopeRequest request, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TokenExchangeResponse> ExchangeAsync(global::CoreIns.Platform.Contracts.Api.TokenExchangeRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

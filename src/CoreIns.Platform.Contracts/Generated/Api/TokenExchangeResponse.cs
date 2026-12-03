@@ -4,15 +4,11 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Token.exchange result. PRD outputs: "token"</summary>
+/// <summary>plt.Token.exchange result. PRD outputs: "token" (an opaque delegation record, not a signed token)</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TokenExchangeResponse
 {
-    /// <summary>PRD: "token"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("token")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Token { get; init; }
+    /// <summary>Contract member 'delegation'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("delegation")]
+    public required global::CoreIns.Platform.Contracts.Api.AgentDelegationView Delegation { get; init; }
 }

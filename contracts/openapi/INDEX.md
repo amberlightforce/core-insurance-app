@@ -21,11 +21,11 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [CMP](#cmp) | 107 | 66 | 41 | 76 | 31 | 20 | 0 | 3 |
 | [CHN](#chn) | 111 | 63 | 48 | 69 | 42 | 3 | 25 | 2 |
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
-| [PLT](#plt) | 102 | 68 | 34 | 64 | 38 | 25 | 0 | 10 |
+| [PLT](#plt) | 102 | 74 | 28 | 66 | 36 | 24 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 53 | 53 | 0 | 35 | 18 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1275 | 1046 | 229 | 810 | 465 | 126 | 69 | 63 |
+| **Total** | 1275 | 1052 | 223 | 812 | 463 | 125 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -568,7 +568,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.Recovery.writeOff` | POST `/api/clm/v1/recoveries/write-off` | C | yes | ui |  | W7 | full | REQ-CLM-143..REQ-CLM-151 |
 | `clm.Redress.request` | POST `/api/clm/v1/redresses/request` | C | yes | ui | CMP | unscheduled | full | REQ-CLM-265 |
 | `clm.Service.cancel` | POST `/api/clm/v1/services/cancel` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
-| `clm.Service.list` | GET `/api/clm/v1/claims/{id}/services` | Q |  | ui |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
+| `clm.Service.list` | GET `/api/clm/v1/claims/{id}/services` | Q |  | ui | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.request` | POST `/api/clm/v1/services/request` | C | yes | ui, partner | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.update` | PATCH `/api/clm/v1/services/{id}` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Siu.conclude` | POST `/api/clm/v1/siu/conclude` | C |  | internal |  | W7 | full | REQ-CLM-201..REQ-CLM-209 |
@@ -1269,9 +1269,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `plt.Expression.check` | POST `/api/plt/v1/expressions/check` | Q |  | internal |  | unscheduled | full | REQ-PLT-364 |
 | `plt.Expression.evaluate` | POST `/api/plt/v1/expressions/evaluate` | Q |  | internal |  | unscheduled | full | REQ-PLT-364 |
 | `plt.ExternalUser.invite` | POST `/api/plt/v1/external-users/invite` | C |  | ui | CHN, PTY | W1 | full | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
-| `plt.ExternalUser.link` | POST `/api/plt/v1/external-users/link` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
-| `plt.ExternalUser.recover` | POST `/api/plt/v1/external-users/recover` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
-| `plt.ExternalUser.register` | POST `/api/plt/v1/external-users/register` | C |  | ui | CHN | W1 | minimal | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
+| `plt.ExternalUser.link` | POST `/api/plt/v1/external-users/link` | C |  | ui | CHN | W1 | full | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
+| `plt.ExternalUser.recover` | POST `/api/plt/v1/external-users/recover` | C |  | ui | CHN | W1 | full | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
+| `plt.ExternalUser.register` | POST `/api/plt/v1/external-users/register` | C |  | ui | CHN | W1 | full | REQ-CHN-008, REQ-PLT-015, REQ-PLT-051 … |
 | `plt.FeatureFlag.evaluate` | POST `/api/plt/v1/feature-flags/evaluate` | Q |  | internal | CHN, PFC | W1 | full | REQ-PLT-008, REQ-PLT-186..REQ-PLT-192 |
 | `plt.FeatureFlag.set` | POST `/api/plt/v1/feature-flags/set` | C |  | ui |  | W1 | full | REQ-PLT-008, REQ-PLT-186..REQ-PLT-192 |
 | `plt.Fx.correct` | POST `/api/plt/v1/fx/correct` | C |  | ui |  | W1 | full | REQ-PLT-009, REQ-PLT-200..REQ-PLT-203 |
@@ -1296,9 +1296,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `plt.Outbox.publish` | POST `/api/plt/v1/outbox/publish` | C |  | internal | MKT, PFC | W1 | minimal | REQ-PLT-005, REQ-PLT-137 |
 | `plt.Pipeline.e2eGate` | POST `/api/plt/v1/pipeline/e2e-gate` | C |  | internal |  | unscheduled | full | REQ-PLT-362 |
 | `plt.Policy.evaluate` | POST `/api/plt/v1/policies/evaluate` | Q |  | internal | PFC | W1 | full | REQ-PLT-001, REQ-PLT-079 |
-| `plt.PrivilegedAccess.approve` | POST `/api/plt/v1/privileged-accesses/approve` | C |  | ui |  | W1 | minimal | REQ-PLT-087, REQ-PLT-089 |
-| `plt.PrivilegedAccess.request` | POST `/api/plt/v1/privileged-accesses/request` | C |  | ui |  | W1 | minimal | REQ-PLT-087, REQ-PLT-089 |
-| `plt.PrivilegedAccess.revoke` | POST `/api/plt/v1/privileged-accesses/revoke` | C |  | ui |  | W1 | minimal | REQ-PLT-087, REQ-PLT-089 |
+| `plt.PrivilegedAccess.approve` | POST `/api/plt/v1/privileged-accesses/approve` | C |  | ui |  | W1 | full | REQ-PLT-087, REQ-PLT-089 |
+| `plt.PrivilegedAccess.request` | POST `/api/plt/v1/privileged-accesses/request` | C |  | ui |  | W1 | full | REQ-PLT-087, REQ-PLT-089 |
+| `plt.PrivilegedAccess.revoke` | POST `/api/plt/v1/privileged-accesses/revoke` | C |  | ui |  | W1 | full | REQ-PLT-087, REQ-PLT-089 |
 | `plt.Retention.registerDataset` | POST `/api/plt/v1/retention/register-dataset` | C | yes | ui | PTY | W1 | minimal | REQ-PLT-011, REQ-PLT-235..REQ-PLT-248 |
 | `plt.Retention.runs` | GET `/api/plt/v1/retention/runs` | Q |  | ui |  | W1 | minimal | REQ-PLT-011, REQ-PLT-235..REQ-PLT-248 |
 | `plt.Retention.schedule` | POST `/api/plt/v1/retention/schedule` | C | yes | ui | PTY | W1 | full | REQ-PLT-011, REQ-PLT-235..REQ-PLT-248, REQ-PLT-236 |
@@ -1309,8 +1309,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `plt.Schema.register` | POST `/api/plt/v1/schemas/register` | C | yes | internal |  | W1 | full | REQ-PLT-005, REQ-PLT-142 |
 | `plt.Subject.export` | POST `/api/plt/v1/subject/export` | C | yes | internal | CMP | W1 | minimal | REQ-PLT-011, REQ-PLT-235..REQ-PLT-248 |
 | `plt.Time.now` | GET `/api/plt/v1/time/now` | Q |  | internal | BIL, CHN, FIN, MIG, MKT | W1 | full | REQ-PLT-332 |
-| `plt.Token.exchange` | POST `/api/plt/v1/tokens/exchange` | Q |  | ui | CHN | W1 | full | REQ-PLT-060 |
-| `plt.Token.grantAgentScope` | POST `/api/plt/v1/tokens/grant-agent-scope` | Q |  | internal |  | W1 | full | REQ-PLT-353 |
+| `plt.Token.exchange` | POST `/api/plt/v1/tokens/exchange` | C |  | ui | CHN | W1 | full | REQ-PLT-060 |
+| `plt.Token.grantAgentScope` | POST `/api/plt/v1/tokens/grant-agent-scope` | C |  | ui |  | W1 | full | REQ-PLT-353 |
 | `plt.Transfer.list` | GET `/api/plt/v1/transfers` | Q |  | ui |  | W1 | full | REQ-PLT-351 |
 | `plt.Transfer.retry` | POST `/api/plt/v1/transfers/retry` | C |  | ui |  | W1 | full | REQ-PLT-351 |
 | `plt.User.create` | POST `/api/plt/v1/users` | C | yes | ui |  | W1 | full | REQ-PLT-001, REQ-PLT-030, REQ-PLT-095 |

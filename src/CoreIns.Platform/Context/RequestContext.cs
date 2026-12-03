@@ -68,6 +68,12 @@ public sealed class RequestContext
     /// <summary>Application roles of the actor (Entra app roles).</summary>
     public IReadOnlyCollection<string> Roles { get; set; } = [];
 
+    /// <summary>
+    /// The subset of <see cref="Roles"/> that the actor holds only through an approved, unexpired privileged-access window
+    /// (BO-PLT-06), not from the identity provider. Empty for services and for everyone without an elevation.
+    /// </summary>
+    public IReadOnlyCollection<string> ElevatedRoles { get; set; } = [];
+
     /// <summary>Legal entity of the work (defaults to the stamp's legal entity).</summary>
     public LegalEntityCode? LegalEntity { get; set; }
 

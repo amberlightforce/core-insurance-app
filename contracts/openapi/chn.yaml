@@ -6870,6 +6870,24 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: producerCode
+        in: query
+        required: false
+        description: One of the partner producer codes; required when the partner has more than one.
+        schema:
+          type: string
+      - name: period
+        in: query
+        required: false
+        description: Month yyyy-MM; defaults to the current month.
+        schema:
+          type: string
+      - name: currency
+        in: query
+        required: false
+        description: Three-letter currency code; defaults to EUR.
+        schema:
+          type: string
       responses:
         '200':
           description: Success
@@ -6929,6 +6947,18 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: producerCode
+        in: query
+        required: false
+        description: One of the partner producer codes; required when the partner has more than one.
+        schema:
+          type: string
+      - name: period
+        in: query
+        required: false
+        description: Month yyyy-MM.
+        schema:
+          type: string
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
       responses:
@@ -7215,6 +7245,12 @@ paths:
       parameters:
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: since
+        in: query
+        required: false
+        description: Only policy versions changed at or after this instant (ignored when a cursor is given).
+        schema:
+          $ref: ../events/common.schema.json#/$defs/Instant
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
       responses:
@@ -11119,34 +11155,355 @@ components:
             items:
               $ref: '#/components/schemas/PartnerDocumentListForObjectResponse'
       description: Page of chn.PartnerDocument.listForObject results
+    PartnerInvoice:
+      type: object
+      x-status: minimal
+      description: One invoice of a billing account of the partner book
+      properties:
+        invoiceId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        invoiceNumber:
+          type: string
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        issueDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        dueDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        state:
+          type: string
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        paid:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        open:
+          $ref: '../events/common.schema.json#/$defs/Money'
+      required:
+      - invoiceId
+      - invoiceNumber
+      - policyNumber
+      - state
+      - total
+      - paid
+      - open
     PartnerBillingAccountGetResponse:
       type: object
       x-status: minimal
-      description: Result of bil.BillingAccount.get in partner (ACORD-aligned) shape
+      description: 'Result of bil.BillingAccount.get in partner shape: the account, its balances and its invoices (at most 50, newest first)'
+      properties:
+        accountId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        accountNumber:
+          type: string
+        currency:
+          $ref: '../events/common.schema.json#/$defs/CurrencyCode'
+        status:
+          type: string
+        policyNumbers:
+          type: array
+          items:
+            $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        balances:
+          type: object
+          properties:
+            writtenUnbilled:
+              $ref: '../events/common.schema.json#/$defs/Money'
+            billed:
+              $ref: '../events/common.schema.json#/$defs/Money'
+            overdue:
+              $ref: '../events/common.schema.json#/$defs/Money'
+            collected:
+              $ref: '../events/common.schema.json#/$defs/Money'
+            unapplied:
+              $ref: '../events/common.schema.json#/$defs/Money'
+            credit:
+              $ref: '../events/common.schema.json#/$defs/Money'
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerInvoice'
+      required:
+      - accountId
+      - accountNumber
+      - currency
+      - status
+      - policyNumbers
+      - balances
+      - invoices
     PartnerInvoiceCreatePaymentLinkRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: Payment), mapped by CHN to bil.Payment.take'
+      description: 'Partner payload (ACORD NGDS object: Payment), mapped by CHN to the payment-link check of the invoice (the hosted payment page takes the money; no payment is taken here)'
+      properties:
+        amount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The amount to pay; defaults to the open amount and may not exceed it.
+        partnerReference:
+          type: string
+          maxLength: 64
     PartnerInvoiceCreatePaymentLinkResponse:
       type: object
       x-status: minimal
-      description: Result of bil.Payment.take in partner (ACORD-aligned) shape
+      description: 'Result of the payment-link check in partner shape'
+      properties:
+        invoiceId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        invoiceNumber:
+          type: string
+        decision:
+          type: string
+          enum:
+          - ALLOW
+          - REFER
+          - DENY
+        payable:
+          type: boolean
+        amount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        payUrl:
+          type: string
+          description: Link of the hosted payment page; absent when the invoice is not payable.
+        reasons:
+          type: array
+          items:
+            type: string
+        dryRun:
+          type: boolean
+      required:
+      - invoiceId
+      - invoiceNumber
+      - decision
+      - payable
+      - amount
+      - reasons
+    PartnerCollectionItem:
+      type: object
+      x-status: minimal
+      description: One collected premium of a collection report
+      properties:
+        invoiceNumber:
+          type: string
+          maxLength: 64
+        amount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        collectedOn:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        insuredReference:
+          type: string
+          maxLength: 64
+      required:
+      - invoiceNumber
+      - amount
     PartnerCollectionReportRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: —), mapped by CHN to bil.IntermediaryCollection.report'
+      description: 'Partner payload, mapped by CHN to bil.IntermediaryCollection.report; every invoice must belong to a policy of the partner book'
+      properties:
+        producerCode:
+          type: string
+          maxLength: 32
+          description: One of the partner producer codes; required when the partner has more than one.
+        reportRef:
+          type: string
+          minLength: 1
+          maxLength: 64
+        reportDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        items:
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/PartnerCollectionItem'
+      required:
+      - reportRef
+      - items
+    PartnerCollectionLine:
+      type: object
+      x-status: minimal
+      description: Outcome of one line of a collection report
+      properties:
+        lineNo:
+          type: integer
+        invoiceNumber:
+          type: string
+        amount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        status:
+          type: string
+        errorCode:
+          type: string
+      required:
+      - lineNo
+      - status
     PartnerCollectionReportResponse:
       type: object
       x-status: minimal
-      description: Result of bil.IntermediaryCollection.report in partner (ACORD-aligned) shape
+      description: 'Result of bil.IntermediaryCollection.report in partner shape'
+      properties:
+        collectionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        producerCode:
+          type: string
+        reportRef:
+          type: string
+        status:
+          type: string
+        lineCount:
+          type: integer
+        appliedCount:
+          type: integer
+        suspenseCount:
+          type: integer
+        rejectedCount:
+          type: integer
+        appliedAmount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        suspenseAmount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerCollectionLine'
+        dryRun:
+          type: boolean
+      required:
+      - producerCode
+      - reportRef
+      - status
+      - lines
+    PartnerAccountCurrentItem:
+      type: object
+      x-status: minimal
+      description: One line of an account-current statement
+      properties:
+        itemId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        kind:
+          type: string
+        invoiceNumber:
+          type: string
+        collectedOn:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        billed:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        collected:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        status:
+          type: string
+        disputed:
+          type: boolean
+      required:
+      - itemId
+      - kind
+      - collected
+      - status
+      - disputed
     PartnerAccountCurrentGetResponse:
       type: object
       x-status: minimal
-      description: Result of bil.AccountCurrent.get in partner (ACORD-aligned) shape
+      description: 'Result of bil.AccountCurrent.get in partner shape: the monthly statement of one producer code'
+      properties:
+        statementId:
+          type: string
+        producerCode:
+          type: string
+        period:
+          type: string
+          description: yyyy-MM
+        currency:
+          $ref: '../events/common.schema.json#/$defs/CurrencyCode'
+        state:
+          type: string
+        premiumBilled:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        commission:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        collected:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        balance:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        itemCount:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerAccountCurrentItem'
+      required:
+      - statementId
+      - producerCode
+      - period
+      - currency
+      - state
+      - premiumBilled
+      - commission
+      - collected
+      - balance
+      - items
+    PartnerCommissionLine:
+      type: object
+      x-status: minimal
+      description: One commission line of a statement
+      properties:
+        lineId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        kind:
+          type: string
+        invoiceNumber:
+          type: string
+        base:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        ratePct:
+          $ref: '../events/common.schema.json#/$defs/Decimal'
+        commission:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        disputed:
+          type: boolean
+      required:
+      - lineId
+      - kind
+      - base
+      - ratePct
+      - commission
+      - disputed
     PartnerCommissionStatementListResponse:
       type: object
       x-status: minimal
-      description: Result of bil.Commission.statements in partner (ACORD-aligned) shape
+      description: 'Result of bil.Commission.statements in partner shape: one statement per producer code and month'
+      properties:
+        statementId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        producerCode:
+          type: string
+        period:
+          type: string
+          description: yyyy-MM
+        currency:
+          $ref: '../events/common.schema.json#/$defs/CurrencyCode'
+        commission:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        earned:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        clawedBack:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        paid:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        lineCount:
+          type: integer
+        state:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerCommissionLine'
+      required:
+      - statementId
+      - producerCode
+      - period
+      - currency
+      - commission
+      - state
+      - lines
     PartnerCommissionStatementListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -11286,7 +11643,32 @@ components:
     PartnerBookChangesResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Policy.search, pol.Segment.changes in partner (ACORD-aligned) shape
+      description: 'Result of pol.Segment.changes in partner shape: one changed policy version of the partner book'
+      properties:
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        producerCode:
+          type: string
+        segmentId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        transactionId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        validFrom:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        validTo:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        recordedFrom:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        recordedTo:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        changedAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - policyNumber
+      - producerCode
+      - segmentId
+      - transactionId
+      - changedAt
     PartnerBookChangesPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -11300,19 +11682,102 @@ components:
     PartnerVendorServiceRequestRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: —), mapped by CHN to clm.Service.request'
+      description: 'Partner payload, mapped by CHN to clm.Service.request; the claim must belong to a policy of the partner book'
+      properties:
+        claimNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        serviceType:
+          type: string
+          enum:
+          - REPAIRER
+          - ASSESSOR
+          - TOW
+        vendorPartyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        estimate:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        scheduledFor:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+      required:
+      - claimNumber
+      - serviceType
+      - vendorPartyId
     PartnerVendorServiceRequestResponse:
       type: object
       x-status: minimal
-      description: Result of clm.Service.request in partner (ACORD-aligned) shape
+      description: 'Result of clm.Service.request in partner shape'
+      properties:
+        serviceId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        claimNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        serviceType:
+          type: string
+        vendorName:
+          type: string
+        status:
+          type: string
+        estimate:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        scheduledFor:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        requestedAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        dryRun:
+          type: boolean
+      required:
+      - claimNumber
+      - serviceType
+      - status
     PartnerVendorInvoiceSubmitRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: —), mapped by CHN to clm.VendorInvoice.submit'
+      description: 'Partner payload, mapped by CHN to clm.VendorInvoice.submit; the service must belong to a claim of the partner book'
+      properties:
+        claimNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        serviceId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        invoiceNumber:
+          type: string
+          minLength: 1
+          maxLength: 64
+        invoiceDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        amount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+      required:
+      - claimNumber
+      - serviceId
+      - invoiceNumber
+      - invoiceDate
+      - amount
     PartnerVendorInvoiceSubmitResponse:
       type: object
       x-status: minimal
-      description: Result of clm.VendorInvoice.submit in partner (ACORD-aligned) shape
+      description: 'Result of clm.VendorInvoice.submit in partner shape'
+      properties:
+        invoiceId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        serviceId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        claimNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        invoiceNumber:
+          type: string
+        invoiceDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        amount:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        status:
+          type: string
+        dryRun:
+          type: boolean
+      required:
+      - serviceId
+      - claimNumber
+      - invoiceNumber
+      - status
     AgentMcpRequest:
       type: object
       description: MCP JSON-RPC 2.0 request (methods tools/list, tools/call, resources/read)

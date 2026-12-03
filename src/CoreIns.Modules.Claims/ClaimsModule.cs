@@ -353,6 +353,8 @@ public static class ClaimsModule
         services.AddScoped<IClaimsClaimService, ClaimsClaimService>();
         services.AddScoped<IClaimsClaimTrackingService, ClaimsClaimTrackingService>();
         services.AddScoped<IClaimsFinancialsService, ClaimsFinancialsService>();
+        services.AddScoped<IClaimsServiceService, ClaimsServiceService>();
+        services.AddScoped<IClaimsVendorInvoiceService, ClaimsVendorInvoiceService>();
         services.AddScoped<IClaimsTransactionSetService, ClaimsTransactionSetService>();
 
         services.AddCommand<ImportClaim, ImportClaimResponse, ImportClaimHandler>(CommandDescriptor.For("clm.Import.claim") with { SupportsDryRun = true });

@@ -4,31 +4,23 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Token.exchange request. PRD inputs: "subject token, actor token, scopes"</summary>
+/// <summary>plt.Token.exchange request. The caller must be a registered agent or service identity (the actor token is the caller's own authenticated identity). Records a short, audited delegation to act for the subject user, limited to scopes that were granted to the client (plt.Token.grantAgentScope).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TokenExchangeRequest
 {
-    /// <summary>PRD: "subject token"</summary>
+    /// <summary>Contract member 'subjectUserId'.</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'subjectUserId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("subjectToken")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? SubjectToken { get; init; }
+    [global::System.Text.Json.Serialization.JsonPropertyName("subjectUserId")]
+    public required global::System.Guid SubjectUserId { get; init; }
 
-    /// <summary>PRD: "actor token"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("actorToken")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ActorToken { get; init; }
-
-    /// <summary>PRD: "scopes"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'scopes'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("scopes")]
+    public required global::System.Collections.Generic.IReadOnlyList<string> Scopes { get; init; }
+
+    /// <summary>Contract member 'lifetimeSeconds'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("lifetimeSeconds")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Scopes { get; init; }
+    public int? LifetimeSeconds { get; init; }
 }

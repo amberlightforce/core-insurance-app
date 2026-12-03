@@ -78,21 +78,34 @@ paths:
       - W1-PLT-01
       x-status: full
       x-maturity: pre-release
-      x-operation-kind: query
-      x-idempotency: none
+      x-operation-kind: command
+      x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD: n/a'
+      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
       x-exposure:
       - ui
       x-consumers:
       - CHN
       x-permission: plt.Token.exchange
-      x-error-codes: []
+      x-error-codes:
+      - code: PLT-ERR-AGENT-CLIENT-NOT-REGISTERED
+        status: 422
+      - code: PLT-ERR-AGENT-INVALID-SCOPE
+        status: 422
+      - code: PLT-ERR-AGENT-ACTOR-REQUIRED
+        status: 403
+      - code: PLT-ERR-DELEGATION-INVALID
+        note: returned on any request that presents an unusable X-Delegation-Id
+        status: 403
+      - code: PLT-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
       x-source:
       - PRD-14 §9.1 l.1954
       x-deviation: 'D-ARC-03: Entra does not offer RFC 8693 token exchange; agent act-as = application permission + audited
         delegation record. Kept as the PRD-named operation; implementation scope decided by the PLT WP.'
       parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       requestBody:
@@ -114,6 +127,10 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
   /api/plt/v1/users:
@@ -688,7 +705,7 @@ paths:
       x-work-packages:
       - W1-PLT-01
       - W4-CHN-02
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-io-shared: 4
       x-operation-kind: command
@@ -703,6 +720,8 @@ paths:
       x-error-codes:
       - code: PLT-ERR-VERIFICATION-FAILED
         status: 422
+      - code: PLT-ERR-EXTERNAL-USER-EXISTS
+        status: 409
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -766,7 +785,7 @@ paths:
       x-work-packages:
       - W1-PLT-01
       - W4-CHN-02
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-io-shared: 4
       x-operation-kind: command
@@ -844,13 +863,13 @@ paths:
       x-work-packages:
       - W1-PLT-01
       - W4-CHN-02
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-io-shared: 4
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD dry-run: No. The Idempotency-Key header is accepted but the response (a one-time secret) is never stored for replay: a retry issues a new code and leaves the earlier one valid until it expires.'
       x-exposure:
       - ui
       x-consumers:
@@ -929,7 +948,7 @@ paths:
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD dry-run: No. The Idempotency-Key header is accepted but the response (a one-time secret) is never stored for replay: a retry issues a new code and leaves the earlier one valid until it expires.'
       x-exposure:
       - ui
       x-consumers:
@@ -937,10 +956,8 @@ paths:
       - PTY
       x-permission: plt.ExternalUser.invite
       x-error-codes:
-      - code: PLT-ERR-VERIFICATION-FAILED
+      - code: PLT-ERR-EXTERNAL-ROLE-NOT-ALLOWED
         status: 422
-      - code: PLT-ERR-OUT-OF-ORG-SCOPE
-        status: 403
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -1209,7 +1226,7 @@ paths:
       x-wave: W1
       x-work-packages:
       - W1-PLT-02
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-io-shared: 3
       x-operation-kind: command
@@ -1220,8 +1237,14 @@ paths:
       - ui
       x-permission: plt.PrivilegedAccess.request
       x-error-codes:
-      - code: PLT-ERR-REVIEWER-CONFLICT
+      - code: PLT-ERR-PRIVILEGED-ROLE-NOT-ELEVATABLE
+        status: 422
+      - code: PLT-ERR-PRIVILEGED-ROLE-ALREADY-HELD
+        status: 422
+      - code: PLT-ERR-PRIVILEGED-ACCESS-OPEN
         status: 409
+      - code: PLT-ERR-SOD
+        status: 403
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -1273,7 +1296,7 @@ paths:
       x-wave: W1
       x-work-packages:
       - W1-PLT-02
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-io-shared: 3
       x-operation-kind: command
@@ -1286,6 +1309,12 @@ paths:
       x-error-codes:
       - code: PLT-ERR-REVIEWER-CONFLICT
         status: 409
+      - code: PLT-ERR-APPROVER-NOT-BASE-ROLE
+        status: 403
+      - code: PLT-ERR-CHECKER-MUST-BE-HUMAN
+        status: 422
+      - code: PLT-ERR-INVALID-TRANSITION
+        status: 422
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -1337,7 +1366,7 @@ paths:
       x-wave: W1
       x-work-packages:
       - W1-PLT-02
-      x-status: minimal
+      x-status: full
       x-maturity: pre-release
       x-io-shared: 3
       x-operation-kind: command
@@ -1348,8 +1377,10 @@ paths:
       - ui
       x-permission: plt.PrivilegedAccess.revoke
       x-error-codes:
-      - code: PLT-ERR-REVIEWER-CONFLICT
-        status: 409
+      - code: PLT-ERR-INVALID-TRANSITION
+        status: 422
+      - code: PLT-ERR-SOD
+        status: 403
       - code: PLT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -6775,21 +6806,24 @@ paths:
       - W1-PLT-07
       x-status: full
       x-maturity: pre-release
-      x-operation-kind: query
-      x-idempotency: none
+      x-operation-kind: command
+      x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD: n/a'
-      x-in-process: true
+      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
       x-exposure:
-      - internal
+      - ui
       x-permission: plt.Token.grantAgentScope
       x-error-codes:
       - code: PLT-ERR-AGENT-CLIENT-NOT-REGISTERED
         status: 422
+      - code: PLT-ERR-IDEMPOTENCY-MISMATCH
+        note: contract §3.5.3 (replay with a different payload)
+        status: 409
       x-source:
       - PRD-14 §9.1 l.1990
       x-deviation: 'D-ARC-03: scope gate runs over Entra app registrations, not an own token service.'
       parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       requestBody:
@@ -6811,6 +6845,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
         '422':
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
@@ -7351,24 +7387,34 @@ components:
   schemas:
     TokenExchangeRequest:
       type: object
-      description: 'plt.Token.exchange request. PRD inputs: "subject token, actor token, scopes"'
+      description: 'plt.Token.exchange request. The caller must be a registered agent or service identity (the actor token is the caller''s own authenticated identity). Records a short, audited delegation to act for the subject user, limited to scopes that were granted to the client (plt.Token.grantAgentScope).'
+      required:
+      - subjectUserId
+      - scopes
       properties:
-        subjectToken:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "subject token"'
-        actorToken:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "actor token"'
+        subjectUserId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         scopes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scopes"'
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+        lifetimeSeconds:
+          type: integer
+          format: int32
+          minimum: 60
+          maximum: 900
     TokenExchangeResponse:
       type: object
-      description: 'plt.Token.exchange result. PRD outputs: "token"'
+      description: 'plt.Token.exchange result. PRD outputs: "token" (an opaque delegation record, not a signed token)'
+      required:
+      - delegation
       properties:
-        token:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "token"'
+        delegation:
+          $ref: '#/components/schemas/AgentDelegationView'
     UserCreateRequest:
       type: object
       description: 'plt.User.create request: pre-provisions the directory entry of an Entra identity (BO-PLT-05). The first valid token of an unknown identity creates it on its own.'
@@ -7601,49 +7647,294 @@ components:
             items:
               $ref: '#/components/schemas/UserSearchItem'
       description: Page of plt.User.search results (cursor pagination, contract §3.5.5)
+    ExternalInvitationKind:
+      type: string
+      enum:
+      - Register
+      - Recover
+    ExternalInvitationStatus:
+      type: string
+      enum:
+      - Pending
+      - Redeemed
+      - Expired
+    ExternalInvitationView:
+      type: object
+      description: An invitation or recovery code of an external user. The code itself is never part of the view.
+      required:
+      - invitationId
+      - kind
+      - status
+      - roles
+      - createdBy
+      - createdAt
+      - expiresAt
+      properties:
+        invitationId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          $ref: '#/components/schemas/ExternalInvitationKind'
+        status:
+          $ref: '#/components/schemas/ExternalInvitationStatus'
+        partyRef:
+          type: string
+        intermediaryRef:
+          type: string
+        contactPointMasked:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+        externalUserId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        createdBy:
+          type: string
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        expiresAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        redeemedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+    ExternalUserStatus:
+      type: string
+      enum:
+      - Active
+      - Disabled
+    ExternalUserLinkView:
+      type: object
+      required:
+      - linkId
+      - roles
+      - linkedAt
+      properties:
+        linkId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        partyRef:
+          type: string
+        intermediaryRef:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+        invitationId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        linkedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+    ExternalUserView:
+      type: object
+      description: An external (customer, agency) user. The credentials live in Entra External ID (D-ARC-03); PLT keeps the identity link, the party or intermediary links and the invitations.
+      required:
+      - externalUserId
+      - status
+      - links
+      - createdAt
+      properties:
+        externalUserId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        status:
+          $ref: '#/components/schemas/ExternalUserStatus'
+        displayName:
+          type: string
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExternalUserLinkView'
+        createdAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        updatedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+    PrivilegedAccessStatus:
+      type: string
+      enum:
+      - Requested
+      - Approved
+      - Rejected
+      - Revoked
+      - Expired
+    PrivilegedAccessView:
+      type: object
+      description: A time-boxed elevation to an application role. It is in force only while status is Approved and the clock is inside [startsAt, expiresAt); every request made during that window is audited.
+      required:
+      - accessId
+      - role
+      - status
+      - reason
+      - durationMinutes
+      - requestedBy
+      - requestedAt
+      - useCount
+      properties:
+        accessId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        role:
+          type: string
+        status:
+          $ref: '#/components/schemas/PrivilegedAccessStatus'
+        reason:
+          type: string
+        durationMinutes:
+          type: integer
+          format: int32
+        requestedBy:
+          type: string
+        requestedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        approvedBy:
+          type: string
+        approvedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        startsAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        expiresAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        endedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        endedBy:
+          type: string
+        endReason:
+          type: string
+        useCount:
+          type: integer
+          format: int32
+    AgentDelegationView:
+      type: object
+      description: 'An audited delegation record (D-ARC-03: Entra offers no RFC 8693 exchange). The agent presents delegationId in the X-Delegation-Id header; the request then acts for the subject, limited to the delegated scopes.'
+      required:
+      - delegationId
+      - clientId
+      - subjectUserId
+      - scopes
+      - issuedAt
+      - expiresAt
+      properties:
+        delegationId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        clientId:
+          type: string
+        subjectUserId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        scopes:
+          type: array
+          items:
+            type: string
+        issuedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        expiresAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
     ExternalUserRegisterRequest:
       type: object
-      description: 'plt.ExternalUser.register request. PRD inputs: "per journey"'
-      x-status: minimal
+      description: 'plt.ExternalUser.register request: the signed-in External ID identity (the caller itself, never a body field) redeems the one-time code of an invitation (plt.ExternalUser.invite) and becomes an external user linked to the invited party or intermediary.'
+      required:
+      - redemptionCode
+      properties:
+        redemptionCode:
+          type: string
+          minLength: 20
+          maxLength: 200
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 200
     ExternalUserRegisterResponse:
       type: object
-      description: 'plt.ExternalUser.register result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.ExternalUser.register result
+      required:
+      - externalUser
+      properties:
+        externalUser:
+          $ref: '#/components/schemas/ExternalUserView'
     ExternalUserLinkRequest:
       type: object
-      description: 'plt.ExternalUser.link request. PRD inputs: "per journey"'
-      x-status: minimal
+      description: 'plt.ExternalUser.link request: an already registered external identity (the caller) redeems the code of a further invitation and gains the extra party or intermediary link and roles. Unknown identities must register first.'
+      required:
+      - redemptionCode
+      properties:
+        redemptionCode:
+          type: string
+          minLength: 20
+          maxLength: 200
     ExternalUserLinkResponse:
       type: object
-      description: 'plt.ExternalUser.link result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.ExternalUser.link result
+      required:
+      - externalUser
+      properties:
+        externalUser:
+          $ref: '#/components/schemas/ExternalUserView'
     ExternalUserRecoverRequest:
       type: object
-      description: 'plt.ExternalUser.recover request. PRD inputs: "per journey"'
-      x-status: minimal
+      description: 'plt.ExternalUser.recover request, two steps. Issue (an administrator holding plt.ExternalUser.invite: externalUserId + reason) returns a one-time recovery code for out-of-band delivery. Redeem (the new External ID identity: redemptionCode) rebinds the external user to the caller; the previous identity is cut off in the same step.'
+      properties:
+        externalUserId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        redemptionCode:
+          type: string
+          minLength: 20
+          maxLength: 200
+      oneOf:
+      - required:
+        - externalUserId
+        - reason
+      - required:
+        - redemptionCode
     ExternalUserRecoverResponse:
       type: object
-      description: 'plt.ExternalUser.recover result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.ExternalUser.recover result
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - Issued
+          - Recovered
+        recoveryCode:
+          type: string
+          description: 'Issue step only, shown once; never stored in clear'
+        invitation:
+          $ref: '#/components/schemas/ExternalInvitationView'
+        externalUser:
+          $ref: '#/components/schemas/ExternalUserView'
     ExternalUserInviteRequest:
       type: object
-      description: 'plt.ExternalUser.invite request. PRD inputs: "party or intermediary ref, contact point, roles, scope"'
+      description: 'plt.ExternalUser.invite request. PRD inputs: "party or intermediary ref, contact point, roles, scope". Roles must be external roles (Customer.Portal, Agency.*); a staff or administrator role is refused.'
+      required:
+      - contactPoint
+      - roles
       properties:
         partyRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party or intermediary ref" (optional)'
+          type: string
+          minLength: 1
+          maxLength: 64
         intermediaryRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party or intermediary ref" (optional)'
+          type: string
+          minLength: 1
+          maxLength: 64
         contactPoint:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "contact point"'
+          type: string
+          minLength: 3
+          maxLength: 320
+          description: 'Where the invitation is delivered (e-mail). Personal data (P2): stored for delivery, masked in every response and never audited or logged.'
         roles:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "roles"'
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: string
+            maxLength: 128
         scope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scope"'
+          type: string
+          maxLength: 128
       oneOf:
       - required:
         - partyRef
@@ -7652,10 +7943,15 @@ components:
     ExternalUserInviteResponse:
       type: object
       description: 'plt.ExternalUser.invite result. PRD outputs: "invitation"'
+      required:
+      - invitation
+      - redemptionCode
       properties:
         invitation:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "invitation"'
+          $ref: '#/components/schemas/ExternalInvitationView'
+        redemptionCode:
+          type: string
+          description: 'One-time code, returned once; only its hash is stored. Deliver it to the contact point out of band.'
     RoleAssignmentGrantRequest:
       type: object
       description: 'plt.RoleAssignment.grant request. Without approvalRequestId the call creates the second-approver request (PLT.ROLE_GRANT, plt.Approval) and returns PendingApproval; once a second person approved it, repeat the same request with approvalRequestId to record the assignment.'
@@ -7754,28 +8050,73 @@ components:
           description: Fingerprint (SHA-256 prefix) of the roles that hold the action; changes when the permission catalogue changes it
     PrivilegedAccessRequestRequest:
       type: object
-      description: 'plt.PrivilegedAccess.request request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.PrivilegedAccess.request request: the caller asks to hold an application role for a limited time. The role must be on the elevatable list and not already held; nothing changes until a second administrator approves.'
+      required:
+      - role
+      - reason
+      - durationMinutes
+      properties:
+        role:
+          type: string
+          minLength: 1
+          maxLength: 128
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1024
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1440
     PrivilegedAccessRequestResponse:
       type: object
-      description: 'plt.PrivilegedAccess.request result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.PrivilegedAccess.request result
+      required:
+      - privilegedAccess
+      properties:
+        privilegedAccess:
+          $ref: '#/components/schemas/PrivilegedAccessView'
     PrivilegedAccessApproveRequest:
       type: object
-      description: 'plt.PrivilegedAccess.approve request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.PrivilegedAccess.approve request: a second person (never the requester, never a service or agent, and resting on a role from the identity provider rather than on an elevation) approves; the window starts at approval.'
+      required:
+      - accessId
+      properties:
+        accessId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        comment:
+          type: string
+          maxLength: 1024
     PrivilegedAccessApproveResponse:
       type: object
-      description: 'plt.PrivilegedAccess.approve result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.PrivilegedAccess.approve result
+      required:
+      - privilegedAccess
+      properties:
+        privilegedAccess:
+          $ref: '#/components/schemas/PrivilegedAccessView'
     PrivilegedAccessRevokeRequest:
       type: object
-      description: 'plt.PrivilegedAccess.revoke request. PRD inputs: "per op"'
-      x-status: minimal
+      description: 'plt.PrivilegedAccess.revoke request: ends an elevation at once (Approved) or rejects a pending request (Requested). The requester may end their own; an administrator may end any.'
+      required:
+      - accessId
+      - reason
+      properties:
+        accessId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1024
     PrivilegedAccessRevokeResponse:
       type: object
-      description: 'plt.PrivilegedAccess.revoke result. PRD outputs: "—"'
-      x-status: minimal
+      description: plt.PrivilegedAccess.revoke result
+      required:
+      - privilegedAccess
+      properties:
+        privilegedAccess:
+          $ref: '#/components/schemas/PrivilegedAccessView'
     AuthorityTypeRegisterRequest:
       type: object
       description: 'plt.AuthorityType.register request. PRD inputs: "type definition"'
@@ -10388,21 +10729,42 @@ components:
       - skipped
     TokenGrantAgentScopeRequest:
       type: object
-      description: 'plt.Token.grantAgentScope request. PRD inputs: "client, scope"'
+      description: 'plt.Token.grantAgentScope request. PRD inputs: "client, scope". The scope is a permission name (the x-permission of an operation). Approval, decision, grant and administration scopes are never granted to agents.'
+      required:
+      - client
+      - scope
       properties:
         client:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "client"'
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: 'Entra application (client) id of a registered agent'
         scope:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "scope"'
+          type: string
+          minLength: 1
+          maxLength: 128
     TokenGrantAgentScopeResponse:
       type: object
       description: 'plt.Token.grantAgentScope result. PRD outputs: "granted or refused"'
+      required:
+      - outcome
+      - client
+      - scope
       properties:
-        grantedOrRefused:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "granted or refused"'
+        outcome:
+          type: string
+          enum:
+          - Granted
+          - Refused
+        reason:
+          type: string
+          description: 'Refused only: SCOPE_FORBIDDEN_FOR_AGENTS, UNKNOWN_SCOPE'
+        client:
+          type: string
+        scope:
+          type: string
+        grantedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
     UserProfileGetPreferencesResponse:
       type: object
       description: plt.UserProfile.getPreferences result (the signed-in user's preferences)

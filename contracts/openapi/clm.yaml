@@ -3850,6 +3850,8 @@ paths:
       x-exposure:
       - ui
       x-bounded: 'Service requests of one claim; no cursor'
+      x-consumers:
+      - CHN
       x-permission: clm.Service.list
       x-error-codes: []
       x-source:

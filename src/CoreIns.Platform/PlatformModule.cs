@@ -119,6 +119,7 @@ public static class PlatformModule
                 .Describe("Ο τύπος αναγνωριστικού δεν έχει ορισμό σειράς στις ρυθμίσεις της πλατφόρμας.", "The identifier type has no series definition in the platform settings."));
         services.AddApprovals();
         services.AddUserDirectory();
+        services.AddIdentityAccess(configuration);
         services.AddPlatformImports(configuration);
         services.AddRetention();
         services.AddDeadLetters(configuration);
@@ -345,6 +346,9 @@ public static class PlatformModule
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.approval_type TO {appRole}",
         // User directory and role assignments (BO-PLT-05): never deleted (revoked/disabled instead).
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.user_profile, {Schema}.role_assignment TO {appRole}",
+        // External users, privileged access and agent scopes (BO-PLT-06): never deleted (ended, expired or superseded instead); grants and delegations are append-only.
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.external_user, {Schema}.external_invitation, {Schema}.privileged_access TO {appRole}",
+        $"GRANT SELECT, INSERT ON {Schema}.external_user_link, {Schema}.agent_scope_grant, {Schema}.agent_delegation TO {appRole}",
         // Migration imports (BO-PLT-11): the legacy cross-reference, imported authority grants and identity invitations; never deleted.
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.migration_xref, {Schema}.imported_authority_grant, {Schema}.identity_invitation TO {appRole}",
         // Retention catalogue, legal holds and erasure runs (BO-PLT-07): never deleted (holds are released, runs are history).

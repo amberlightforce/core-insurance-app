@@ -14,8 +14,5 @@ public sealed class FakePlatformTokenService : global::CoreIns.Testing.Contracts
     {
     }
     /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TokenExchangeResponse> ExchangeAsync(global::CoreIns.Platform.Contracts.Api.TokenExchangeRequest request, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.TokenExchangeResponse>("plt.Token.exchange", [request], cancellationToken);
-
-    /// <inheritdoc />
-    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TokenGrantAgentScopeResponse> GrantAgentScopeAsync(global::CoreIns.Platform.Contracts.Api.TokenGrantAgentScopeRequest request, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.TokenGrantAgentScopeResponse>("plt.Token.grantAgentScope", [request], cancellationToken);
+    public global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.TokenExchangeResponse> ExchangeAsync(global::CoreIns.Platform.Contracts.Api.TokenExchangeRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Platform.Contracts.Api.TokenExchangeResponse>("plt.Token.exchange", [request, options], cancellationToken);
 }

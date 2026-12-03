@@ -4,50 +4,33 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.ExternalUser.invite request. PRD inputs: "party or intermediary ref, contact point, roles, scope"</summary>
+/// <summary>plt.ExternalUser.invite request. PRD inputs: "party or intermediary ref, contact point, roles, scope". Roles must be external roles (Customer.Portal, Agency.*); a staff or administrator role is refused.</summary>
 /// <remarks>
 /// <para>Exactly one of: partyRef | intermediaryRef.</para>
 /// </remarks>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ExternalUserInviteRequest
 {
-    /// <summary>PRD: "party or intermediary ref" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'partyRef'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("partyRef")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PartyRef { get; init; }
+    public string? PartyRef { get; init; }
 
-    /// <summary>PRD: "party or intermediary ref" (optional)</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'intermediaryRef'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("intermediaryRef")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? IntermediaryRef { get; init; }
+    public string? IntermediaryRef { get; init; }
 
-    /// <summary>PRD: "contact point"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Where the invitation is delivered (e-mail). Personal data (P2): stored for delivery, masked in every response and never audited or logged.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("contactPoint")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ContactPoint { get; init; }
+    public required string ContactPoint { get; init; }
 
-    /// <summary>PRD: "roles"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'roles'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("roles")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Roles { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<string> Roles { get; init; }
 
-    /// <summary>PRD: "scope"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'scope'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("scope")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Scope { get; init; }
+    public string? Scope { get; init; }
 }
