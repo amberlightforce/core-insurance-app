@@ -8,11 +8,39 @@ namespace CoreIns.Platform.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TokenGrantAgentScopeResponse
 {
-    /// <summary>PRD: "granted or refused"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("grantedOrRefused")]
+    /// <summary>Contract member 'outcome'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcome")]
+    public required OutcomeValue Outcome { get; init; }
+
+    /// <summary>Refused only: SCOPE_FORBIDDEN_FOR_AGENTS, UNKNOWN_SCOPE</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? GrantedOrRefused { get; init; }
+    public string? Reason { get; init; }
+
+    /// <summary>Contract member 'client'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("client")]
+    public required string Client { get; init; }
+
+    /// <summary>Contract member 'scope'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scope")]
+    public required string Scope { get; init; }
+
+    /// <summary>Contract member 'grantedAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("grantedAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.Instant? GrantedAt { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<OutcomeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum OutcomeValue
+    {
+        /// <summary><c>Granted</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Granted")]
+        Granted,
+
+        /// <summary><c>Refused</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Refused")]
+        Refused,
+    }
 }

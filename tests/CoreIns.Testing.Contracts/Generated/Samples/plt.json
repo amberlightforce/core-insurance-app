@@ -365,16 +365,109 @@
       "value": "unspecified"
     },
     "plt.ExternalUser.invite": {
-      "invitation": "unspecified"
+      "invitation": {
+        "invitationId": "01926585-d322-739a-8f25-2973caf9b768",
+        "kind": "Register",
+        "status": "Pending",
+        "partyRef": "sample",
+        "intermediaryRef": "sample",
+        "contactPointMasked": "sample",
+        "roles": [
+          "sample"
+        ],
+        "scope": "sample",
+        "externalUserId": "019244b0-fda5-72a6-8624-0b218ca12df4",
+        "createdBy": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "redeemedAt": "2026-10-07T09:00:00Z"
+      },
+      "redemptionCode": "sample"
     },
     "plt.ExternalUser.link": {
-      "key": "value"
+      "externalUser": {
+        "externalUserId": "01925c32-e947-7549-8458-71fe48cfac97",
+        "status": "Active",
+        "displayName": "sample",
+        "links": [
+          {
+            "linkId": "0192eb07-7663-7e1d-8a49-ea5c10628bd9",
+            "partyRef": "sample",
+            "intermediaryRef": "sample",
+            "roles": [
+              "sample"
+            ],
+            "scope": "sample",
+            "invitationId": "0192e891-e513-7e4a-89a1-09dc4e05bcc1",
+            "linkedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "plt.ExternalUser.recover": {
-      "key": "value"
+      "status": "Issued",
+      "recoveryCode": "sample",
+      "invitation": {
+        "invitationId": "0192e03c-0958-7974-80e8-3b47c16a3cbe",
+        "kind": "Register",
+        "status": "Pending",
+        "partyRef": "sample",
+        "intermediaryRef": "sample",
+        "contactPointMasked": "sample",
+        "roles": [
+          "sample"
+        ],
+        "scope": "sample",
+        "externalUserId": "0192f119-0d7a-7835-8b9a-06d88b2e1cb9",
+        "createdBy": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "redeemedAt": "2026-10-07T09:00:00Z"
+      },
+      "externalUser": {
+        "externalUserId": "01924508-d98c-7e27-8322-fb05d1580d7e",
+        "status": "Active",
+        "displayName": "sample",
+        "links": [
+          {
+            "linkId": "019261df-ab32-78e1-8010-eaea7d131368",
+            "partyRef": "sample",
+            "intermediaryRef": "sample",
+            "roles": [
+              "sample"
+            ],
+            "scope": "sample",
+            "invitationId": "0192c22d-fd12-76b7-8785-04a88bd821be",
+            "linkedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "plt.ExternalUser.register": {
-      "key": "value"
+      "externalUser": {
+        "externalUserId": "01924a6e-093b-77fb-852f-4928c7d9fe51",
+        "status": "Active",
+        "displayName": "sample",
+        "links": [
+          {
+            "linkId": "01928b14-2c0c-7524-834c-cbe6b29268f7",
+            "partyRef": "sample",
+            "intermediaryRef": "sample",
+            "roles": [
+              "sample"
+            ],
+            "scope": "sample",
+            "invitationId": "0192bb24-9575-778e-88ba-0beeb55fa6fb",
+            "linkedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "plt.FeatureFlag.evaluate": {
       "state": true,
@@ -550,10 +643,16 @@
       "shifted": true
     },
     "plt.Token.exchange": {
-      "token": "unspecified"
-    },
-    "plt.Token.grantAgentScope": {
-      "grantedOrRefused": "unspecified"
+      "delegation": {
+        "delegationId": "0192e756-0fc6-7a00-87d2-ab144e830aa5",
+        "clientId": "sample",
+        "subjectUserId": "01928d9f-fdd5-7ec0-8115-a912edab3819",
+        "scopes": [
+          "sample"
+        ],
+        "issuedAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z"
+      }
     },
     "plt.User.reactivate": {
       "user": {
@@ -654,6 +753,16 @@
     },
     "AdapterInvokeResponse": {
       "response": "unspecified"
+    },
+    "AgentDelegationView": {
+      "delegationId": "019258e4-d1ba-7f7a-843f-320ded03b8de",
+      "clientId": "sample",
+      "subjectUserId": "0192ca45-1e29-73a1-801e-2b43bdd3b770",
+      "scopes": [
+        "sample"
+      ],
+      "issuedAt": "2026-10-07T09:00:00Z",
+      "expiresAt": "2026-10-07T09:00:00Z"
     },
     "AiInvokeRequest": {
       "featureId": "AI-CLM-01",
@@ -1574,14 +1683,177 @@
         }
       ]
     },
+    "ExternalInvitationView": {
+      "invitationId": "019245b8-e44f-7e58-8ade-ecddd9721127",
+      "kind": "Register",
+      "status": "Pending",
+      "partyRef": "sample",
+      "intermediaryRef": "sample",
+      "contactPointMasked": "sample",
+      "roles": [
+        "sample"
+      ],
+      "scope": "sample",
+      "externalUserId": "0192bd7e-d35e-74e3-8680-09f1690b05c9",
+      "createdBy": "sample",
+      "createdAt": "2026-10-07T09:00:00Z",
+      "expiresAt": "2026-10-07T09:00:00Z",
+      "redeemedAt": "2026-10-07T09:00:00Z"
+    },
     "ExternalUserInviteRequest": {
-      "partyRef": "unspecified",
-      "contactPoint": "unspecified",
-      "roles": "unspecified",
-      "scope": "unspecified"
+      "partyRef": "sample",
+      "contactPoint": "sample",
+      "roles": [
+        "sample"
+      ],
+      "scope": "sample"
     },
     "ExternalUserInviteResponse": {
-      "invitation": "unspecified"
+      "invitation": {
+        "invitationId": "01927c7f-4e29-77c9-8071-647f2f369c43",
+        "kind": "Register",
+        "status": "Pending",
+        "partyRef": "sample",
+        "intermediaryRef": "sample",
+        "contactPointMasked": "sample",
+        "roles": [
+          "sample"
+        ],
+        "scope": "sample",
+        "externalUserId": "0192f9aa-3bb0-7b0d-8bcc-2ae6dd799af6",
+        "createdBy": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "redeemedAt": "2026-10-07T09:00:00Z"
+      },
+      "redemptionCode": "sample"
+    },
+    "ExternalUserLinkRequest": {
+      "redemptionCode": "samplexxxxxxxxxxxxxx"
+    },
+    "ExternalUserLinkResponse": {
+      "externalUser": {
+        "externalUserId": "0192d6c2-8ee1-7718-8539-55262427dbd0",
+        "status": "Active",
+        "displayName": "sample",
+        "links": [
+          {
+            "linkId": "01926b5f-0dec-7b55-8018-ca3e517883d4",
+            "partyRef": "sample",
+            "intermediaryRef": "sample",
+            "roles": [
+              "sample"
+            ],
+            "scope": "sample",
+            "invitationId": "0192cd51-8acf-7978-8f15-3f085b6d5cf5",
+            "linkedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
+    },
+    "ExternalUserLinkView": {
+      "linkId": "01920c6f-452d-79b5-87c5-b04e700102c0",
+      "partyRef": "sample",
+      "intermediaryRef": "sample",
+      "roles": [
+        "sample"
+      ],
+      "scope": "sample",
+      "invitationId": "0192fdfe-af81-7c18-8487-ca44cbdc4aa0",
+      "linkedAt": "2026-10-07T09:00:00Z"
+    },
+    "ExternalUserRecoverRequest": {
+      "externalUserId": "019268f0-91c9-7b59-8c15-8b8638562fdb",
+      "reason": "sample"
+    },
+    "ExternalUserRecoverResponse": {
+      "status": "Issued",
+      "recoveryCode": "sample",
+      "invitation": {
+        "invitationId": "01925630-7229-7134-8b44-de433c1df8bf",
+        "kind": "Register",
+        "status": "Pending",
+        "partyRef": "sample",
+        "intermediaryRef": "sample",
+        "contactPointMasked": "sample",
+        "roles": [
+          "sample"
+        ],
+        "scope": "sample",
+        "externalUserId": "019236b2-8ca4-75a4-8a49-be75daace83e",
+        "createdBy": "sample",
+        "createdAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "redeemedAt": "2026-10-07T09:00:00Z"
+      },
+      "externalUser": {
+        "externalUserId": "0192eab0-cbac-700c-8094-bbfd889f273f",
+        "status": "Active",
+        "displayName": "sample",
+        "links": [
+          {
+            "linkId": "01928984-2eb1-7bcb-808c-37c0b0193dd9",
+            "partyRef": "sample",
+            "intermediaryRef": "sample",
+            "roles": [
+              "sample"
+            ],
+            "scope": "sample",
+            "invitationId": "0192f41c-5088-7b8a-8933-353da2578f3f",
+            "linkedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
+    },
+    "ExternalUserRegisterRequest": {
+      "redemptionCode": "samplexxxxxxxxxxxxxx",
+      "displayName": "sample"
+    },
+    "ExternalUserRegisterResponse": {
+      "externalUser": {
+        "externalUserId": "01925b7a-f502-7eee-8f8a-a8e47d3ef7d4",
+        "status": "Active",
+        "displayName": "sample",
+        "links": [
+          {
+            "linkId": "0192a842-8b0a-73be-8a2b-a69ac39b1163",
+            "partyRef": "sample",
+            "intermediaryRef": "sample",
+            "roles": [
+              "sample"
+            ],
+            "scope": "sample",
+            "invitationId": "0192d8d3-dd68-7cac-86b0-d4f7720be939",
+            "linkedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "updatedAt": "2026-10-07T09:00:00Z"
+      }
+    },
+    "ExternalUserView": {
+      "externalUserId": "01924aff-f5b3-749d-8ba5-40762ec05fd2",
+      "status": "Active",
+      "displayName": "sample",
+      "links": [
+        {
+          "linkId": "0192730d-4a54-7305-8f5b-78e1a4dbc173",
+          "partyRef": "sample",
+          "intermediaryRef": "sample",
+          "roles": [
+            "sample"
+          ],
+          "scope": "sample",
+          "invitationId": "0192cff3-7ac2-79d9-8ebf-3fb2be2d2c20",
+          "linkedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "createdAt": "2026-10-07T09:00:00Z",
+      "updatedAt": "2026-10-07T09:00:00Z"
     },
     "FeatureFlagEvaluateRequest": {
       "flag": "sample",
@@ -1897,6 +2169,93 @@
       "reason": "SAMPLE_CODE",
       "policyVersion": "sample"
     },
+    "PrivilegedAccessApproveRequest": {
+      "accessId": "0192d7bb-b92c-73e7-868b-230fa6f5fc94",
+      "comment": "sample"
+    },
+    "PrivilegedAccessApproveResponse": {
+      "privilegedAccess": {
+        "accessId": "0192e517-a325-708d-80de-586616dcd492",
+        "role": "sample",
+        "status": "Requested",
+        "reason": "sample",
+        "durationMinutes": 1,
+        "requestedBy": "sample",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "approvedBy": "sample",
+        "approvedAt": "2026-10-07T09:00:00Z",
+        "startsAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "endedAt": "2026-10-07T09:00:00Z",
+        "endedBy": "sample",
+        "endReason": "sample",
+        "useCount": 1
+      }
+    },
+    "PrivilegedAccessRequestRequest": {
+      "role": "sample",
+      "reason": "sample",
+      "durationMinutes": 1
+    },
+    "PrivilegedAccessRequestResponse": {
+      "privilegedAccess": {
+        "accessId": "0192195c-e26a-7fac-8d23-65c32b468d8c",
+        "role": "sample",
+        "status": "Requested",
+        "reason": "sample",
+        "durationMinutes": 1,
+        "requestedBy": "sample",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "approvedBy": "sample",
+        "approvedAt": "2026-10-07T09:00:00Z",
+        "startsAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "endedAt": "2026-10-07T09:00:00Z",
+        "endedBy": "sample",
+        "endReason": "sample",
+        "useCount": 1
+      }
+    },
+    "PrivilegedAccessRevokeRequest": {
+      "accessId": "01927b62-2d4e-72bb-85e5-4a42a2ea4433",
+      "reason": "sample"
+    },
+    "PrivilegedAccessRevokeResponse": {
+      "privilegedAccess": {
+        "accessId": "01926e44-6b9d-7d5d-8b71-6816a6b1130d",
+        "role": "sample",
+        "status": "Requested",
+        "reason": "sample",
+        "durationMinutes": 1,
+        "requestedBy": "sample",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "approvedBy": "sample",
+        "approvedAt": "2026-10-07T09:00:00Z",
+        "startsAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "endedAt": "2026-10-07T09:00:00Z",
+        "endedBy": "sample",
+        "endReason": "sample",
+        "useCount": 1
+      }
+    },
+    "PrivilegedAccessView": {
+      "accessId": "01927a2d-e0b3-7a81-888d-b359889729dd",
+      "role": "sample",
+      "status": "Requested",
+      "reason": "sample",
+      "durationMinutes": 1,
+      "requestedBy": "sample",
+      "requestedAt": "2026-10-07T09:00:00Z",
+      "approvedBy": "sample",
+      "approvedAt": "2026-10-07T09:00:00Z",
+      "startsAt": "2026-10-07T09:00:00Z",
+      "expiresAt": "2026-10-07T09:00:00Z",
+      "endedAt": "2026-10-07T09:00:00Z",
+      "endedBy": "sample",
+      "endReason": "sample",
+      "useCount": 1
+    },
     "RetentionDatasetView": {
       "datasetId": "01920255-240f-7c95-87f2-200de946fb77",
       "module": "sample",
@@ -2166,19 +2525,34 @@
       "shifted": true
     },
     "TokenExchangeRequest": {
-      "subjectToken": "unspecified",
-      "actorToken": "unspecified",
-      "scopes": "unspecified"
+      "subjectUserId": "0192bb99-447c-7bf8-86b9-59ef5f93bb25",
+      "scopes": [
+        "sample"
+      ],
+      "lifetimeSeconds": 60
     },
     "TokenExchangeResponse": {
-      "token": "unspecified"
+      "delegation": {
+        "delegationId": "01929356-14e4-7e08-86ac-e01ebbe15618",
+        "clientId": "sample",
+        "subjectUserId": "0192bd81-b377-7113-8239-2489478aeff0",
+        "scopes": [
+          "sample"
+        ],
+        "issuedAt": "2026-10-07T09:00:00Z",
+        "expiresAt": "2026-10-07T09:00:00Z"
+      }
     },
     "TokenGrantAgentScopeRequest": {
-      "client": "unspecified",
-      "scope": "unspecified"
+      "client": "sample",
+      "scope": "sample"
     },
     "TokenGrantAgentScopeResponse": {
-      "grantedOrRefused": "unspecified"
+      "outcome": "Granted",
+      "reason": "sample",
+      "client": "sample",
+      "scope": "sample",
+      "grantedAt": "2026-10-07T09:00:00Z"
     },
     "TransferListItem": {
       "transferId": "01929165-6bc7-7998-8c83-788c5e5e2681",

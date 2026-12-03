@@ -8,11 +8,23 @@ namespace CoreIns.Platform.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public static class PlatformErrorCodes
 {
+    /// <summary>PLT-ERR-AGENT-ACTOR-REQUIRED (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Token.exchange.</para>
+    /// </remarks>
+    public const string AgentActorRequired = "PLT-ERR-AGENT-ACTOR-REQUIRED";
+
     /// <summary>PLT-ERR-AGENT-CLIENT-NOT-REGISTERED (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 1 operation(s): plt.Token.grantAgentScope.</para>
+    /// <para>Declared by 2 operation(s): plt.Token.exchange, plt.Token.grantAgentScope.</para>
     /// </remarks>
     public const string AgentClientNotRegistered = "PLT-ERR-AGENT-CLIENT-NOT-REGISTERED";
+
+    /// <summary>PLT-ERR-AGENT-INVALID-SCOPE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Token.exchange.</para>
+    /// </remarks>
+    public const string AgentInvalidScope = "PLT-ERR-AGENT-INVALID-SCOPE";
 
     /// <summary>PLT-ERR-AI-DATA-CLASS (HTTP 422).</summary>
     /// <remarks>
@@ -55,6 +67,12 @@ public static class PlatformErrorCodes
     /// <para>Declared by 1 operation(s): plt.Approval.verifyForExecution.</para>
     /// </remarks>
     public const string ApprovalSubjectMismatch = "PLT-ERR-APPROVAL-SUBJECT-MISMATCH";
+
+    /// <summary>PLT-ERR-APPROVER-NOT-BASE-ROLE (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.PrivilegedAccess.approve.</para>
+    /// </remarks>
+    public const string ApproverNotBaseRole = "PLT-ERR-APPROVER-NOT-BASE-ROLE";
 
     /// <summary>PLT-ERR-ASSIGNMENT-EXISTS (HTTP 409).</summary>
     /// <remarks>
@@ -106,7 +124,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-CHECKER-MUST-BE-HUMAN (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 4 operation(s): plt.Approval.decide, plt.Approval.get, plt.Approval.list, plt.Approval.request.</para>
+    /// <para>Declared by 5 operation(s): plt.Approval.decide, plt.Approval.get, plt.Approval.list, plt.Approval.request, plt.PrivilegedAccess.approve.</para>
     /// </remarks>
     public const string CheckerMustBeHuman = "PLT-ERR-CHECKER-MUST-BE-HUMAN";
 
@@ -127,6 +145,12 @@ public static class PlatformErrorCodes
     /// <para>Declared by 2 operation(s): plt.DeadLetter.discard, plt.DeadLetter.replay.</para>
     /// </remarks>
     public const string DeadLetterResolved = "PLT-ERR-DEAD-LETTER-RESOLVED";
+
+    /// <summary>PLT-ERR-DELEGATION-INVALID (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.Token.exchange.</para>
+    /// </remarks>
+    public const string DelegationInvalid = "PLT-ERR-DELEGATION-INVALID";
 
     /// <summary>PLT-ERR-DISCARD-APPROVAL-REQUIRED (HTTP 422).</summary>
     /// <remarks>
@@ -163,6 +187,18 @@ public static class PlatformErrorCodes
     /// <para>Declared by 2 operation(s): plt.Expression.check, plt.Expression.evaluate.</para>
     /// </remarks>
     public const string ExpressionType = "PLT-ERR-EXPRESSION-TYPE";
+
+    /// <summary>PLT-ERR-EXTERNAL-ROLE-NOT-ALLOWED (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.ExternalUser.invite.</para>
+    /// </remarks>
+    public const string ExternalRoleNotAllowed = "PLT-ERR-EXTERNAL-ROLE-NOT-ALLOWED";
+
+    /// <summary>PLT-ERR-EXTERNAL-USER-EXISTS (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.ExternalUser.register.</para>
+    /// </remarks>
+    public const string ExternalUserExists = "PLT-ERR-EXTERNAL-USER-EXISTS";
 
     /// <summary>PLT-ERR-GATE-FAILED (HTTP 422).</summary>
     /// <remarks>
@@ -202,7 +238,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 64 operation(s): plt.Adapter.invoke, plt.Ai.invoke, plt.Ai.killSwitch, plt.Ai.recordOutcome, plt.AiToggle.set, plt.Approval.decide, plt.Approval.request, plt.Approval.withdraw, plt.ApprovalType.register, plt.Audit.append, plt.Audit.export, plt.Audit.verify, ….</para>
+    /// <para>Declared by 66 operation(s): plt.Adapter.invoke, plt.Ai.invoke, plt.Ai.killSwitch, plt.Ai.recordOutcome, plt.AiToggle.set, plt.Approval.decide, plt.Approval.request, plt.Approval.withdraw, plt.ApprovalType.register, plt.Audit.append, plt.Audit.export, plt.Audit.verify, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "PLT-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -232,7 +268,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-INVALID-TRANSITION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): plt.RoleAssignment.grant, plt.RoleAssignment.revoke, plt.User.disable, plt.User.reactivate, plt.User.suspend.</para>
+    /// <para>Declared by 7 operation(s): plt.PrivilegedAccess.approve, plt.PrivilegedAccess.revoke, plt.RoleAssignment.grant, plt.RoleAssignment.revoke, plt.User.disable, plt.User.reactivate, plt.User.suspend.</para>
     /// </remarks>
     public const string InvalidTransition = "PLT-ERR-INVALID-TRANSITION";
 
@@ -304,7 +340,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-OUT-OF-ORG-SCOPE (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 8 operation(s): plt.ExternalUser.invite, plt.User.create, plt.User.disable, plt.User.get, plt.User.reactivate, plt.User.search, plt.User.suspend, plt.User.update.</para>
+    /// <para>Declared by 7 operation(s): plt.User.create, plt.User.disable, plt.User.get, plt.User.reactivate, plt.User.search, plt.User.suspend, plt.User.update.</para>
     /// </remarks>
     public const string OutOfOrgScope = "PLT-ERR-OUT-OF-ORG-SCOPE";
 
@@ -313,6 +349,24 @@ public static class PlatformErrorCodes
     /// <para>Declared by 1 operation(s): plt.Approval.decide.</para>
     /// </remarks>
     public const string OwnerDecided = "PLT-ERR-OWNER-DECIDED";
+
+    /// <summary>PLT-ERR-PRIVILEGED-ACCESS-OPEN (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.PrivilegedAccess.request.</para>
+    /// </remarks>
+    public const string PrivilegedAccessOpen = "PLT-ERR-PRIVILEGED-ACCESS-OPEN";
+
+    /// <summary>PLT-ERR-PRIVILEGED-ROLE-ALREADY-HELD (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.PrivilegedAccess.request.</para>
+    /// </remarks>
+    public const string PrivilegedRoleAlreadyHeld = "PLT-ERR-PRIVILEGED-ROLE-ALREADY-HELD";
+
+    /// <summary>PLT-ERR-PRIVILEGED-ROLE-NOT-ELEVATABLE (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): plt.PrivilegedAccess.request.</para>
+    /// </remarks>
+    public const string PrivilegedRoleNotElevatable = "PLT-ERR-PRIVILEGED-ROLE-NOT-ELEVATABLE";
 
     /// <summary>PLT-ERR-RANGE-EXHAUSTED (HTTP 422).</summary>
     /// <remarks>
@@ -334,7 +388,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-REVIEWER-CONFLICT (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): plt.PrivilegedAccess.approve, plt.PrivilegedAccess.request, plt.PrivilegedAccess.revoke.</para>
+    /// <para>Declared by 1 operation(s): plt.PrivilegedAccess.approve.</para>
     /// </remarks>
     public const string ReviewerConflict = "PLT-ERR-REVIEWER-CONFLICT";
 
@@ -364,7 +418,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-SOD (HTTP 403).</summary>
     /// <remarks>
-    /// <para>Declared by 32 operation(s): bil.Refund.decide, bil.Refund.get, bil.Refund.list, bil.Refund.propose, bil.Refund.resubmit, fin.ActuarialResults.approve, fin.ActuarialResults.reject, fin.ManualJournal.create, fin.ManualJournal.decide, fin.ManualJournal.get, fin.ManualJournal.list, fin.ManualJournal.submit, ….</para>
+    /// <para>Declared by 34 operation(s): bil.Refund.decide, bil.Refund.get, bil.Refund.list, bil.Refund.propose, bil.Refund.resubmit, fin.ActuarialResults.approve, fin.ActuarialResults.reject, fin.ManualJournal.create, fin.ManualJournal.decide, fin.ManualJournal.get, fin.ManualJournal.list, fin.ManualJournal.submit, ….</para>
     /// </remarks>
     public const string Sod = "PLT-ERR-SOD";
 
@@ -442,7 +496,7 @@ public static class PlatformErrorCodes
 
     /// <summary>PLT-ERR-VERIFICATION-FAILED (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 4 operation(s): plt.ExternalUser.invite, plt.ExternalUser.link, plt.ExternalUser.recover, plt.ExternalUser.register.</para>
+    /// <para>Declared by 3 operation(s): plt.ExternalUser.link, plt.ExternalUser.recover, plt.ExternalUser.register.</para>
     /// </remarks>
     public const string VerificationFailed = "PLT-ERR-VERIFICATION-FAILED";
 
@@ -462,12 +516,14 @@ public static class PlatformErrorCodes
     public const string Prefix = "PLT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AgentClientNotRegistered, AiDataClass, AiDisabled, AiNotRegistered, AiOff, ApprovalHashMismatch, ApprovalStale, ApprovalSubjectMismatch, AssignmentExists, AuditInvalid, Authority, AuthorityDenied, AuthorityReferralRequired, CalendarNotPublished, CheckAttached, CheckExpired, CheckerMustBeHuman, CircuitOpen, ControlNotFlaggable, DeadLetterResolved, DiscardApprovalRequired, EditorCannotApprove, EventTypeNotAllowed, ExpressionCost, ExpressionEvaluation, ExpressionType, GateFailed, GrantAboveOwn, Held, IdempotencyInProgress, IdempotencyKeyInvalid, IdempotencyKeyRequired, IdempotencyMismatch, ImportCredential, Incompatible, Internal, InvalidStateTransition, InvalidTransition, NoRate, NotFound, NotOwner, NotRetryable, NotRunnable, NumberAlreadyVoided, NumberFormat, NumberInUse, NumberNotIssued, NumberVoidNotAllowed, NumberingSchemeUnknown, OutOfOrgScope, OwnerDecided, RangeExhausted, RangeTooLarge, ReplayInProgress, ReviewerConflict, Schema, SchemaPii, SelfApproval, SharedSecret, Sod, TableNotActive, TemplateInvalid, TestTenantOnly, TypeExists, UnknownKey, UnknownRole, UnknownType, UnsupportedLanguage, UserDisabled, UserExists, UserSuspended, Validation, VerificationFailed, WorkflowExists, WorkflowNotFound];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AgentActorRequired, AgentClientNotRegistered, AgentInvalidScope, AiDataClass, AiDisabled, AiNotRegistered, AiOff, ApprovalHashMismatch, ApprovalStale, ApprovalSubjectMismatch, ApproverNotBaseRole, AssignmentExists, AuditInvalid, Authority, AuthorityDenied, AuthorityReferralRequired, CalendarNotPublished, CheckAttached, CheckExpired, CheckerMustBeHuman, CircuitOpen, ControlNotFlaggable, DeadLetterResolved, DelegationInvalid, DiscardApprovalRequired, EditorCannotApprove, EventTypeNotAllowed, ExpressionCost, ExpressionEvaluation, ExpressionType, ExternalRoleNotAllowed, ExternalUserExists, GateFailed, GrantAboveOwn, Held, IdempotencyInProgress, IdempotencyKeyInvalid, IdempotencyKeyRequired, IdempotencyMismatch, ImportCredential, Incompatible, Internal, InvalidStateTransition, InvalidTransition, NoRate, NotFound, NotOwner, NotRetryable, NotRunnable, NumberAlreadyVoided, NumberFormat, NumberInUse, NumberNotIssued, NumberVoidNotAllowed, NumberingSchemeUnknown, OutOfOrgScope, OwnerDecided, PrivilegedAccessOpen, PrivilegedRoleAlreadyHeld, PrivilegedRoleNotElevatable, RangeExhausted, RangeTooLarge, ReplayInProgress, ReviewerConflict, Schema, SchemaPii, SelfApproval, SharedSecret, Sod, TableNotActive, TemplateInvalid, TestTenantOnly, TypeExists, UnknownKey, UnknownRole, UnknownType, UnsupportedLanguage, UserDisabled, UserExists, UserSuspended, Validation, VerificationFailed, WorkflowExists, WorkflowNotFound];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
+        [AgentActorRequired] = 403,
         [AgentClientNotRegistered] = 422,
+        [AgentInvalidScope] = 422,
         [AiDataClass] = 422,
         [AiDisabled] = 503,
         [AiNotRegistered] = 422,
@@ -475,6 +531,7 @@ public static class PlatformErrorCodes
         [ApprovalHashMismatch] = 422,
         [ApprovalStale] = 409,
         [ApprovalSubjectMismatch] = 422,
+        [ApproverNotBaseRole] = 403,
         [AssignmentExists] = 409,
         [AuditInvalid] = 422,
         [Authority] = 403,
@@ -487,12 +544,15 @@ public static class PlatformErrorCodes
         [CircuitOpen] = 503,
         [ControlNotFlaggable] = 422,
         [DeadLetterResolved] = 409,
+        [DelegationInvalid] = 403,
         [DiscardApprovalRequired] = 422,
         [EditorCannotApprove] = 403,
         [EventTypeNotAllowed] = 422,
         [ExpressionCost] = 422,
         [ExpressionEvaluation] = 422,
         [ExpressionType] = 422,
+        [ExternalRoleNotAllowed] = 422,
+        [ExternalUserExists] = 409,
         [GateFailed] = 422,
         [GrantAboveOwn] = 403,
         [Held] = 422,
@@ -513,6 +573,9 @@ public static class PlatformErrorCodes
         [NumberingSchemeUnknown] = 500,
         [OutOfOrgScope] = 403,
         [OwnerDecided] = 409,
+        [PrivilegedAccessOpen] = 409,
+        [PrivilegedRoleAlreadyHeld] = 422,
+        [PrivilegedRoleNotElevatable] = 422,
         [RangeExhausted] = 422,
         [RangeTooLarge] = 422,
         [ReplayInProgress] = 409,

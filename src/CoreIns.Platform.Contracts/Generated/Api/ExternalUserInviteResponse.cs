@@ -8,11 +8,11 @@ namespace CoreIns.Platform.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ExternalUserInviteResponse
 {
-    /// <summary>PRD: "invitation"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'invitation'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("invitation")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Invitation { get; init; }
+    public required global::CoreIns.Platform.Contracts.Api.ExternalInvitationView Invitation { get; init; }
+
+    /// <summary>One-time code, returned once; only its hash is stored. Deliver it to the contact point out of band.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("redemptionCode")]
+    public required string RedemptionCode { get; init; }
 }

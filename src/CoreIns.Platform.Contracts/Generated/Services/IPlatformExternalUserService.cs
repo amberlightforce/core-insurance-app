@@ -18,7 +18,7 @@ public interface IPlatformExternalUserService
     /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN, PTY.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PLT-ERR-VERIFICATION-FAILED (422), PLT-ERR-OUT-OF-ORG-SCOPE (403), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PLT-ERR-EXTERNAL-ROLE-NOT-ALLOWED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ExternalUserInviteResponse> InviteAsync(global::CoreIns.Platform.Contracts.Api.ExternalUserInviteRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -26,32 +26,32 @@ public interface IPlatformExternalUserService
     /// <remarks>
     /// <para>Operation plt.ExternalUser.link (command; HTTP POST /api/plt/v1/external-users/link).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: minimal. Wave W1.</para>
+    /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
     /// <para>Errors: PLT-ERR-VERIFICATION-FAILED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> LinkAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ExternalUserLinkResponse> LinkAsync(global::CoreIns.Platform.Contracts.Api.ExternalUserLinkRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>External identity journeys used by CHN</summary>
     /// <remarks>
     /// <para>Operation plt.ExternalUser.recover (command; HTTP POST /api/plt/v1/external-users/recover).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: minimal. Wave W1.</para>
+    /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
     /// <para>Errors: PLT-ERR-VERIFICATION-FAILED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RecoverAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ExternalUserRecoverResponse> RecoverAsync(global::CoreIns.Platform.Contracts.Api.ExternalUserRecoverRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>External identity journeys used by CHN</summary>
     /// <remarks>
     /// <para>Operation plt.ExternalUser.register (command; HTTP POST /api/plt/v1/external-users/register).</para>
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
-    /// <para>Status: minimal. Wave W1.</para>
+    /// <para>Status: full. Wave W1.</para>
     /// <para>Exposure: ui; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: PLT-ERR-VERIFICATION-FAILED (422), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: PLT-ERR-VERIFICATION-FAILED (422), PLT-ERR-EXTERNAL-USER-EXISTS (409), PLT-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> RegisterAsync(global::System.Text.Json.JsonElement request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Platform.Contracts.Api.ExternalUserRegisterResponse> RegisterAsync(global::CoreIns.Platform.Contracts.Api.ExternalUserRegisterRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

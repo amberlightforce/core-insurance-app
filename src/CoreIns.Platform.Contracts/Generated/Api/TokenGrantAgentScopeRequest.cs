@@ -4,23 +4,15 @@
 
 namespace CoreIns.Platform.Contracts.Api;
 
-/// <summary>plt.Token.grantAgentScope request. PRD inputs: "client, scope"</summary>
+/// <summary>plt.Token.grantAgentScope request. PRD inputs: "client, scope". The scope is a permission name (the x-permission of an operation). Approval, decision, grant and administration scopes are never granted to agents.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TokenGrantAgentScopeRequest
 {
-    /// <summary>PRD: "client"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Entra application (client) id of a registered agent</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("client")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Client { get; init; }
+    public required string Client { get; init; }
 
-    /// <summary>PRD: "scope"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'scope'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("scope")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Scope { get; init; }
+    public required string Scope { get; init; }
 }
