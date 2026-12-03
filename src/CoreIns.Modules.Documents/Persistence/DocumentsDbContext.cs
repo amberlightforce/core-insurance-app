@@ -25,6 +25,12 @@ internal sealed class DocumentsDbContext(DbContextOptions<DocumentsDbContext> op
 
     public DbSet<BatchRow> Batches => Set<BatchRow>();
 
+    public DbSet<SignatureEnvelopeRow> SignatureEnvelopes => Set<SignatureEnvelopeRow>();
+
+    public DbSet<SignerRow> Signers => Set<SignerRow>();
+
+    public DbSet<SignatureEventRow> SignatureEvents => Set<SignatureEventRow>();
+
     protected override string Schema => DocumentsModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -186,6 +192,70 @@ internal sealed class DocumentsDbContext(DbContextOptions<DocumentsDbContext> op
             entity.HasIndex(e => new { e.LegalEntityId, e.BatchKey }).IsUnique().HasDatabaseName("ux_batch_key");
         });
 
+        // E-signature envelopes (BO-DOC-10): the envelope, its signatories and the provider events already applied.
+        modelBuilder.Entity<SignatureEnvelopeRow>(entity =>
+        {
+            entity.ToTable("signature_envelope", t => t.HasCheckConstraint("ck_signature_envelope_status", "status IN ('Draft','Sent','Completed','Declined','Expired','Voided')"));
+            entity.HasKey(e => e.EnvelopeId).HasName("pk_signature_envelope");
+            entity.Property(e => e.EnvelopeId).HasColumnName("envelope_id");
+            entity.Property(e => e.LegalEntityId).HasColumnName("legal_entity_id");
+            entity.Property(e => e.SubjectModule).HasColumnName("subject_module");
+            entity.Property(e => e.SubjectType).HasColumnName("subject_type");
+            entity.Property(e => e.SubjectId).HasColumnName("subject_id");
+            entity.Property(e => e.Level).HasColumnName("level");
+            entity.Property(e => e.Provider).HasColumnName("provider");
+            entity.Property(e => e.ProviderRef).HasColumnName("provider_ref");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.Deadline).HasColumnName("deadline").HasColumnType("timestamptz");
+            entity.Property(e => e.Documents).HasColumnName("documents").HasColumnType("jsonb");
+            entity.Property(e => e.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CreatedBy).HasColumnName("created_by");
+            entity.Property(e => e.SentAt).HasColumnName("sent_at").HasColumnType("timestamptz");
+            entity.Property(e => e.CompletedAt).HasColumnName("completed_at").HasColumnType("timestamptz");
+            entity.Property(e => e.VoidedAt).HasColumnName("voided_at").HasColumnType("timestamptz");
+            entity.Property(e => e.VoidReason).HasColumnName("void_reason");
+            entity.Property(e => e.RowVersion).HasColumnName("row_version").IsConcurrencyToken();
+            entity.HasIndex(e => new { e.LegalEntityId, e.CreatedAt }).HasDatabaseName("ix_signature_envelope_created");
+            entity.HasIndex(e => new { e.SubjectModule, e.SubjectType, e.SubjectId }).HasDatabaseName("ix_signature_envelope_subject");
+        });
+
+        modelBuilder.Entity<SignerRow>(entity =>
+        {
+            entity.ToTable("signer", t => t.HasCheckConstraint("ck_signer_status", "status IN ('Pending','Notified','Viewed','Signed','Declined')"));
+            entity.HasKey(e => e.SignerId).HasName("pk_signer");
+            entity.Property(e => e.SignerId).HasColumnName("signer_id");
+            entity.Property(e => e.EnvelopeId).HasColumnName("envelope_id");
+            entity.Property(e => e.Role).HasColumnName("role");
+            entity.Property(e => e.PartyId).HasColumnName("party_id");
+            entity.Property(e => e.MaskedIdentifier).HasColumnName("masked_identifier");
+            entity.Property(e => e.IdentifierHash).HasColumnName("identifier_hash").HasColumnType("char(64)");
+            entity.Property(e => e.Order).HasColumnName("sign_order");
+            entity.Property(e => e.Status).HasColumnName("status");
+            entity.Property(e => e.ReminderCount).HasColumnName("reminder_count");
+            entity.Property(e => e.LastRemindedAt).HasColumnName("last_reminded_at").HasColumnType("timestamptz");
+            entity.Property(e => e.SignedAt).HasColumnName("signed_at").HasColumnType("timestamptz");
+            entity.HasOne<SignatureEnvelopeRow>().WithMany().HasForeignKey(e => e.EnvelopeId).HasConstraintName("fk_signer_envelope");
+            entity.HasIndex(e => e.EnvelopeId).HasDatabaseName("ix_signer_envelope");
+            entity.HasIndex(e => e.PartyId).HasDatabaseName("ix_signer_party");
+        });
+
+        modelBuilder.Entity<SignatureEventRow>(entity =>
+        {
+            entity.ToTable("signature_event");
+            entity.HasKey(e => e.SignatureEventId).HasName("pk_signature_event");
+            entity.Property(e => e.SignatureEventId).HasColumnName("signature_event_id");
+            entity.Property(e => e.EnvelopeId).HasColumnName("envelope_id");
+            entity.Property(e => e.SignerId).HasColumnName("signer_id");
+            entity.Property(e => e.Provider).HasColumnName("provider");
+            entity.Property(e => e.ProviderEventId).HasColumnName("provider_event_id");
+            entity.Property(e => e.EventType).HasColumnName("event_type");
+            entity.Property(e => e.Outcome).HasColumnName("outcome");
+            entity.Property(e => e.ReceivedAt).HasColumnName("received_at").HasColumnType("timestamptz");
+            entity.HasOne<SignatureEnvelopeRow>().WithMany().HasForeignKey(e => e.EnvelopeId).HasConstraintName("fk_signature_event_envelope");
+            entity.HasIndex(e => new { e.Provider, e.ProviderEventId }).IsUnique().HasDatabaseName("ux_signature_event_provider");
+            entity.HasIndex(e => e.EnvelopeId).HasDatabaseName("ix_signature_event_envelope");
+        });
+
         modelBuilder.Entity<ArchiveRow>(entity =>
         {
             entity.ToTable("archive", t => t.HasCheckConstraint("ck_archive_hash", "content_hash ~ '^[0-9a-f]{64}$'"));
@@ -334,6 +404,97 @@ internal sealed class ArchiveRow
 
     /// <summary>Retention class from the market pack list; null until set (durations are not invented, D-REG-07).</summary>
     public string? RetentionClass { get; set; }
+}
+
+internal sealed class SignatureEnvelopeRow
+{
+    public Guid EnvelopeId { get; set; }
+
+    public LegalEntityId LegalEntityId { get; set; }
+
+    public string SubjectModule { get; set; } = string.Empty;
+
+    public string SubjectType { get; set; } = string.Empty;
+
+    public string SubjectId { get; set; } = string.Empty;
+
+    /// <summary>SIMPLE, ADVANCED or QUALIFIED; the stub provider supports SIMPLE only.</summary>
+    public string Level { get; set; } = "SIMPLE";
+
+    public string Provider { get; set; } = string.Empty;
+
+    public string? ProviderRef { get; set; }
+
+    /// <summary>Draft, Sent, Completed, Declined, Expired or Voided.</summary>
+    public string Status { get; set; } = "Draft";
+
+    public Instant? Deadline { get; set; }
+
+    /// <summary>The documents (id, content hash, signed archive id once completed) as JSON, in request order.</summary>
+    public string Documents { get; set; } = "[]";
+
+    public Instant CreatedAt { get; set; }
+
+    public string CreatedBy { get; set; } = string.Empty;
+
+    public Instant? SentAt { get; set; }
+
+    public Instant? CompletedAt { get; set; }
+
+    public Instant? VoidedAt { get; set; }
+
+    public string? VoidReason { get; set; }
+
+    /// <summary>Optimistic concurrency token: every change increments it, so two racing commands cannot both win.</summary>
+    public int RowVersion { get; set; }
+}
+
+internal sealed class SignerRow
+{
+    public Guid SignerId { get; set; }
+
+    public Guid EnvelopeId { get; set; }
+
+    public string Role { get; set; } = string.Empty;
+
+    public PartyId PartyId { get; set; }
+
+    /// <summary>The identifier (email) with most characters hidden; the clear value is not stored.</summary>
+    public string MaskedIdentifier { get; set; } = string.Empty;
+
+    /// <summary>SHA-256 of the lower-cased identifier (blind index; no clear value is kept while only the stub provider exists).</summary>
+    public string IdentifierHash { get; set; } = string.Empty;
+
+    public int Order { get; set; }
+
+    /// <summary>Pending, Notified, Viewed, Signed or Declined.</summary>
+    public string Status { get; set; } = "Pending";
+
+    public int ReminderCount { get; set; }
+
+    public Instant? LastRemindedAt { get; set; }
+
+    public Instant? SignedAt { get; set; }
+}
+
+/// <summary>A provider event already applied to an envelope; the unique (provider, event id) key makes a replay a no-op.</summary>
+internal sealed class SignatureEventRow
+{
+    public Guid SignatureEventId { get; set; }
+
+    public Guid EnvelopeId { get; set; }
+
+    public Guid? SignerId { get; set; }
+
+    public string Provider { get; set; } = string.Empty;
+
+    public string ProviderEventId { get; set; } = string.Empty;
+
+    public string EventType { get; set; } = string.Empty;
+
+    public string Outcome { get; set; } = string.Empty;
+
+    public Instant ReceivedAt { get; set; }
 }
 
 internal sealed class BatchRow

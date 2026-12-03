@@ -136,10 +136,84 @@
       "documentNumber": "SAMPLE-000001"
     },
     "doc.Signature.createEnvelope": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "01927843-c0de-79d5-8a93-caf2423b20c4",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "0192ed29-0d6e-7f1d-82e0-fa56d6f2aab7"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "0192c548-e7c3-753d-80c7-c6e85dcc3598",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "0192fe03-1e76-767e-88c6-4011d2bd5186"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "01924f6e-a830-73f6-8a14-c117ee202bc1",
+            "role": "sample",
+            "partyId": "0192d433-8d45-73f5-8ecc-cb947447ef24",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      }
     },
     "doc.Signature.get": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "0192c600-94e3-7681-89a1-83e7d1e55687",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "0192386c-5cc3-743a-8d39-35639ede9b5d"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "01920f3a-6485-77c8-8193-8098fab5f5a4",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "01924188-9cc5-7547-849f-ffb85be15882"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "019213a6-73ee-77a6-88f7-df15c7d5256c",
+            "role": "sample",
+            "partyId": "01922a6d-50b0-7de9-8a62-e411808ef639",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      }
     },
     "doc.Subject.erase": {
       "module": "sample",
@@ -794,59 +868,291 @@
       "documentNumber": "SAMPLE-000001"
     },
     "SignatureCreateEnvelopeRequest": {
-      "documents": [
-        "unspecified"
+      "documentIds": [
+        "01921929-3f40-7738-8db9-0d3c3863ad6c"
       ],
       "signatories": [
-        "unspecified"
+        {
+          "role": "SAMPLE_CODE",
+          "partyId": "019281c5-7361-7650-8652-47756b2e6edc",
+          "identifier": "sample",
+          "order": 1
+        }
       ],
-      "level": "unspecified",
-      "deadline": "unspecified"
+      "level": "SIMPLE",
+      "deadline": "2026-10-07T09:00:00Z"
     },
     "SignatureCreateEnvelopeResponse": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "0192c56e-625d-78bb-8af3-9b583e6595e1",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "01926e52-c8bf-7141-8c56-9c2a0d5e503d"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "0192c4fa-b4dd-7f53-8f22-11584ba549eb",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "01928983-6820-71ae-8f0a-6027ab3a4889"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "0192fd45-de14-766f-8549-92716bd5c2c8",
+            "role": "sample",
+            "partyId": "01923bee-8409-7bfd-8c79-6d21b5e99170",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      }
+    },
+    "SignatureEnvelope": {
+      "envelopeId": "0192f1d3-54cb-746d-88ce-7e57250fc54e",
+      "status": "Draft",
+      "level": "sample",
+      "provider": "sample",
+      "providerRef": "sample",
+      "subject": {
+        "module": "POL",
+        "type": "Policy",
+        "id": "01927e4a-4176-7db4-8c0e-81f034865b4a"
+      },
+      "deadline": "2026-10-07T09:00:00Z",
+      "documents": [
+        {
+          "documentId": "0192e9ef-34d3-7f78-8c4d-9f7b5a7191a8",
+          "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "signedArchiveId": "01927798-a8d7-7f8f-8340-c5ba75aa3ebf"
+        }
+      ],
+      "signatories": [
+        {
+          "signerId": "019286f1-3513-7bd6-88f0-f7869efe7a63",
+          "role": "sample",
+          "partyId": "019249d7-d925-7e2f-8324-7c673168d47e",
+          "maskedIdentifier": "sample",
+          "order": 1,
+          "status": "Pending",
+          "reminderCount": 1,
+          "lastRemindedAt": "2026-10-07T09:00:00Z",
+          "signedAt": "2026-10-07T09:00:00Z"
+        }
+      ],
+      "createdAt": "2026-10-07T09:00:00Z",
+      "sentAt": "2026-10-07T09:00:00Z",
+      "completedAt": "2026-10-07T09:00:00Z",
+      "voidedAt": "2026-10-07T09:00:00Z",
+      "voidReason": "sample"
+    },
+    "SignatureEnvelopeDocument": {
+      "documentId": "0192287a-ea0b-7b98-82a0-189904c4f466",
+      "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "signedArchiveId": "0192f46d-109f-701e-8716-069e79a81d4a"
     },
     "SignatureGetResponse": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "01922355-e0eb-7588-8572-bf36e554087f",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "019224e2-e34b-755c-8ed9-54aa47ed3f7e"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "01925751-e1af-7d5e-8149-36634d9b197a",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "01924dfa-55c0-73b9-89c4-270f376803b7"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "01920ce8-d917-78e5-85a0-8190fb38aba8",
+            "role": "sample",
+            "partyId": "0192ff54-2609-7309-8686-0907a6fa8624",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      }
     },
     "SignatureRemindRequest": {
-      "documents": [
-        "unspecified"
-      ],
-      "signatories": [
-        "unspecified"
-      ],
-      "level": "unspecified",
-      "deadline": "unspecified"
+      "envelopeId": "0192ff42-1dca-7dca-85b9-7caca3ec0546",
+      "signerId": "01923d4e-b8d5-7cd1-8d06-922073f29c75"
     },
     "SignatureRemindResponse": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "0192ed92-a42f-7269-89e8-ef627f04a7e6",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "01925846-d48b-77ec-8649-e8be5f2c497f"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "01929e24-e7a2-7634-8d94-31e81efe10e9",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "01928d93-18bc-7fd6-8ff2-af8a020c4772"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "0192e7cf-cb40-7f93-8520-2e3c4f51d942",
+            "role": "sample",
+            "partyId": "0192451f-1658-788c-8bfb-f8f84291e1aa",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      },
+      "remindedCount": 1
     },
     "SignatureSendRequest": {
-      "documents": [
-        "unspecified"
-      ],
-      "signatories": [
-        "unspecified"
-      ],
-      "level": "unspecified",
-      "deadline": "unspecified"
+      "envelopeId": "01922b28-ddab-7c20-824e-3c8a7ce87786"
     },
     "SignatureSendResponse": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "0192b11a-e7dd-7537-8ffd-7aef2678b840",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "01922791-0934-73ab-81d8-fdacc01caa38"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "01929ef6-6547-7801-8c3b-e34262c12b7d",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "01926def-94f4-7c6f-864b-d01dcdbccc28"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "0192e8fe-499b-7e0a-8b27-ff8b51e3eed0",
+            "role": "sample",
+            "partyId": "0192d02d-37e0-7afa-8d2c-0a1eedea36fe",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      }
+    },
+    "SignatureSignatory": {
+      "signerId": "0192543c-6509-7292-88e3-fec398210374",
+      "role": "sample",
+      "partyId": "019222a0-72c2-77c1-8057-22cb0047fcce",
+      "maskedIdentifier": "sample",
+      "order": 1,
+      "status": "Pending",
+      "reminderCount": 1,
+      "lastRemindedAt": "2026-10-07T09:00:00Z",
+      "signedAt": "2026-10-07T09:00:00Z"
+    },
+    "SignatureSignatoryInput": {
+      "role": "SAMPLE_CODE",
+      "partyId": "01929dbd-de37-78bb-822a-3418d72a329a",
+      "identifier": "sample",
+      "order": 1
     },
     "SignatureVoidRequest": {
-      "documents": [
-        "unspecified"
-      ],
-      "signatories": [
-        "unspecified"
-      ],
-      "level": "unspecified",
-      "deadline": "unspecified"
+      "envelopeId": "0192d951-a84c-737a-8ce6-cf532f917983",
+      "reason": "sample"
     },
     "SignatureVoidResponse": {
-      "envelope": "unspecified"
+      "envelope": {
+        "envelopeId": "01927bc0-43b3-774c-88f7-1ac396cdacae",
+        "status": "Draft",
+        "level": "sample",
+        "provider": "sample",
+        "providerRef": "sample",
+        "subject": {
+          "module": "POL",
+          "type": "Policy",
+          "id": "01927d79-1903-763d-8fe8-42d6e451cd5e"
+        },
+        "deadline": "2026-10-07T09:00:00Z",
+        "documents": [
+          {
+            "documentId": "01921130-7859-7404-8d83-9180ebc0abff",
+            "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "signedArchiveId": "01927b4d-e3ec-7a80-8fcc-bc4ba8b33a2e"
+          }
+        ],
+        "signatories": [
+          {
+            "signerId": "01929246-86f2-71b0-81c4-7eef4c3984b0",
+            "role": "sample",
+            "partyId": "0192bca5-d6ec-76f0-80c2-aad4d644bb33",
+            "maskedIdentifier": "sample",
+            "order": 1,
+            "status": "Pending",
+            "reminderCount": 1,
+            "lastRemindedAt": "2026-10-07T09:00:00Z",
+            "signedAt": "2026-10-07T09:00:00Z"
+          }
+        ],
+        "createdAt": "2026-10-07T09:00:00Z",
+        "sentAt": "2026-10-07T09:00:00Z",
+        "completedAt": "2026-10-07T09:00:00Z",
+        "voidedAt": "2026-10-07T09:00:00Z",
+        "voidReason": "sample"
+      }
     },
     "SubjectEraseRequest": {
       "partyId": "01923393-d4d7-779e-83cf-384a35719eca",
