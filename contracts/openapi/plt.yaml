@@ -869,7 +869,7 @@ paths:
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD dry-run: No. The Idempotency-Key header is accepted but the response (a one-time secret) is never stored for replay: a retry issues a new code and leaves the earlier one valid until it expires.'
       x-exposure:
       - ui
       x-consumers:
@@ -948,7 +948,7 @@ paths:
       x-operation-kind: command
       x-idempotency: required
       x-dry-run: false
-      x-dry-run-note: 'PRD dry-run: No; PRD idempotency: Yes'
+      x-dry-run-note: 'PRD dry-run: No. The Idempotency-Key header is accepted but the response (a one-time secret) is never stored for replay: a retry issues a new code and leaves the earlier one valid until it expires.'
       x-exposure:
       - ui
       x-consumers:
