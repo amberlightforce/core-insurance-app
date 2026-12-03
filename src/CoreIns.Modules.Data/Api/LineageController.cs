@@ -19,10 +19,10 @@ internal sealed class LineageController : ControllerBase
     [HttpGet("api/dat/v1/lineage/trace")]
     [Authorize(Policy = "dat.Lineage.trace")]
     public async Task<IResult> TraceAsync(
-        [FromQuery] string? node, [FromQuery] string? runId, [FromQuery] string? figureKey, [FromQuery] string? direction, [FromQuery] string? cursor, [FromQuery] int? limit,
+        [FromQuery] string? node, [FromQuery] string? runId, [FromQuery] string? figureKey, [FromQuery] string? direction, [FromQuery] string? cursor, [FromQuery] int? limit, [FromQuery] string? purpose,
         [FromServices] LineageTracer tracer, CancellationToken cancellationToken) =>
         Scope() is { } legalEntity
-            ? (await tracer.TraceAsync(legalEntity, node, runId, figureKey, direction, cursor, limit, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext)
+            ? (await tracer.TraceAsync(legalEntity, node, runId, figureKey, direction, cursor, limit, purpose, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext)
             : NoScope();
 
     /// <summary>dat.Coverage.status: projected / quarantined / gap / not-handled counts per fact table and mart, per period.</summary>

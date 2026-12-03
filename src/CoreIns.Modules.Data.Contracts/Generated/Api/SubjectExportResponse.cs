@@ -20,6 +20,11 @@ public sealed record SubjectExportResponse
     [global::System.Text.Json.Serialization.JsonPropertyName("factCount")]
     public required int FactCount { get; init; }
 
+    /// <summary>BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("conformedRowCount")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ConformedRowCount { get; init; }
+
     /// <summary>True once the subject key is destroyed (crypto-shred)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("keyDestroyed")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

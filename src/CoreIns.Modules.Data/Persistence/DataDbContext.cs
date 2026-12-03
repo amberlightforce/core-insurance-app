@@ -53,6 +53,10 @@ internal sealed class DataDbContext(DbContextOptions<DataDbContext> options) : M
 
     public DbSet<ScrResultSetRow> ScrResultSets => Set<ScrResultSetRow>();
 
+    public DbSet<PurposeGrantRow> PurposeGrants => Set<PurposeGrantRow>();
+
+    public DbSet<SubjectLinkRow> SubjectLinks => Set<SubjectLinkRow>();
+
     protected override string Schema => DataModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -416,6 +420,51 @@ internal sealed class DataDbContext(DbContextOptions<DataDbContext> options) : M
             e.Property(x => x.AcceptComment).HasColumnName("accept_comment");
             e.Property(x => x.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
             e.HasIndex(x => new { x.LegalEntity, x.Period, x.SubmittedAt }).HasDatabaseName("ix_scr_result_set_entity_period");
+        });
+
+        modelBuilder.Entity<PurposeGrantRow>(e =>
+        {
+            e.ToTable("purpose_grant", t =>
+            {
+                t.HasCheckConstraint("ck_purpose_grant_status", "status IN ('REQUESTED','ACTIVE','REJECTED','REVOKED')");
+                t.HasCheckConstraint("ck_purpose_grant_second_person", "decided_by IS NULL OR (decided_by <> requested_by AND decided_by <> grantee)");
+            });
+            e.HasKey(x => x.GrantId).HasName("pk_purpose_grant");
+            e.Property(x => x.GrantId).HasColumnName("grant_id");
+            e.Property(x => x.LegalEntity).HasColumnName("legal_entity");
+            e.Property(x => x.Purpose).HasColumnName("purpose");
+            e.Property(x => x.DataSet).HasColumnName("data_set");
+            e.Property(x => x.Columns).HasColumnName("columns");
+            e.Property(x => x.Grantee).HasColumnName("grantee");
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamptz");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.RequestedBy).HasColumnName("requested_by");
+            e.Property(x => x.RequestedOnBehalfOf).HasColumnName("requested_on_behalf_of");
+            e.Property(x => x.RequestedAt).HasColumnName("requested_at").HasColumnType("timestamptz");
+            e.Property(x => x.DecidedBy).HasColumnName("decided_by");
+            e.Property(x => x.DecidedAt).HasColumnName("decided_at").HasColumnType("timestamptz");
+            e.Property(x => x.DecisionNote).HasColumnName("decision_note");
+            e.Property(x => x.RevokedBy).HasColumnName("revoked_by");
+            e.Property(x => x.RevokedAt).HasColumnName("revoked_at").HasColumnType("timestamptz");
+            e.Property(x => x.RevokeReason).HasColumnName("revoke_reason");
+            e.Property(x => x.RecordVersion).HasColumnName("record_version").IsConcurrencyToken();
+            e.HasIndex(x => new { x.LegalEntity, x.Grantee, x.Status }).HasDatabaseName("ix_purpose_grant_grantee");
+        });
+
+        modelBuilder.Entity<SubjectLinkRow>(e =>
+        {
+            e.ToTable("subject_link", t => t.HasCheckConstraint("ck_subject_link_kind", "kind IN ('POLICY','INVOICE','CLAIM')"));
+            e.HasKey(x => x.LinkId).HasName("pk_subject_link");
+            e.Property(x => x.LinkId).HasColumnName("link_id");
+            e.Property(x => x.SubjectToken).HasColumnName("subject_token");
+            e.Property(x => x.LegalEntity).HasColumnName("legal_entity");
+            e.Property(x => x.Kind).HasColumnName("kind");
+            e.Property(x => x.BusinessId).HasColumnName("business_id");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz");
+            e.Property(x => x.RestrictedAt).HasColumnName("restricted_at").HasColumnType("timestamptz");
+            e.Property(x => x.AnonymisedAt).HasColumnName("anonymised_at").HasColumnType("timestamptz");
+            e.HasIndex(x => new { x.SubjectToken, x.LegalEntity, x.Kind, x.BusinessId }).IsUnique().HasDatabaseName("ux_subject_link");
+            e.HasIndex(x => new { x.Kind, x.BusinessId }).HasDatabaseName("ix_subject_link_business");
         });
     }
 

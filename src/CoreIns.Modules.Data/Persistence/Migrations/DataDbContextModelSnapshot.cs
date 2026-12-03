@@ -1063,6 +1063,103 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
                     b.ToTable("projected_event", "rpt_conformed");
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Data.Persistence.PurposeGrantRow", b =>
+                {
+                    b.Property<Guid>("GrantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("grant_id");
+
+                    b.Property<string>("Columns")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("columns");
+
+                    b.Property<string>("DataSet")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("data_set");
+
+                    b.Property<DateTime?>("DecidedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("decided_by");
+
+                    b.Property<string>("DecisionNote")
+                        .HasColumnType("text")
+                        .HasColumnName("decision_note");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Grantee")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("grantee");
+
+                    b.Property<string>("LegalEntity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_entity");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("requested_by");
+
+                    b.Property<string>("RequestedOnBehalfOf")
+                        .HasColumnType("text")
+                        .HasColumnName("requested_on_behalf_of");
+
+                    b.Property<string>("RevokeReason")
+                        .HasColumnType("text")
+                        .HasColumnName("revoke_reason");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<string>("RevokedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("revoked_by");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("GrantId")
+                        .HasName("pk_purpose_grant");
+
+                    b.HasIndex("LegalEntity", "Grantee", "Status")
+                        .HasDatabaseName("ix_purpose_grant_grantee");
+
+                    b.ToTable("purpose_grant", "dat", t =>
+                        {
+                            t.HasCheckConstraint("ck_purpose_grant_second_person", "decided_by IS NULL OR (decided_by <> requested_by AND decided_by <> grantee)");
+
+                            t.HasCheckConstraint("ck_purpose_grant_status", "status IN ('REQUESTED','ACTIVE','REJECTED','REVOKED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Data.Persistence.QuarantineRow", b =>
                 {
                     b.Property<Guid>("QuarantineId")
@@ -1282,6 +1379,60 @@ namespace CoreIns.Modules.Data.Persistence.Migrations
                     b.ToTable("subject_key", "dat", t =>
                         {
                             t.HasCheckConstraint("ck_subject_key_destroyed", "destroyed_at IS NULL OR key_material IS NULL");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Data.Persistence.SubjectLinkRow", b =>
+                {
+                    b.Property<Guid>("LinkId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("link_id");
+
+                    b.Property<DateTime?>("AnonymisedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("anonymised_at");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("LegalEntity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_entity");
+
+                    b.Property<DateTime?>("RestrictedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("restricted_at");
+
+                    b.Property<string>("SubjectToken")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_token");
+
+                    b.HasKey("LinkId")
+                        .HasName("pk_subject_link");
+
+                    b.HasIndex("Kind", "BusinessId")
+                        .HasDatabaseName("ix_subject_link_business");
+
+                    b.HasIndex("SubjectToken", "LegalEntity", "Kind", "BusinessId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_subject_link");
+
+                    b.ToTable("subject_link", "dat", t =>
+                        {
+                            t.HasCheckConstraint("ck_subject_link_kind", "kind IN ('POLICY','INVOICE','CLAIM')");
                         });
                 });
 

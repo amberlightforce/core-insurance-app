@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CoreIns.Modules.Data.Contracts.Api;
+using CoreIns.Modules.Data.Domain;
 using CoreIns.Modules.Data.Persistence;
 using CoreIns.Modules.Data.Services.Marts;
 using CoreIns.Platform.Errors;
@@ -15,7 +16,7 @@ namespace CoreIns.Modules.Data.Services.Lineage;
 /// from. It re-runs the same scope predicate the mart used (run valid/known instants, period, product, plus the figure's product and month), so the
 /// traced rows are exactly the rows behind <c>source_count</c>; <c>complete</c> says the two agree. Read-only; adjustment lines are part of the lineage.
 /// </summary>
-internal sealed class LineageTracer(DataDbContext db)
+internal sealed class LineageTracer(DataDbContext db, PurposeGrants grants)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -43,7 +44,7 @@ internal sealed class LineageTracer(DataDbContext db)
     private sealed record Source(string Name, string Table, string Select, string Where, object[] Values, string OrderColumn);
 
     public async Task<Result<LineageTraceResponse>> TraceAsync(
-        string legalEntity, string? node, string? runId, string? figureKey, string? direction, string? cursor, int? limit, CancellationToken ct)
+        string legalEntity, string? node, string? runId, string? figureKey, string? direction, string? cursor, int? limit, string? purpose, CancellationToken ct)
     {
         if (node is { Length: > 0 } && node.IndexOf('/', StringComparison.Ordinal) is var slash and > 0)
         {
@@ -95,6 +96,14 @@ internal sealed class LineageTracer(DataDbContext db)
         }
 
         var sources = SourcesOf(runRow, figure, from, to);
+
+        // BO-DAT-07: the trace reads source rows and raw events with their aggregate ids, so an active purpose grant covering them is required (fail closed).
+        var needs = new List<(string DataSet, IReadOnlyList<string> Columns)> { (PurposeCatalogue.EventLedger, PurposeCatalogue.TraceLedgerColumns) };
+        needs.AddRange(sources.Where(s => s.Table != PurposeCatalogue.EventLedger).Select(s => (s.Table, PurposeCatalogue.TraceFactColumns)));
+        if (await grants.RequireAsync(purpose, needs, ct).ConfigureAwait(false) is { } refusal)
+        {
+            return refusal;
+        }
 
         // Page across the sources in order; the cursor is (source index, last row id).
         var collected = new List<(int Index, TraceRow Row)>();
@@ -261,9 +270,23 @@ internal sealed class LineageTracer(DataDbContext db)
             values.Add(id);
         }
 
+        // Rows of a restricted subject are not listed (BO-DAT-07); they stay in the counts.
+        if (RestrictedColumn(source.Table) is { } column)
+        {
+            where += $" AND NOT EXISTS (SELECT 1 FROM dat.subject_link l WHERE l.restricted_at IS NOT NULL AND l.anonymised_at IS NULL AND l.business_id = {column})";
+        }
+
         var sql = $"SELECT {source.Select} FROM {source.Table} WHERE {where} ORDER BY {source.OrderColumn} LIMIT {take}";
         return await db.Database.SqlQueryRaw<TraceRow>(sql, [.. values]).ToListAsync(ct).ConfigureAwait(false);
     }
+
+    private static string? RestrictedColumn(string table) => table switch
+    {
+        PurposeCatalogue.FactPolicyTerm => "policy_id",
+        PurposeCatalogue.FactPremium => "invoice_id",
+        PurposeCatalogue.FactClaimMovement => "claim_id",
+        _ => null,
+    };
 
     private async Task<long> CountAsync(Source source, CancellationToken ct)
     {

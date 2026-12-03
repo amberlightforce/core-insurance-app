@@ -91,6 +91,11 @@ public static class DataModule
         services.AddScoped<MartEngine>();
         services.AddScoped<MartGovernance>();
         services.AddScoped<LineageTracer>();
+        services.AddScoped<PurposeGrants>();
+        services.AddScoped<ConformedSubjectData>();
+        services.AddCommand<RequestPurposeGrant, PurposeGrantRequestResponse, RequestPurposeGrantHandler>(CommandDescriptor.For("dat.PurposeGrant.request"));
+        services.AddCommand<DecidePurposeGrant, PurposeGrantDecideResponse, DecidePurposeGrantHandler>(CommandDescriptor.For("dat.PurposeGrant.decide"));
+        services.AddCommand<RevokePurposeGrant, PurposeGrantRevokeResponse, RevokePurposeGrantHandler>(CommandDescriptor.For("dat.PurposeGrant.revoke"));
         services.AddScoped<CoverageReader>();
         services.AddOptions<CoverageSweepOptions>().Bind(configuration.GetSection(CoverageSweepOptions.Section));
         services.AddSingleton<CoverageSweepRunner>();
@@ -163,6 +168,12 @@ public static class DataModule
             .Describe("Δεν υπάρχει καταχωρισμένο μοντέλο για αυτό το χαρακτηριστικό και την έκδοση.", "No model is registered for this feature and version."),
         ErrorDefinition.For(ModuleCode.DAT, "033", 422, "Μη επιτρεπτή μετάβαση κατάστασης", "Status does not allow this transition")
             .Describe("Η τρέχουσα κατάσταση του μοντέλου δεν επιτρέπει την ενέργεια.", "The model's current status does not allow the action."),
+        ErrorDefinition.For(ModuleCode.DAT, "061", 422, "Ο σκοπός δεν επιτρέπεται για τις στήλες", "Purpose not allowed for the columns")
+            .Describe("Ο σκοπός δεν επιτρέπεται για μία ή περισσότερες στήλες ή το σύνολο δεδομένων δεν υπάρχει στον κατάλογο.", "The purpose is not allowed for one or more columns, or the data set is not in the catalogue."),
+        ErrorDefinition.For(ModuleCode.DAT, "062", 403, "Απαιτείται ενεργή άδεια σκοπού", "An active purpose grant is required")
+            .Describe("Δεν υπάρχει ενεργή, μη ληγμένη άδεια για τον σκοπό που να καλύπτει τα δεδομένα· ζητήστε άδεια και εγκρίνεται από δεύτερο πρόσωπο.", "No active, unexpired grant for this purpose covers the data; request a grant and have a second person approve it."),
+        ErrorDefinition.For(ModuleCode.DAT, "063", 422, "Απαιτείται δεύτερο πρόσωπο για την άδεια", "A second person must decide the grant")
+            .Describe("Την άδεια δεν μπορεί να την εγκρίνει ο αιτών ή ο δικαιούχος.", "The requester and the grantee cannot decide the grant."),
         ErrorDefinition.For(ModuleCode.DAT, "LAYOUT-UNVERIFIED", 422, "Μη επαληθευμένη ρυθμιστική διάταξη", "Regulatory layout unverified")
             .Describe("Η ρυθμιστική διάταξη δεν έχει επαληθευτεί και δεν εγκρίνεται ούτε εξάγεται στην παραγωγή.", "The regulatory layout is Unverified and is not signed off or exported in Production."),
         ErrorDefinition.For(ModuleCode.DAT, "025", 422, "Λείπει στοιχείο SCR", "SCR data point missing")
