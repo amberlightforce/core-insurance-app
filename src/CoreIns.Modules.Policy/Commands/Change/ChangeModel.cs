@@ -149,6 +149,9 @@ internal static class ChangeErrors
         CoreIns.Platform.Errors.ErrorDefinition.For(
             CoreIns.SharedKernel.Identifiers.ModuleCode.POL, "JOB-CONFLICT", 409, "Υπάρχει ήδη ανοιχτή εργασία του ίδιου τύπου", "An open job of the same type already exists")
             .Describe("Ο όρος έχει ήδη ανοιχτή αλλαγή. Ολοκληρώστε την ή αποσύρετέ την (pol.Job.withdraw).", "The term already has an open change. Bind it or withdraw it (pol.Job.withdraw)."),
+        CoreIns.Platform.Errors.ErrorDefinition.For(
+            CoreIns.SharedKernel.Identifiers.ModuleCode.POL, "SUBJECT-RESTRICTED", 409, "Τα στοιχεία του λήπτη ασφάλισης είναι περιορισμένα", "The policyholder's records are restricted")
+            .Describe("Το υποκείμενο των δεδομένων έχει ζητήσει περιορισμό της επεξεργασίας: το συμβόλαιο δεν μεταβάλλεται.", "A data-subject request restricts the processing of the policyholder's records: the policy cannot be changed."),
     ];
 }
 

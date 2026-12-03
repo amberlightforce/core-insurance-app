@@ -188,9 +188,15 @@ public static class PolicyErrorCodes
     /// </remarks>
     public const string Stale = "POL-ERR-STALE";
 
+    /// <summary>POL-ERR-SUBJECT-RESTRICTED (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): pol.Change.createOutOfSequence, pol.PolicyChange.create.</para>
+    /// </remarks>
+    public const string SubjectRestricted = "POL-ERR-SUBJECT-RESTRICTED";
+
     /// <summary>POL-ERR-VALIDATION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 18 operation(s): pol.Change.createOutOfSequence, pol.Charges.reconcile, pol.Earning.compute, pol.Job.compareVersions, pol.Job.copyVersion, pol.Job.newVersion, pol.Job.quote, pol.Job.requote, pol.Job.resolveConflicts, pol.Job.updateDraft, pol.PackRollbackException.list, pol.Policy.search, ….</para>
+    /// <para>Declared by 22 operation(s): pol.Change.createOutOfSequence, pol.Charges.reconcile, pol.Earning.compute, pol.Import.convertCurrency, pol.Import.policy, pol.Import.reverse, pol.Import.term, pol.Job.compareVersions, pol.Job.copyVersion, pol.Job.newVersion, pol.Job.quote, pol.Job.requote, ….</para>
     /// </remarks>
     public const string Validation = "POL-ERR-VALIDATION";
 
@@ -198,7 +204,7 @@ public static class PolicyErrorCodes
     public const string Prefix = "POL-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AfterCancellation, AuthorityRequired, ConflictsOpen, DependencyUnavailable, EffdateLimit, GateFailed, HumanConfirmationRequired, IdempotencyMismatch, IllegalTransition, JobConflict, Locked, MigrationReversalBlocked, NotFound, NotPreempted, NoticePeriodUnsettled, NoticeTooLate, OpenJob, OutOfSequence, Preempted, ProducerInvalid, ProductUnavailable, QuickQuoteNotBindable, QuoteStale, Rating, RebaseRequired, RetroactiveMtpl, RightExpired, RunActive, SegmentInvariant, Stale, Validation];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AfterCancellation, AuthorityRequired, ConflictsOpen, DependencyUnavailable, EffdateLimit, GateFailed, HumanConfirmationRequired, IdempotencyMismatch, IllegalTransition, JobConflict, Locked, MigrationReversalBlocked, NotFound, NotPreempted, NoticePeriodUnsettled, NoticeTooLate, OpenJob, OutOfSequence, Preempted, ProducerInvalid, ProductUnavailable, QuickQuoteNotBindable, QuoteStale, Rating, RebaseRequired, RetroactiveMtpl, RightExpired, RunActive, SegmentInvariant, Stale, SubjectRestricted, Validation];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -233,6 +239,7 @@ public static class PolicyErrorCodes
         [RunActive] = 409,
         [SegmentInvariant] = 409,
         [Stale] = 409,
+        [SubjectRestricted] = 409,
         [Validation] = 422,
     };
 }

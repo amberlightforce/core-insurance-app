@@ -4,15 +4,20 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Dsar.export result. PRD outputs: "export package"</summary>
+/// <summary>pol.Dsar.export result. PRD outputs: "export package": one outcome per record class plus the portable export of the policyholder's jobs, quotes, policies, terms, transactions and charge lines.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportResponse
 {
-    /// <summary>PRD: "export package"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("exportPackage")]
+    /// <summary>Contract member 'module'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
+    public required string Module { get; init; }
+
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Policy.Contracts.Api.DsarOutcome> Outcomes { get; init; }
+
+    /// <summary>Portable export of the POL records (JSON text); holds only records of the requested party.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("exportPayload")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ExportPackage { get; init; }
+    public string? ExportPayload { get; init; }
 }

@@ -15,4 +15,12 @@ public sealed record ImportConvertCurrencyRequest
     [global::System.Text.Json.Serialization.JsonPropertyName("planId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? PlanId { get; init; }
+
+    /// <summary>Changeover plan {fromCurrency, toCurrency, rate}; previewed on the charge lines of the policies, nothing is applied (BO-POL-12)</summary>
+    /// <remarks>
+    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("plan")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Text.Json.JsonElement? Plan { get; init; }
 }

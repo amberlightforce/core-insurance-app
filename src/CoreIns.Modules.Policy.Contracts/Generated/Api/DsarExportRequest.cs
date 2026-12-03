@@ -4,16 +4,15 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Dsar.export request. PRD inputs: "partyId, dsarTaskId"</summary>
+/// <summary>pol.Dsar.export request (BO-POL-12). PRD inputs: "partyId, dsarTaskId". Read only.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportRequest
 {
     /// <summary>PRD: "partyId"</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("partyId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.PartyId? PartyId { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PartyId { get; init; }
 
-    /// <summary>PRD: "dsarTaskId"</summary>
+    /// <summary>PRD: "dsarTaskId" (optional, informative)</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'dsarTaskId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>

@@ -1362,6 +1362,9 @@ paths:
       - MCP tool policy_change_preview
       x-permission: pol.PolicyChange.create
       x-error-codes:
+      - code: POL-ERR-SUBJECT-RESTRICTED
+        status: 409
+        note: the policyholder's records are restricted by a data-subject request (BO-POL-12)
       - code: POL-ERR-ILLEGAL-TRANSITION
         status: 422
       - code: POL-ERR-EFFDATE-LIMIT
@@ -1444,6 +1447,9 @@ paths:
       - BIL
       x-permission: pol.Change.createOutOfSequence
       x-error-codes:
+      - code: POL-ERR-SUBJECT-RESTRICTED
+        status: 409
+        note: the policyholder's records are restricted by a data-subject request (BO-POL-12)
       - code: POL-ERR-ILLEGAL-TRANSITION
         status: 422
       - code: POL-ERR-EFFDATE-LIMIT
@@ -3639,6 +3645,8 @@ paths:
       - MIG
       x-permission: pol.Import.policy
       x-error-codes:
+      - code: POL-ERR-VALIDATION
+        status: 422
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3709,6 +3717,8 @@ paths:
       - MIG
       x-permission: pol.Import.term
       x-error-codes:
+      - code: POL-ERR-VALIDATION
+        status: 422
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3769,6 +3779,8 @@ paths:
       - internal
       x-permission: pol.Import.reverse
       x-error-codes:
+      - code: POL-ERR-VALIDATION
+        status: 422
       - code: POL-ERR-MIGRATION-REVERSAL-BLOCKED
         status: 409
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
@@ -3832,6 +3844,8 @@ paths:
       - internal
       x-permission: pol.Import.convertCurrency
       x-error-codes:
+      - code: POL-ERR-VALIDATION
+        status: 422
       - code: POL-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -7508,32 +7522,44 @@ components:
       required: [earliest, latest, backdateDays, overrideAvailable]
     ImportPolicyRequest:
       type: object
-      description: 'pol.Import.policy request. PRD inputs: "legacy payload, sourceKey"'
+      description: 'pol.Import.policy request (BO-POL-12). Same validation as a live bind; premium, tax and levies are taken as given. Idempotent by sourceKey (the legacy policy number): a repeat answers the policy of the first import.'
       properties:
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Migration batch the policy belongs to (named reversal works per batch); a new one is generated when absent
         legacyPayload:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "legacy payload"'
+          description: 'The legacy policy: legacyNumber, mode, policyholderPartyId, product, termStart, risk, charges (see the migration mapping spec)'
         sourceKey:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "sourceKey"'
+          type: string
+          description: The legacy policy number; must equal legacyPayload.legacyNumber when both are given
     ImportPolicyResponse:
       type: object
       description: 'pol.Import.policy result. PRD outputs: "outcome"'
-      x-status: minimal
+      properties:
+        outcome:
+          $ref: common.yaml#/components/schemas/Unspecified
+          description: 'IMPORTED, ALREADY_IMPORTED or WOULD_IMPORT (dry run) with the policy id and batch id'
     ImportTermRequest:
       type: object
-      description: 'pol.Import.term request. PRD inputs: "legacy payload, sourceKey"'
+      description: 'pol.Import.term request (BO-POL-12). Renewal-based conversion: imports the renewal term of a legacy policy (mode RENEWAL_BASED; the legacy pre-term is kept as history, never converted). Idempotent by sourceKey.'
       properties:
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Migration batch the term belongs to; a new one is generated when absent
         legacyPayload:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "legacy payload"'
+          description: 'The legacy policy and renewal term (as pol.Import.policy; mode is forced to RENEWAL_BASED)'
         sourceKey:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "sourceKey"'
+          type: string
+          description: The legacy policy number; must equal legacyPayload.legacyNumber when both are given
     ImportTermResponse:
       type: object
       description: 'pol.Import.term result. PRD outputs: "outcome"'
-      x-status: minimal
+      properties:
+        outcome:
+          $ref: common.yaml#/components/schemas/Unspecified
+          description: 'IMPORTED, ALREADY_IMPORTED or WOULD_IMPORT (dry run) with the policy id and batch id'
     ImportReverseRequest:
       type: object
       description: 'pol.Import.reverse request. PRD inputs: "importBatchId or sourceKeys"'
@@ -7543,7 +7569,7 @@ components:
           description: 'PRD: "importBatchId or sourceKeys" (optional)'
         sourceKeys:
           $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "importBatchId or sourceKeys" (optional)'
+          description: 'Legacy policy numbers (array of strings) to reverse, within their own batches (optional)'
       oneOf:
       - required:
         - importBatchId
@@ -7563,6 +7589,9 @@ components:
         planId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "planId"'
+        plan:
+          $ref: common.yaml#/components/schemas/Unspecified
+          description: 'Changeover plan {fromCurrency, toCurrency, rate}; previewed on the charge lines of the policies, nothing is applied (BO-POL-12)'
     ImportConvertCurrencyResponse:
       type: object
       description: 'pol.Import.convertCurrency result. PRD outputs: "conversion report"'
@@ -7570,49 +7599,98 @@ components:
         conversionReport:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "conversion report"'
+    DsarScope:
+      type: object
+      description: 'Optional scope of a POL restrict call (BO-POL-12): reason, legalBasis and retentionEnd; retentionEnd stays UNSET_F404 until F-404 names the retention period.'
+      properties:
+        reason:
+          type: string
+        legalBasis:
+          type: string
+        retentionEnd:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+    DsarOutcome:
+      type: object
+      description: 'The outcome for one POL record class of the subject. Policy records are statutory: they are restricted, never deleted.'
+      properties:
+        recordClass:
+          type: string
+        kind:
+          type: string
+          enum:
+          - Erased
+          - Anonymised
+          - Restricted
+          - NotHeld
+          - NotBuilt
+        recordCount:
+          type: integer
+        legalBasis:
+          type: string
+        retentionEnd:
+          type: string
+          description: A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set.
+        detail:
+          type: string
+      required:
+      - recordClass
+      - kind
+      - recordCount
     DsarExportRequest:
       type: object
-      description: 'pol.Dsar.export request. PRD inputs: "partyId, dsarTaskId"'
+      description: 'pol.Dsar.export request (BO-POL-12). PRD inputs: "partyId, dsarTaskId". Read only.'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "partyId"'
         dsarTaskId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "dsarTaskId"'
+          description: 'PRD: "dsarTaskId" (optional, informative)'
+      required:
+      - partyId
     DsarExportResponse:
       type: object
-      description: 'pol.Dsar.export result. PRD outputs: "export package"'
+      description: 'pol.Dsar.export result. PRD outputs: "export package": one outcome per record class plus the portable export of the policyholder''s jobs, quotes, policies, terms, transactions and charge lines.'
       properties:
-        exportPackage:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "export package"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarOutcome'
+        exportPayload:
+          type: string
+          description: Portable export of the POL records (JSON text); holds only records of the requested party.
+      required:
+      - module
+      - outcomes
     DsarRestrictRequest:
       type: object
-      description: 'pol.Dsar.restrict request. PRD inputs: "partyId, dsarTaskId, restrict / lift"'
+      description: 'pol.Dsar.restrict request (BO-POL-12). PRD inputs: "partyId, dsarTaskId, restrict / lift"; lift is not built (TODO(hardening)).'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "partyId"'
         dsarTaskId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "dsarTaskId"'
-        restrict:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "restrict"'
-        lift:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "lift"'
+          description: 'PRD: "dsarTaskId" (optional, informative)'
+        scope:
+          $ref: '#/components/schemas/DsarScope'
+      required:
+      - partyId
     DsarRestrictResponse:
       type: object
-      description: 'pol.Dsar.restrict result. PRD outputs: "restriction status, retention conflicts"'
+      description: 'pol.Dsar.restrict result. PRD outputs: "restriction status, retention conflicts": one outcome per record class; policy and fiscal records are kept (retention) and carry one restriction row.'
       properties:
-        restrictionStatus:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "restriction status"'
-        retentionConflicts:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "retention conflicts"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarOutcome'
+      required:
+      - module
+      - outcomes
     PsrExceptionStatus:
       type: string
       enum:

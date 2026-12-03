@@ -64,6 +64,13 @@ internal sealed class CreatePolicyChangeHandler(
             return JobSupport.NotFound("policy");
         }
 
+        // A data-subject restriction (pol.Dsar.restrict) freezes the policyholder's policy records (BO-POL-12).
+        // TODO(hardening): the other servicing commands (cancellation, suspension, renewal) do not check the restriction yet.
+        if (await db.DsarRestrictions.AsNoTracking().AnyAsync(r => r.PartyId == policy.PolicyholderPartyId && r.RecordClass == CoreIns.SharedKernel.Dsar.DsarRetentionPolicy.PolicyDocument, cancellationToken).ConfigureAwait(false))
+        {
+            return DomainError.Of(ModuleCode.POL, "SUBJECT-RESTRICTED", "The policyholder's records are restricted by a data-subject request; the policy cannot be changed.");
+        }
+
         var effectiveAt = PolicyWriteLock.Truncate(request.EffectiveAt);
         var terms = await db.Terms.AsNoTracking().Where(t => t.PolicyId == policyId && t.LegalEntityId == legalEntity && t.RecordedTo == null)
             .OrderBy(t => t.TermNumber).ToListAsync(cancellationToken).ConfigureAwait(false);
