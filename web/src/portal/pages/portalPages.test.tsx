@@ -313,7 +313,7 @@ describe('portal Renewal and Cancellation', () => {
     });
     await user.click(await screen.findByRole('checkbox', { name: /Διάβασα την πρόταση/ }));
     await user.click(screen.getByRole('button', { name: 'Ανανέωση του ασφαλιστηρίου' }));
-    await screen.findByText('Το αίτημα στάλθηκε στην ομάδα μας');
+    await screen.findByText('Το αίτημα στάλθηκε στην ομάδα μας', { selector: 'p' });
   });
 
   it('requests a cancellation and does not claim the policy is cancelled', async () => {
@@ -428,7 +428,7 @@ describe('portal Payments', () => {
     ]);
     const { user } = renderScreen(<BillingPage />, { path: '/p', url: '/p' });
     await user.click(await screen.findByRole('button', { name: 'Πληρωμή τώρα' }));
-    await screen.findByText('Το αίτημα στάλθηκε στην ομάδα μας');
+    await screen.findByText('Το αίτημα στάλθηκε στην ομάδα μας', { selector: 'p' });
   });
 
   it('is empty without invoices and reports a 403 quietly', async () => {

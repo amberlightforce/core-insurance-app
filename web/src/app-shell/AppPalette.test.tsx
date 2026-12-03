@@ -112,6 +112,14 @@ describe('AppPalette', () => {
 
     await user.type(input, 'POL0000');
     await screen.findByRole('option', { name: /POL000000001/ });
+    // React Aria moves the virtual focus to the first hit after a short delay; until then the old id is stale.
+    await waitFor(
+      () => {
+        const id = input.getAttribute('aria-activedescendant');
+        expect(id === null || document.getElementById(id) !== null).toBe(true);
+      },
+      { timeout: 3000 },
+    );
     await expectNoA11yViolations(document.body);
   });
 

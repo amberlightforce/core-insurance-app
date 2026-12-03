@@ -17,7 +17,10 @@ export function parseTotals(text: string): ReconControlTotal[] | null {
   try {
     const parsed: unknown = JSON.parse(text);
     if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every(isTotal)) return null;
-    return parsed.map((x: ReconControlTotal) => ({ ...x }));
+    return parsed.map((x: ReconControlTotal) => ({
+      ...x,
+      amount: String(x.amount as string | number),
+    }));
   } catch {
     return null;
   }
