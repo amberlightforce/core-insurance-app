@@ -166,6 +166,9 @@ internal static class MatrixBaseline
             list.Add(Row(t, "API", "PARTNER", "*", MatrixOutcomes.Allow));
         }
 
+        // BO-CHN-09: partner systems may bind; a cancellation is only ever requested; a change stays DENY until a matrix version grants it.
+        list.Add(Row("policy.bind", "API", "PARTNER", "*", MatrixOutcomes.Allow));
+        list.Add(Row("policy.cancel", "API", "PARTNER", "*", MatrixOutcomes.Refer));
         list.Add(Row("quote.start", "*", "AI_AGENT", "*", MatrixOutcomes.Allow));
         list.Add(Row("policy.bind", "*", "AI_AGENT", "*", MatrixOutcomes.Refer, level: MatrixLevels.Eu));
         list.Add(Row("policy.cancel", "*", "AI_AGENT", "*", MatrixOutcomes.Refer, level: MatrixLevels.Eu));

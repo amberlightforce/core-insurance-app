@@ -386,7 +386,8 @@
     },
     "plt.Import.authorityGrants": {
       "perRecordOutcomes": "unspecified",
-      "legacyXrefEntries": "unspecified"
+      "legacyXrefEntries": "unspecified",
+      "approvalRequestId": "0192262c-9289-7a16-8340-789b34ae2c7f"
     },
     "plt.Import.identityInvitations": {
       "perRecordOutcomes": "unspecified",
@@ -1629,11 +1630,14 @@
     },
     "ImportAuthorityGrantsRequest": {
       "batchId": "019235ba-45ee-75de-8815-647d2faf0c02",
-      "records": "unspecified"
+      "records": "unspecified",
+      "businessOwnerUserId": "0192a0fb-8418-713f-8335-08134ba438f4",
+      "approvalRequestId": "0192131b-01ad-79af-800f-bfdaca5ec25f"
     },
     "ImportAuthorityGrantsResponse": {
       "perRecordOutcomes": "unspecified",
-      "legacyXrefEntries": "unspecified"
+      "legacyXrefEntries": "unspecified",
+      "approvalRequestId": "0192ff0f-4338-77ef-80a4-f89ee4b95c4c"
     },
     "ImportIdentityInvitationsRequest": {
       "batchId": "0192eb92-999e-7edb-8fe5-86e27985566a",

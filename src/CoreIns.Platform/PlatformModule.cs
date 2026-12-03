@@ -5,6 +5,7 @@ using CoreIns.Platform.DeadLetters;
 using CoreIns.Platform.Audit;
 using CoreIns.Platform.Authorization;
 using CoreIns.Platform.Authority;
+using CoreIns.Platform.MigrationImport;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Configuration;
 using CoreIns.Platform.Contracts;
@@ -118,6 +119,7 @@ public static class PlatformModule
                 .Describe("Ο τύπος αναγνωριστικού δεν έχει ορισμό σειράς στις ρυθμίσεις της πλατφόρμας.", "The identifier type has no series definition in the platform settings."));
         services.AddApprovals();
         services.AddUserDirectory();
+        services.AddPlatformImports(configuration);
         services.AddRetention();
         services.AddDeadLetters(configuration);
         services.AddOperations();
@@ -343,6 +345,8 @@ public static class PlatformModule
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.approval_type TO {appRole}",
         // User directory and role assignments (BO-PLT-05): never deleted (revoked/disabled instead).
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.user_profile, {Schema}.role_assignment TO {appRole}",
+        // Migration imports (BO-PLT-11): the legacy cross-reference, imported authority grants and identity invitations; never deleted.
+        $"GRANT SELECT, INSERT, UPDATE ON {Schema}.migration_xref, {Schema}.imported_authority_grant, {Schema}.identity_invitation TO {appRole}",
         // Retention catalogue, legal holds and erasure runs (BO-PLT-07): never deleted (holds are released, runs are history).
         $"GRANT SELECT, INSERT, UPDATE ON {Schema}.retention_dataset, {Schema}.legal_hold TO {appRole}",
         $"GRANT SELECT, INSERT ON {Schema}.retention_run TO {appRole}",

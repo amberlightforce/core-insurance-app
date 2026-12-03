@@ -5772,6 +5772,8 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
       x-source:
       - PRD-12 §9.1.3 l.1871
       parameters:
@@ -5786,7 +5788,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PartnerQuoteCreateRequest'
       responses:
-        '201':
+        '200':
           description: Success
           content:
             application/json:
@@ -5849,6 +5851,10 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
       x-source:
       - PRD-12 §9.1.3 l.1872
       parameters:
@@ -6063,6 +6069,8 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
       x-source:
       - PRD-12 §9.1.3 l.1874
       parameters:
@@ -6148,6 +6156,18 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
+      - code: CHN-ERR-QUOTE-STALE
+        status: 409
+      - code: CHN-ERR-PRICE-CHANGED
+        status: 409
+      - code: CHN-ERR-WRONG-STATE
+        status: 409
+      - code: POL-ERR-GATE-FAILED
+        status: 422
       x-source:
       - PRD-12 §9.1.3 l.1875
       parameters:
@@ -6369,6 +6389,10 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
       x-source:
       - PRD-12 §9.1.3 l.1878
       parameters:
@@ -6454,6 +6478,10 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
+      - code: CHN-ERR-NOT-PERMITTED
+        status: 403
       x-source:
       - PRD-12 §9.1.3 l.1879
       parameters:
@@ -7106,6 +7134,8 @@ paths:
       - code: CHN-ERR-IDEMPOTENCY-MISMATCH
         status: 409
         note: contract §3.5.3
+      - code: CHN-ERR-NOT-FOUND
+        status: 404
       x-source:
       - PRD-12 §9.1.3 l.1887
       parameters:
@@ -7119,7 +7149,7 @@ paths:
             schema:
               $ref: '#/components/schemas/PartnerDocumentUploadRequest'
       responses:
-        '201':
+        '200':
           description: Success
           content:
             application/json:
@@ -10561,84 +10591,524 @@ components:
         source:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "source"'
+    PartnerProductCoverage:
+      type: object
+      x-status: minimal
+      description: 'A coverage of a partner-visible product'
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
     PartnerProductDescribeResponse:
       type: object
       x-status: minimal
-      description: Result of pfc.Product.describe in partner (ACORD-aligned) shape
+      description: 'Result of pfc.Product.describe in partner shape (catalogue data only: no rating, rules or internal artefacts)'
+      properties:
+        product:
+          type: string
+        version:
+          type: string
+        name:
+          type: string
+          description: In the Accept-Language language (Greek by default).
+        productType:
+          type: string
+        customerType:
+          type: string
+        currency:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        paymentPlans:
+          type: array
+          items:
+            type: string
+        coverages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerProductCoverage'
+      required:
+      - product
+      - version
+      - name
     PartnerProductGetIpidResponse:
       type: object
       x-status: minimal
-      description: Result of doc.Ipid.get in partner (ACORD-aligned) shape
+      description: 'Result of doc.Ipid.get in partner shape'
+      properties:
+        product:
+          type: string
+        version:
+          type: string
+        language:
+          type: string
+        documentId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        link:
+          type: string
+      required:
+      - product
+      - version
+      - link
     PartnerQuoteCreateRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: Quote, Policy, Vehicle, Driver, Party), mapped by CHN to pol.Submission.create,
-        pol.Job.updateDraft, pol.Job.quote'
+      description: 'Partner payload (ACORD NGDS object: Quote, Policy, Vehicle, Driver, Party), mapped by CHN to pol.Submission.create, pol.Job.updateDraft, pol.Job.quote. With dryRun the price is computed and nothing is kept.'
+      properties:
+        product:
+          type: string
+          maxLength: 64
+        effectiveDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+        policyholderPartyId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+          description: The PTY party the policy is for.
+        producerCode:
+          type: string
+          maxLength: 32
+          description: One of the producer codes of the partner; required when the partner has several.
+        instructions:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ChangeInstruction'
+      required:
+      - product
+      - effectiveDate
+      - policyholderPartyId
+      - instructions
     PartnerQuoteCreateResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Submission.create, pol.Job.updateDraft, pol.Job.quote in partner (ACORD-aligned) shape
+      description: 'Result of pol.Submission.create, pol.Job.updateDraft, pol.Job.quote in partner shape'
+      properties:
+        quoteId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+          description: The quote; the id of the POL job. Use it in the other quote resources.
+        quoteNumber:
+          type: string
+        producerCode:
+          type: string
+        versionNo:
+          type: integer
+        state:
+          type: string
+        referred:
+          type: boolean
+        bindable:
+          type: boolean
+        premium:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxes:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The total that a bind of this version commits to.
+        validUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        dryRun:
+          type: boolean
+          description: True when the call was a dry run (nothing was kept).
+      required:
+      - quoteId
+      - versionNo
+      - state
+      - total
     PartnerQuoteNewVersionRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: Quote), mapped by CHN to pol.Job.newVersion'
+      description: 'Partner payload (ACORD NGDS object: Quote), mapped by CHN to pol.Job.newVersion; the edits are applied to the new version and it is quoted'
+      properties:
+        sourceVersion:
+          type: integer
+          description: The version to start from.
+        instructions:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ChangeInstruction'
+      required:
+      - sourceVersion
+      - instructions
     PartnerQuoteNewVersionResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Job.newVersion in partner (ACORD-aligned) shape
+      description: 'Result of pol.Job.newVersion in partner shape'
+      properties:
+        quoteId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+          description: The quote; the id of the POL job. Use it in the other quote resources.
+        quoteNumber:
+          type: string
+        producerCode:
+          type: string
+        versionNo:
+          type: integer
+        state:
+          type: string
+        referred:
+          type: boolean
+        bindable:
+          type: boolean
+        premium:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxes:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The total that a bind of this version commits to.
+        validUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        dryRun:
+          type: boolean
+          description: True when the call was a dry run (nothing was kept).
+      required:
+      - quoteId
+      - versionNo
+      - state
+      - total
+    PartnerQuoteVersion:
+      type: object
+      x-status: minimal
+      description: 'One priced version of a quote'
+      properties:
+        versionNo:
+          type: integer
+        state:
+          type: string
+        premium:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxes:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        validUntil:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - versionNo
+      - state
     PartnerQuoteCompareVersionsResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Job.compareVersions in partner (ACORD-aligned) shape
+      description: 'All priced versions of a quote and the change of the total between the last two'
+      properties:
+        quoteId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerQuoteVersion'
+        totalChange:
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: Total of the latest priced version minus the one before; absent with fewer than two.
+      required:
+      - quoteId
+      - versions
+    PartnerQuoteIssue:
+      type: object
+      x-status: minimal
+      description: 'A channel-visible underwriting issue'
+      properties:
+        issueId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        issueType:
+          type: string
+        blockingPoint:
+          type: string
+        channelStatus:
+          type: string
+        message:
+          type: string
+        raisedAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - issueId
+      - issueType
+      - message
     PartnerQuoteListIssuesResponse:
       type: object
       x-status: minimal
-      description: Result of uw.Issue.listForChannel in partner (ACORD-aligned) shape
+      description: 'Result of uw.Issue.listForChannel in partner shape (the channel-visible issues of one quote)'
+      properties:
+        quoteId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerQuoteIssue'
+      required:
+      - quoteId
+      - items
     PartnerQuoteRequestReferralRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: — (extension)), mapped by CHN to uw.Referral.request'
+      description: 'Partner payload, mapped by CHN to an underwriting referral ticket'
+      properties:
+        comment:
+          type: string
+          maxLength: 1000
+      required:
+      - comment
     PartnerQuoteRequestReferralResponse:
       type: object
       x-status: minimal
-      description: Result of uw.Referral.request in partner (ACORD-aligned) shape
+      description: 'Result of the referral request'
+      properties:
+        quoteId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        outcome:
+          type: string
+          enum:
+          - REQUESTED
+        ticketId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+      required:
+      - quoteId
+      - outcome
     PartnerQuoteBindRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: Policy), mapped by CHN to pol.Job.bind, bil.PaymentPlan.select'
+      description: 'Partner payload (ACORD NGDS object: Policy), mapped by CHN to the down payment and pol.Job.bind. The price shown is the price bound: a different total or version is refused.'
+      properties:
+        versionNo:
+          type: integer
+        acknowledgedTotal:
+          $ref: '../events/common.schema.json#/$defs/Money'
+          description: The total of the version, as shown to the customer.
+        paymentPlanOption:
+          type: string
+          description: BIL plan code; ANNUAL when absent.
+        paymentMethod:
+          type: string
+          description: Down payment method, for example PAY_LINK, CARD or BANK_TRANSFER.
+        confirmation:
+          type: boolean
+          description: Must be true (the customer confirmed the purchase).
+      required:
+      - versionNo
+      - acknowledgedTotal
+      - confirmation
+    PartnerBindGate:
+      type: object
+      x-status: minimal
+      description: 'The result of one bind gate'
+      properties:
+        gate:
+          type: string
+        passed:
+          type: boolean
+        severity:
+          type: string
+        reason:
+          type: string
+      required:
+      - gate
+      - passed
     PartnerQuoteBindResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Job.bind, bil.PaymentPlan.select in partner (ACORD-aligned) shape
+      description: 'Result of the bind: PURCHASED (bound), PAYMENT_PENDING (pay the link, then bind again), REFERRED (staff decide) or GATES_FAILED (nothing bound)'
+      properties:
+        outcome:
+          type: string
+          enum:
+          - PURCHASED
+          - PAYMENT_PENDING
+          - REFERRED
+          - GATES_FAILED
+        quoteId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        coverNoteDocumentId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        paymentLink:
+          type: string
+        paymentReference:
+          type: string
+        ticketId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        gates:
+          type: array
+          items:
+            $ref: '#/components/schemas/PartnerBindGate'
+        dryRun:
+          type: boolean
+      required:
+      - outcome
+      - quoteId
+      - total
     PartnerPolicyGetCoverNoteResponse:
       type: object
       x-status: minimal
-      description: Result of doc.ProofOfCover.issue in partner (ACORD-aligned) shape
+      description: 'Result of doc.ProofOfCover.issue in partner shape (issued once per policy transaction)'
+      properties:
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        documentId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        documentNumber:
+          type: string
+      required:
+      - policyNumber
+      - documentId
+    PartnerPolicyTransaction:
+      type: object
+      x-status: minimal
+      description: 'The latest transaction of a policy'
+      properties:
+        kind:
+          type: string
+        effectiveAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        premium:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxes:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        total:
+          $ref: '../events/common.schema.json#/$defs/Money'
+      required:
+      - kind
     PartnerPolicyGetResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Policy.get in partner (ACORD-aligned) shape
+      description: 'Result of pol.Policy.get in partner shape'
+      properties:
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        productCode:
+          type: string
+        status:
+          type: string
+        producerCode:
+          type: string
+        currency:
+          type: string
+        termNumber:
+          type: integer
+        termStart:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        termEnd:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        paymentPlan:
+          type: string
+        latestTransaction:
+          $ref: '#/components/schemas/PartnerPolicyTransaction'
+      required:
+      - policyNumber
+      - productCode
     PartnerPolicyChangeRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: PolicyChange (extension of Policy)), mapped by CHN to pol.PolicyChange.create,
-        pol.Job.bind'
+      description: 'Partner payload (ACORD NGDS object: PolicyChange), mapped by CHN to pol.PolicyChange.create, pol.Job.updateDraft, pol.Job.quote and pol.Job.bind. With dryRun the change is priced and nothing is kept; without it the change is bound when the matrix allows it, else referred.'
+      properties:
+        effectiveDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+          description: Today when absent.
+        instructions:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/ChangeInstruction'
+      required:
+      - instructions
     PartnerPolicyChangeResponse:
       type: object
       x-status: minimal
-      description: Result of pol.PolicyChange.create, pol.Job.bind in partner (ACORD-aligned) shape
+      description: 'Result of the change'
+      properties:
+        outcome:
+          type: string
+          enum:
+          - APPLIED
+          - REFERRED
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        jobId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        versionNo:
+          type: integer
+        effectiveAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+        premiumChange:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        taxChange:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        totalChange:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        additionalDue:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        refundDue:
+          $ref: '../events/common.schema.json#/$defs/Money'
+        reasons:
+          type: array
+          items:
+            type: string
+        ticketId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        dryRun:
+          type: boolean
+      required:
+      - outcome
+      - policyNumber
     PartnerPolicyRequestCancellationRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: —), mapped by CHN to pol.Cancellation.create, wrk.Request.submit'
+      description: 'Partner payload, mapped by CHN to a cancellation request that staff act on'
+      properties:
+        reasonCode:
+          $ref: '../events/common.schema.json#/$defs/Code'
+        effectiveDate:
+          $ref: '../events/common.schema.json#/$defs/LocalDate'
+      required:
+      - reasonCode
     PartnerPolicyRequestCancellationResponse:
       type: object
       x-status: minimal
-      description: Result of pol.Cancellation.create, wrk.Request.submit in partner (ACORD-aligned) shape
+      description: 'Result of the cancellation request (it never cancels by itself)'
+      properties:
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        outcome:
+          type: string
+          enum:
+          - REQUESTED
+        ticketId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        dryRun:
+          type: boolean
+      required:
+      - policyNumber
+      - outcome
     PartnerDocumentListForObjectResponse:
       type: object
       x-status: minimal
-      description: Result of doc.Document.listForObject in partner (ACORD-aligned) shape
+      description: 'A customer-visible document of an object of the partner book'
+      properties:
+        documentId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        documentNumber:
+          type: string
+        documentType:
+          type: string
+        language:
+          type: string
+        createdAt:
+          $ref: '../events/common.schema.json#/$defs/Instant'
+      required:
+      - documentId
+      - documentType
     PartnerDocumentListForObjectPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -10758,14 +11228,61 @@ components:
       required:
       - claimNumber
       - status
+    PartnerDocumentFile:
+      type: object
+      x-status: minimal
+      description: 'One uploaded file'
+      properties:
+        fileName:
+          type: string
+          maxLength: 200
+        contentType:
+          type: string
+          maxLength: 100
+        content:
+          type: string
+          description: Base64 of the bytes.
+      required:
+      - fileName
+      - contentType
+      - content
     PartnerDocumentUploadRequest:
       type: object
       x-status: minimal
-      description: 'Partner payload (ACORD NGDS object: Document), mapped by CHN to wrk.InboundDocument.submit'
+      description: 'Partner payload (ACORD NGDS object: Document), mapped by CHN to wrk.InboundDocument.submit; the documents are scanned and land in the inbound queue linked to the policy'
+      properties:
+        policyNumber:
+          $ref: '../events/common.schema.json#/$defs/BusinessNumber'
+        documentClass:
+          $ref: '../events/common.schema.json#/$defs/Code'
+          description: Suggested class for the triage.
+        files:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/PartnerDocumentFile'
+      required:
+      - policyNumber
+      - files
     PartnerDocumentUploadResponse:
       type: object
       x-status: minimal
-      description: Result of wrk.InboundDocument.submit in partner (ACORD-aligned) shape
+      description: 'Result of wrk.InboundDocument.submit in partner shape'
+      properties:
+        envelopeId:
+          $ref: '../events/common.schema.json#/$defs/Uuid'
+        documentIds:
+          type: array
+          items:
+            $ref: '../events/common.schema.json#/$defs/Uuid'
+        status:
+          type: string
+          enum:
+          - RECEIVED
+      required:
+      - envelopeId
+      - status
     PartnerBookChangesResponse:
       type: object
       x-status: minimal

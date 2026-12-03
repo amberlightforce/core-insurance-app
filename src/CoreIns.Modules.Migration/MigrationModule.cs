@@ -1,3 +1,4 @@
+using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Modules.Migration.Services.Dsar;
 using CoreIns.SharedKernel.Dsar;
 using CoreIns.Modules.Billing.Contracts.Events;
@@ -58,6 +59,7 @@ public static class MigrationModule
         services.AddOwnerDecidedApprovalType(SignOffApproval.Type);
         services.AddOwnerDecidedApprovalType(MappingApproval.Type);
         services.AddScoped<BatchRunner>();
+        services.AddScoped<IMigrationImporter, PlatformMigrationImporter>();
         services.AddOptions<MigrationBatchOptions>().Bind(configuration.GetSection(MigrationBatchOptions.Section));
         services.AddScoped<BatchProcessor>();
         services.AddSingleton<BatchWorkerRunner>();

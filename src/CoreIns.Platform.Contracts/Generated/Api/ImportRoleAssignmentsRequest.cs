@@ -16,7 +16,7 @@ public sealed record ImportRoleAssignmentsRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? BatchId { get; init; }
 
-    /// <summary>PRD: "records"</summary>
+    /// <summary>Array of {legacyKey, userId or userLegacyKey, role, scope?, validFrom?, validTo?}. Same validation and SoD as plt.RoleAssignment.grant; each assignment needs a second approver (PLT.ROLE_GRANT) and takes effect when the record is re-submitted after approval.</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>

@@ -18,7 +18,7 @@ public interface IDocumentsSignatureService
     /// <para>Status: full. Wave W4.</para>
     /// <para>Exposure: ui, partner; consumers: CHN.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; no dry-run.</para>
-    /// <para>Errors: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING (422), DOC-ERR-PROVIDER-UNAVAILABLE (503), DOC-ERR-HUMAN-SIGNATURE-REQUIRED (422), DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: DOC-ERR-PAYLOAD-INVALID (422), DOC-ERR-SIGNATORY-IDENTIFIER-MISSING (422), DOC-ERR-PROVIDER-UNAVAILABLE (503), DOC-ERR-HUMAN-SIGNATURE-REQUIRED (422), DOC-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Documents.Contracts.Api.SignatureCreateEnvelopeResponse> CreateEnvelopeAsync(global::CoreIns.Modules.Documents.Contracts.Api.SignatureCreateEnvelopeRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -28,7 +28,7 @@ public interface IDocumentsSignatureService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W4.</para>
     /// <para>Exposure: ui, partner; consumers: CHN.</para>
-    /// <para>Errors: DOC-ERR-SIGNATORY-IDENTIFIER-MISSING (422), DOC-ERR-PROVIDER-UNAVAILABLE (503), DOC-ERR-HUMAN-SIGNATURE-REQUIRED (422).</para>
+    /// <para>Errors: DOC-ERR-PAYLOAD-INVALID (422), DOC-ERR-NOT-FOUND (404), DOC-ERR-SIGNATORY-IDENTIFIER-MISSING (422), DOC-ERR-PROVIDER-UNAVAILABLE (503), DOC-ERR-HUMAN-SIGNATURE-REQUIRED (422).</para>
     /// </remarks>
     /// <param name="id">Identifier of the Signature</param>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Documents.Contracts.Api.SignatureGetResponse> GetAsync(string id, global::System.Threading.CancellationToken cancellationToken = default);

@@ -4,15 +4,11 @@
 
 namespace CoreIns.Modules.Documents.Contracts.Api;
 
-/// <summary>doc.Signature.void result. PRD outputs: "envelope"</summary>
+/// <summary>doc.Signature.void result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record SignatureVoidResponse
 {
-    /// <summary>PRD: "envelope"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'envelope'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("envelope")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Envelope { get; init; }
+    public required global::CoreIns.Modules.Documents.Contracts.Api.SignatureEnvelope Envelope { get; init; }
 }

@@ -92,6 +92,12 @@ public static class DocumentsErrorCodes
     /// </remarks>
     public const string ImportInvalid = "DOC-ERR-IMPORT-INVALID";
 
+    /// <summary>DOC-ERR-INVALID-STATE-TRANSITION (HTTP 409).</summary>
+    /// <remarks>
+    /// <para>Declared by 3 operation(s): doc.Signature.remind, doc.Signature.send, doc.Signature.void.</para>
+    /// </remarks>
+    public const string InvalidStateTransition = "DOC-ERR-INVALID-STATE-TRANSITION";
+
     /// <summary>DOC-ERR-LANGUAGE-NOT-APPROVED (HTTP 422).</summary>
     /// <remarks>
     /// <para>Declared by 1 operation(s): doc.Document.request.</para>
@@ -112,7 +118,7 @@ public static class DocumentsErrorCodes
 
     /// <summary>DOC-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 6 operation(s): doc.Archive.download, doc.Document.decideReprint, doc.Document.get, doc.Document.listForObject, doc.Document.renderPdf, doc.Ipid.get.</para>
+    /// <para>Declared by 10 operation(s): doc.Archive.download, doc.Document.decideReprint, doc.Document.get, doc.Document.listForObject, doc.Document.renderPdf, doc.Ipid.get, doc.Signature.get, doc.Signature.remind, doc.Signature.send, doc.Signature.void.</para>
     /// </remarks>
     public const string NotFound = "DOC-ERR-NOT-FOUND";
 
@@ -124,7 +130,7 @@ public static class DocumentsErrorCodes
 
     /// <summary>DOC-ERR-PAYLOAD-INVALID (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 5 operation(s): doc.Archive.completeness, doc.Document.decideReprint, doc.Document.preview, doc.Document.request, doc.Document.search.</para>
+    /// <para>Declared by 10 operation(s): doc.Archive.completeness, doc.Document.decideReprint, doc.Document.preview, doc.Document.request, doc.Document.search, doc.Signature.createEnvelope, doc.Signature.get, doc.Signature.remind, doc.Signature.send, doc.Signature.void.</para>
     /// </remarks>
     public const string PayloadInvalid = "DOC-ERR-PAYLOAD-INVALID";
 
@@ -168,7 +174,7 @@ public static class DocumentsErrorCodes
     public const string Prefix = "DOC-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiTextUnaccepted, AlreadyDelivered, AsofUnsupported, BatchInvalid, BindingMissing, ChannelNotPermitted, CoexistenceLegacy, ContextMissing, Forbidden, HashMismatch, HumanSignatureRequired, IdempotencyMismatch, Immutable, ImportInvalid, LanguageNotApproved, NoConsent, NotBound, NotFound, Overlap, PayloadInvalid, ProviderUnavailable, RenderFailed, ScanRequired, SignatoryIdentifierMissing, SubjectInvalid, TypeUnknown];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [AiTextUnaccepted, AlreadyDelivered, AsofUnsupported, BatchInvalid, BindingMissing, ChannelNotPermitted, CoexistenceLegacy, ContextMissing, Forbidden, HashMismatch, HumanSignatureRequired, IdempotencyMismatch, Immutable, ImportInvalid, InvalidStateTransition, LanguageNotApproved, NoConsent, NotBound, NotFound, Overlap, PayloadInvalid, ProviderUnavailable, RenderFailed, ScanRequired, SignatoryIdentifierMissing, SubjectInvalid, TypeUnknown];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -187,6 +193,7 @@ public static class DocumentsErrorCodes
         [IdempotencyMismatch] = 409,
         [Immutable] = 422,
         [ImportInvalid] = 422,
+        [InvalidStateTransition] = 409,
         [LanguageNotApproved] = 422,
         [NoConsent] = 422,
         [NotBound] = 422,

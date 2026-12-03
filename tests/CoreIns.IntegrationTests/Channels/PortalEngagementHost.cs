@@ -256,7 +256,7 @@ public abstract class PortalEngagementHost(PostgresFixture database) : IAsyncDis
         return new Guid(bytes).ToString("D");
     }
 
-    protected async Task<(HttpResponseMessage Response, JsonNode? Body, string Text)> SendAsync(HttpMethod method, string path, string roles, string user, object? body = null)
+    protected async Task<(HttpResponseMessage Response, JsonNode? Body, string Text)> SendAsync(HttpMethod method, string path, string roles, string user, object? body = null, string? idempotencyKey = null)
     {
         _client ??= Factory().CreateClient();
         using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
@@ -264,7 +264,7 @@ public abstract class PortalEngagementHost(PostgresFixture database) : IAsyncDis
         request.Headers.Add(TestAuthHandler.UserHeader, user);
         if (method != HttpMethod.Get)
         {
-            request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+            request.Headers.Add("Idempotency-Key", idempotencyKey ?? Guid.NewGuid().ToString());
         }
 
         if (body is not null)

@@ -20,4 +20,8 @@ public enum UserStatus
     /// <summary><c>Disabled</c></summary>
     [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Disabled")]
     Disabled,
+
+    /// <summary><c>Invited</c></summary>
+    [global::System.Text.Json.Serialization.JsonStringEnumMemberName("Invited")]
+    Invited,
 }
