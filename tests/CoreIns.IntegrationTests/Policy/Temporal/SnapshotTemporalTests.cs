@@ -285,16 +285,26 @@ public sealed class SnapshotTemporalTests(PostgresFixture database) : TemporalTe
 
     // ---- date-form validAt ------------------------------------------------------------------------------------------------------
 
+    // The term starts two days after the real "today", so the day under test is chosen from the term's own calendar (never a
+    // fixed date, which falls before the term once it is past): the first Athens DST transition or ordinary day inside it.
     [Theory]
-    [InlineData("2026-10-25", 2026, 10, 25, 22)] // DST ends (25-hour day): Athens is UTC+2 at the next midnight
-    [InlineData("2027-03-28", 2027, 3, 28, 21)] // DST starts (23-hour day): Athens is UTC+3 at the next midnight
-    [InlineData("2027-01-15", 2027, 1, 15, 22)] // an ordinary winter day
-    [InlineData("2027-07-15", 2027, 7, 15, 21)] // an ordinary summer day
-    public async Task REQ_POL_007_PITFALL_14_a_date_form_validAt_is_the_last_microsecond_of_that_Athens_day_including_DST_days(string day, int year, int month, int dayOfMonth, int utcHourOfNextMidnight)
+    [InlineData("DST ends (25-hour day)", -1, 22)] // Athens is UTC+2 at the next midnight
+    [InlineData("DST starts (23-hour day)", 1, 21)] // Athens is UTC+3 at the next midnight
+    [InlineData("an ordinary winter day", 0, 22)]
+    [InlineData("an ordinary summer day", 0, 21)]
+    public async Task REQ_POL_007_PITFALL_14_a_date_form_validAt_is_the_last_microsecond_of_that_Athens_day_including_DST_days(string scenario, int offsetChange, int utcHourOfNextMidnight)
     {
         var p = await BindAsync();
-        var date = new DateTime(year, month, dayOfMonth, 0, 0, 0, DateTimeKind.Utc);
-        p.Start.ShouldBeLessThan(date.AddDays(-1), "the term must cover the day under test");
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Athens");
+        int OffsetHours(DateTime localMidnight) => (int)zone.GetUtcOffset(DateTime.SpecifyKind(localMidnight, DateTimeKind.Unspecified)).TotalHours;
+        var expectedOffset = 24 - utcHourOfNextMidnight; // 22 UTC is midnight at UTC+2, 21 UTC is midnight at UTC+3
+        var date = Enumerable.Range(2, 360).Select(n => p.Start.Date.AddDays(n))
+            .First(d => d.AddDays(3) < p.End
+                && OffsetHours(d.AddDays(1)) - OffsetHours(d) == offsetChange
+                && (offsetChange != 0 || (OffsetHours(d) == expectedOffset && OffsetHours(d.AddDays(-1)) == expectedOffset && OffsetHours(d.AddDays(2)) == expectedOffset)));
+        var day = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        (int year, int month, int dayOfMonth) = (date.Year, date.Month, date.Day);
+        p.Start.ShouldBeLessThan(date.AddDays(-1), "the term must cover the day under test: " + scenario);
         p.End.ShouldBeGreaterThan(date.AddDays(2));
 
         var (response, raw) = await RawAsync($"/api/pol/v1/snapshots/get?policyId={p.PolicyId}&validAt={day}");

@@ -5,6 +5,7 @@ using CoreIns.Modules.Claims.Commands;
 using CoreIns.Modules.Compliance.Clocks;
 using CoreIns.Modules.Compliance.Contracts;
 using CoreIns.Modules.Compliance.Contracts.Api;
+using CoreIns.Platform.Context;
 using CoreIns.Platform.Time;
 using Microsoft.Extensions.DependencyInjection;
 using static CoreIns.IntegrationTests.Claims.ClaimsMoney;
@@ -127,6 +128,8 @@ public sealed class ExposureClocksTests(PostgresFixture database) : IClassFixtur
     public async Task The_seeded_MTPL_clock_values_are_unverified_and_the_Production_gate_refuses_them()
     {
         await using var scope = _slice.Factory.Services.CreateAsyncScope();
+        // CMP lists clock definitions per legal entity (BO-CMP), so an in-process caller needs a request context.
+        scope.ServiceProvider.GetRequiredService<RequestContext>().LegalEntity = CoreIns.SharedKernel.Identifiers.LegalEntityCode.Parse("GR-TEST");
         var gate = scope.ServiceProvider.GetRequiredService<ExposureClocks>();
         (await gate.HasUnconfirmedValueAsync(ClaimsSlice.Ct)).ShouldBeTrue();
 
