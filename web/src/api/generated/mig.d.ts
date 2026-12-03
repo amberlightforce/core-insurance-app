@@ -490,6 +490,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mig/v1/archives/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Load legacy objects into the archive
+         * @description Load legacy objects into the archive
+         *
+         *     Inputs: up to 200 legacy objects that were not converted (module, object type, legacy key, retention class, closed date, optional core party id and the data). Outputs: one outcome per object (LOADED, ALREADY_ARCHIVED, CONFLICT). Each object is sealed: the data goes to the document archive with its SHA-256 hash, MIG keeps the key, the field names and the hash, never the values. Loading the same key with the same content again changes nothing; different content under a key already archived is a CONFLICT and the sealed copy is kept. The retention end is the closed date plus the years of the retention class; the years are placeholders and Unverified (OI-MIG-06).
+         */
+        post: operations["mig.Archive.load"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/archives/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify the sealed archive copies
+         * @description Verify the sealed archive copies
+         *
+         *     Inputs: optional limit (1 to 200, default 100). Outputs: how many archived objects were checked, verified and failed. Each unverified object is read back from the document archive and its hash compared with the sealed hash; the result is stamped on the object. A failed object stays unverified and blocks decommissioning.
+         */
+        post: operations["mig.Archive.verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/decommission/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Legacy decommissioning checklist
+         * @description Legacy decommissioning checklist
+         *
+         *     Outputs: every prerequisite of switching the legacy system off with whether it is met and the remaining count: no object mastered by legacy (CORE routes only), all waves closed with a signed reconciliation, the archive verified, regulatory reports for legacy periods filed, the DORA exit plan executed, legacy read-only verified; and the shut-down tasks (licences, infrastructure, interfaces, credentials) that follow the decommission decision. Fails closed: ready is true only when every prerequisite is met.
+         */
+        get: operations["mig.Decommission.checklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/decommission/attest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attest a decommissioning step
+         * @description Attest a decommissioning step
+         *
+         *     Inputs: the step code and an evidence reference (1 to 100 characters). Outputs: the refreshed checklist. Records who attested a step that the system cannot see itself (reports filed, DORA exit plan executed, legacy read-only verified, and after the decommission decision the shut-down tasks). Attesting again with the same evidence changes nothing; a different evidence reference is refused.
+         */
+        post: operations["mig.Decommission.attest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/decommission/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the legacy decommissioning
+         * @description Confirm the legacy decommissioning
+         *
+         *     Inputs: an optional evidence reference. Outputs: the refreshed checklist with decommissioned true. Refused with MIG-ERR-DECOMMISSION-BLOCKED, listing what remains, while any prerequisite is unmet. A second person decides: whoever attested a prerequisite cannot confirm (MIG-ERR-DECOMMISSION-SOD). Confirming again returns the recorded decision.
+         */
+        post: operations["mig.Decommission.confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mig/v1/import-contracts/conformance": {
         parameters: {
             query?: never;
@@ -1586,6 +1696,99 @@ export interface components {
         ArchiveEraseResponse: {
             /** @description PRD: "per-item outcomes" */
             perItemOutcomes?: components["schemas"]["Unspecified"];
+        };
+        ArchiveLoadRequest: {
+            items: components["schemas"]["ArchiveLoadItem"][];
+        };
+        ArchiveLoadItem: {
+            /** @description Owning module of the legacy object, for example CLM or POL (1 to 20 letters or digits). */
+            module: string;
+            /** @description Object type, for example Claim or Policy. */
+            objectType: string;
+            /** @description The legacy key, 1 to 100 characters: letters, digits, dot, underscore, colon, slash, hyphen. */
+            legacyKey: string;
+            /** @enum {string} */
+            retentionClass: "CLAIM_CLOSED" | "POLICY_EXPIRED" | "QUOTE_LAPSED";
+            /**
+             * Format: date
+             * @description The day the object closed, expired or lapsed; the retention end counts from it.
+             */
+            closedOn: string;
+            /**
+             * Format: uuid
+             * @description The core party the object belongs to, when known; it links the object to data-subject requests.
+             */
+            partyId?: string | null;
+            /** @description The legacy record (at most 1 MB). Sealed into the document archive; never returned by search. */
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        ArchiveLoadOutcome: {
+            module: string;
+            objectType: string;
+            legacyKeyMasked: string;
+            /** @enum {string} */
+            outcome: "LOADED" | "ALREADY_ARCHIVED" | "CONFLICT" | "REJECTED";
+            /** Format: uuid */
+            id?: string | null;
+            /** Format: date */
+            retentionEnd?: string | null;
+            message?: string | null;
+        };
+        ArchiveLoadResponse: {
+            loaded: number;
+            alreadyArchived: number;
+            conflicts: number;
+            rejected: number;
+            items: components["schemas"]["ArchiveLoadOutcome"][];
+        };
+        ArchiveVerifyRequest: {
+            /** @description Objects to check in this call, 1 to 200 (default 100). */
+            limit?: number | null;
+        };
+        ArchiveVerifyResponse: {
+            checked: number;
+            verified: number;
+            failed: number;
+            unverifiedRemaining: number;
+        };
+        DecommissionItem: {
+            /** @enum {string} */
+            code: "NO_LEGACY_MASTERED" | "WAVES_CLOSED_AND_SIGNED" | "ARCHIVE_VERIFIED" | "REGULATORY_REPORTS_FILED" | "DORA_EXIT_PLAN_EXECUTED" | "LEGACY_READ_ONLY_VERIFIED" | "LICENCES_TERMINATED" | "INFRASTRUCTURE_DECOMMISSIONED" | "INTERFACES_CLOSED" | "CREDENTIALS_REVOKED";
+            /** @enum {string} */
+            phase: "PREREQUISITE" | "SHUTDOWN";
+            /** @enum {string} */
+            source: "SYSTEM" | "ATTESTED";
+            met: boolean;
+            /** @description What is still open for a system-checked step (objects, waves, archive copies). */
+            remaining?: number | null;
+            detail: string;
+            evidenceRef?: string | null;
+            attestedBy?: string | null;
+            /** Format: date-time */
+            attestedAt?: string | null;
+        };
+        DecommissionChecklist: {
+            /** @description Every prerequisite is met; true is the only state in which the decommissioning can be confirmed. */
+            ready: boolean;
+            decommissioned: boolean;
+            confirmedBy?: string | null;
+            /** Format: date-time */
+            confirmedAt?: string | null;
+            /** Format: date-time */
+            generatedAt: string;
+            items: components["schemas"]["DecommissionItem"][];
+        };
+        DecommissionAttestRequest: {
+            /** @enum {string} */
+            code: "REGULATORY_REPORTS_FILED" | "DORA_EXIT_PLAN_EXECUTED" | "LEGACY_READ_ONLY_VERIFIED" | "LICENCES_TERMINATED" | "INFRASTRUCTURE_DECOMMISSIONED" | "INTERFACES_CLOSED" | "CREDENTIALS_REVOKED";
+            /** @description Reference of the evidence (certificate, filing receipt, ticket), 1 to 100 characters. */
+            evidenceRef: string;
+        };
+        DecommissionConfirmRequest: {
+            /** @description Optional reference of the decision record, at most 100 characters. */
+            evidenceRef?: string | null;
         };
         /** @description mig.ImportContract.conformance request. PRD inputs: "module, operation" */
         ImportContractConformanceRequest: {
@@ -3316,6 +3519,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArchiveEraseResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Archive.load": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveLoadRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveLoadResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Archive.verify": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveVerifyResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Decommission.checklist": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecommissionChecklist"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Decommission.attest": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecommissionAttestRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecommissionChecklist"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Decommission.confirm": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecommissionConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecommissionChecklist"];
                 };
             };
             400: components["responses"]["BadRequest"];
