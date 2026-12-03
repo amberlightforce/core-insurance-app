@@ -52,9 +52,6 @@ CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
 CONTRACT_NOT_SERVED POST /api/dat/v1/analytics/ask
 CONTRACT_NOT_SERVED POST /api/dat/v1/feature-store/build-training-set
 CONTRACT_NOT_SERVED POST /api/dat/v1/populations/sample
-CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/decide
-CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/request
-CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/revoke
 CONTRACT_NOT_SERVED POST /api/dat/v1/synthetic/generate
 CONTRACT_NOT_SERVED POST /api/doc/v1/documents/delete-draft
 CONTRACT_NOT_SERVED POST /api/doc/v1/form-patterns/validate-references

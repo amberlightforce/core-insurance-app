@@ -704,6 +704,7 @@ internal sealed class DsarEngine(
 internal sealed class DataDsarAdapter(IServiceProvider services, Guid taskId) : IDsarParticipant
 {
     private const string FactClass = "SUBJECT_FACT";
+    private const string ConformedClass = "CONFORMED_FACT"; // BO-DAT-07: rpt_conformed rows linked to the subject
 
     public string Module => "DAT";
 
@@ -723,7 +724,13 @@ internal sealed class DataDsarAdapter(IServiceProvider services, Guid taskId) : 
             CommandOptions.New(), ct).ConfigureAwait(false);
         var count = response.Facts?.Count ?? 0;
         var outcome = count == 0 ? DsarRecordOutcome.NotHeld(FactClass) : new DsarRecordOutcome(FactClass, DsarOutcomeKind.NotHeld, count, Detail: "EXPORTED");
-        return new DsarModuleResult(Module, [outcome], JsonSerializer.Serialize(new { module = Module, facts = response.Facts ?? [] }));
+        var outcomes = new List<DsarRecordOutcome> { outcome };
+        if (response.ConformedRowCount is > 0 and var linked)
+        {
+            outcomes.Add(new DsarRecordOutcome(ConformedClass, DsarOutcomeKind.NotHeld, linked, Detail: "EXPORTED (counted)"));
+        }
+
+        return new DsarModuleResult(Module, outcomes, JsonSerializer.Serialize(new { module = Module, facts = response.Facts ?? [], conformedRows = response.ConformedRowCount ?? 0 }));
     }
 
     public async Task<DsarModuleResult> RestrictAsync(SubjectRef subject, string reason, string legalBasis, DateOnly? retentionEnd, CancellationToken ct = default)
@@ -732,7 +739,13 @@ internal sealed class DataDsarAdapter(IServiceProvider services, Guid taskId) : 
         var response = await service.ApplyAsync(
             new RestrictionApplyRequest { RequestId = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture), SubjectToken = Token(subject), Scope = reason },
             CommandOptions.New(), ct).ConfigureAwait(false);
-        return new DsarModuleResult(Module, [DsarRecordOutcome.Restricted(FactClass, legalBasis, response.FactCount)]);
+        var outcomes = new List<DsarRecordOutcome> { DsarRecordOutcome.Restricted(FactClass, legalBasis, response.FactCount) };
+        if (response.ConformedRowCount is > 0 and var linked)
+        {
+            outcomes.Add(DsarRecordOutcome.Restricted(ConformedClass, legalBasis, linked));
+        }
+
+        return new DsarModuleResult(Module, outcomes);
     }
 
     public async Task<DsarModuleResult> EraseAsync(SubjectRef subject, DsarContext context, CancellationToken ct = default)
@@ -744,6 +757,12 @@ internal sealed class DataDsarAdapter(IServiceProvider services, Guid taskId) : 
         var outcome = response.Status == ErasureExecuteResponse.StatusValue.Erased
             ? new DsarRecordOutcome(FactClass, DsarOutcomeKind.Erased, response.FactCount)
             : DsarRecordOutcome.NotHeld(FactClass);
-        return new DsarModuleResult(Module, [outcome]);
+        var outcomes = new List<DsarRecordOutcome> { outcome };
+        if (response.ConformedRowCount is > 0 and var anonymised)
+        {
+            outcomes.Add(new DsarRecordOutcome(ConformedClass, DsarOutcomeKind.Anonymised, anonymised, Detail: "Identifiers of the conformed reporting rows replaced; amounts kept for financial reporting."));
+        }
+
+        return new DsarModuleResult(Module, outcomes);
     }
 }

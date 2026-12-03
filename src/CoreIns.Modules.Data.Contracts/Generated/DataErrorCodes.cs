@@ -124,9 +124,21 @@ public static class DataErrorCodes
 
     /// <summary>DAT-ERR-061 (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): dat.PurposeGrant.decide, dat.PurposeGrant.request, dat.PurposeGrant.revoke.</para>
+    /// <para>Declared by 1 operation(s): dat.PurposeGrant.request.</para>
     /// </remarks>
     public const string V061 = "DAT-ERR-061";
+
+    /// <summary>DAT-ERR-062 (HTTP 403).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): dat.Lineage.trace.</para>
+    /// </remarks>
+    public const string V062 = "DAT-ERR-062";
+
+    /// <summary>DAT-ERR-063 (HTTP 422).</summary>
+    /// <remarks>
+    /// <para>Declared by 1 operation(s): dat.PurposeGrant.decide.</para>
+    /// </remarks>
+    public const string V063 = "DAT-ERR-063";
 
     /// <summary>DAT-ERR-070 (HTTP 422).</summary>
     /// <remarks>
@@ -146,9 +158,15 @@ public static class DataErrorCodes
     /// </remarks>
     public const string LayoutUnverified = "DAT-ERR-LAYOUT-UNVERIFIED";
 
+    /// <summary>DAT-ERR-NOT-FOUND (HTTP 404).</summary>
+    /// <remarks>
+    /// <para>Declared by 2 operation(s): dat.PurposeGrant.decide, dat.PurposeGrant.revoke.</para>
+    /// </remarks>
+    public const string NotFound = "DAT-ERR-NOT-FOUND";
+
     /// <summary>DAT-ERR-STALE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 3 operation(s): dat.Actuarial.run, dat.Actuarial.supersede, dat.ActuarialResultSet.submit.</para>
+    /// <para>Declared by 5 operation(s): dat.Actuarial.run, dat.Actuarial.supersede, dat.ActuarialResultSet.submit, dat.PurposeGrant.decide, dat.PurposeGrant.revoke.</para>
     /// </remarks>
     public const string Stale = "DAT-ERR-STALE";
 
@@ -156,7 +174,7 @@ public static class DataErrorCodes
     public const string Prefix = "DAT-ERR-";
 
     /// <summary>Every code of this module.</summary>
-    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [V001, V002, V010, V011, V020, V021, V022, V023, V024, V025, V026, V030, V031, V032, V033, V040, V050, V051, V060, V061, V070, IdempotencyMismatch, LayoutUnverified, Stale];
+    public static global::System.Collections.Generic.IReadOnlyList<string> All { get; } = [V001, V002, V010, V011, V020, V021, V022, V023, V024, V025, V026, V030, V031, V032, V033, V040, V050, V051, V060, V061, V062, V063, V070, IdempotencyMismatch, LayoutUnverified, NotFound, Stale];
 
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
@@ -181,9 +199,12 @@ public static class DataErrorCodes
         [V051] = 422,
         [V060] = 422,
         [V061] = 422,
+        [V062] = 403,
+        [V063] = 422,
         [V070] = 422,
         [IdempotencyMismatch] = 409,
         [LayoutUnverified] = 422,
+        [NotFound] = 404,
         [Stale] = 409,
     };
 }

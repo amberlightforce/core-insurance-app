@@ -4,15 +4,11 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.PurposeGrant.revoke result. PRD outputs: "grant"</summary>
+/// <summary>dat.PurposeGrant.revoke result.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PurposeGrantRevokeResponse
 {
-    /// <summary>PRD: "grant"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'grant'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("grant")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Grant { get; init; }
+    public required global::CoreIns.Modules.Data.Contracts.Api.PurposeGrant Grant { get; init; }
 }

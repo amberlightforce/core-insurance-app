@@ -3,6 +3,7 @@ using CoreIns.Modules.Data.Contracts.Api;
 using CoreIns.Modules.Data.Contracts.Events;
 using CoreIns.Modules.Data.Domain;
 using CoreIns.Modules.Data.Persistence;
+using CoreIns.Modules.Data.Services;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Errors;
@@ -46,7 +47,7 @@ internal sealed class ApplyRestrictionValidator : AbstractValidator<ApplyRestric
 }
 
 /// <summary>Exports the facts of a subject by decrypting them under the subject key; an erased subject yields none.</summary>
-internal sealed class ExportSubjectHandler(DataDbContext db, SubjectKeyProtector protector) : ICommandHandler<ExportSubject, SubjectExportResponse>
+internal sealed class ExportSubjectHandler(DataDbContext db, SubjectKeyProtector protector, ConformedSubjectData conformed) : ICommandHandler<ExportSubject, SubjectExportResponse>
 {
     public async Task<Result<SubjectExportResponse>> HandleAsync(ExportSubject command, CancellationToken cancellationToken)
     {
@@ -54,7 +55,11 @@ internal sealed class ExportSubjectHandler(DataDbContext db, SubjectKeyProtector
         var key = await db.SubjectKeys.AsNoTracking().SingleOrDefaultAsync(k => k.SubjectToken == token, cancellationToken).ConfigureAwait(false);
         if (key is null)
         {
-            return new SubjectExportResponse { SubjectToken = token, Status = SubjectExportResponse.StatusValue.Active, FactCount = 0, KeyDestroyed = false, Facts = [] };
+            return new SubjectExportResponse
+            {
+                SubjectToken = token, Status = SubjectExportResponse.StatusValue.Active, FactCount = 0, KeyDestroyed = false,
+                ConformedRowCount = await conformed.CountAsync(token, cancellationToken).ConfigureAwait(false), Facts = [],
+            };
         }
 
         if (key.KeyMaterial is null)
@@ -65,6 +70,7 @@ internal sealed class ExportSubjectHandler(DataDbContext db, SubjectKeyProtector
         var rawKey = await protector.UnwrapAsync(token, key.KeyMaterial, cancellationToken).ConfigureAwait(false);
         var rows = await db.SubjectFacts.AsNoTracking().Where(f => f.SubjectToken == token && !f.Blanked)
             .OrderBy(f => f.CreatedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var conformedRows = await conformed.CountAsync(token, cancellationToken).ConfigureAwait(false);
         var facts = rows.Select(f => new SubjectExportResponse.FactItem
         {
             Category = f.Category,
@@ -77,6 +83,7 @@ internal sealed class ExportSubjectHandler(DataDbContext db, SubjectKeyProtector
             Status = key.RestrictedAt is null ? SubjectExportResponse.StatusValue.Active : SubjectExportResponse.StatusValue.Restricted,
             FactCount = facts.Count,
             KeyDestroyed = false,
+            ConformedRowCount = conformedRows,
             Facts = facts,
         };
     }
@@ -87,7 +94,7 @@ internal sealed class ExportSubjectHandler(DataDbContext db, SubjectKeyProtector
 /// request id: a repeat returns the stored result and does nothing (no second key destruction, no second event).
 /// A restricted subject is refused (DAT-ERR-060, fail closed). LakehouseErasureCompleted is audit evidence only (R-97).
 /// </summary>
-internal sealed class ExecuteErasureHandler(DataDbContext db, IClock clock, IEventPublisher events) : ICommandHandler<ExecuteErasure, ErasureExecuteResponse>
+internal sealed class ExecuteErasureHandler(DataDbContext db, IClock clock, IEventPublisher events, ConformedSubjectData conformed) : ICommandHandler<ExecuteErasure, ErasureExecuteResponse>
 {
     public async Task<Result<ErasureExecuteResponse>> HandleAsync(ExecuteErasure command, CancellationToken cancellationToken)
     {
@@ -110,6 +117,9 @@ internal sealed class ExecuteErasureHandler(DataDbContext db, IClock clock, IEve
             return DomainError.Of(ModuleCode.DAT, "060", "The subject is under restriction; erasure is refused until the restriction is lifted.");
         }
 
+        // The raw SQL of the conformed layer and the EF changes commit together (or the surrounding command transaction owns them).
+        var ownTransaction = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false) : null;
+        await using var scope = ownTransaction;
         var blanked = 0;
         var destroyedNow = false;
         if (key is null)
@@ -132,12 +142,15 @@ internal sealed class ExecuteErasureHandler(DataDbContext db, IClock clock, IEve
             blanked++;
         }
 
+        // BO-DAT-07: the subject's rows in the conformed reporting layer lose their identifiers; their amounts stay.
+        var anonymised = await conformed.AnonymiseAsync(token, cancellationToken).ConfigureAwait(false);
         var response = new ErasureExecuteResponse
         {
             SubjectToken = token,
             Status = ErasureExecuteResponse.StatusValue.Erased,
             FactCount = blanked,
             KeyDestroyed = true,
+            ConformedRowCount = anonymised,
             Facts = [],
         };
         db.ErasureRequests.Add(new ErasureRequestRow
@@ -155,18 +168,23 @@ internal sealed class ExecuteErasureHandler(DataDbContext db, IClock clock, IEve
             {
                 DsarId = DsarId.From(request.DsarRef ?? Guid.CreateVersion7()),
                 Outcome = LakehouseErasureCompletedV1.OutcomeValue.Erased,
-                Layers = ["dat.subject_fact"],
-                Counts = new Dictionary<string, int> { ["facts"] = blanked, ["keysDestroyed"] = destroyedNow ? 1 : 0 },
+                Layers = ["dat.subject_fact", "rpt_conformed"],
+                Counts = new Dictionary<string, int> { ["facts"] = blanked, ["keysDestroyed"] = destroyedNow ? 1 : 0, ["conformedRows"] = anonymised },
             },
             BusinessKeys.Empty.With("taskId", request.RequestId).With("dsarId", (request.DsarRef ?? Guid.Empty).ToString("D"))) { OccurredAt = now });
 
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (ownTransaction is not null)
+        {
+            await ownTransaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         return response;
     }
 }
 
 /// <summary>Restricts processing of a subject (facts stay, status RESTRICTED); an erased subject cannot be restricted.</summary>
-internal sealed class ApplyRestrictionHandler(DataDbContext db, IClock clock, SubjectKeyProtector protector) : ICommandHandler<ApplyRestriction, RestrictionApplyResponse>
+internal sealed class ApplyRestrictionHandler(DataDbContext db, IClock clock, SubjectKeyProtector protector, ConformedSubjectData conformed) : ICommandHandler<ApplyRestriction, RestrictionApplyResponse>
 {
     public async Task<Result<RestrictionApplyResponse>> HandleAsync(ApplyRestriction command, CancellationToken cancellationToken)
     {
@@ -191,8 +209,9 @@ internal sealed class ApplyRestrictionHandler(DataDbContext db, IClock clock, Su
 
         key.RestrictedAt ??= clock.Now;
         var count = await db.SubjectFacts.CountAsync(f => f.SubjectToken == token && !f.Blanked, cancellationToken).ConfigureAwait(false);
+        var conformedRows = await conformed.RestrictAsync(token, cancellationToken).ConfigureAwait(false);
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return new RestrictionApplyResponse { SubjectToken = token, Status = RestrictionApplyResponse.StatusValue.Restricted, FactCount = count, KeyDestroyed = false, Facts = [] };
+        return new RestrictionApplyResponse { SubjectToken = token, Status = RestrictionApplyResponse.StatusValue.Restricted, FactCount = count, KeyDestroyed = false, ConformedRowCount = conformedRows, Facts = [] };
     }
 }
 
