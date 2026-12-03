@@ -1300,6 +1300,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/plt/v1/feature-flags/set": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set a feature flag
+         * @description Sets a feature flag value for a legal entity and/or role (BO-PLT-10). Omitting both sets the global value.
+         *     Evaluation uses the most specific row: legal entity and role, then legal entity, then role, then global.
+         *     AI features (AI-XXX-NN) are not flaggable here; use plt.AiToggle.set.
+         */
+        post: operations["plt.FeatureFlag.set"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/plt/v1/calendars/is-business-day": {
         parameters: {
             query?: never;
@@ -2316,19 +2338,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description plt.Token.exchange request. PRD inputs: "subject token, actor token, scopes" */
+        /** @description plt.Token.exchange request. The caller must be a registered agent or service identity (the actor token is the caller's own authenticated identity). Records a short, audited delegation to act for the subject user, limited to scopes that were granted to the client (plt.Token.grantAgentScope). */
         TokenExchangeRequest: {
-            /** @description PRD: "subject token" */
-            subjectToken?: components["schemas"]["Unspecified"];
-            /** @description PRD: "actor token" */
-            actorToken?: components["schemas"]["Unspecified"];
-            /** @description PRD: "scopes" */
-            scopes?: components["schemas"]["Unspecified"];
+            subjectUserId: components["schemas"]["Uuid"];
+            scopes: string[];
+            /** Format: int32 */
+            lifetimeSeconds?: number;
         };
-        /** @description plt.Token.exchange result. PRD outputs: "token" */
+        /** @description plt.Token.exchange result. PRD outputs: "token" (an opaque delegation record, not a signed token) */
         TokenExchangeResponse: {
-            /** @description PRD: "token" */
-            token?: components["schemas"]["Unspecified"];
+            delegation: components["schemas"]["AgentDelegationView"];
         };
         /** @description plt.User.create request: pre-provisions the directory entry of an Entra identity (BO-PLT-05). The first valid token of an unknown identity creates it on its own. */
         UserCreateRequest: {
@@ -2390,7 +2409,7 @@ export interface components {
         /** @enum {string} */
         UserLanguage: "el" | "en";
         /** @enum {string} */
-        UserStatus: "Active" | "Suspended" | "Disabled";
+        UserStatus: "Active" | "Suspended" | "Disabled" | "Invited";
         /** @description A directory entry (user_profile). Entra ID stays the identity source; no credentials are kept (D-ARC-03). */
         UserView: {
             userId: components["schemas"]["Uuid"];
@@ -2429,35 +2448,123 @@ export interface components {
         UserSearchPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["UserSearchItem"][];
         };
-        /** @description plt.ExternalUser.register request. PRD inputs: "per journey" */
-        ExternalUserRegisterRequest: Record<string, never>;
-        /** @description plt.ExternalUser.register result. PRD outputs: "—" */
-        ExternalUserRegisterResponse: Record<string, never>;
-        /** @description plt.ExternalUser.link request. PRD inputs: "per journey" */
-        ExternalUserLinkRequest: Record<string, never>;
-        /** @description plt.ExternalUser.link result. PRD outputs: "—" */
-        ExternalUserLinkResponse: Record<string, never>;
-        /** @description plt.ExternalUser.recover request. PRD inputs: "per journey" */
-        ExternalUserRecoverRequest: Record<string, never>;
-        /** @description plt.ExternalUser.recover result. PRD outputs: "—" */
-        ExternalUserRecoverResponse: Record<string, never>;
-        /** @description plt.ExternalUser.invite request. PRD inputs: "party or intermediary ref, contact point, roles, scope" */
+        /** @enum {string} */
+        ExternalInvitationKind: "Register" | "Recover";
+        /** @enum {string} */
+        ExternalInvitationStatus: "Pending" | "Redeemed" | "Expired";
+        /** @description An invitation or recovery code of an external user. The code itself is never part of the view. */
+        ExternalInvitationView: {
+            invitationId: components["schemas"]["Uuid"];
+            kind: components["schemas"]["ExternalInvitationKind"];
+            status: components["schemas"]["ExternalInvitationStatus"];
+            partyRef?: string;
+            intermediaryRef?: string;
+            contactPointMasked?: string;
+            roles: string[];
+            scope?: string;
+            externalUserId?: components["schemas"]["Uuid"];
+            createdBy: string;
+            createdAt: components["schemas"]["Instant"];
+            expiresAt: components["schemas"]["Instant"];
+            redeemedAt?: components["schemas"]["Instant"];
+        };
+        /** @enum {string} */
+        ExternalUserStatus: "Active" | "Disabled";
+        ExternalUserLinkView: {
+            linkId: components["schemas"]["Uuid"];
+            partyRef?: string;
+            intermediaryRef?: string;
+            roles: string[];
+            scope?: string;
+            invitationId?: components["schemas"]["Uuid"];
+            linkedAt: components["schemas"]["Instant"];
+        };
+        /** @description An external (customer, agency) user. The credentials live in Entra External ID (D-ARC-03); PLT keeps the identity link, the party or intermediary links and the invitations. */
+        ExternalUserView: {
+            externalUserId: components["schemas"]["Uuid"];
+            status: components["schemas"]["ExternalUserStatus"];
+            displayName?: string;
+            links: components["schemas"]["ExternalUserLinkView"][];
+            createdAt: components["schemas"]["Instant"];
+            updatedAt?: components["schemas"]["Instant"];
+        };
+        /** @enum {string} */
+        PrivilegedAccessStatus: "Requested" | "Approved" | "Rejected" | "Revoked" | "Expired";
+        /** @description A time-boxed elevation to an application role. It is in force only while status is Approved and the clock is inside [startsAt, expiresAt); every request made during that window is audited. */
+        PrivilegedAccessView: {
+            accessId: components["schemas"]["Uuid"];
+            role: string;
+            status: components["schemas"]["PrivilegedAccessStatus"];
+            reason: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            requestedBy: string;
+            requestedAt: components["schemas"]["Instant"];
+            approvedBy?: string;
+            approvedAt?: components["schemas"]["Instant"];
+            startsAt?: components["schemas"]["Instant"];
+            expiresAt?: components["schemas"]["Instant"];
+            endedAt?: components["schemas"]["Instant"];
+            endedBy?: string;
+            endReason?: string;
+            /** Format: int32 */
+            useCount: number;
+        };
+        /** @description An audited delegation record (D-ARC-03: Entra offers no RFC 8693 exchange). The agent presents delegationId in the X-Delegation-Id header; the request then acts for the subject, limited to the delegated scopes. */
+        AgentDelegationView: {
+            delegationId: components["schemas"]["Uuid"];
+            clientId: string;
+            subjectUserId: components["schemas"]["Uuid"];
+            scopes: string[];
+            issuedAt: components["schemas"]["Instant"];
+            expiresAt: components["schemas"]["Instant"];
+        };
+        /** @description plt.ExternalUser.register request: the signed-in External ID identity (the caller itself, never a body field) redeems the one-time code of an invitation (plt.ExternalUser.invite) and becomes an external user linked to the invited party or intermediary. */
+        ExternalUserRegisterRequest: {
+            redemptionCode: string;
+            displayName?: string;
+        };
+        /** @description plt.ExternalUser.register result */
+        ExternalUserRegisterResponse: {
+            externalUser: components["schemas"]["ExternalUserView"];
+        };
+        /** @description plt.ExternalUser.link request: an already registered external identity (the caller) redeems the code of a further invitation and gains the extra party or intermediary link and roles. Unknown identities must register first. */
+        ExternalUserLinkRequest: {
+            redemptionCode: string;
+        };
+        /** @description plt.ExternalUser.link result */
+        ExternalUserLinkResponse: {
+            externalUser: components["schemas"]["ExternalUserView"];
+        };
+        /** @description plt.ExternalUser.recover request, two steps. Issue (an administrator holding plt.ExternalUser.invite: externalUserId + reason) returns a one-time recovery code for out-of-band delivery. Redeem (the new External ID identity: redemptionCode) rebinds the external user to the caller; the previous identity is cut off in the same step. */
+        ExternalUserRecoverRequest: {
+            externalUserId?: components["schemas"]["Uuid"];
+            reason?: string;
+            redemptionCode?: string;
+        } & (unknown | unknown);
+        /** @description plt.ExternalUser.recover result */
+        ExternalUserRecoverResponse: {
+            /** @enum {string} */
+            status: "Issued" | "Recovered";
+            /** @description Issue step only, shown once; never stored in clear */
+            recoveryCode?: string;
+            invitation?: components["schemas"]["ExternalInvitationView"];
+            externalUser?: components["schemas"]["ExternalUserView"];
+        };
+        /** @description plt.ExternalUser.invite request. PRD inputs: "party or intermediary ref, contact point, roles, scope". Roles must be external roles (Customer.Portal, Agency.*); a staff or administrator role is refused. */
         ExternalUserInviteRequest: {
-            /** @description PRD: "party or intermediary ref" (optional) */
-            partyRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "party or intermediary ref" (optional) */
-            intermediaryRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "contact point" */
-            contactPoint?: components["schemas"]["Unspecified"];
-            /** @description PRD: "roles" */
-            roles?: components["schemas"]["Unspecified"];
-            /** @description PRD: "scope" */
-            scope?: components["schemas"]["Unspecified"];
+            partyRef?: string;
+            intermediaryRef?: string;
+            /** @description Where the invitation is delivered (e-mail). Personal data (P2): stored for delivery, masked in every response and never audited or logged. */
+            contactPoint: string;
+            roles: string[];
+            scope?: string;
         } & (unknown | unknown);
         /** @description plt.ExternalUser.invite result. PRD outputs: "invitation" */
         ExternalUserInviteResponse: {
-            /** @description PRD: "invitation" */
-            invitation?: components["schemas"]["Unspecified"];
+            invitation: components["schemas"]["ExternalInvitationView"];
+            /** @description One-time code, returned once; only its hash is stored. Deliver it to the contact point out of band. */
+            redemptionCode: string;
         };
         /** @description plt.RoleAssignment.grant request. Without approvalRequestId the call creates the second-approver request (PLT.ROLE_GRANT, plt.Approval) and returns PendingApproval; once a second person approved it, repeat the same request with approvalRequestId to record the assignment. */
         RoleAssignmentGrantRequest: {
@@ -2486,41 +2593,74 @@ export interface components {
         };
         /** @description plt.Policy.evaluate request. PRD inputs: "principal, action, resource attributes" */
         PolicyEvaluateRequest: {
-            /** @description PRD: "principal" */
-            principal?: components["schemas"]["Unspecified"];
-            /** @description PRD: "action" */
-            action?: components["schemas"]["Unspecified"];
-            /** @description PRD: "resource attributes" */
-            resourceAttributes?: components["schemas"]["Unspecified"];
+            /** @description Who would act; the caller's own token roles are used when it is the caller, otherwise the roles of the user directory */
+            principal: components["schemas"]["Actor"];
+            /** @description Permission name, the x-permission of an operation, e.g. plt.Approval.decide */
+            action: string;
+            /** @description Attributes of the resource; legalEntity, when given, must be the caller's legal entity */
+            resourceAttributes?: {
+                [key: string]: components["schemas"]["OpenValue"];
+            };
         };
         /** @description plt.Policy.evaluate result. PRD outputs: "permit/deny, reason, policy version" */
         PolicyEvaluateResponse: {
-            /** @description PRD: "permit/deny" */
-            permitDeny?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reason" */
-            reason?: components["schemas"]["Unspecified"];
-            /** @description PRD: "policy version" */
-            policyVersion?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            decision: "PERMIT" | "DENY";
+            /** @description PERMISSION_HELD, NO_PERMISSION, UNKNOWN_PERMISSION, PRINCIPAL_UNKNOWN, PRINCIPAL_NOT_ACTIVE, LEGAL_ENTITY_MISMATCH */
+            reason: components["schemas"]["Code"];
+            /** @description Fingerprint (SHA-256 prefix) of the roles that hold the action; changes when the permission catalogue changes it */
+            policyVersion: string;
         };
-        /** @description plt.PrivilegedAccess.request request. PRD inputs: "per op" */
-        PrivilegedAccessRequestRequest: Record<string, never>;
-        /** @description plt.PrivilegedAccess.request result. PRD outputs: "—" */
-        PrivilegedAccessRequestResponse: Record<string, never>;
-        /** @description plt.PrivilegedAccess.approve request. PRD inputs: "per op" */
-        PrivilegedAccessApproveRequest: Record<string, never>;
-        /** @description plt.PrivilegedAccess.approve result. PRD outputs: "—" */
-        PrivilegedAccessApproveResponse: Record<string, never>;
-        /** @description plt.PrivilegedAccess.revoke request. PRD inputs: "per op" */
-        PrivilegedAccessRevokeRequest: Record<string, never>;
-        /** @description plt.PrivilegedAccess.revoke result. PRD outputs: "—" */
-        PrivilegedAccessRevokeResponse: Record<string, never>;
+        /** @description plt.PrivilegedAccess.request request: the caller asks to hold an application role for a limited time. The role must be on the elevatable list and not already held; nothing changes until a second administrator approves. */
+        PrivilegedAccessRequestRequest: {
+            role: string;
+            reason: string;
+            /** Format: int32 */
+            durationMinutes: number;
+        };
+        /** @description plt.PrivilegedAccess.request result */
+        PrivilegedAccessRequestResponse: {
+            privilegedAccess: components["schemas"]["PrivilegedAccessView"];
+        };
+        /** @description plt.PrivilegedAccess.approve request: a second person (never the requester, never a service or agent, and resting on a role from the identity provider rather than on an elevation) approves; the window starts at approval. */
+        PrivilegedAccessApproveRequest: {
+            accessId: components["schemas"]["Uuid"];
+            comment?: string;
+        };
+        /** @description plt.PrivilegedAccess.approve result */
+        PrivilegedAccessApproveResponse: {
+            privilegedAccess: components["schemas"]["PrivilegedAccessView"];
+        };
+        /** @description plt.PrivilegedAccess.revoke request: ends an elevation at once (Approved) or rejects a pending request (Requested). The requester may end their own; an administrator may end any. */
+        PrivilegedAccessRevokeRequest: {
+            accessId: components["schemas"]["Uuid"];
+            reason: string;
+        };
+        /** @description plt.PrivilegedAccess.revoke result */
+        PrivilegedAccessRevokeResponse: {
+            privilegedAccess: components["schemas"]["PrivilegedAccessView"];
+        };
         /** @description plt.AuthorityType.register request. PRD inputs: "type definition" */
         AuthorityTypeRegisterRequest: {
-            /** @description PRD: "type definition" */
-            typeDefinition?: components["schemas"]["Unspecified"];
+            /** @description Authority type code, e.g. CLM.PAYMENT (upper case, MOD.NAME) */
+            code: string;
+            owningModule: components["schemas"]["ModuleCode"];
+            nameEl: string;
+            nameEn: string;
+            dimensions: {
+                /** @description Dimension name, lower camel case */
+                name: string;
+                /** @enum {string} */
+                kind: "MONEY" | "NUMBER" | "CODE" | "FLAG";
+            }[];
         };
         /** @description plt.AuthorityType.register result. PRD outputs: "—" */
-        AuthorityTypeRegisterResponse: Record<string, never>;
+        AuthorityTypeRegisterResponse: {
+            code: string;
+            owningModule: components["schemas"]["ModuleCode"];
+            /** @description True when the identical definition was already registered (nothing changed) */
+            alreadyRegistered: boolean;
+        };
         /** @description Typed from REQ-PLT-003, REQ-PLT-103. PRD inputs: "actor, type, dimensions, objectRef, asAt" */
         AuthorityCheckRequest: {
             actor: components["schemas"]["Actor"];
@@ -2553,15 +2693,32 @@ export interface components {
         };
         /** @description plt.Authority.attachDecision request. PRD inputs: "check id, decision ref" */
         AuthorityAttachDecisionRequest: {
-            /** @description PRD: "check id" */
-            checkId?: components["schemas"]["Uuid"];
-            /** @description PRD: "decision ref" */
-            decisionRef?: components["schemas"]["Unspecified"];
+            /** @description Id returned by plt.Authority.check */
+            checkId: components["schemas"]["Uuid"];
+            /** @description The executed decision (the object that was approved, paid, bound, ...) */
+            decisionRef: components["schemas"]["ObjectRef"];
         };
         /** @description plt.Authority.attachDecision result. PRD outputs: "—" */
-        AuthorityAttachDecisionResponse: Record<string, never>;
-        /** @description plt.Authority.whoCanApprove result. PRD outputs: "—" */
-        AuthorityWhoCanApproveResponse: Record<string, never>;
+        AuthorityAttachDecisionResponse: {
+            checkId: components["schemas"]["Uuid"];
+            decisionRef: components["schemas"]["ObjectRef"];
+            attachedAt: components["schemas"]["Instant"];
+        };
+        /** @description plt.Authority.whoCanApprove result: the people whose grants of the type cover the request (all grants of the type without a request) */
+        AuthorityWhoCanApproveResponse: {
+            authorityType: string;
+            approvers: {
+                /** @description Entra object id (the actor id of the user) */
+                userId: string;
+                displayName: string;
+                /** @description Grant that covers the user */
+                grantId: string;
+                /** @description Role through which the grant applies; absent for a grant to the user */
+                roleCode?: string;
+            }[];
+            /** @description Roles that hold a covering grant (the referral targets), also when the directory lists no active user for them */
+            referralRoles: string[];
+        };
         /** @description plt.ApprovalType.register request: registers (or updates, idempotently by type) an approval type definition. Administrator only. */
         ApprovalTypeRegisterRequest: {
             /** @description Approval type code, e.g. CLM.TRANSACTION_SET */
@@ -3028,29 +3185,64 @@ export interface components {
         };
         /** @description plt.Workflow.terminate result. PRD outputs: "—" */
         WorkflowTerminateResponse: Record<string, never>;
-        /** @description plt.Job.run request. PRD inputs: "job code" */
+        /** @description plt.Job.run request (BO-PLT-09): queues one run of a registered job. The job runs on the worker; poll plt.Job.history for the outcome. */
         JobRunRequest: {
-            /** @description PRD: "job code" */
-            jobCode?: components["schemas"]["Unspecified"];
+            /** @description Code of a registered job (for example plt.audit.verify) */
+            jobCode: string;
         };
-        /** @description plt.Job.run result. PRD outputs: "—" */
-        JobRunResponse: Record<string, never>;
-        /** @description plt.Job.stop request. PRD inputs: "job code" */
+        /** @description plt.Job.run result */
+        JobRunResponse: {
+            runId: components["schemas"]["Uuid"];
+            jobCode: string;
+            status: components["schemas"]["JobRunStatus"];
+            /** Format: date-time */
+            queuedAt: string;
+        };
+        /** @description plt.Job.stop request (BO-PLT-09): removes the recurring schedule of the job and cancels its queued runs. A run that already started is reported, not interrupted. */
         JobStopRequest: {
-            /** @description PRD: "job code" */
-            jobCode?: components["schemas"]["Unspecified"];
+            jobCode: string;
         };
-        /** @description plt.Job.stop result. PRD outputs: "—" */
-        JobStopResponse: Record<string, never>;
-        /** @description plt.Job.schedule request. PRD inputs: "job code" */
+        /** @description plt.Job.stop result */
+        JobStopResponse: {
+            jobCode: string;
+            /** @description True when the job had an enabled recurring schedule that was removed */
+            unscheduled: boolean;
+            /** @description Queued runs that were cancelled */
+            cancelledRuns: number;
+            /** @description Runs that had already started and keep running to their end */
+            runningRuns: number;
+        };
+        /** @description plt.Job.schedule request (BO-PLT-09): sets the recurring schedule of a registered job (five-field cron, UTC). */
         JobScheduleRequest: {
-            /** @description PRD: "job code" */
-            jobCode?: components["schemas"]["Unspecified"];
+            jobCode: string;
+            /** @description Five-field cron expression (minute hour day-of-month month day-of-week), evaluated in UTC */
+            cron: string;
         };
-        /** @description plt.Job.schedule result. PRD outputs: "—" */
-        JobScheduleResponse: Record<string, never>;
-        /** @description plt.Job.history result. PRD outputs: "—" */
-        JobHistoryItem: Record<string, never>;
+        /** @description plt.Job.schedule result */
+        JobScheduleResponse: {
+            jobCode: string;
+            cron: string;
+            enabled: boolean;
+        };
+        /** @enum {string} */
+        JobRunStatus: "Queued" | "Running" | "Succeeded" | "Failed" | "Cancelled";
+        /** @description plt.Job.history result row (one run of a job) */
+        JobHistoryItem: {
+            runId: components["schemas"]["Uuid"];
+            jobCode: string;
+            /** @enum {string} */
+            trigger: "Manual" | "Schedule";
+            status: components["schemas"]["JobRunStatus"];
+            requestedBy: string;
+            /** Format: date-time */
+            queuedAt: string;
+            /** Format: date-time */
+            startedAt?: string | null;
+            /** Format: date-time */
+            finishedAt?: string | null;
+            /** @description Failure summary (never a stack trace) */
+            error?: string | null;
+        };
         /** @description Page of plt.Job.history results (cursor pagination, contract §3.5.5) */
         JobHistoryPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["JobHistoryItem"][];
@@ -3118,7 +3310,7 @@ export interface components {
             /** @description PRD: "evaluation id" */
             evaluationId?: components["schemas"]["Uuid"];
         };
-        /** @description plt.FeatureFlag.evaluate request (SL6-PLT-AI). AI features (AI-XXX-NN) answer with the AI gate; other flags come from Platform:FeatureFlags configuration. */
+        /** @description plt.FeatureFlag.evaluate request (SL6-PLT-AI). AI features (AI-XXX-NN) answer with the AI gate; other flags come from the plt.feature_flag table (most specific of legal entity, role, global), then Platform:FeatureFlags configuration. */
         FeatureFlagEvaluateRequest: {
             flag: string;
             context?: components["schemas"]["Unspecified"];
@@ -3127,6 +3319,24 @@ export interface components {
         FeatureFlagEvaluateResponse: {
             state: boolean;
             reason?: string;
+        };
+        /** @description plt.FeatureFlag.set request (BO-PLT-10). legalEntity and role are optional scopes; both omitted sets the global value. */
+        FeatureFlagSetRequest: {
+            flag: string;
+            legalEntity?: string;
+            role?: string;
+            value: boolean;
+            reason?: string;
+        };
+        /** @description plt.FeatureFlag.set result. */
+        FeatureFlagSetResponse: {
+            flag: string;
+            legalEntity?: string;
+            role?: string;
+            value: boolean;
+            /** Format: int64 */
+            version: number;
+            changed: boolean;
         };
         /** @description plt.Calendar.isBusinessDay result. PRD outputs: "date or count, calendar versions" */
         CalendarIsBusinessDayResponse: {
@@ -3234,45 +3444,57 @@ export interface components {
             /** @description PRD: "rate id" */
             rateId?: components["schemas"]["Uuid"];
         };
-        /** @description plt.Number.next request. PRD inputs: "scheme, context" */
+        /** @description plt.Number.next request: the next number of a series for the caller's legal entity. */
         NumberNextRequest: {
-            /** @description PRD: "scheme" */
-            scheme?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            /** @description Identifier type with a series definition (for example POLICY) */
+            identifierType: string;
         };
-        /** @description plt.Number.next result. PRD outputs: "number" */
+        NumberIssued: {
+            /** @description The formatted business number */
+            value: string;
+            identifierType: string;
+            seriesId: string;
+            /** @description Sequence within the series (decimal digits; the range reaches 10^18) */
+            sequence: string;
+        };
+        /** @description plt.Number.next result: the issued number. */
         NumberNextResponse: {
-            /** @description PRD: "number" */
-            number?: components["schemas"]["Unspecified"];
+            number: components["schemas"]["NumberIssued"];
         };
-        /** @description plt.Number.reserve request. PRD inputs: "scheme, context, range or legacy numbers" */
+        /** @description plt.Number.reserve request (BO-PLT-09): reserves a range of numbers of a series, or registers legacy numbers as used so the series never issues them. Exactly one of count and legacyNumbers. Legacy numbers must follow the series format, belong to one series and lie ahead of its counter. */
         NumberReserveRequest: {
-            /** @description PRD: "scheme" */
-            scheme?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
-            /** @description PRD: "range or legacy numbers" (optional) */
-            rangeNumbers?: components["schemas"]["Unspecified"];
-            /** @description PRD: "range or legacy numbers" (optional) */
-            legacyNumbers?: components["schemas"]["Unspecified"];
+            identifierType: string;
+            count?: number;
+            legacyNumbers?: string[];
         } & (unknown | unknown);
-        /** @description plt.Number.reserve result. PRD outputs: "reservation" */
+        NumberReservation: {
+            reservationId: components["schemas"]["Uuid"];
+            identifierType: string;
+            seriesId: string;
+            /** @enum {string} */
+            kind: "Range" | "Legacy";
+            count: number;
+            firstSequence: string;
+            lastSequence: string;
+            firstNumber: string;
+            lastNumber: string;
+        };
+        /** @description plt.Number.reserve result: the reservation (nothing is stored on a dry run). */
         NumberReserveResponse: {
-            /** @description PRD: "reservation" */
-            reservation?: components["schemas"]["Unspecified"];
+            reservation: components["schemas"]["NumberReservation"];
+            dryRun: boolean;
         };
-        /** @description plt.Number.void request. PRD inputs: "scheme, context" */
+        /** @description plt.Number.void request (BO-PLT-09): marks an issued number of a gapless series as void. The number stays in the sequence and is never issued again. */
         NumberVoidRequest: {
-            /** @description PRD: "scheme" */
-            scheme?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            identifierType: string;
+            number: string;
+            reason: string;
         };
-        /** @description plt.Number.void result. PRD outputs: "number" */
+        /** @description plt.Number.void result */
         NumberVoidResponse: {
-            /** @description PRD: "number" */
-            number?: components["schemas"]["Unspecified"];
+            number: components["schemas"]["NumberIssued"];
+            /** Format: date-time */
+            voidedAt: string;
         };
         /** @description plt.Ai.invoke request (SL6-PLT-AI). Inputs are an allow-listed JSON object; the provider is a deterministic fake (D-SL6-09). Refused with PLT-ERR-AI-DISABLED (503) when the gate is closed before or after the provider call. */
         AiInvokeRequest: {
@@ -3536,16 +3758,19 @@ export interface components {
             legalStatus: components["schemas"]["RetentionLegalStatus"];
             rowCount: number;
         };
-        /** @description plt.Time.now result. PRD outputs: "instant (offset applied in non-production)" */
+        /** @description plt.Time.now result: the platform clock. In non-production the dev clock offset is applied. */
         TimeNowResponse: {
-            /** @description PRD: "instant (offset applied in non-production)" */
-            instant?: components["schemas"]["Unspecified"];
+            /** Format: date-time */
+            instant: string;
+            /** @description ISO 8601 duration the platform clock is ahead of the system clock (PT0S in production) */
+            offset: string;
+            shifted: boolean;
         };
         /** @description plt.Import.users request. PRD inputs: "batch id, records" */
         ImportUsersRequest: {
             /** @description PRD: "batch id" */
             batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "records" */
+            /** @description Array of {legacyKey, displayName, email?, language?, entraOid?}. Password, hash, secret or authenticator fields are refused with PLT-ERR-IMPORT-CREDENTIAL; users are created Invited. */
             records?: components["schemas"]["Unspecified"];
         };
         /** @description plt.Import.users result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate), legacy xref entries" */
@@ -3559,7 +3784,7 @@ export interface components {
         ImportRoleAssignmentsRequest: {
             /** @description PRD: "batch id" */
             batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "records" */
+            /** @description Array of {legacyKey, userId or userLegacyKey, role, scope?, validFrom?, validTo?}. Same validation and SoD as plt.RoleAssignment.grant; each assignment needs a second approver (PLT.ROLE_GRANT) and takes effect when the record is re-submitted after approval. */
             records?: components["schemas"]["Unspecified"];
         };
         /** @description plt.Import.roleAssignments result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate), legacy xref entries" */
@@ -3573,8 +3798,12 @@ export interface components {
         ImportAuthorityGrantsRequest: {
             /** @description PRD: "batch id" */
             batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "records" */
+            /** @description Array of {legacyKey, authorityType, role or userId or userLegacyKey, validFrom?, validTo?, limits[{dimension, comparison, amount?, currency?, codes?}]}. The whole batch becomes effective only after one approval bound to the batch content hash. */
             records?: components["schemas"]["Unspecified"];
+            /** @description Directory user id of the named business owner of the batch; the grantor-limit rule is checked against this person. */
+            businessOwnerUserId?: components["schemas"]["Uuid"];
+            /** @description Approval of the batch content; without it the batch is staged and the approval requested, with it the approved batch is activated. */
+            approvalRequestId?: components["schemas"]["Uuid"];
         };
         /** @description plt.Import.authorityGrants result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate), legacy xref entries" */
         ImportAuthorityGrantsResponse: {
@@ -3582,12 +3811,14 @@ export interface components {
             perRecordOutcomes?: components["schemas"]["Unspecified"];
             /** @description PRD: "legacy xref entries" */
             legacyXrefEntries?: components["schemas"]["Unspecified"];
+            /** @description The approval request of the staged batch. */
+            approvalRequestId?: components["schemas"]["Uuid"];
         };
         /** @description plt.Import.identityInvitations request. PRD inputs: "batch id, records" */
         ImportIdentityInvitationsRequest: {
             /** @description PRD: "batch id" */
             batchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "records" */
+            /** @description Array of {legacyKey, partyId, partyKind (PARTY|INTERMEDIARY), contactKind (EMAIL|PHONE), contact, contactVerified, population, scope?, wave?}. */
             records?: components["schemas"]["Unspecified"];
         };
         /** @description plt.Import.identityInvitations result. PRD outputs: "per-record outcomes (Loaded, Rejected, Skipped-duplicate), legacy xref entries" */
@@ -3624,17 +3855,21 @@ export interface components {
             retried: components["schemas"]["Uuid"][];
             skipped: components["schemas"]["Uuid"][];
         };
-        /** @description plt.Token.grantAgentScope request. PRD inputs: "client, scope" */
+        /** @description plt.Token.grantAgentScope request. PRD inputs: "client, scope". The scope is a permission name (the x-permission of an operation). Approval, decision, grant and administration scopes are never granted to agents. */
         TokenGrantAgentScopeRequest: {
-            /** @description PRD: "client" */
-            client?: components["schemas"]["Unspecified"];
-            /** @description PRD: "scope" */
-            scope?: components["schemas"]["Unspecified"];
+            /** @description Entra application (client) id of a registered agent */
+            client: string;
+            scope: string;
         };
         /** @description plt.Token.grantAgentScope result. PRD outputs: "granted or refused" */
         TokenGrantAgentScopeResponse: {
-            /** @description PRD: "granted or refused" */
-            grantedOrRefused?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            outcome: "Granted" | "Refused";
+            /** @description Refused only: SCOPE_FORBIDDEN_FOR_AGENTS, UNKNOWN_SCOPE */
+            reason?: string;
+            client: string;
+            scope: string;
+            grantedAt?: components["schemas"]["Instant"];
         };
         /** @description plt.UserProfile.getPreferences result (the signed-in user's preferences) */
         UserProfileGetPreferencesResponse: {
@@ -3658,37 +3893,51 @@ export interface components {
             /** @description PRD: "ordered steps with keys and trace links" */
             orderedStepsKeysAndTraceLinks?: components["schemas"]["Unspecified"];
         };
-        /** @description plt.Expression.check request. PRD inputs: "expression, declared types, inputs" */
+        /** @description plt.Expression.check request (BO-PLT-09): a rule-expression (CoreIns.Rules, CEL subset). declaredTypes maps each input name to a type: int, decimal, string, bool, date, timestamp, duration or list<T>; a trailing ? makes it nullable. */
         ExpressionCheckRequest: {
-            /** @description PRD: "expression" */
-            expression?: components["schemas"]["Unspecified"];
-            /** @description PRD: "declared types" */
-            declaredTypes?: components["schemas"]["Unspecified"];
-            /** @description PRD: "inputs" */
-            inputs?: components["schemas"]["Unspecified"];
+            expression: string;
+            declaredTypes?: {
+                [key: string]: string;
+            };
+            /** @description Input values by name (evaluate only; ignored by check) */
+            inputs?: {
+                [key: string]: unknown;
+            };
         };
-        /** @description plt.Expression.check result. PRD outputs: "type check result; value" */
+        ExpressionDiagnostic: {
+            /** @description Stable rule-engine code, for example RULE-UNKNOWN-IDENTIFIER */
+            code: string;
+            message: string;
+            line?: number | null;
+            column?: number | null;
+        };
+        ExpressionTypeCheck: {
+            valid: boolean;
+            resultType?: string | null;
+            /** @description SHA-256 of the canonical expression, result type and environment */
+            contentHash?: string | null;
+            errors: components["schemas"]["ExpressionDiagnostic"][];
+        };
+        /** @description plt.Expression.check result: the type-check outcome (always 200; an invalid expression is reported in typeCheckResult). */
         ExpressionCheckResponse: {
-            /** @description PRD: "type check result" */
-            typeCheckResult?: components["schemas"]["Unspecified"];
-            /** @description PRD: "value" */
-            value?: components["schemas"]["Unspecified"];
+            typeCheckResult: components["schemas"]["ExpressionTypeCheck"];
         };
-        /** @description plt.Expression.evaluate request. PRD inputs: "expression, declared types, inputs" */
+        /** @description plt.Expression.evaluate request (BO-PLT-09): a rule-expression (CoreIns.Rules, CEL subset). declaredTypes maps each input name to a type: int, decimal, string, bool, date, timestamp, duration or list<T>; a trailing ? makes it nullable. */
         ExpressionEvaluateRequest: {
-            /** @description PRD: "expression" */
-            expression?: components["schemas"]["Unspecified"];
-            /** @description PRD: "declared types" */
-            declaredTypes?: components["schemas"]["Unspecified"];
-            /** @description PRD: "inputs" */
-            inputs?: components["schemas"]["Unspecified"];
+            expression: string;
+            declaredTypes?: {
+                [key: string]: string;
+            };
+            /** @description Input values by name (evaluate only; ignored by check) */
+            inputs?: {
+                [key: string]: unknown;
+            };
         };
-        /** @description plt.Expression.evaluate result. PRD outputs: "type check result; value" */
+        /** @description plt.Expression.evaluate result. A compile error is PLT-ERR-EXPRESSION-TYPE (422), a cost or time budget breach PLT-ERR-EXPRESSION-COST (422), any other evaluation failure PLT-ERR-EXPRESSION-EVALUATION (422). */
         ExpressionEvaluateResponse: {
-            /** @description PRD: "type check result" */
-            typeCheckResult?: components["schemas"]["Unspecified"];
-            /** @description PRD: "value" */
-            value?: components["schemas"]["Unspecified"];
+            typeCheckResult: components["schemas"]["ExpressionTypeCheck"];
+            /** @description The result as JSON (decimals keep their scale, dates are yyyy-MM-dd) */
+            value: unknown;
         };
         /** @description plt.Pipeline.e2eGate request. PRD inputs: "release candidate, pack set" */
         PipelineE2eGateRequest: {
@@ -3706,12 +3955,13 @@ export interface components {
             /** @description PRD: "failing step and lineage key" */
             lineageKey?: components["schemas"]["Unspecified"];
         };
+        /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
+        Uuid: string;
         /**
-         * @description Value whose shape the PRD row does not define (it gives only a name). The owning work package defines it in a
-         *     minor version of this contract, from its PRD, without inventing business rules. Callers must not depend on its
-         *     members until then.
+         * Format: date-time
+         * @description RFC 3339 timestamp in UTC (suffix Z).
          */
-        Unspecified: unknown;
+        Instant: string;
         ProblemFieldError: {
             /** @description JSON pointer or dotted path of the field. */
             path: string;
@@ -3755,13 +4005,6 @@ export interface components {
             /** @description Field-level errors. */
             errors?: components["schemas"]["ProblemFieldError"][];
         };
-        /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
-        Uuid: string;
-        /**
-         * Format: date-time
-         * @description RFC 3339 timestamp in UTC (suffix Z).
-         */
-        Instant: string;
         /** @description Cursor page (contract §3.5.5). Lists are filtered by the caller's legal entity and ABAC scope. */
         PageEnvelope: {
             items: unknown[];
@@ -3769,25 +4012,25 @@ export interface components {
             nextCursor: string | null;
             limit?: number;
         };
-        /** Format: date */
-        LocalDate: string;
         /** @description Who acted: user, service or AI agent id (contract §3.4.1 actor). */
         Actor: {
             /** @enum {string} */
             kind: "USER" | "SERVICE" | "AI_AGENT";
             id: string;
         };
-        /** @description Code value from a configured code list. Values are owned by configuration, not by this schema. */
-        Code: string;
         /** @description Value inside an open structure. JSON numbers are not allowed at any depth: amounts are Money objects or decimal strings, counts are integers only where a typed field says so. */
         OpenValue: string | boolean | null | components["schemas"]["OpenValue"][] | {
             [key: string]: components["schemas"]["OpenValue"];
         };
+        /** @description Code value from a configured code list. Values are owned by configuration, not by this schema. */
+        Code: string;
         /**
          * @description Module code (contract §3.6.1).
          * @enum {string}
          */
         ModuleCode: "PTY" | "PFC" | "RAT" | "UW" | "POL" | "BIL" | "CLM" | "RI" | "FIN" | "DOC" | "CMP" | "CHN" | "WRK" | "PLT" | "DAT" | "MIG" | "MKT";
+        /** Format: date */
+        LocalDate: string;
         /** @description Reference to a business object owned by a module. */
         ObjectRef: {
             module: components["schemas"]["ModuleCode"];
@@ -3810,6 +4053,12 @@ export interface components {
             [key: string]: components["schemas"]["OpenValue"];
         };
         Text: string;
+        /**
+         * @description Value whose shape the PRD row does not define (it gives only a name). The owning work package defines it in a
+         *     minor version of this contract, from its PRD, without inventing business rules. Callers must not depend on its
+         *     members until then.
+         */
+        Unspecified: unknown;
         /** @description AI feature id `AI-<MOD>-<NN>` (contract §3.6.1). */
         AiFeatureId: string;
         /** @description BCP 47 language tag (el, en, el-GR). */
@@ -3843,15 +4092,6 @@ export interface components {
                 "application/problem+json": components["schemas"]["Problem"];
             };
         };
-        /** @description Unexpected error. */
-        InternalError: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/problem+json": components["schemas"]["Problem"];
-            };
-        };
         /** @description Idempotency mismatch (`<MOD>-ERR-IDEMPOTENCY-MISMATCH`), stale version, lock or state conflict. */
         Conflict: {
             headers: {
@@ -3863,6 +4103,15 @@ export interface components {
         };
         /** @description A typed precondition or business validation failed; the command had no effect (never partial). */
         UnprocessableContent: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description Unexpected error. */
+        InternalError: {
             headers: {
                 [name: string]: unknown;
             };
@@ -3891,18 +4140,18 @@ export interface components {
     };
     parameters: {
         /**
+         * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+         *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+         *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+         */
+        IdempotencyKey: components["schemas"]["Uuid"];
+        /**
          * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
          *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
          */
         Traceparent: string;
         /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
         AcceptLanguage: string;
-        /**
-         * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
-         *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
-         *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
-         */
-        IdempotencyKey: components["schemas"]["Uuid"];
         /**
          * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
          *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
@@ -3929,7 +4178,13 @@ export interface operations {
     "plt.Token.exchange": {
         parameters: {
             query?: never;
-            header?: {
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
                  *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
@@ -3959,6 +4214,8 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -4870,6 +5127,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -4877,7 +5135,18 @@ export interface operations {
     };
     "plt.Authority.whoCanApprove": {
         parameters: {
-            query?: never;
+            query: {
+                /**
+                 * @description Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),
+                 *     including what PRD rows call `asOf`, `asAt` or `date` (kept in the operation's `x-prd-param-names`). Given once,
+                 *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
+                 */
+                validAt?: components["parameters"]["ValidAt"];
+                /** @description Registered authority type, e.g. CLM.PAYMENT */
+                authorityType: components["schemas"]["Code"];
+                /** @description An approval request of the caller's legal entity; limits the answer to holders whose grant covers its authority dimensions and leaves out the maker, editors and their principals */
+                approvalRequestId?: components["schemas"]["Uuid"];
+            };
             header?: {
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
@@ -6199,6 +6468,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
                 limit?: components["parameters"]["Limit"];
+                jobCode?: string;
+                status?: components["schemas"]["JobRunStatus"];
             };
             header?: {
                 /**
@@ -6461,6 +6732,50 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "plt.FeatureFlag.set": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureFlagSetRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeatureFlagSetResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
@@ -6972,7 +7287,14 @@ export interface operations {
     };
     "plt.Number.next": {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),
+                 *     including what PRD rows call `asOf`, `asAt` or `date` (kept in the operation's `x-prd-param-names`). Given once,
+                 *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
+                 */
+                validAt?: components["parameters"]["ValidAt"];
+            };
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -7017,6 +7339,12 @@ export interface operations {
     "plt.Number.reserve": {
         parameters: {
             query?: {
+                /**
+                 * @description Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),
+                 *     including what PRD rows call `asOf`, `asAt` or `date` (kept in the operation's `x-prd-param-names`). Given once,
+                 *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
+                 */
+                validAt?: components["parameters"]["ValidAt"];
                 /**
                  * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
                  *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
@@ -7749,10 +8077,7 @@ export interface operations {
     };
     "plt.Time.now": {
         parameters: {
-            query?: {
-                /** @description PRD: "context" */
-                context?: string;
-            };
+            query?: never;
             header?: {
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
@@ -8074,7 +8399,13 @@ export interface operations {
     "plt.Token.grantAgentScope": {
         parameters: {
             query?: never;
-            header?: {
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
                  *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
@@ -8104,6 +8435,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };

@@ -618,7 +618,9 @@ export interface paths {
         put?: never;
         /**
          * Impact report
-         * @description Impact report
+         * @description Impact report (BO-PFC-08). Read only: counts the policies and open quotes pinned to each Locked version of the change set's product,
+         *     asked of POL in-process (capability "POL policies by product version"), and never changes a policy. Counts only in P1; the rating
+         *     impact (RAT impact analysis) is reported as not available. The result is returned in the response (no queue).
          *
          *     PRD inputs: version
          *     PRD outputs: run id; async result
@@ -1343,23 +1345,74 @@ export interface components {
         ChargeTypeListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["ChargeTypeListItem"][];
         };
+        /** @description One regulatory code of a coverage under a regime, with its code list version and legal status (D-USR-19). */
+        RegulatoryMappingItem: {
+            coverage: components["schemas"]["Code"];
+            regime: string;
+            codeList: string;
+            /** @description Version of the code list */
+            taxonomyVersion: string;
+            code: string;
+            /**
+             * @description Only Settled is accepted in Production
+             * @enum {string}
+             */
+            legalStatus: "Settled" | "PendingOpinion" | "Unverified";
+        };
         /** @description pfc.RegulatoryMapping.get result. PRD outputs: "codes with list versions" */
         RegulatoryMappingGetResponse: {
+            productCode: components["schemas"]["Code"];
+            hash: components["schemas"]["Sha256"];
             /** @description PRD: "codes with list versions" */
-            codesListVersions?: components["schemas"]["Unspecified"];
+            codesListVersions: components["schemas"]["RegulatoryMappingItem"][];
+        };
+        /** @description A target (or negative target) market description. */
+        PogMarket: {
+            summary: string;
+            customerTypes: string[];
+        };
+        /** @description The product-governance (POG) record of a product. */
+        PogRecord: {
+            pogId: components["schemas"]["Uuid"];
+            productCode: components["schemas"]["Code"];
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "RETIRED";
+            targetMarket: components["schemas"]["PogMarket"];
+            negativeTargetMarket: components["schemas"]["PogMarket"];
+            distributionStrategy: string;
+            reviewCadenceMonths: number;
+            /** Format: date */
+            lastReviewedOn?: string | null;
+            /** Format: date */
+            nextReviewDue: string;
+            /**
+             * @description OVERDUE when the next review date has passed (Athens business date)
+             * @enum {string}
+             */
+            reviewStatus: "CURRENT" | "OVERDUE";
+            recordVersion: number;
+        };
+        PogTestingSummary: {
+            total: number;
+            passed: number;
+            failed: number;
+            /** Format: date */
+            lastTestedOn?: string | null;
+        };
+        /** @description What a distributor needs; no test or review detail. */
+        PogDistributorPack: {
+            targetMarket: components["schemas"]["PogMarket"];
+            negativeTargetMarket: components["schemas"]["PogMarket"];
+            distributionStrategy: string;
+            /** @enum {string} */
+            reviewStatus: "CURRENT" | "OVERDUE";
         };
         /** @description pfc.Pog.get result. PRD outputs: "target market, negative, strategy, testing summary, review status" */
         PogGetResponse: {
-            /** @description PRD: "target market" */
-            targetMarket?: components["schemas"]["Unspecified"];
-            /** @description PRD: "negative" */
-            negative?: components["schemas"]["Unspecified"];
-            /** @description PRD: "strategy" */
-            strategy?: components["schemas"]["Unspecified"];
-            /** @description PRD: "testing summary" */
-            testingSummary?: components["schemas"]["Unspecified"];
-            /** @description PRD: "review status" */
-            reviewStatus?: components["schemas"]["Unspecified"];
+            pog: components["schemas"]["PogRecord"];
+            testingSummary: components["schemas"]["PogTestingSummary"];
+            /** @description Present only when includeDistributorPack is true */
+            distributorPack?: components["schemas"]["PogDistributorPack"];
         };
         /** @description pfc.RenewalConversion.convert request. PRD inputs: "sourceHash or `LEGACY:<code>`, targetHash, term selections, renewal date" */
         RenewalConversionConvertRequest: {
@@ -1739,38 +1792,87 @@ export interface components {
             /** @description The definition as YAML or JSON text */
             source: string;
         };
-        /** @description pfc.ImpactAnalysis.run request. PRD inputs: "version" */
+        /** @description pfc.ImpactAnalysis.run request (BO-PFC-08). The change set whose product versions are analysed. */
         ImpactAnalysisRunRequest: {
-            /** @description PRD: "version" */
-            version?: components["schemas"]["Unspecified"];
+            changeSetId: components["schemas"]["Uuid"];
         };
-        /** @description pfc.ImpactAnalysis.run result. PRD outputs: "run id; async result" */
+        /** @description pfc.ImpactAnalysis.run result: counts of the policies and open quotes on each Locked version of the change set's product */
         ImpactAnalysisRunResponse: {
-            /** @description PRD: "run id" */
-            runId?: components["schemas"]["Uuid"];
-            /** @description PRD: "async result" */
-            asyncResult?: components["schemas"]["Unspecified"];
+            runId: components["schemas"]["Uuid"];
+            /**
+             * @description The analysis runs inline, so a returned run is always COMPLETED
+             * @enum {string}
+             */
+            status: "COMPLETED";
+            productCode: components["schemas"]["Code"];
+            baseVersion: components["schemas"]["ProductVersionNumber"];
+            /** @description Every Locked version of the product, oldest first */
+            versions: components["schemas"]["ImpactVersionCount"][];
+            /** @description Policies in force on the base version (the version the change set is based on) */
+            totalPolicies: number;
+            /** @description Open quotes (Draft or Quoted jobs) on the base version */
+            totalQuotes: number;
+            /** @description False until the rating impact analysis (RAT) is wired; counts only in P1 */
+            ratingImpactAvailable: boolean;
         };
-        /** @description pfc.Pog.update request. PRD inputs: "record data" */
-        PogUpdateRequest: Record<string, never>;
+        ImpactVersionCount: {
+            version: components["schemas"]["ProductVersionNumber"];
+            /** @description True for the version the change set is based on */
+            isBase: boolean;
+            /** @description Distinct policies whose current term is pinned to this version and in force (or scheduled / pending cancellation) now */
+            policies: number;
+            /** @description Open quote jobs (Draft or Quoted) pinned to this version */
+            quotes: number;
+        };
+        /** @description pfc.Pog.update request (BO-PFC-06a). Merge patch of the maintained fields; absent fields are unchanged. */
+        PogUpdateRequest: {
+            recordVersion: number;
+            /** @enum {string} */
+            status?: "DRAFT" | "ACTIVE" | "RETIRED";
+            targetMarket?: components["schemas"]["PogMarket"];
+            negativeTargetMarket?: components["schemas"]["PogMarket"];
+            distributionStrategy?: string;
+            reviewCadenceMonths?: number;
+        };
         /** @description pfc.Pog.update result. PRD outputs: "record" */
         PogUpdateResponse: {
-            /** @description PRD: "record" */
-            record?: components["schemas"]["Unspecified"];
+            record: components["schemas"]["PogRecord"];
         };
-        /** @description pfc.Pog.recordReview request. PRD inputs: "record data" */
-        PogRecordReviewRequest: Record<string, never>;
+        /** @description pfc.Pog.recordReview request (BO-PFC-06a). CONFIRMED sets the next review date from the cadence; CHANGES_REQUIRED sends the POG back to DRAFT. */
+        PogRecordReviewRequest: {
+            pogId: components["schemas"]["Uuid"];
+            recordVersion: number;
+            /**
+             * Format: date
+             * @description Not after today (Athens business date)
+             */
+            reviewedOn: string;
+            /** @enum {string} */
+            outcome: "CONFIRMED" | "CHANGES_REQUIRED";
+            notes: string;
+        };
         /** @description pfc.Pog.recordReview result. PRD outputs: "record" */
         PogRecordReviewResponse: {
-            /** @description PRD: "record" */
-            record?: components["schemas"]["Unspecified"];
+            reviewId: components["schemas"]["Uuid"];
+            record: components["schemas"]["PogRecord"];
         };
-        /** @description pfc.Pog.recordTest request. PRD inputs: "record data" */
-        PogRecordTestRequest: Record<string, never>;
+        /** @description pfc.Pog.recordTest request (BO-PFC-06a). Appends one product test result. */
+        PogRecordTestRequest: {
+            pogId: components["schemas"]["Uuid"];
+            /**
+             * Format: date
+             * @description Not after today (Athens business date)
+             */
+            testedOn: string;
+            scenario: string;
+            /** @enum {string} */
+            result: "PASS" | "FAIL";
+            notes?: string | null;
+        };
         /** @description pfc.Pog.recordTest result. PRD outputs: "record" */
         PogRecordTestResponse: {
-            /** @description PRD: "record" */
-            record?: components["schemas"]["Unspecified"];
+            testId: components["schemas"]["Uuid"];
+            testingSummary: components["schemas"]["PogTestingSummary"];
         };
         /** @description pfc.ProductImport.import request (BO-PFC-03). The source is a complete product definition as YAML or JSON text. */
         ProductImportImportRequest: {
@@ -1792,13 +1894,34 @@ export interface components {
         };
         /** @description pfc.LegacyXref.get result. PRD outputs: "core codes" */
         LegacyXrefGetResponse: {
+            legacyScheme: string;
+            legacyCode: string;
             /** @description PRD: "core codes" */
-            coreCodes?: components["schemas"]["Unspecified"];
+            coreCodes: {
+                productCode: components["schemas"]["Code"];
+                /** @description Absent when the legacy code maps to a whole product */
+                coverageCode?: components["schemas"]["Code"];
+            };
+        };
+        /** @description One row of a reference table. Keys and values are table-specific (for example make, model group). */
+        ReferenceTableRow: {
+            /** @description The row's lookup key (unique within the table version) */
+            key: string;
+            /** @description Column code to value */
+            values: {
+                [key: string]: string;
+            };
         };
         /** @description pfc.ReferenceTable.get result. PRD outputs: "rows" */
         ReferenceTableGetResponse: {
+            code: components["schemas"]["Code"];
+            version: components["schemas"]["VersionLabel"];
+            hash: components["schemas"]["Sha256"];
+            effectiveFrom: components["schemas"]["LocalDate"];
+            /** @description Absent when open-ended (exclusive end) */
+            effectiveTo?: components["schemas"]["LocalDate"];
             /** @description PRD: "rows" */
-            rows?: components["schemas"]["Unspecified"][];
+            rows: components["schemas"]["ReferenceTableRow"][];
         };
         /** @description The version whose content the fall-back copies */
         FallbackSource: {
@@ -2397,6 +2520,7 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -2480,11 +2604,11 @@ export interface operations {
     "pfc.Pog.get": {
         parameters: {
             query?: {
-                /** @description PRD: "product" */
+                /** @description Product code (the POG is held per product) */
                 product?: string;
-                /** @description PRD: "version" */
+                /** @description Optional product version label; the POG is per product, so it is only echoed (TODO(hardening): per-version POG) */
                 version?: string;
-                /** @description PRD: "includeDistributorPack" */
+                /** @description true adds the distributor pack (target market, negative target market, strategy, review status; no test detail) */
                 includeDistributorPack?: string;
             };
             header?: {
@@ -2513,6 +2637,8 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -3282,6 +3408,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3375,6 +3502,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3419,6 +3547,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3509,6 +3638,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -3552,6 +3682,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };

@@ -2248,6 +2248,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cmp/v1/obligations/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create an obligation in the register
+         * @description Create an obligation in the register
+         */
+        post: operations["cmp.Obligation.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/obligations/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update an obligation (text, owner, status, requirement links)
+         * @description Update an obligation (text, owner, status, requirement links)
+         */
+        post: operations["cmp.Obligation.update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/obligations/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one obligation with its links
+         * @description Get one obligation with its links
+         */
+        get: operations["cmp.Obligation.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/obligations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List obligations
+         * @description List obligations
+         */
+        get: operations["cmp.Obligation.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/controls/create": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register a control
+         * @description Register a control
+         */
+        post: operations["cmp.Control.create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/controls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List controls
+         * @description List controls
+         */
+        get: operations["cmp.Control.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/regulatory-changes/intake": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log a regulatory change item
+         * @description Log a regulatory change item
+         */
+        post: operations["cmp.RegulatoryChange.intake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/regulatory-changes/triage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Triage a regulatory change item (assess, mark not applicable)
+         * @description Triage a regulatory change item (assess, mark not applicable)
+         */
+        post: operations["cmp.RegulatoryChange.triage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cmp/v1/regulatory-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List regulatory change items
+         * @description List regulatory change items
+         */
+        get: operations["cmp.RegulatoryChange.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3780,70 +3960,104 @@ export interface components {
             /** @description The check was cut off at the DOC document cap; narrow the range */
             truncated: boolean;
         };
-        /** @description cmp.Submission.renderXbrl request. PRD inputs: "submission id" */
+        /** @description One reported value: a data point code of the active taxonomy and its value (text; parsed by the data point type) */
+        XbrlFact: {
+            dataPoint: string;
+            value: string;
+            /** @description Unit of a monetary fact (ISO 4217 code); defaults to EUR */
+            unit?: string;
+        };
+        XbrlValidationIssue: {
+            /** @description BLOCKING or WARNING */
+            severity: string;
+            code: string;
+            dataPoint?: string;
+            message: string;
+        };
+        /** @description Result of checking the facts against the taxonomy. Valid means no BLOCKING issue. */
+        XbrlValidationReport: {
+            valid: boolean;
+            taxonomyId?: components["schemas"]["Uuid"];
+            packageCode?: string;
+            version?: string;
+            /** @description Unverified, PendingOpinion or Settled. Anything but Settled is illustrative content and is refused in Production. */
+            legalStatus: string;
+            factCount: number;
+            issues: components["schemas"]["XbrlValidationIssue"][];
+        };
+        /** @description cmp.Submission.renderXbrl request. PRD inputs: "submission id"; the facts to report (the tracker holds no values itself) */
         SubmissionRenderXbrlRequest: {
             /** @description PRD: "submission id" */
-            submissionId?: components["schemas"]["Uuid"];
+            submissionId: components["schemas"]["Uuid"];
+            /** @description Taxonomy package to use; omitted when exactly one active package covers the submission period */
+            packageCode?: string;
+            facts: components["schemas"]["XbrlFact"][];
         };
         /** @description cmp.Submission.renderXbrl result. PRD outputs: "instance reference and hash; validation report" */
         SubmissionRenderXbrlResponse: {
-            /** @description PRD: "instance reference and hash" */
-            instanceReference?: components["schemas"]["Unspecified"];
-            /** @description PRD: "instance reference and hash" */
+            /** @description Archive id of the stored instance document; absent on a dry run */
+            instanceReference?: string;
+            /** @description SHA-256 of the instance bytes (also on a dry run) */
             instanceHash?: components["schemas"]["Sha256"];
-            /** @description PRD: "validation report" */
-            validationReport?: components["schemas"]["Unspecified"];
+            validationReport: components["schemas"]["XbrlValidationReport"];
         };
-        /** @description cmp.Submission.validateTaxonomy request. PRD inputs: "submission id" */
+        /** @description cmp.Submission.validateTaxonomy request. PRD inputs: "submission id"; the facts to check */
         SubmissionValidateTaxonomyRequest: {
             /** @description PRD: "submission id" */
-            submissionId?: components["schemas"]["Uuid"];
+            submissionId: components["schemas"]["Uuid"];
+            packageCode?: string;
+            facts: components["schemas"]["XbrlFact"][];
         };
-        /** @description cmp.Submission.validateTaxonomy result. PRD outputs: "instance reference and hash; validation report" */
+        /** @description cmp.Submission.validateTaxonomy result: the validation report only (nothing is rendered or stored) */
         SubmissionValidateTaxonomyResponse: {
-            /** @description PRD: "instance reference and hash" */
-            instanceReference?: components["schemas"]["Unspecified"];
-            /** @description PRD: "instance reference and hash" */
-            instanceHash?: components["schemas"]["Sha256"];
-            /** @description PRD: "validation report" */
-            validationReport?: components["schemas"]["Unspecified"];
+            validationReport: components["schemas"]["XbrlValidationReport"];
         };
-        /** @description cmp.Taxonomy.import request. PRD inputs: "package, version, reference periods" */
+        /** @description A taxonomy package version. A package is a test or illustrative taxonomy until a legal opinion settles it: legalStatus stays Unverified or PendingOpinion and Production refuses it. */
+        TaxonomyView: {
+            taxonomyId: components["schemas"]["Uuid"];
+            packageCode: string;
+            name?: string;
+            version: string;
+            /** @description IMPORTED (not usable yet), ACTIVE (usable for its reference periods) or RETIRED */
+            status: string;
+            /** @description Unverified, PendingOpinion or Settled */
+            legalStatus: string;
+            referencePeriods: string[];
+            dataPointCount: number;
+            /** @description Archive id of the stored package file; absent on a dry run */
+            archiveId?: string;
+            packageHash?: components["schemas"]["Sha256"];
+            importedBy?: string;
+            importedAt?: components["schemas"]["Instant"];
+            activatedBy?: string;
+            activatedAt?: components["schemas"]["Instant"];
+            recordVersion: number;
+        };
+        /** @description cmp.Taxonomy.import request. PRD inputs: "package, version, reference periods". The package is the taxonomy JSON text: code, name, namespace and dataPoints (code, concept, type monetary/integer/decimal/string/date/boolean, required). */
         TaxonomyImportRequest: {
-            /** @description PRD: "package" */
-            package?: components["schemas"]["Unspecified"];
+            /** @description PRD: "package" (JSON text, at most 1 MiB) */
+            package: string;
             /** @description PRD: "version" */
-            version?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reference periods" */
-            referencePeriods?: components["schemas"]["Unspecified"];
+            version: string;
+            /** @description PRD: "reference periods": the submission period labels this version applies to */
+            referencePeriods: string[];
         };
         /** @description cmp.Taxonomy.import result. PRD outputs: "taxonomy version" */
         TaxonomyImportResponse: {
-            /** @description PRD: "taxonomy version" */
-            taxonomyVersion?: components["schemas"]["Unspecified"];
+            taxonomyVersion: components["schemas"]["TaxonomyView"];
         };
-        /** @description cmp.Taxonomy.activate request. PRD inputs: "package, version, reference periods" */
+        /** @description cmp.Taxonomy.activate request: a second user activates an imported version. Two versions of one package may be active at once for different reference periods. */
         TaxonomyActivateRequest: {
-            /** @description PRD: "package" */
-            package?: components["schemas"]["Unspecified"];
-            /** @description PRD: "version" */
-            version?: components["schemas"]["Unspecified"];
-            /** @description PRD: "reference periods" */
-            referencePeriods?: components["schemas"]["Unspecified"];
+            packageCode: string;
+            version: string;
         };
         /** @description cmp.Taxonomy.activate result. PRD outputs: "taxonomy version" */
         TaxonomyActivateResponse: {
-            /** @description PRD: "taxonomy version" */
-            taxonomyVersion?: components["schemas"]["Unspecified"];
-        };
-        /** @description cmp.Taxonomy.list result. PRD outputs: "taxonomy version" */
-        TaxonomyListItem: {
-            /** @description PRD: "taxonomy version" */
-            taxonomyVersion?: components["schemas"]["Unspecified"];
+            taxonomyVersion: components["schemas"]["TaxonomyView"];
         };
         /** @description Page of cmp.Taxonomy.list results (cursor pagination, contract §3.5.5) */
         TaxonomyListPage: components["schemas"]["PageEnvelope"] & {
-            items?: components["schemas"]["TaxonomyListItem"][];
+            items?: components["schemas"]["TaxonomyView"][];
         };
         /** @description cmp.FiscalRule.certify request. PRD inputs: "pack candidate" */
         FiscalRuleCertifyRequest: {
@@ -3869,23 +4083,70 @@ export interface components {
             failedKeys: string[];
             checkedKeys: string[];
         };
-        /** @description cmp.Evidence.submit request. PRD inputs: "per op" */
-        EvidenceSubmitRequest: Record<string, never>;
-        /** @description cmp.Evidence.submit result. PRD outputs: "records, file" */
-        EvidenceSubmitResponse: {
-            /** @description PRD: "records" */
-            records?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
+        /** @description One evidence record: proof that a control satisfies a requirement */
+        EvidenceInput: {
+            /** @description Requirement id, REQ-<MODULE>-<number> (e.g. REQ-CMP-006) */
+            requirementId: string;
+            controlId: string;
+            title: string;
+            /** @description Open code, e.g. DOCUMENT, TEST_RESULT, ATTESTATION, CONFIGURATION */
+            evidenceType: string;
+            /** @description Where the artefact lives (document id, URL, ticket) */
+            contentRef?: string;
+            contentHash?: components["schemas"]["Sha256"];
+            collectedAt?: components["schemas"]["Instant"];
+            note?: string;
         };
-        /** @description cmp.Traceability.export request. PRD inputs: "per op" */
-        TraceabilityExportRequest: Record<string, never>;
-        /** @description cmp.Traceability.export result. PRD outputs: "records, file" */
+        /** @description A stored evidence record */
+        EvidenceRecord: {
+            evidenceId: components["schemas"]["Uuid"];
+            requirementId: string;
+            controlId: string;
+            title: string;
+            evidenceType: string;
+            contentRef?: string;
+            contentHash?: components["schemas"]["Sha256"];
+            collectedAt?: components["schemas"]["Instant"];
+            note?: string;
+            submittedBy: string;
+            submittedAt: components["schemas"]["Instant"];
+        };
+        /** @description cmp.Evidence.submit request: 1 to 100 evidence records. A record already stored (same requirement, control, type and content reference or hash) is returned, not duplicated. */
+        EvidenceSubmitRequest: {
+            records: components["schemas"]["EvidenceInput"][];
+        };
+        /** @description cmp.Evidence.submit result: the stored records (new and already known) in request order */
+        EvidenceSubmitResponse: {
+            records: components["schemas"]["EvidenceRecord"][];
+            createdCount: number;
+        };
+        /** @description cmp.Traceability.export request: requirement -> control -> evidence matrix as CSV, optionally limited to requirements or controls */
+        TraceabilityExportRequest: {
+            requirementIds?: string[];
+            controlIds?: string[];
+        };
+        TraceabilityRow: {
+            requirementId: string;
+            controlId: string;
+            evidenceId: components["schemas"]["Uuid"];
+            title: string;
+            evidenceType: string;
+            contentRef?: string;
+            contentHash?: components["schemas"]["Sha256"];
+            collectedAt?: components["schemas"]["Instant"];
+        };
+        TraceabilityFile: {
+            fileName: string;
+            mediaType: string;
+            /** @description CSV text (UTF-8, RFC 4180, header row, formula-injection guarded) */
+            content: string;
+            rowCount: number;
+            sha256: components["schemas"]["Sha256"];
+        };
+        /** @description cmp.Traceability.export result: the rows and the CSV file built from them */
         TraceabilityExportResponse: {
-            /** @description PRD: "records" */
-            records?: components["schemas"]["Unspecified"];
-            /** @description PRD: "file" */
-            file?: components["schemas"]["Unspecified"];
+            records: components["schemas"]["TraceabilityRow"][];
+            file: components["schemas"]["TraceabilityFile"];
         };
         /** @description cmp.AiSystem.register request (SL6-CMP-AIREG). New entries start in DRAFT. */
         AiSystemRegisterRequest: {
@@ -4125,6 +4386,146 @@ export interface components {
         };
         /** @description cmp.Bureau.handover result. PRD outputs: "outcomes" */
         BureauHandoverResponse: Record<string, never>;
+        /** @description Trace link from an obligation to a target */
+        ObligationLink: {
+            /** @description REQ, BR, NFR, CLOCK, PACK_RULE or CONTROL */
+            targetType: string;
+            /** @description Id of the target, e.g. REQ-CMP-006 or a control id */
+            targetId: string;
+            /** @description Optional MoSCoW priority of the target: MUST, SHOULD, COULD or WONT */
+            targetMoscow?: string;
+            /** @description Optional delivery phase of the target */
+            targetPhase?: string;
+        };
+        /** @description cmp.Obligation.create request */
+        ObligationCreateRequest: {
+            /** @description Obligation code, OBL-<NAME> (e.g. OBL-GDPR) */
+            code: string;
+            title: string;
+            /** @description Legal source, e.g. Reg. (EU) 2016/679 */
+            source: string;
+            description?: string;
+            /** @description Role accountable for the obligation */
+            ownerRole?: string;
+            /** @description DRAFT or ACTIVE (default ACTIVE) */
+            status?: string;
+            jurisdiction?: string;
+            /** @description Requirements, controls and other targets this obligation is traced to */
+            links?: components["schemas"]["ObligationLink"][];
+        };
+        /** @description cmp.Obligation.update request: only the fields sent change; links, when sent, replace the whole set. Needs the record version read last (optimistic lock). */
+        ObligationUpdateRequest: {
+            code: string;
+            expectedVersion: number;
+            title?: string;
+            source?: string;
+            description?: string;
+            ownerRole?: string;
+            /** @description DRAFT, ACTIVE or RETIRED */
+            status?: string;
+            jurisdiction?: string;
+            /** @description Requirements, controls and other targets this obligation is traced to */
+            links?: components["schemas"]["ObligationLink"][];
+            /** @description Why the obligation changed (audit) */
+            reason?: string;
+        };
+        /** @description An obligation with its trace links */
+        ObligationView: {
+            code: string;
+            title: string;
+            source: string;
+            description?: string;
+            ownerRole?: string;
+            status: string;
+            jurisdiction?: string;
+            /** @description Requirements, controls and other targets this obligation is traced to */
+            links: components["schemas"]["ObligationLink"][];
+            recordVersion: number;
+            createdBy?: string;
+            createdAt?: components["schemas"]["Instant"];
+            updatedAt?: components["schemas"]["Instant"];
+        };
+        /** @description Page of cmp.Obligation.list results (cursor pagination, contract §3.5.5) */
+        ObligationListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["ObligationView"][];
+        };
+        /** @description cmp.Control.create request */
+        ControlCreateRequest: {
+            /** @description Control id, a code such as CTL-CMP-001 */
+            controlId: string;
+            title: string;
+            description?: string;
+            ownerRole?: string;
+            /** @description Test frequency: CONTINUOUS, MONTHLY, QUARTERLY, ANNUAL or ON_EVENT */
+            frequency: string;
+            /** @description Requirements the control addresses, REQ-<MODULE>-<number> */
+            requirementIds?: string[];
+        };
+        /** @description A registered control */
+        ControlView: {
+            controlId: string;
+            title: string;
+            description?: string;
+            ownerRole?: string;
+            frequency: string;
+            status: string;
+            requirementIds: string[];
+            createdBy?: string;
+            createdAt?: components["schemas"]["Instant"];
+        };
+        /** @description Page of cmp.Control.list results (cursor pagination, contract §3.5.5) */
+        ControlListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["ControlView"][];
+        };
+        /** @description cmp.RegulatoryChange.intake request: logs a change item (new law, circular, amendment) for assessment */
+        RegulatoryChangeIntakeRequest: {
+            title: string;
+            /** @description Issuing authority or publication */
+            source: string;
+            /** @description Citation, e.g. an official gazette number */
+            reference?: string;
+            summary?: string;
+            /** @description Date the change takes effect, YYYY-MM-DD, if known */
+            effectiveDate?: string;
+            jurisdiction?: string;
+            /** @description Obligations the change is believed to touch */
+            obligationCodes?: string[];
+        };
+        /** @description cmp.RegulatoryChange.triage request. Moves NEW to IN_ASSESSMENT, IN_ASSESSMENT to ASSESSED or NOT_APPLICABLE (an assessment text is required for both closing decisions). */
+        RegulatoryChangeTriageRequest: {
+            changeId: string;
+            /** @description START_ASSESSMENT, ASSESSED or NOT_APPLICABLE */
+            decision: string;
+            /** @description Assessment text: impact on obligations, controls and systems */
+            assessment?: string;
+            /** @description LOW, MEDIUM or HIGH */
+            impactLevel?: string;
+            /** @description Obligations affected; replaces the earlier list when sent */
+            obligationCodes?: string[];
+        };
+        /** @description A regulatory change item */
+        RegulatoryChangeView: {
+            changeId: string;
+            title: string;
+            source: string;
+            reference?: string;
+            summary?: string;
+            effectiveDate?: string;
+            jurisdiction?: string;
+            status: string;
+            impactLevel?: string;
+            assessment?: string;
+            obligationCodes: string[];
+            raisedBy: string;
+            raisedAt: components["schemas"]["Instant"];
+            assessedBy?: string;
+            assessedAt?: components["schemas"]["Instant"];
+            recordVersion: number;
+        };
+        /** @description Page of cmp.RegulatoryChange.list results (cursor pagination, contract §3.5.5) */
+        RegulatoryChangeListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["RegulatoryChangeView"][];
+        };
         /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
         Uuid: string;
         /** @description Code value from a configured code list. Values are owned by configuration, not by this schema. */
@@ -7772,6 +8173,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -7823,6 +8225,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -8631,6 +9034,385 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.Obligation.create": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObligationCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObligationView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.Obligation.update": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObligationUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObligationView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.Obligation.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Obligation code, e.g. OBL-GDPR */
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObligationView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.Obligation.list": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+                /** @description Filter: ACTIVE, DRAFT or RETIRED */
+                status?: string;
+                /** @description Filter: obligations linked to this requirement, control or other target id */
+                targetId?: string;
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObligationListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.Control.create": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.Control.list": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ControlListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.RegulatoryChange.intake": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegulatoryChangeIntakeRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegulatoryChangeView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.RegulatoryChange.triage": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegulatoryChangeTriageRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegulatoryChangeView"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "cmp.RegulatoryChange.list": {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+                /** @description Filter: NEW, IN_ASSESSMENT, ASSESSED or NOT_APPLICABLE */
+                status?: string;
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegulatoryChangeListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };

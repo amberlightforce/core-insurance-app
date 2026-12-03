@@ -2279,47 +2279,81 @@ export interface components {
         AccountWithdrawResponse: {
             account: components["schemas"]["AccountView"];
         };
-        /** @description pty.Account.merge request. PRD inputs: "source, target, policies" */
+        /** @description pty.Account.merge request (BO-PTY-13): the members of the source move to the target now; the policies listed go to WRK as a policy-move task (executed by pol.PolicyMove.execute). Without policies the source is withdrawn at once. Refused while the source has an open request (PTY-ERR-OPEN-JOB). */
         AccountMergeRequest: {
-            /** @description PRD: "source" */
-            source?: components["schemas"]["Unspecified"];
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "policies" */
-            policies?: components["schemas"]["Unspecified"];
+            sourceAccountId: components["schemas"]["Uuid"];
+            targetAccountId: components["schemas"]["Uuid"];
+            /** @description Policies to re-point to the target (optional) */
+            policyIds?: components["schemas"]["Uuid"][];
         };
-        /** @description pty.Account.merge result. PRD outputs: "request" */
+        /** @description pty.Account.merge result */
         AccountMergeResponse: {
-            /** @description PRD: "request" */
-            request?: components["schemas"]["Unspecified"];
+            request: components["schemas"]["AccountRestructureView"];
         };
-        /** @description pty.Account.requestPolicyMove request. PRD inputs: "source, target, policies" */
+        /** @description pty.Account.requestPolicyMove request (BO-PTY-13): asks for the policies to be re-pointed to another account. Raises a WRK task; the move itself is pol.PolicyMove.execute. Refused while the source has an open request (PTY-ERR-OPEN-JOB). */
         AccountRequestPolicyMoveRequest: {
-            /** @description PRD: "source" */
-            source?: components["schemas"]["Unspecified"];
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "policies" */
-            policies?: components["schemas"]["Unspecified"];
+            sourceAccountId: components["schemas"]["Uuid"];
+            targetAccountId: components["schemas"]["Uuid"];
+            /** @description Policies to move */
+            policyIds: components["schemas"]["Uuid"][];
         };
-        /** @description pty.Account.requestPolicyMove result. PRD outputs: "request" */
+        /** @description pty.Account.requestPolicyMove result */
         AccountRequestPolicyMoveResponse: {
-            /** @description PRD: "request" */
-            request?: components["schemas"]["Unspecified"];
+            request: components["schemas"]["AccountRestructureView"];
         };
-        /** @description pty.Account.split request. PRD inputs: "source, target, policies" */
+        /** @description pty.Account.split request (BO-PTY-13): only the chosen members move from the source to the (existing) target account; the policies listed go to WRK as a policy-move task. Refused while the source has an open request (PTY-ERR-OPEN-JOB). */
         AccountSplitRequest: {
-            /** @description PRD: "source" */
-            source?: components["schemas"]["Unspecified"];
-            /** @description PRD: "target" */
-            target?: components["schemas"]["Unspecified"];
-            /** @description PRD: "policies" */
-            policies?: components["schemas"]["Unspecified"];
+            sourceAccountId: components["schemas"]["Uuid"];
+            targetAccountId: components["schemas"]["Uuid"];
+            /** @description Current members of the source that move */
+            memberPartyIds: components["schemas"]["Uuid"][];
+            /** @description Policies to re-point to the target (optional) */
+            policyIds?: components["schemas"]["Uuid"][];
         };
-        /** @description pty.Account.split result. PRD outputs: "request" */
+        /** @description pty.Account.split result */
         AccountSplitResponse: {
-            /** @description PRD: "request" */
-            request?: components["schemas"]["Unspecified"];
+            request: components["schemas"]["AccountRestructureView"];
+        };
+        /** @description A merge, split or policy-move request on accounts (BO-PTY-13). REQUESTED waits for the policy move in POL; COMPLETED has nothing left to do. */
+        AccountRestructureView: {
+            requestId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "MERGE" | "SPLIT" | "POLICY_MOVE";
+            /** @enum {string} */
+            status: "REQUESTED" | "COMPLETED";
+            sourceAccountId: components["schemas"]["Uuid"];
+            targetAccountId: components["schemas"]["Uuid"];
+            /** @description Policies to re-point */
+            policyIds: components["schemas"]["Uuid"][];
+            /** @description Members moved from the source to the target when the request was made */
+            movedMemberPartyIds: components["schemas"]["Uuid"][];
+            /** @description The WRK task that carries the policy move (null when there is no policy to move or WRK was unavailable) */
+            workActivityRef?: string | null;
+            requestedOn: components["schemas"]["LocalDate"];
+        };
+        /** @description What completing a life event changed (BO-PTY-13); reverse undoes exactly these. */
+        LifeEventEffect: {
+            /** @enum {string} */
+            kind: "MEMBER_ADDED" | "MEMBER_REMOVED";
+            accountId: components["schemas"]["Uuid"];
+            partyId: components["schemas"]["Uuid"];
+        };
+        /** @description A life event of a party (BO-PTY-13, REQ-PTY-113): STARTED, then COMPLETED (effects applied) and possibly REVERSED. */
+        LifeEventView: {
+            lifeEventId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            type: "MARRIAGE" | "DIVORCE" | "BIRTH" | "DEATH" | "RELOCATION" | "NAME_CHANGE" | "OTHER";
+            partyId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            status: "STARTED" | "COMPLETED" | "REVERSED";
+            effectiveDate: components["schemas"]["LocalDate"];
+            /** @description Household account the event applies to (MARRIAGE and BIRTH join it; DIVORCE and DEATH leave it) */
+            accountId?: components["schemas"]["Uuid"] | null;
+            /** @description Member role when the party joins the account */
+            memberRole?: string | null;
+            /** @description Reference of the evidence (certificate, document id) */
+            evidenceRef?: string | null;
+            effects: components["schemas"]["LifeEventEffect"][];
         };
         /**
          * @description Whether a location is a postal address or a contact point (phone, email, secure inbox)
@@ -2376,53 +2410,46 @@ export interface components {
             validTo: components["schemas"]["LocalDate"];
             recordVersion: number;
         };
-        /** @description pty.LifeEvent.start request. PRD inputs: "type, party, data" */
+        /** @description pty.LifeEvent.start request (BO-PTY-13). MARRIAGE, DIVORCE and DEATH need an evidence reference (PTY-ERR-EVIDENCE-REQUIRED). Dry-run previews the event without saving it. */
         LifeEventStartRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data" */
-            data?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            type: "MARRIAGE" | "DIVORCE" | "BIRTH" | "DEATH" | "RELOCATION" | "NAME_CHANGE" | "OTHER";
+            partyId: components["schemas"]["Uuid"];
+            effectiveDate: components["schemas"]["LocalDate"];
+            accountId?: components["schemas"]["Uuid"] | null;
+            /** @description Member role when the party joins the account (MARRIAGE, BIRTH); defaults to SPOUSE or CHILD */
+            memberRole?: string | null;
+            /** @description Reference of the evidence */
+            evidenceRef?: string | null;
+            /** @description Free text for the follow-up task */
+            note?: string | null;
         };
-        /** @description pty.LifeEvent.start result. PRD outputs: "life event, created activities" */
+        /** @description pty.LifeEvent.start result */
         LifeEventStartResponse: {
-            /** @description PRD: "life event" */
-            lifeEvent?: components["schemas"]["Unspecified"];
-            /** @description PRD: "created activities" */
-            createdActivities?: components["schemas"]["Unspecified"];
+            lifeEvent: components["schemas"]["LifeEventView"];
+            /** @description WRK activities raised for the follow-up */
+            createdActivities: string[];
         };
-        /** @description pty.LifeEvent.complete request. PRD inputs: "type, party, data" */
+        /** @description pty.LifeEvent.complete request (BO-PTY-13): applies the effects of a STARTED event and publishes LifeEventRecorded. */
         LifeEventCompleteRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data" */
-            data?: components["schemas"]["Unspecified"];
+            lifeEventId: components["schemas"]["Uuid"];
         };
-        /** @description pty.LifeEvent.complete result. PRD outputs: "life event, created activities" */
+        /** @description pty.LifeEvent.complete result */
         LifeEventCompleteResponse: {
-            /** @description PRD: "life event" */
-            lifeEvent?: components["schemas"]["Unspecified"];
-            /** @description PRD: "created activities" */
-            createdActivities?: components["schemas"]["Unspecified"];
+            lifeEvent: components["schemas"]["LifeEventView"];
+            /** @description WRK activities raised for the follow-up */
+            createdActivities: string[];
         };
-        /** @description pty.LifeEvent.reverse request. PRD inputs: "type, party, data" */
+        /** @description pty.LifeEvent.reverse request (BO-PTY-13): restores what a COMPLETED event changed, or cancels a STARTED one. */
         LifeEventReverseRequest: {
-            /** @description PRD: "type" */
-            type?: components["schemas"]["Unspecified"];
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data" */
-            data?: components["schemas"]["Unspecified"];
+            lifeEventId: components["schemas"]["Uuid"];
+            reason: string;
         };
-        /** @description pty.LifeEvent.reverse result. PRD outputs: "life event, created activities" */
+        /** @description pty.LifeEvent.reverse result */
         LifeEventReverseResponse: {
-            /** @description PRD: "life event" */
-            lifeEvent?: components["schemas"]["Unspecified"];
-            /** @description PRD: "created activities" */
-            createdActivities?: components["schemas"]["Unspecified"];
+            lifeEvent: components["schemas"]["LifeEventView"];
+            /** @description WRK activities raised for the follow-up */
+            createdActivities: string[];
         };
         /** @description pty.Consent.query result (BO-PTY-06): one consent record. Without includeHistory the page holds the current state of each purpose and channel; with it, every record, newest first. */
         ConsentQueryItem: {
@@ -3209,71 +3236,108 @@ export interface components {
             lines: components["schemas"]["CommissionSimulatedLine"][];
             totalCommission: components["schemas"]["Money"];
         };
-        /** @description pty.Dsar.export request. PRD inputs: "party, request id" */
+        /** @description One record class of the subject and what the DSAR step did to it (BO-PTY-14). */
+        DsarRecordOutcome: {
+            /** @description PARTY_RECORD, ADDRESS, CONTACT_POINT_PRIMARY, CONTACT_POINT or INTERMEDIARY */
+            recordClass: string;
+            /**
+             * @description EXPORTED = the class was exported; RESTRICTED = retained under a retention restriction
+             * @enum {string}
+             */
+            outcome: "NOT_HELD" | "ANONYMISED" | "RESTRICTED" | "ERASED" | "EXPORTED";
+            recordCount: number;
+            legalBasis?: string | null;
+            /** @description ISO date, or UNSET_F404 while the retention period is unanswered */
+            retentionEnd?: string | null;
+            /** @description The retention obligation that blocks erasure (the legal basis reference) */
+            obligationReference?: string | null;
+            detail?: string | null;
+        };
+        /** @description pty.Dsar.export request (BO-PTY-14). The subject is a party id. */
         DsarExportRequest: {
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "request id" */
+            /** @description The data subject (party id) */
+            party: components["schemas"]["Uuid"];
+            /** @description The DSAR case id (optional) */
             requestId?: components["schemas"]["Uuid"];
         };
-        /** @description pty.Dsar.export result. PRD outputs: "file ref, outcome" */
+        /** @description pty.Dsar.export result. The package is returned inline; fileRef stays empty until DOC stores export files (TODO(hardening)). */
         DsarExportResponse: {
-            /** @description PRD: "file ref" */
-            fileRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "outcome" */
-            outcome?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            outcome: "EXPORTED" | "NOT_HELD";
+            fileRef?: string | null;
+            outcomes: components["schemas"]["DsarRecordOutcome"][];
+            /** @description The party data package as JSON (identifiers show the display suffix only) */
+            exportPayload?: unknown;
         };
-        /** @description pty.Dsar.evaluateErasure request. PRD inputs: "party, request id" */
+        /** @description pty.Dsar.evaluateErasure request. With dryRun the evaluation changes nothing; without it the erasure is carried out (anonymise what may be erased, restrict the rest). */
         DsarEvaluateErasureRequest: {
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "request id" */
+            /** @description The data subject (party id) */
+            party: components["schemas"]["Uuid"];
+            /** @description The DSAR case id (optional) */
             requestId?: components["schemas"]["Uuid"];
         };
-        /** @description pty.Dsar.evaluateErasure result. PRD outputs: "erased / restricted with retention conflict and obligation reference" */
+        /** @description pty.Dsar.evaluateErasure result: the classes erased or anonymised, and the classes restricted with the retention conflict and obligation reference. */
         DsarEvaluateErasureResponse: {
-            /** @description PRD: "erased" */
-            erased?: components["schemas"]["Unspecified"];
-            /** @description PRD: "restricted with retention conflict and obligation reference" */
-            restrictedRetentionConflictAndObligation?: components["schemas"]["Unspecified"];
+            dryRun: boolean;
+            erased: components["schemas"]["DsarRecordOutcome"][];
+            restricted: components["schemas"]["DsarRecordOutcome"][];
+            notHeld: components["schemas"]["DsarRecordOutcome"][];
         };
-        /** @description pty.Dsar.restrict request. PRD inputs: "party, request id" */
+        /** @description pty.Dsar.restrict request (BO-PTY-14) */
         DsarRestrictRequest: {
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "request id" */
+            /** @description The data subject (party id) */
+            party: components["schemas"]["Uuid"];
+            /** @description The DSAR case id (optional) */
             requestId?: components["schemas"]["Uuid"];
+            /** @description Why the processing is restricted (default DSAR_RESTRICTION) */
+            reason?: string;
+            /** @description Legal basis recorded on the restriction */
+            legalBasis?: string;
+            /** @description Retention end date; left out = UNSET_F404 */
+            retentionEnd?: components["schemas"]["LocalDate"];
         };
-        /** @description pty.Dsar.restrict result. PRD outputs: "status Restricted" */
+        /** @description pty.Dsar.restrict result: the party is Restricted (hidden from search, changes refused) until the restriction is lifted. */
         DsarRestrictResponse: {
-            /** @description PRD: "status Restricted" */
-            statusRestricted?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            status: "RESTRICTED" | "NOT_HELD";
+            outcomes: components["schemas"]["DsarRecordOutcome"][];
         };
-        /** @description pty.Dsar.liftRestriction request. PRD inputs: "party, request id" */
+        /** @description pty.Dsar.liftRestriction request (BO-PTY-14) */
         DsarLiftRestrictionRequest: {
-            /** @description PRD: "party" */
-            party?: components["schemas"]["Unspecified"];
-            /** @description PRD: "request id" */
+            /** @description The data subject (party id) */
+            party: components["schemas"]["Uuid"];
+            /** @description The DSAR case id (optional) */
             requestId?: components["schemas"]["Uuid"];
         };
-        /** @description pty.Dsar.liftRestriction result. PRD outputs: "file ref, outcome" */
+        /** @description pty.Dsar.liftRestriction result: the restriction classes removed. */
         DsarLiftRestrictionResponse: {
-            /** @description PRD: "file ref" */
-            fileRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "outcome" */
-            outcome?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            outcome: "LIFTED" | "NOT_RESTRICTED";
+            liftedClasses: string[];
+            /** @description Classes still restricted, e.g. held under a retention obligation until its retention end */
+            retainedClasses: string[];
+            fileRef?: string | null;
         };
-        /** @description pty.Import.reverse request. PRD inputs: "import batch id or object ids, dryRun" */
+        /** @description pty.Import.reverse request. Reverses the origin=MIGRATION parties and contact points of an import batch (the dry-run header checks only). */
         ImportReverseRequest: {
-            /** @description PRD: "import batch id or object ids" (optional) */
+            /** @description The migration batch id (optional) */
             importBatchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "import batch id or object ids" (optional) */
+            /** @description Party or contact point ids to reverse; each must be a migrated object (optional) */
             objectIds?: components["schemas"]["Uuid"][];
         } & (unknown | unknown);
-        /** @description pty.Import.reverse result. PRD outputs: "per-object outcome (reversed, blocked with reason)" */
+        /** @description Outcome of reversing one migrated object. */
+        ImportReverseOutcome: {
+            objectId: components["schemas"]["Uuid"];
+            /** @description Person, Organisation or Contact */
+            objectType: string;
+            reversed: boolean;
+            reasonCode?: string | null;
+            reason?: string | null;
+        };
+        /** @description pty.Import.reverse result: one outcome per object; a blocked object (DSAR restriction, intermediary record, change since import) stays and carries the reason. */
         ImportReverseResponse: {
-            /** @description PRD: "per-object outcome (reversed, blocked with reason)" */
-            perObjectOutcome?: components["schemas"]["Unspecified"];
+            dryRun: boolean;
+            outcomes: components["schemas"]["ImportReverseOutcome"][];
         };
         /** Format: date */
         LocalDate: string;
@@ -6915,6 +6979,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -6966,6 +7031,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -7055,6 +7121,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];

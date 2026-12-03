@@ -132,6 +132,9 @@ export interface paths {
          *
          *     PRD inputs: party, policy or claim key
          *     PRD outputs: summary with master marks, freshness
+         *
+         *     Read-only. Objects mastered by a legacy system also carry a masked legacy summary read through the legacy enquiry
+         *     adapter; the access is audited. A legacy timeout answers 200 with degraded true.
          */
         get: operations["mig.Enquiry.get"];
         put?: never;
@@ -481,6 +484,116 @@ export interface paths {
          *     PRD outputs: per-item outcomes
          */
         post: operations["mig.Archive.erase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/archives/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Load legacy objects into the archive
+         * @description Load legacy objects into the archive
+         *
+         *     Inputs: up to 200 legacy objects that were not converted (module, object type, legacy key, retention class, closed date, optional core party id and the data). Outputs: one outcome per object (LOADED, ALREADY_ARCHIVED, CONFLICT). Each object is sealed: the data goes to the document archive with its SHA-256 hash, MIG keeps the key, the field names and the hash, never the values. Loading the same key with the same content again changes nothing; different content under a key already archived is a CONFLICT and the sealed copy is kept. The retention end is the closed date plus the years of the retention class; the years are placeholders and Unverified (OI-MIG-06).
+         */
+        post: operations["mig.Archive.load"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/archives/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify the sealed archive copies
+         * @description Verify the sealed archive copies
+         *
+         *     Inputs: optional limit (1 to 200, default 100). Outputs: how many archived objects were checked, verified and failed. Each unverified object is read back from the document archive and its hash compared with the sealed hash; the result is stamped on the object. A failed object stays unverified and blocks decommissioning.
+         */
+        post: operations["mig.Archive.verify"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/decommission/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Legacy decommissioning checklist
+         * @description Legacy decommissioning checklist
+         *
+         *     Outputs: every prerequisite of switching the legacy system off with whether it is met and the remaining count: no object mastered by legacy (CORE routes only), all waves closed with a signed reconciliation, the archive verified, regulatory reports for legacy periods filed, the DORA exit plan executed, legacy read-only verified; and the shut-down tasks (licences, infrastructure, interfaces, credentials) that follow the decommission decision. Fails closed: ready is true only when every prerequisite is met.
+         */
+        get: operations["mig.Decommission.checklist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/decommission/attest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attest a decommissioning step
+         * @description Attest a decommissioning step
+         *
+         *     Inputs: the step code and an evidence reference (1 to 100 characters). Outputs: the refreshed checklist. Records who attested a step that the system cannot see itself (reports filed, DORA exit plan executed, legacy read-only verified, and after the decommission decision the shut-down tasks). Attesting again with the same evidence changes nothing; a different evidence reference is refused.
+         */
+        post: operations["mig.Decommission.attest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/decommission/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm the legacy decommissioning
+         * @description Confirm the legacy decommissioning
+         *
+         *     Inputs: an optional evidence reference. Outputs: the refreshed checklist with decommissioned true. Refused with MIG-ERR-DECOMMISSION-BLOCKED, listing what remains, while any prerequisite is unmet. A second person decides: whoever attested a prerequisite cannot confirm (MIG-ERR-DECOMMISSION-SOD). Confirming again returns the recorded decision.
+         */
+        post: operations["mig.Decommission.confirm"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1088,6 +1201,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mig/v1/cutover/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a cut-over plan
+         * @description Get a cut-over plan
+         *
+         *     Inputs: plan id. Outputs: the plan with its ordered steps and timings, and the rollback preview time. The per-batch rollback outcomes are only in the response of the rollback command (rollback is empty here).
+         */
+        get: operations["mig.Cutover.get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/misdirected-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List misdirected payments
+         * @description List misdirected payments
+         *
+         *     Inputs: optional status, limit and offset. Outputs: the queue of receipts that arrived in the core for a policy whose routing master is legacy or transitioning, each with the legacy policy key, the amount and the BIL receipt link. The cash stays in BIL suspense until the item is acknowledged.
+         */
+        get: operations["mig.MisdirectedPayment.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/misdirected-payments/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Produce the legacy hand-off file
+         * @description Produce the legacy hand-off file
+         *
+         *     Inputs: an optional note. Outputs: a CSV hand-off file with every HELD item, which moves to HANDED_OFF under one hand-off id. Calling it again with nothing HELD returns an empty file. The file carries no personal data: receipt number, legacy policy key, amount, currency, value date.
+         */
+        post: operations["mig.MisdirectedPayment.handoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/misdirected-payments/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Acknowledge a hand-off item
+         * @description Acknowledge a hand-off item
+         *
+         *     Inputs: the item id and the legacy receipt reference. Outputs: the item, ACKNOWLEDGED. Only a HANDED_OFF item can be acknowledged; acknowledging again with the same reference returns the item. Once acknowledged, BIL may release the suspense cash (refund to sender or transfer) through its own suspense operations.
+         */
+        post: operations["mig.MisdirectedPayment.acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/handover-units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List bureau and fiscal hand-over units
+         * @description List bureau and fiscal hand-over units
+         *
+         *     Inputs: optional waveId, kind, state, limit and offset. Outputs: the hand-over units of the legal entity with their state (PENDING, HANDED, CONFIRMED), cut date and evidence. The legal values behind the units are Unverified (OQ-012).
+         */
+        get: operations["mig.Handover.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/handover-units/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Register a hand-over unit
+         * @description Register a hand-over unit
+         *
+         *     Inputs: the wave, the kind (one vehicle for the bureau, one fiscal document), an opaque unit reference, the legacy policy key and the cut date (the start of the core term at renewal or the conversion date mid-term; legacy reports up to the day before). Outputs: the unit, PENDING. Registering the same wave, kind and unit reference again returns the existing unit. The unit reference is an opaque id (vehicle record id, legacy MARK), never a plate or a name. A closed wave takes no new units.
+         */
+        post: operations["mig.Handover.register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/handover-units/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Produce the hand-over file
+         * @description Produce the hand-over file
+         *
+         *     Inputs: optional wave and kind filters and a note. Outputs: a CSV file with every PENDING unit, which moves to HANDED under one hand-over id and the clock time. The file carries no personal data: unit id, kind, opaque unit reference, legacy policy key, cut date. The transmission to the bureau or the tax authority belongs to CMP and is not done here. The legal values are Unverified (OQ-012), so the call is refused in Production.
+         */
+        post: operations["mig.Handover.handoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mig/v1/handover-units/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a hand-over unit
+         * @description Confirm a hand-over unit
+         *
+         *     Inputs: the unit id and the evidence reference (the bureau or tax authority acknowledgement). Outputs: the unit, CONFIRMED. Only a HANDED unit can be confirmed; confirming again with the same evidence returns the unit, with a different one is refused. A wave cannot close while any of its units is not CONFIRMED. Refused in Production while the legal values are Unverified (OQ-012).
+         */
+        post: operations["mig.Handover.confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1184,12 +1473,58 @@ export interface components {
             validTo?: components["schemas"]["LocalDate"];
             reason?: string;
         };
-        /** @description mig.Enquiry.get result. PRD outputs: "summary with master marks, freshness" */
+        /** @description mig.Enquiry.get result: the master mark of each requested object, the freshness of the migrated data and, for objects a legacy system still masters, a read-only legacy summary (BO-MIG-16). When the legacy read fails or times out the marks still come back (HTTP 200) with degraded true and degradedReason MIG-ERR-LEGACY-UNAVAILABLE. */
         EnquiryGetResponse: {
-            /** @description PRD: "summary with master marks" */
-            summaryMasterMarks?: components["schemas"]["Unspecified"];
-            /** @description PRD: "freshness" */
-            freshness?: components["schemas"]["Unspecified"];
+            summaryMasterMarks: components["schemas"]["EnquiryMark"][];
+            freshness: components["schemas"]["EnquiryFreshness"];
+            /** @description One summary per object with a legacy or transitioning master that the legacy adapter could answer. */
+            legacySummaries: components["schemas"]["EnquiryLegacySummary"][];
+            /** @description True when a legacy read failed or timed out; the marks are still valid. */
+            degraded: boolean;
+            /** @description MIG-ERR-LEGACY-UNAVAILABLE when degraded. */
+            degradedReason?: string | null;
+        };
+        EnquiryMark: {
+            /** @enum {string} */
+            objectType: "Party" | "Policy" | "Claim";
+            key: string;
+            /**
+             * @description NONE means no routing period exists, so the legacy system still owns the object.
+             * @enum {string}
+             */
+            master: "NONE" | "TRANSITIONING" | "CORE";
+            validFrom?: string | null;
+            validTo?: string | null;
+            /** @description The core object the key is cross-referenced to, when migrated. */
+            coreId?: string | null;
+            /** @description The legacy system of the cross-reference. */
+            source?: string | null;
+        };
+        EnquiryFreshness: {
+            /** @description When the enquiry was answered (ISO instant). */
+            answeredAt: string;
+            /** @description When the newest active cross-reference of the requested objects was created. */
+            lastMigratedAt?: string | null;
+        };
+        /** @description Read-only legacy view of one policy or claim. The holder name is always masked and no identifier of the holder is returned; the object carries its source system and the time the legacy system answered. */
+        EnquiryLegacySummary: {
+            /** @enum {string} */
+            objectType: "Policy" | "Claim";
+            key: string;
+            /** @description The legacy system that answered. */
+            sourceSystem: string;
+            /** @description When the legacy system answered (ISO instant). */
+            answeredAt: string;
+            status: string;
+            /** @description Product (policy) or cause of loss (claim). */
+            description?: string | null;
+            /** @description The holder name with all but the first letter of each word hidden. */
+            holderMasked?: string | null;
+            effectiveFrom?: string | null;
+            effectiveTo?: string | null;
+            /** @description Annual premium (policy) or outstanding reserve (claim), a decimal string. */
+            amount?: string | null;
+            currency?: string | null;
         };
         BatchItemInput: {
             module: string;
@@ -1361,6 +1696,99 @@ export interface components {
         ArchiveEraseResponse: {
             /** @description PRD: "per-item outcomes" */
             perItemOutcomes?: components["schemas"]["Unspecified"];
+        };
+        ArchiveLoadRequest: {
+            items: components["schemas"]["ArchiveLoadItem"][];
+        };
+        ArchiveLoadItem: {
+            /** @description Owning module of the legacy object, for example CLM or POL (1 to 20 letters or digits). */
+            module: string;
+            /** @description Object type, for example Claim or Policy. */
+            objectType: string;
+            /** @description The legacy key, 1 to 100 characters: letters, digits, dot, underscore, colon, slash, hyphen. */
+            legacyKey: string;
+            /** @enum {string} */
+            retentionClass: "CLAIM_CLOSED" | "POLICY_EXPIRED" | "QUOTE_LAPSED";
+            /**
+             * Format: date
+             * @description The day the object closed, expired or lapsed; the retention end counts from it.
+             */
+            closedOn: string;
+            /**
+             * Format: uuid
+             * @description The core party the object belongs to, when known; it links the object to data-subject requests.
+             */
+            partyId?: string | null;
+            /** @description The legacy record (at most 1 MB). Sealed into the document archive; never returned by search. */
+            data: {
+                [key: string]: unknown;
+            };
+        };
+        ArchiveLoadOutcome: {
+            module: string;
+            objectType: string;
+            legacyKeyMasked: string;
+            /** @enum {string} */
+            outcome: "LOADED" | "ALREADY_ARCHIVED" | "CONFLICT" | "REJECTED";
+            /** Format: uuid */
+            id?: string | null;
+            /** Format: date */
+            retentionEnd?: string | null;
+            message?: string | null;
+        };
+        ArchiveLoadResponse: {
+            loaded: number;
+            alreadyArchived: number;
+            conflicts: number;
+            rejected: number;
+            items: components["schemas"]["ArchiveLoadOutcome"][];
+        };
+        ArchiveVerifyRequest: {
+            /** @description Objects to check in this call, 1 to 200 (default 100). */
+            limit?: number | null;
+        };
+        ArchiveVerifyResponse: {
+            checked: number;
+            verified: number;
+            failed: number;
+            unverifiedRemaining: number;
+        };
+        DecommissionItem: {
+            /** @enum {string} */
+            code: "NO_LEGACY_MASTERED" | "WAVES_CLOSED_AND_SIGNED" | "ARCHIVE_VERIFIED" | "REGULATORY_REPORTS_FILED" | "DORA_EXIT_PLAN_EXECUTED" | "LEGACY_READ_ONLY_VERIFIED" | "LICENCES_TERMINATED" | "INFRASTRUCTURE_DECOMMISSIONED" | "INTERFACES_CLOSED" | "CREDENTIALS_REVOKED";
+            /** @enum {string} */
+            phase: "PREREQUISITE" | "SHUTDOWN";
+            /** @enum {string} */
+            source: "SYSTEM" | "ATTESTED";
+            met: boolean;
+            /** @description What is still open for a system-checked step (objects, waves, archive copies). */
+            remaining?: number | null;
+            detail: string;
+            evidenceRef?: string | null;
+            attestedBy?: string | null;
+            /** Format: date-time */
+            attestedAt?: string | null;
+        };
+        DecommissionChecklist: {
+            /** @description Every prerequisite is met; true is the only state in which the decommissioning can be confirmed. */
+            ready: boolean;
+            decommissioned: boolean;
+            confirmedBy?: string | null;
+            /** Format: date-time */
+            confirmedAt?: string | null;
+            /** Format: date-time */
+            generatedAt: string;
+            items: components["schemas"]["DecommissionItem"][];
+        };
+        DecommissionAttestRequest: {
+            /** @enum {string} */
+            code: "REGULATORY_REPORTS_FILED" | "DORA_EXIT_PLAN_EXECUTED" | "LEGACY_READ_ONLY_VERIFIED" | "LICENCES_TERMINATED" | "INFRASTRUCTURE_DECOMMISSIONED" | "INTERFACES_CLOSED" | "CREDENTIALS_REVOKED";
+            /** @description Reference of the evidence (certificate, filing receipt, ticket), 1 to 100 characters. */
+            evidenceRef: string;
+        };
+        DecommissionConfirmRequest: {
+            /** @description Optional reference of the decision record, at most 100 characters. */
+            evidenceRef?: string | null;
         };
         /** @description mig.ImportContract.conformance request. PRD inputs: "module, operation" */
         ImportContractConformanceRequest: {
@@ -1874,6 +2302,126 @@ export interface components {
             /** @description Per batch outcome of the rollback call that produced this response (empty otherwise). */
             rollback: components["schemas"]["CutoverRollbackOutcome"][];
             createdBy: string;
+        };
+        MisdirectedPayment: {
+            id: components["schemas"]["Uuid"];
+            /** @description The BIL receipt; its cash stays in suspense (the link back to BIL). */
+            receiptId: components["schemas"]["Uuid"];
+            receiptNumber: string;
+            billingAccountId: components["schemas"]["Uuid"];
+            /** @description The policy key that resolved to a legacy or transitioning master (the legacy policy key). */
+            policyKey: string;
+            /** @enum {string} */
+            masterState: "LegacyMaster" | "Transitioning";
+            routeId?: components["schemas"]["Uuid"];
+            amount: components["schemas"]["Decimal"];
+            currency: components["schemas"]["CurrencyCode"];
+            /** Format: date */
+            valueDate: string;
+            /** @enum {string} */
+            status: "HELD" | "HANDED_OFF" | "ACKNOWLEDGED";
+            handoffId?: string | null;
+            legacyReference?: string | null;
+            /** Format: date-time */
+            detectedAt: string;
+            /** Format: date-time */
+            handedOffAt?: string | null;
+            /** Format: date-time */
+            acknowledgedAt?: string | null;
+        };
+        MisdirectedPaymentList: {
+            total: number;
+            items: components["schemas"]["MisdirectedPayment"][];
+        };
+        MisdirectedPaymentHandoffRequest: {
+            /** @description Optional remark kept with the hand-off, at most 500 characters. */
+            note?: string | null;
+        };
+        MisdirectedPaymentHandoff: {
+            handoffId: string;
+            fileName: string;
+            /** @description CSV. */
+            format: string;
+            count: number;
+            /** @description The file content, one line per item with a header line. */
+            content: string;
+            items: components["schemas"]["MisdirectedPayment"][];
+        };
+        MisdirectedPaymentAcknowledgeRequest: {
+            id: components["schemas"]["Uuid"];
+            /** @description The legacy receipt or posting reference, 1 to 100 characters. */
+            legacyReference: string;
+        };
+        HandoverUnit: {
+            id: components["schemas"]["Uuid"];
+            waveId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "BUREAU_VEHICLE" | "FISCAL_DOCUMENT";
+            /** @description Opaque vehicle record id or legacy MARK; never a plate or a name. */
+            unitKey: string;
+            /** @description The legacy policy key the unit belongs to. */
+            policyKey: string;
+            /**
+             * Format: date
+             * @description From this day the core reports (bureau) or issues (fiscal); legacy up to the day before.
+             */
+            cutDate: string;
+            /** @enum {string} */
+            state: "PENDING" | "HANDED" | "CONFIRMED";
+            /**
+             * @description The legal values behind the unit are Unverified (OQ-012); Production refuses hand-off and confirmation.
+             * @enum {string}
+             */
+            legalStatus: "UNVERIFIED";
+            handoverId?: string | null;
+            evidenceRef?: string | null;
+            /** Format: date-time */
+            registeredAt: string;
+            /** Format: date-time */
+            handedAt?: string | null;
+            /** Format: date-time */
+            confirmedAt?: string | null;
+        };
+        HandoverUnitList: {
+            total: number;
+            items: components["schemas"]["HandoverUnit"][];
+        };
+        HandoverUnitRegisterRequest: {
+            waveId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            kind: "BUREAU_VEHICLE" | "FISCAL_DOCUMENT";
+            /** @description Opaque reference, 1 to 64 characters: letters, digits, dot, underscore, colon, slash, hyphen. */
+            unitKey: string;
+            /** @description The legacy policy key, 1 to 64 characters. */
+            policyKey: string;
+            /** Format: date */
+            cutDate: string;
+        };
+        HandoverUnitHandoffRequest: {
+            /**
+             * Format: uuid
+             * @description Only the units of this wave; all waves when absent.
+             */
+            waveId?: string | null;
+            /** @description BUREAU_VEHICLE or FISCAL_DOCUMENT; both when absent. */
+            kind?: string | null;
+            /** @description Optional remark, at most 500 characters. */
+            note?: string | null;
+        };
+        HandoverUnitHandoff: {
+            handoverId: string;
+            fileName: string;
+            /** @description CSV. */
+            format: string;
+            count: number;
+            /** @description The file content, one line per unit with a header line. */
+            content: string;
+            items: components["schemas"]["HandoverUnit"][];
+        };
+        HandoverUnitConfirmRequest: {
+            id: components["schemas"]["Uuid"];
+            /** @description The bureau or tax authority acknowledgement reference, 1 to 100 characters. */
+            evidenceRef: string;
         };
         /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
         Uuid: string;
@@ -2971,6 +3519,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ArchiveEraseResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Archive.load": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveLoadRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveLoadResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Archive.verify": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveVerifyResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Decommission.checklist": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecommissionChecklist"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Decommission.attest": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecommissionAttestRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecommissionChecklist"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Decommission.confirm": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecommissionConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecommissionChecklist"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -4169,6 +4925,345 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CutoverPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Cutover.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the cut-over plan. */
+                planId: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CutoverPlan"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.MisdirectedPayment.list": {
+        parameters: {
+            query?: {
+                /** @description HELD, HANDED_OFF or ACKNOWLEDGED; all when absent. */
+                status?: "HELD" | "HANDED_OFF" | "ACKNOWLEDGED";
+                /** @description Page size, 1 to 500 (default 100). */
+                limit?: number;
+                /** @description Items to skip. */
+                offset?: number;
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisdirectedPaymentList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.MisdirectedPayment.handoff": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MisdirectedPaymentHandoffRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisdirectedPaymentHandoff"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.MisdirectedPayment.acknowledge": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MisdirectedPaymentAcknowledgeRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MisdirectedPayment"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Handover.list": {
+        parameters: {
+            query?: {
+                /** @description Only the units of this wave. */
+                waveId?: string;
+                /** @description BUREAU_VEHICLE or FISCAL_DOCUMENT; both when absent. */
+                kind?: "BUREAU_VEHICLE" | "FISCAL_DOCUMENT";
+                /** @description PENDING, HANDED or CONFIRMED; all when absent. */
+                state?: "PENDING" | "HANDED" | "CONFIRMED";
+                /** @description Page size, 1 to 500 (default 100). */
+                limit?: number;
+                /** @description Items to skip. */
+                offset?: number;
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverUnitList"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Handover.register": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverUnitRegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverUnit"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Handover.handoff": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverUnitHandoffRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverUnitHandoff"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "mig.Handover.confirm": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverUnitConfirmRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverUnit"];
                 };
             };
             400: components["responses"]["BadRequest"];

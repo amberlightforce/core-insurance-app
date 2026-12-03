@@ -267,11 +267,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Proration and day count
-         * @description Proration and day count
+         * Day count and year fraction
+         * @description Day count and year fraction of periods inside a term under TERM_RATIO or ACT_365F (no amounts, no rounding)
          *
-         *     PRD inputs: annual rates, periods, term, convention, configuration hash, order of operations, explain
-         *     PRD outputs: amounts, fractions, residuals, explanation
+         *     PRD inputs: periods, term, convention, optional product artefact hash, explain
+         *     PRD outputs: day counts and fractions per period, term days, explanation
          */
         post: operations["rat.DayCount.yearFraction"];
         delete?: never;
@@ -1133,7 +1133,7 @@ export interface components {
                 /** @description Segment id */
                 segmentId: string;
                 validPeriod: components["schemas"]["DatePeriod"];
-                /** @description Risk tree snapshot; validated against the artefact's input schema (REQ-RAT-031) */
+                /** @description Risk tree snapshot; validated against the artefact's input schema (REQ-RAT-031). Either vehicle + driver (one vehicle), or vehicles[] + drivers[] (BO-RAT-10): each vehicle is rated with its own drivers (a driver's vehicleElementId assigns it to one vehicle, none means every vehicle), optional per-vehicle coverages, else the shared coverages list */
                 riskTree: components["schemas"]["OpenObject"];
             }[];
             policyInputs?: components["schemas"]["OpenObject"];
@@ -1166,6 +1166,8 @@ export interface components {
             /** @description Tax and levy lines whose rates come from MKT configuration (REQ-RAT-009, REQ-RAT-110) */
             taxes?: {
                 segmentId: string;
+                /** @description The vehicle element the line belongs to (the risk element id; with several vehicles in a segment, one line per vehicle and coverage; BO-RAT-10) */
+                elementId?: string;
                 coverageCode: components["schemas"]["Code"];
                 chargeType: components["schemas"]["Code"];
                 /** @enum {string} */
@@ -1454,33 +1456,42 @@ export interface components {
             /** @description Present when explain was requested */
             explanation?: components["schemas"]["OpenObject"];
         };
-        /** @description rat.DayCount.yearFraction request. PRD inputs: "annual rates, periods, term, convention, configuration hash, order of operations, explain" */
+        /** @description A period of one segment whose year fraction is wanted */
+        DayCountPeriod: {
+            segmentId: string;
+            /** @description Half-open [from, to) in Europe/Athens dates; `to` must not be null; inside the term */
+            period: components["schemas"]["DatePeriod"];
+        };
+        /** @description The day count and year fraction of one period */
+        DayCountYearFraction: {
+            segmentId: string;
+            period: components["schemas"]["DatePeriod"];
+            /** @description Whole Europe/Athens calendar days of the period */
+            days: number;
+            /** @description Fraction of the annual amount the period earns, truncated to 16 places; the same value rat.Proration.prorate applies */
+            fraction: components["schemas"]["Decimal"];
+        };
+        /** @description rat.DayCount.yearFraction request (REQ-RAT-004, REQ-RAT-155..156, D-SL3-04). Pure and deterministic: no amounts, no rounding. Days are whole Europe/Athens calendar dates; periods are half-open. */
         DayCountYearFractionRequest: {
-            /** @description PRD: "annual rates" */
-            annualRates?: components["schemas"]["Unspecified"];
-            /** @description PRD: "periods" */
-            periods?: components["schemas"]["Unspecified"];
-            /** @description PRD: "term" */
-            term?: components["schemas"]["Unspecified"];
-            /** @description PRD: "convention" */
-            convention?: components["schemas"]["Unspecified"];
-            /** @description PRD: "configuration hash" */
-            configurationHash?: components["schemas"]["Sha256"];
-            /** @description PRD: "order of operations" */
-            orderOperations?: components["schemas"]["Unspecified"];
-            /** @description PRD: "explain" */
+            /** @description The term period; its days are termDays. `to` must not be null. Under TERM_RATIO it must be a whole number of calendar months. */
+            term: components["schemas"]["DatePeriod"];
+            periods: components["schemas"]["DayCountPeriod"][];
+            convention: components["schemas"]["DayCountConvention"];
+            /** @description Optional. When given, the convention must equal the one the product artefact declares (`dayCount`), otherwise RAT-ERR-CONVENTION (REQ-RAT-165) */
+            productArtefactHash?: components["schemas"]["Sha256"];
+            /** @description Return the explanation */
             explain?: boolean;
         };
-        /** @description rat.DayCount.yearFraction result. PRD outputs: "amounts, fractions, residuals, explanation" */
+        /** @description rat.DayCount.yearFraction result. One entry per period, in request order. */
         DayCountYearFractionResponse: {
-            /** @description PRD: "amounts" */
-            amounts?: components["schemas"]["Money"][];
-            /** @description PRD: "fractions" */
-            fractions?: components["schemas"]["Unspecified"];
-            /** @description PRD: "residuals" */
-            residuals?: components["schemas"]["Unspecified"];
-            /** @description PRD: "explanation" */
-            explanation?: components["schemas"]["Unspecified"];
+            fractions: components["schemas"]["DayCountYearFraction"][];
+            convention: components["schemas"]["DayCountConvention"];
+            /** @description Whole days of the term (365 or 366 for a year) */
+            termDays: number;
+            /** @description Whole calendar months of the term (TERM_RATIO); 12 under ACT_365F */
+            termMonths: number;
+            /** @description Present when explain was requested */
+            explanation?: components["schemas"]["OpenObject"];
         };
         /** @description rat.PricingModification.propose request. PRD inputs: "job, quote version, scope, type, value, reason, justification" */
         PricingModificationProposeRequest: {
@@ -2075,27 +2086,79 @@ export interface components {
             /** @description PRD: "current statement and document ref" */
             documentRef?: components["schemas"]["Unspecified"];
         };
-        /** @description rat.LegacyRating.import request. PRD inputs: "legacy breakdowns" */
+        /** @description rat.LegacyRating.import request (BO-RAT-13). PRD inputs: "legacy breakdowns". The legacy premium and rating factors of migrated policies, stored as read-only records for the renewal comparison; nothing is re-rated. All-or-nothing: one invalid breakdown refuses the request. */
         LegacyRatingImportRequest: {
+            /** @description Migration batch the records belong to (optional; a new id is made when absent). */
+            batchId?: components["schemas"]["Uuid"];
             /** @description PRD: "legacy breakdowns" */
-            legacyBreakdowns?: components["schemas"]["Unspecified"];
+            legacyBreakdowns: components["schemas"]["LegacyRatingBreakdown"][];
         };
-        /** @description rat.LegacyRating.import result. PRD outputs: "records or dry-run report" */
+        /** @description The legacy rating of one policy term (BO-RAT-13): the legacy premium, optional per-coverage split and the legacy factors. */
+        LegacyRatingBreakdown: {
+            /** @description Legacy policy number the rating belongs to (the POL import source key); unique per legal entity, so a repeat import is answered ALREADY_IMPORTED. */
+            sourceKey: string;
+            /** @description The migrated POL policy, when already imported (optional link for the renewal comparison). */
+            policyId?: components["schemas"]["Uuid"];
+            productCode: string;
+            /** @description Date the legacy system rated the term (optional). */
+            ratedOn?: components["schemas"]["LocalDate"];
+            /** @description Legacy net premium before tax; must be zero or more. Equals the sum of coverages when given. */
+            legacyPremium: components["schemas"]["Money"];
+            /** @description Legacy tax and levy total (optional); same currency as the premium. */
+            legacyTaxTotal?: components["schemas"]["Money"];
+            coverages?: components["schemas"]["LegacyRatingCoverage"][];
+            factors?: components["schemas"]["LegacyRatingFactor"][];
+        };
+        LegacyRatingCoverage: {
+            coverageCode: string;
+            premium: components["schemas"]["Money"];
+        };
+        /** @description One legacy rating factor (a loading, discount or relativity) as the legacy system stated it. Informative only. */
+        LegacyRatingFactor: {
+            code: string;
+            value: components["schemas"]["Decimal"];
+            label?: string;
+        };
+        /** @description rat.LegacyRating.import result (BO-RAT-13). PRD outputs: "records or dry-run report": one entry per breakdown; on a dry run nothing is written and new ones read WOULD_IMPORT. */
         LegacyRatingImportResponse: {
-            /** @description PRD: "records or dry-run report" */
-            recordsOrDryRunReport?: components["schemas"]["Unspecified"];
+            batchId: components["schemas"]["Uuid"];
+            dryRun: boolean;
+            /** @description Records written (or, on a dry run, that would be). */
+            imported: number;
+            alreadyImported: number;
+            items: components["schemas"]["LegacyRatingImportItem"][];
         };
-        /** @description rat.Dsar.export request. PRD inputs: "party's policy and quote refs" */
+        LegacyRatingImportItem: {
+            sourceKey: string;
+            /** @enum {string} */
+            status: "IMPORTED" | "WOULD_IMPORT" | "ALREADY_IMPORTED";
+            /** @description The stored record (absent on a dry run for a new record). */
+            legacyRatingId?: components["schemas"]["Uuid"];
+        };
+        /** @description The outcome for one RAT record class of the subject. Worksheets are quote evidence: they are retained, never deleted. */
+        DsarOutcome: {
+            recordClass: string;
+            /** @enum {string} */
+            kind: "Erased" | "Anonymised" | "Restricted" | "NotHeld" | "NotBuilt";
+            recordCount: number;
+            legalBasis?: string;
+            /** @description A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set. */
+            retentionEnd?: string;
+            detail?: string;
+        };
+        /** @description rat.Dsar.export request (BO-RAT-13). PRD inputs: "party's policy and quote refs": RAT resolves the party's jobs and quotes itself (POL policyholder), so the caller passes the party. Read only. */
         DsarExportRequest: {
-            /** @description PRD: "party's policy and quote refs" */
-            partySPolicy?: components["schemas"]["Unspecified"];
-            /** @description PRD: "party's policy and quote refs" */
-            quoteRefs?: components["schemas"]["Unspecified"];
+            /** @description The data subject. */
+            partyId: components["schemas"]["Uuid"];
+            /** @description The DSAR task (optional, informative). */
+            dsarTaskId?: components["schemas"]["Uuid"];
         };
-        /** @description rat.Dsar.export result. PRD outputs: "worksheet package" */
+        /** @description rat.Dsar.export result (BO-RAT-13). PRD outputs: "worksheet package": one outcome per record class plus the portable export of the subject's worksheets. */
         DsarExportResponse: {
-            /** @description PRD: "worksheet package" */
-            worksheetPackage?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["DsarOutcome"][];
+            /** @description Portable export of the RAT worksheets (JSON text); holds only records of the requested party. */
+            exportPayload?: string;
         };
         /** @description Internal identifier (UUID, generated as UUIDv7 in .NET, D-ARC-05). Lower-case. */
         Uuid: string;

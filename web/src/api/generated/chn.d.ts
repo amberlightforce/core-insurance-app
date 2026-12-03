@@ -618,6 +618,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chn/v1/portal/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own claims
+         * @description The claims of the customer's own policies with the customer-visible tracking fields only (no reserves, payments, handler or large-loss flag). state=open (default), closed or all.
+         */
+        get: operations["chn.PortalClaim.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chn/v1/portal/claims/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a claim
+         * @description First notice of loss on one of the customer's own policies (matrix claim.notify), registered in CLM through clm.Fnol.submit on the WEB_DIRECT channel. DENY refuses; a policy the customer does not own never reaches CLM.
+         */
+        post: operations["chn.PortalClaim.report"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chn/v1/portal/claims/{no}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Claim tracking
+         * @description The customer-visible status of one claim of the customer's own policies: status, a coarse milestone (RECEIVED, IN_PROGRESS, SETTLED, CLOSED) and dates. Another customer's claim is a 404.
+         */
+        get: operations["chn.PortalClaim.getTracking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chn/v1/portal/claims/{no}/payee-proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propose a claim payee
+         * @description The claimant says who should be paid (themselves, a repairer or someone else). Carries no bank data: staff collect the account through CLM (clm.PayeeAccount.capture) and a ticket is raised here.
+         */
+        post: operations["chn.PortalClaim.proposePayee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chn/v1/portal/contact": {
         parameters: {
             query?: never;
@@ -1623,6 +1703,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chn/v1/co-view/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Customer issues a co-view consent code
+         * @description The signed-in customer asks for a short-lived one-time code to read out to a contact-centre agent (`REQ-CHN-307`). The code is the consent: the agent enters it in `chn.CoView.start`.
+         */
+        post: operations["chn.CoView.consent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chn/v1/co-view/start": {
         parameters: {
             query?: never;
@@ -2576,97 +2676,118 @@ export interface components {
             topic: "GENERAL" | "POLICY" | "BILLING" | "CLAIM" | "DOCUMENT";
             lastMessageAt: components["schemas"]["Instant"];
         };
-        /** @description chn.Journey.start request. PRD inputs: "journey type, context" */
+        /** @description One quote-and-buy journey: where it stands, what was quoted and when it stops being resumable. */
+        JourneyView: {
+            journeyId: components["schemas"]["Uuid"];
+            sessionId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            journeyType: "MOTOR" | "HOME";
+            /** @enum {string} */
+            status: "DRAFT" | "QUOTED" | "PAYMENT_PENDING" | "REFERRED" | "PURCHASED" | "ABANDONED" | "EXPIRED";
+            context?: components["schemas"]["Unspecified"];
+            jobId?: components["schemas"]["Uuid"];
+            versionNo?: number;
+            quotedTotal?: components["schemas"]["Money"];
+            /** @description End of the quoted price validity. */
+            validUntil?: components["schemas"]["Instant"];
+            /** @description True when the quote has lapsed and a new quote is needed before purchase. */
+            quoteStale: boolean;
+            resumeUntil: components["schemas"]["Instant"];
+            sessionExpiresAt: components["schemas"]["Instant"];
+            policyNumber?: string;
+            paymentLink?: string;
+        };
+        /** @description chn.Journey.start request (BO-CHN-06): opens a quote-and-buy journey (and the channel session when none is open). */
         JourneyStartRequest: {
-            /** @description PRD: "journey type" */
-            journeyType?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
+            /** @enum {string} */
+            journeyType: "MOTOR" | "HOME";
+            /** @description Answers collected so far (free-form object, saved as given). */
             context?: components["schemas"]["Unspecified"];
+            /** @description Proof from the bot-protection check (required for anonymous callers when the stamp enforces it). */
+            botToken?: string;
         };
-        /** @description chn.Journey.start result. PRD outputs: "session, draft refs" */
+        /** @description chn.Journey.start result. */
         JourneyStartResponse: {
-            /** @description PRD: "session" */
-            session?: components["schemas"]["Unspecified"];
-            /** @description PRD: "draft refs" */
-            draftRefs?: components["schemas"]["Unspecified"];
+            journey: components["schemas"]["JourneyView"];
         };
-        /** @description chn.Journey.resume request. PRD inputs: "journey type, context" */
+        /** @description chn.Journey.resume request: a journey by id, or the latest resumable one of the caller. */
         JourneyResumeRequest: {
-            /** @description PRD: "journey type" */
-            journeyType?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            journeyId?: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            journeyType?: "MOTOR" | "HOME";
         };
-        /** @description chn.Journey.resume result. PRD outputs: "session, draft refs" */
+        /** @description chn.Journey.resume result. A new channel session is opened when the old one expired; a lapsed quote comes back with quoteStale true. */
         JourneyResumeResponse: {
-            /** @description PRD: "session" */
-            session?: components["schemas"]["Unspecified"];
-            /** @description PRD: "draft refs" */
-            draftRefs?: components["schemas"]["Unspecified"];
+            journey: components["schemas"]["JourneyView"];
         };
-        /** @description chn.Journey.save request. PRD inputs: "journey type, context" */
+        /** @description chn.Journey.save request: merges the given answers into the journey. */
         JourneySaveRequest: {
-            /** @description PRD: "journey type" */
-            journeyType?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            journeyId: components["schemas"]["Uuid"];
+            context: components["schemas"]["Unspecified"];
         };
-        /** @description chn.Journey.save result. PRD outputs: "session, draft refs" */
+        /** @description chn.Journey.save result. */
         JourneySaveResponse: {
-            /** @description PRD: "session" */
-            session?: components["schemas"]["Unspecified"];
-            /** @description PRD: "draft refs" */
-            draftRefs?: components["schemas"]["Unspecified"];
+            journey: components["schemas"]["JourneyView"];
         };
-        /** @description chn.Journey.abandon request. PRD inputs: "journey type, context" */
+        /** @description chn.Journey.abandon request. */
         JourneyAbandonRequest: {
-            /** @description PRD: "journey type" */
-            journeyType?: components["schemas"]["Unspecified"];
-            /** @description PRD: "context" */
-            context?: components["schemas"]["Unspecified"];
+            journeyId: components["schemas"]["Uuid"];
         };
-        /** @description chn.Journey.abandon result. PRD outputs: "session, draft refs" */
+        /** @description chn.Journey.abandon result. */
         JourneyAbandonResponse: {
-            /** @description PRD: "session" */
-            session?: components["schemas"]["Unspecified"];
-            /** @description PRD: "draft refs" */
-            draftRefs?: components["schemas"]["Unspecified"];
+            journey: components["schemas"]["JourneyView"];
         };
-        /** @description chn.Quote.startMotor request. PRD inputs: "product, effective date, minimum data" */
+        /** @description chn.Quote.startMotor request (BO-CHN-06): starts a POL submission and quotes it. */
         QuoteStartMotorRequest: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
-            /** @description PRD: "effective date" */
-            effectiveDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "minimum data" */
-            minimumData?: components["schemas"]["Unspecified"];
+            product: string;
+            effectiveDate: components["schemas"]["LocalDate"];
+            /** @description An open journey of the same type; one is started when absent. */
+            journeyId?: components["schemas"]["Uuid"];
+            instructions: components["schemas"]["ChangeInstruction"][];
+            /** @description Proof from the bot-protection check (required for anonymous callers when the stamp enforces it). */
+            botToken?: string;
         };
-        /** @description chn.Quote.startMotor result. PRD outputs: "job ref, describe model, indicative price" */
+        /** @description chn.Quote.startMotor result: the job and the price that a purchase will bind. */
         QuoteStartMotorResponse: {
-            /** @description PRD: "job ref" */
-            jobRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "describe model" */
+            journeyId: components["schemas"]["Uuid"];
+            jobId: components["schemas"]["Uuid"];
+            jobNumber?: string;
+            versionNo: number;
+            state: string;
+            referred: boolean;
+            bindable: boolean;
             describeModel?: components["schemas"]["Unspecified"];
-            /** @description PRD: "indicative price" */
-            indicativePrice?: components["schemas"]["Money"];
+            /** @description The total the purchase binds (premium plus taxes). */
+            indicativePrice: components["schemas"]["Money"];
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            validUntil?: components["schemas"]["Instant"];
         };
-        /** @description chn.Quote.startHome request. PRD inputs: "product, effective date, minimum data" */
+        /** @description chn.Quote.startHome request (BO-CHN-06): starts a POL submission and quotes it. */
         QuoteStartHomeRequest: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
-            /** @description PRD: "effective date" */
-            effectiveDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "minimum data" */
-            minimumData?: components["schemas"]["Unspecified"];
+            product: string;
+            effectiveDate: components["schemas"]["LocalDate"];
+            /** @description An open journey of the same type; one is started when absent. */
+            journeyId?: components["schemas"]["Uuid"];
+            instructions: components["schemas"]["ChangeInstruction"][];
+            /** @description Proof from the bot-protection check (required for anonymous callers when the stamp enforces it). */
+            botToken?: string;
         };
-        /** @description chn.Quote.startHome result. PRD outputs: "job ref, describe model, indicative price" */
+        /** @description chn.Quote.startHome result: the job and the price that a purchase will bind. */
         QuoteStartHomeResponse: {
-            /** @description PRD: "job ref" */
-            jobRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "describe model" */
+            journeyId: components["schemas"]["Uuid"];
+            jobId: components["schemas"]["Uuid"];
+            jobNumber?: string;
+            versionNo: number;
+            state: string;
+            referred: boolean;
+            bindable: boolean;
             describeModel?: components["schemas"]["Unspecified"];
-            /** @description PRD: "indicative price" */
-            indicativePrice?: components["schemas"]["Money"];
+            /** @description The total the purchase binds (premium plus taxes). */
+            indicativePrice: components["schemas"]["Money"];
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            validUntil?: components["schemas"]["Instant"];
         };
         /** @description chn.Wallet.start request. PRD inputs: "AFM, plate, job ref" */
         WalletStartRequest: {
@@ -2707,25 +2828,37 @@ export interface components {
             /** @description PRD: "pre-filled fields" */
             preFilledFields?: components["schemas"]["Unspecified"];
         };
-        /** @description chn.Purchase.confirm request. PRD inputs: "job ref, version, plan, confirmation" */
+        /** @description chn.Purchase.confirm request (BO-CHN-06): the customer binds exactly the quoted version at exactly the price shown. */
         PurchaseConfirmRequest: {
-            /** @description PRD: "job ref" */
-            jobRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "version" */
-            version?: components["schemas"]["Unspecified"];
-            /** @description PRD: "plan" */
-            plan?: components["schemas"]["Unspecified"];
-            /** @description PRD: "confirmation" */
-            confirmation?: components["schemas"]["Unspecified"];
+            journeyId: components["schemas"]["Uuid"];
+            versionNo: number;
+            /** @description The total the customer was shown; a different quoted total refuses the purchase. */
+            acknowledgedTotal: components["schemas"]["Money"];
+            /** @description BIL plan code; ANNUAL when absent. */
+            paymentPlanOption?: string;
+            /** @description Down payment method, for example PAY_LINK, CARD or BANK_TRANSFER. */
+            paymentMethod?: string;
+            /** @description Must be true (human confirmation). */
+            confirmation: boolean;
         };
-        /** @description chn.Purchase.confirm result. PRD outputs: "policy number, cover note ref, gates" */
+        /** @description chn.Purchase.confirm result: PURCHASED (bound), PAYMENT_PENDING (pay the link, then confirm again), REFERRED (staff decide) or GATES_FAILED (nothing bound). */
         PurchaseConfirmResponse: {
-            /** @description PRD: "policy number" */
-            policyNumber?: components["schemas"]["Unspecified"];
-            /** @description PRD: "cover note ref" */
-            coverNoteRef?: components["schemas"]["Unspecified"];
-            /** @description PRD: "gates" */
-            gates?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            outcome: "PURCHASED" | "PAYMENT_PENDING" | "REFERRED" | "GATES_FAILED";
+            journeyId: components["schemas"]["Uuid"];
+            policyId?: components["schemas"]["Uuid"];
+            policyNumber?: string;
+            coverNoteDocumentId?: components["schemas"]["Uuid"];
+            total: components["schemas"]["Money"];
+            paymentLink?: string;
+            paymentReference?: string;
+            ticketId?: components["schemas"]["Uuid"];
+            gates?: {
+                gate?: string;
+                passed?: boolean;
+                severity?: string;
+                reason?: string;
+            }[];
         };
         /** @description One edit of the draft of a change (same shape and ops as POL DraftInstruction; the customer may not send anything else). */
         ChangeInstruction: {
@@ -2829,6 +2962,50 @@ export interface components {
             policyId: components["schemas"]["Uuid"];
             /** @enum {string} */
             outcome: "REQUESTED";
+            ticketId: components["schemas"]["Uuid"];
+        };
+        /** @description Customer-visible tracking of one claim; deliberately without reserves, payments, handler, large-loss flag or CAT code. */
+        PortalClaim: {
+            claimNumber: components["schemas"]["BusinessNumber"];
+            policyNumber?: components["schemas"]["BusinessNumber"];
+            /** @description OPEN or CLOSED */
+            status: string;
+            milestone?: string;
+            lossDate?: components["schemas"]["LocalDate"];
+            noticeOn?: components["schemas"]["LocalDate"];
+            reportedAt?: components["schemas"]["Instant"];
+        };
+        /** @description Page of chn.PortalClaim.list results (cursor is an offset) */
+        PortalClaimListPage: components["schemas"]["PageEnvelope"] & {
+            items?: components["schemas"]["PortalClaim"][];
+        };
+        PortalClaimReportRequest: {
+            policyId: components["schemas"]["Uuid"];
+            lossAt: components["schemas"]["Instant"];
+            lossCause: components["schemas"]["Code"];
+            lossLocation: string;
+            description: string;
+            attachmentRefs?: components["schemas"]["Uuid"][];
+            /** @description The customer confirmed the details are accurate and agrees to be contacted about the claim; must be true */
+            consentAcknowledged: boolean;
+        };
+        PortalClaimReportResponse: {
+            claimNumber: components["schemas"]["BusinessNumber"];
+            policyNumber?: components["schemas"]["BusinessNumber"];
+            status: string;
+            requiredDocuments?: string[];
+        };
+        /** @description Who should be paid. No IBAN or account data is accepted here. */
+        PortalClaimPayeeProposalRequest: {
+            /** @enum {string} */
+            relationship: "CLAIMANT" | "REPAIRER" | "OTHER";
+            note?: string;
+        };
+        PortalClaimPayeeProposalResponse: {
+            proposalId: components["schemas"]["Uuid"];
+            claimNumber: components["schemas"]["BusinessNumber"];
+            /** @enum {string} */
+            status: "PROPOSED";
             ticketId: components["schemas"]["Uuid"];
         };
         PortalContactAddress: {
@@ -3160,202 +3337,211 @@ export interface components {
         PortalDocumentListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["PortalDocument"][];
         };
-        /** @description chn.ApiProduct.create request. PRD inputs: "product definition" */
+        /** @description A partner API product (BO-CHN-08): a versioned bundle of scopes with a rate limit */
+        ApiProduct: {
+            productId: components["schemas"]["Uuid"];
+            code: string;
+            name: string;
+            description?: string;
+            version: string;
+            scopes: string[];
+            rateLimitPerMinute: number;
+            /** @enum {string} */
+            state: "DRAFT" | "PUBLISHED" | "DEPRECATED" | "RETIRED";
+            createdAt?: components["schemas"]["Instant"];
+            updatedAt?: components["schemas"]["Instant"];
+        };
+        /** @description chn.ApiProduct.create request */
         ApiProductCreateRequest: {
-            /** @description PRD: "product definition" */
-            productDefinition?: components["schemas"]["Unspecified"];
+            code: string;
+            name: string;
+            description?: string;
+            version?: string;
+            scopes: string[];
+            rateLimitPerMinute: number;
         };
-        /** @description chn.ApiProduct.create result. PRD outputs: "product" */
+        /** @description chn.ApiProduct.create result */
         ApiProductCreateResponse: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
+            product: components["schemas"]["ApiProduct"];
         };
-        /** @description chn.ApiProduct.publish request. PRD inputs: "product definition" */
+        /** @description chn.ApiProduct.publish request */
         ApiProductPublishRequest: {
-            /** @description PRD: "product definition" */
-            productDefinition?: components["schemas"]["Unspecified"];
+            productId: components["schemas"]["Uuid"];
         };
-        /** @description chn.ApiProduct.publish result. PRD outputs: "product" */
+        /** @description chn.ApiProduct.publish result */
         ApiProductPublishResponse: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
+            product: components["schemas"]["ApiProduct"];
         };
-        /** @description chn.ApiProduct.deprecate request. PRD inputs: "product definition" */
+        /** @description chn.ApiProduct.deprecate request */
         ApiProductDeprecateRequest: {
-            /** @description PRD: "product definition" */
-            productDefinition?: components["schemas"]["Unspecified"];
+            productId: components["schemas"]["Uuid"];
         };
-        /** @description chn.ApiProduct.deprecate result. PRD outputs: "product" */
+        /** @description chn.ApiProduct.deprecate result */
         ApiProductDeprecateResponse: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
+            product: components["schemas"]["ApiProduct"];
         };
-        /** @description chn.ApiProduct.retire request. PRD inputs: "product definition" */
+        /** @description chn.ApiProduct.retire request */
         ApiProductRetireRequest: {
-            /** @description PRD: "product definition" */
-            productDefinition?: components["schemas"]["Unspecified"];
+            productId: components["schemas"]["Uuid"];
         };
-        /** @description chn.ApiProduct.retire result. PRD outputs: "product" */
+        /** @description chn.ApiProduct.retire result */
         ApiProductRetireResponse: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
+            product: components["schemas"]["ApiProduct"];
         };
-        /** @description chn.ApiProduct.get result. PRD outputs: "product" */
+        /** @description chn.ApiProduct.get result */
         ApiProductGetResponse: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
+            product: components["schemas"]["ApiProduct"];
         };
-        /** @description chn.ApiProduct.list result. PRD outputs: "product" */
+        /** @description chn.ApiProduct.list result */
         ApiProductListItem: {
-            /** @description PRD: "product" */
-            product?: components["schemas"]["Unspecified"];
+            product: components["schemas"]["ApiProduct"];
         };
         /** @description Page of chn.ApiProduct.list results (cursor pagination, contract §3.5.5) */
         ApiProductListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["ApiProductListItem"][];
         };
-        /** @description chn.Partner.register request. PRD inputs: "organisation, checklist, keys" */
+        /** @description A registered partner organisation (broker, agency, aggregator) and the producer codes it may act for */
+        Partner: {
+            partnerId: components["schemas"]["Uuid"];
+            partnerCode: string;
+            legalName: string;
+            countryCode: string;
+            producerCodes: string[];
+            contactEmail?: string;
+            /** @enum {string} */
+            state: "ACTIVE" | "SUSPENDED";
+            createdAt?: components["schemas"]["Instant"];
+        };
+        /** @description chn.Partner.register request */
         PartnerRegisterRequest: {
-            /** @description PRD: "organisation" */
-            organisation?: components["schemas"]["Unspecified"];
-            /** @description PRD: "checklist" */
-            checklist?: components["schemas"]["Unspecified"];
-            /** @description PRD: "keys" */
-            keys?: components["schemas"]["Unspecified"];
+            partnerCode: string;
+            legalName: string;
+            countryCode: string;
+            producerCodes: string[];
+            contactEmail?: string;
         };
-        /** @description chn.Partner.register result. PRD outputs: "client, status" */
+        /** @description chn.Partner.register result */
         PartnerRegisterResponse: {
-            /** @description PRD: "client" */
-            client?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            partner: components["schemas"]["Partner"];
         };
-        /** @description chn.Client.request request. PRD inputs: "organisation, checklist, keys" */
+        /** @description An API client of a partner: the PLT identity subject and the certificate it is bound to (D-ARC-03: PLT issues and validates the tokens) */
+        PartnerClient: {
+            clientId: components["schemas"]["Uuid"];
+            partnerId: components["schemas"]["Uuid"];
+            name: string;
+            actorSubject: string;
+            certificateThumbprint: string;
+            productIds: components["schemas"]["Uuid"][];
+            /** @enum {string} */
+            state: "REQUESTED" | "APPROVED" | "SUSPENDED" | "REVOKED";
+            stateReason?: string;
+            createdAt?: components["schemas"]["Instant"];
+            updatedAt?: components["schemas"]["Instant"];
+        };
+        /** @description chn.Client.request request */
         ClientRequestRequest: {
-            /** @description PRD: "organisation" */
-            organisation?: components["schemas"]["Unspecified"];
-            /** @description PRD: "checklist" */
-            checklist?: components["schemas"]["Unspecified"];
-            /** @description PRD: "keys" */
-            keys?: components["schemas"]["Unspecified"];
+            partnerId: components["schemas"]["Uuid"];
+            name: string;
+            actorSubject: string;
+            certificateThumbprint: string;
+            productIds: components["schemas"]["Uuid"][];
         };
-        /** @description chn.Client.request result. PRD outputs: "client, status" */
+        /** @description chn.Client.request result */
         ClientRequestResponse: {
-            /** @description PRD: "client" */
-            client?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            client: components["schemas"]["PartnerClient"];
         };
-        /** @description chn.Client.approve request. PRD inputs: "organisation, checklist, keys" */
+        /** @description chn.Client.approve request */
         ClientApproveRequest: {
-            /** @description PRD: "organisation" */
-            organisation?: components["schemas"]["Unspecified"];
-            /** @description PRD: "checklist" */
-            checklist?: components["schemas"]["Unspecified"];
-            /** @description PRD: "keys" */
-            keys?: components["schemas"]["Unspecified"];
+            clientId: components["schemas"]["Uuid"];
         };
-        /** @description chn.Client.approve result. PRD outputs: "client, status" */
+        /** @description chn.Client.approve result */
         ClientApproveResponse: {
-            /** @description PRD: "client" */
-            client?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            client: components["schemas"]["PartnerClient"];
         };
-        /** @description chn.Client.suspend request. PRD inputs: "organisation, checklist, keys" */
+        /** @description chn.Client.suspend request */
         ClientSuspendRequest: {
-            /** @description PRD: "organisation" */
-            organisation?: components["schemas"]["Unspecified"];
-            /** @description PRD: "checklist" */
-            checklist?: components["schemas"]["Unspecified"];
-            /** @description PRD: "keys" */
-            keys?: components["schemas"]["Unspecified"];
+            clientId: components["schemas"]["Uuid"];
+            reason: string;
         };
-        /** @description chn.Client.suspend result. PRD outputs: "client, status" */
+        /** @description chn.Client.suspend result */
         ClientSuspendResponse: {
-            /** @description PRD: "client" */
-            client?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            client: components["schemas"]["PartnerClient"];
         };
-        /** @description chn.Client.revoke request. PRD inputs: "organisation, checklist, keys" */
+        /** @description chn.Client.revoke request */
         ClientRevokeRequest: {
-            /** @description PRD: "organisation" */
-            organisation?: components["schemas"]["Unspecified"];
-            /** @description PRD: "checklist" */
-            checklist?: components["schemas"]["Unspecified"];
-            /** @description PRD: "keys" */
-            keys?: components["schemas"]["Unspecified"];
+            clientId: components["schemas"]["Uuid"];
+            reason: string;
         };
-        /** @description chn.Client.revoke result. PRD outputs: "client, status" */
+        /** @description chn.Client.revoke result */
         ClientRevokeResponse: {
-            /** @description PRD: "client" */
-            client?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            client: components["schemas"]["PartnerClient"];
         };
-        /** @description chn.Webhook.subscribe request. PRD inputs: "endpoint, event types" */
+        /** @description A webhook endpoint of a client and the event types it receives */
+        WebhookSubscription: {
+            subscriptionId: components["schemas"]["Uuid"];
+            clientId: components["schemas"]["Uuid"];
+            endpoint: string;
+            eventTypes: string[];
+            /** @enum {string} */
+            state: "PENDING_VERIFICATION" | "ACTIVE" | "PAUSED";
+            verifiedAt?: components["schemas"]["Instant"];
+            createdAt?: components["schemas"]["Instant"];
+        };
+        /** @description One attempt series to deliver one event to one subscription */
+        WebhookDelivery: {
+            deliveryId: components["schemas"]["Uuid"];
+            subscriptionId: components["schemas"]["Uuid"];
+            eventId: components["schemas"]["Uuid"];
+            eventType: string;
+            /** @enum {string} */
+            state: "PENDING" | "DELIVERED" | "FAILED" | "DEAD";
+            attempts: number;
+            lastStatusCode?: number;
+            lastError?: string;
+            nextAttemptAt?: components["schemas"]["Instant"];
+            deliveredAt?: components["schemas"]["Instant"];
+            createdAt?: components["schemas"]["Instant"];
+        };
+        /** @description chn.Webhook.subscribe request */
         WebhookSubscribeRequest: {
-            /** @description PRD: "endpoint" */
-            endpoint?: components["schemas"]["Unspecified"];
-            /** @description PRD: "event types" */
-            eventTypes?: components["schemas"]["Unspecified"];
+            clientId: components["schemas"]["Uuid"];
+            endpoint: string;
+            eventTypes: string[];
         };
-        /** @description chn.Webhook.subscribe result. PRD outputs: "subscription, deliveries" */
+        /** @description chn.Webhook.subscribe result. The signing secret is shown here once and never again. */
         WebhookSubscribeResponse: {
-            /** @description PRD: "subscription" */
-            subscription?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deliveries" */
-            deliveries?: components["schemas"]["Unspecified"];
+            subscription: components["schemas"]["WebhookSubscription"];
+            signingSecret: string;
         };
-        /** @description chn.Webhook.verify request. PRD inputs: "endpoint, event types" */
+        /** @description chn.Webhook.verify request */
         WebhookVerifyRequest: {
-            /** @description PRD: "endpoint" */
-            endpoint?: components["schemas"]["Unspecified"];
-            /** @description PRD: "event types" */
-            eventTypes?: components["schemas"]["Unspecified"];
+            subscriptionId: components["schemas"]["Uuid"];
         };
-        /** @description chn.Webhook.verify result. PRD outputs: "subscription, deliveries" */
+        /** @description chn.Webhook.verify result */
         WebhookVerifyResponse: {
-            /** @description PRD: "subscription" */
-            subscription?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deliveries" */
-            deliveries?: components["schemas"]["Unspecified"];
+            subscription: components["schemas"]["WebhookSubscription"];
         };
-        /** @description chn.Webhook.pause request. PRD inputs: "endpoint, event types" */
+        /** @description chn.Webhook.pause request */
         WebhookPauseRequest: {
-            /** @description PRD: "endpoint" */
-            endpoint?: components["schemas"]["Unspecified"];
-            /** @description PRD: "event types" */
-            eventTypes?: components["schemas"]["Unspecified"];
+            subscriptionId: components["schemas"]["Uuid"];
+            /** @description true (default) pauses, false resumes */
+            paused?: boolean;
         };
-        /** @description chn.Webhook.pause result. PRD outputs: "subscription, deliveries" */
+        /** @description chn.Webhook.pause result */
         WebhookPauseResponse: {
-            /** @description PRD: "subscription" */
-            subscription?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deliveries" */
-            deliveries?: components["schemas"]["Unspecified"];
+            subscription: components["schemas"]["WebhookSubscription"];
         };
-        /** @description chn.Webhook.replay request. PRD inputs: "endpoint, event types" */
+        /** @description chn.Webhook.replay request: queue the delivery again (same event id; receivers deduplicate on it) */
         WebhookReplayRequest: {
-            /** @description PRD: "endpoint" */
-            endpoint?: components["schemas"]["Unspecified"];
-            /** @description PRD: "event types" */
-            eventTypes?: components["schemas"]["Unspecified"];
+            deliveryId: components["schemas"]["Uuid"];
         };
-        /** @description chn.Webhook.replay result. PRD outputs: "subscription, deliveries" */
+        /** @description chn.Webhook.replay result */
         WebhookReplayResponse: {
-            /** @description PRD: "subscription" */
-            subscription?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deliveries" */
-            deliveries?: components["schemas"]["Unspecified"];
+            delivery: components["schemas"]["WebhookDelivery"];
         };
-        /** @description chn.Webhook.deliveries result. PRD outputs: "subscription, deliveries" */
+        /** @description chn.Webhook.deliveries result */
         WebhookDeliveriesItem: {
-            /** @description PRD: "subscription" */
-            subscription?: components["schemas"]["Unspecified"];
-            /** @description PRD: "deliveries" */
-            deliveries?: components["schemas"]["Unspecified"];
+            delivery: components["schemas"]["WebhookDelivery"];
         };
         /** @description Page of chn.Webhook.deliveries results (cursor pagination, contract §3.5.5) */
         WebhookDeliveriesPage: components["schemas"]["PageEnvelope"] & {
@@ -3422,12 +3608,21 @@ export interface components {
             /** @description PRD: "executed command ref" */
             executedCommandRef?: components["schemas"]["Unspecified"];
         };
-        /** @description chn.AgentLog.query result. PRD outputs: "log entries, evidence pack" */
+        /** @description chn.AgentLog.query result item: one agent tool call that needed a human ticket (arguments are listed by name only, never by value). */
         AgentLogQueryItem: {
-            /** @description PRD: "log entries" */
-            logEntries?: components["schemas"]["Unspecified"];
-            /** @description PRD: "evidence pack" */
-            evidencePack?: components["schemas"]["Unspecified"];
+            ticketId: components["schemas"]["Uuid"];
+            tool: string;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            requestedBy: string;
+            interactionId?: string;
+            argumentKeys: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decidedBy?: string;
+            executedCommandRef?: string;
         };
         /** @description Page of chn.AgentLog.query results (cursor pagination, contract §3.5.5) */
         AgentLogQueryPage: components["schemas"]["PageEnvelope"] & {
@@ -3444,6 +3639,12 @@ export interface components {
             logEntries?: components["schemas"]["Unspecified"];
             /** @description PRD: "evidence pack" */
             evidencePack?: components["schemas"]["Unspecified"];
+        };
+        /** @description chn.CoView.consent result: the one-time code the customer reads out, and when it lapses. */
+        CoViewConsentResponse: {
+            consentCode: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         /** @description chn.CoView.start request. PRD inputs: "consent code" */
         CoViewStartRequest: {
@@ -3534,90 +3735,478 @@ export interface components {
             /** @description PRD: "source" */
             source?: components["schemas"]["Unspecified"];
         };
-        /** @description Result of pfc.Product.describe in partner (ACORD-aligned) shape */
-        PartnerProductDescribeResponse: Record<string, never>;
-        /** @description Result of doc.Ipid.get in partner (ACORD-aligned) shape */
-        PartnerProductGetIpidResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: Quote, Policy, Vehicle, Driver, Party), mapped by CHN to pol.Submission.create, pol.Job.updateDraft, pol.Job.quote */
-        PartnerQuoteCreateRequest: Record<string, never>;
-        /** @description Result of pol.Submission.create, pol.Job.updateDraft, pol.Job.quote in partner (ACORD-aligned) shape */
-        PartnerQuoteCreateResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: Quote), mapped by CHN to pol.Job.newVersion */
-        PartnerQuoteNewVersionRequest: Record<string, never>;
-        /** @description Result of pol.Job.newVersion in partner (ACORD-aligned) shape */
-        PartnerQuoteNewVersionResponse: Record<string, never>;
-        /** @description Result of pol.Job.compareVersions in partner (ACORD-aligned) shape */
-        PartnerQuoteCompareVersionsResponse: Record<string, never>;
-        /** @description Result of uw.Issue.listForChannel in partner (ACORD-aligned) shape */
-        PartnerQuoteListIssuesResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: — (extension)), mapped by CHN to uw.Referral.request */
-        PartnerQuoteRequestReferralRequest: Record<string, never>;
-        /** @description Result of uw.Referral.request in partner (ACORD-aligned) shape */
-        PartnerQuoteRequestReferralResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: Policy), mapped by CHN to pol.Job.bind, bil.PaymentPlan.select */
-        PartnerQuoteBindRequest: Record<string, never>;
-        /** @description Result of pol.Job.bind, bil.PaymentPlan.select in partner (ACORD-aligned) shape */
-        PartnerQuoteBindResponse: Record<string, never>;
-        /** @description Result of doc.ProofOfCover.issue in partner (ACORD-aligned) shape */
-        PartnerPolicyGetCoverNoteResponse: Record<string, never>;
-        /** @description Result of pol.Policy.get in partner (ACORD-aligned) shape */
-        PartnerPolicyGetResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: PolicyChange (extension of Policy)), mapped by CHN to pol.PolicyChange.create, pol.Job.bind */
-        PartnerPolicyChangeRequest: Record<string, never>;
-        /** @description Result of pol.PolicyChange.create, pol.Job.bind in partner (ACORD-aligned) shape */
-        PartnerPolicyChangeResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: —), mapped by CHN to pol.Cancellation.create, wrk.Request.submit */
-        PartnerPolicyRequestCancellationRequest: Record<string, never>;
-        /** @description Result of pol.Cancellation.create, wrk.Request.submit in partner (ACORD-aligned) shape */
-        PartnerPolicyRequestCancellationResponse: Record<string, never>;
-        /** @description Result of doc.Document.listForObject in partner (ACORD-aligned) shape */
-        PartnerDocumentListForObjectResponse: Record<string, never>;
+        /** @description A coverage of a partner-visible product */
+        PartnerProductCoverage: {
+            code: string;
+            name: string;
+        };
+        /** @description Result of pfc.Product.describe in partner shape (catalogue data only: no rating, rules or internal artefacts) */
+        PartnerProductDescribeResponse: {
+            product: string;
+            version: string;
+            /** @description In the Accept-Language language (Greek by default). */
+            name: string;
+            productType?: string;
+            customerType?: string;
+            currency?: string;
+            languages?: string[];
+            paymentPlans?: string[];
+            coverages?: components["schemas"]["PartnerProductCoverage"][];
+        };
+        /** @description Result of doc.Ipid.get in partner shape */
+        PartnerProductGetIpidResponse: {
+            product: string;
+            version: string;
+            language?: string;
+            documentId?: components["schemas"]["Uuid"];
+            link: string;
+        };
+        /** @description Partner payload (ACORD NGDS object: Quote, Policy, Vehicle, Driver, Party), mapped by CHN to pol.Submission.create, pol.Job.updateDraft, pol.Job.quote. With dryRun the price is computed and nothing is kept. */
+        PartnerQuoteCreateRequest: {
+            product: string;
+            effectiveDate: components["schemas"]["LocalDate"];
+            /** @description The PTY party the policy is for. */
+            policyholderPartyId: components["schemas"]["Uuid"];
+            /** @description One of the producer codes of the partner; required when the partner has several. */
+            producerCode?: string;
+            instructions: components["schemas"]["ChangeInstruction"][];
+        };
+        /** @description Result of pol.Submission.create, pol.Job.updateDraft, pol.Job.quote in partner shape */
+        PartnerQuoteCreateResponse: {
+            /** @description The quote; the id of the POL job. Use it in the other quote resources. */
+            quoteId: components["schemas"]["Uuid"];
+            quoteNumber?: string;
+            producerCode?: string;
+            versionNo: number;
+            state: string;
+            referred?: boolean;
+            bindable?: boolean;
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            /** @description The total that a bind of this version commits to. */
+            total: components["schemas"]["Money"];
+            validUntil?: components["schemas"]["Instant"];
+            /** @description True when the call was a dry run (nothing was kept). */
+            dryRun?: boolean;
+        };
+        /** @description Partner payload (ACORD NGDS object: Quote), mapped by CHN to pol.Job.newVersion; the edits are applied to the new version and it is quoted */
+        PartnerQuoteNewVersionRequest: {
+            /** @description The version to start from. */
+            sourceVersion: number;
+            instructions: components["schemas"]["ChangeInstruction"][];
+        };
+        /** @description Result of pol.Job.newVersion in partner shape */
+        PartnerQuoteNewVersionResponse: {
+            /** @description The quote; the id of the POL job. Use it in the other quote resources. */
+            quoteId: components["schemas"]["Uuid"];
+            quoteNumber?: string;
+            producerCode?: string;
+            versionNo: number;
+            state: string;
+            referred?: boolean;
+            bindable?: boolean;
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            /** @description The total that a bind of this version commits to. */
+            total: components["schemas"]["Money"];
+            validUntil?: components["schemas"]["Instant"];
+            /** @description True when the call was a dry run (nothing was kept). */
+            dryRun?: boolean;
+        };
+        /** @description One priced version of a quote */
+        PartnerQuoteVersion: {
+            versionNo: number;
+            state: string;
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            total?: components["schemas"]["Money"];
+            validUntil?: components["schemas"]["Instant"];
+        };
+        /** @description All priced versions of a quote and the change of the total between the last two */
+        PartnerQuoteCompareVersionsResponse: {
+            quoteId: components["schemas"]["Uuid"];
+            versions: components["schemas"]["PartnerQuoteVersion"][];
+            /** @description Total of the latest priced version minus the one before; absent with fewer than two. */
+            totalChange?: components["schemas"]["Money"];
+        };
+        /** @description A channel-visible underwriting issue */
+        PartnerQuoteIssue: {
+            issueId: components["schemas"]["Uuid"];
+            issueType: string;
+            blockingPoint?: string;
+            channelStatus?: string;
+            message: string;
+            raisedAt?: components["schemas"]["Instant"];
+        };
+        /** @description Result of uw.Issue.listForChannel in partner shape (the channel-visible issues of one quote) */
+        PartnerQuoteListIssuesResponse: {
+            quoteId: components["schemas"]["Uuid"];
+            items: components["schemas"]["PartnerQuoteIssue"][];
+        };
+        /** @description Partner payload, mapped by CHN to an underwriting referral ticket */
+        PartnerQuoteRequestReferralRequest: {
+            comment: string;
+        };
+        /** @description Result of the referral request */
+        PartnerQuoteRequestReferralResponse: {
+            quoteId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            outcome: "REQUESTED";
+            ticketId?: components["schemas"]["Uuid"];
+        };
+        /** @description Partner payload (ACORD NGDS object: Policy), mapped by CHN to the down payment and pol.Job.bind. The price shown is the price bound: a different total or version is refused. */
+        PartnerQuoteBindRequest: {
+            versionNo: number;
+            /** @description The total of the version, as shown to the customer. */
+            acknowledgedTotal: components["schemas"]["Money"];
+            /** @description BIL plan code; ANNUAL when absent. */
+            paymentPlanOption?: string;
+            /** @description Down payment method, for example PAY_LINK, CARD or BANK_TRANSFER. */
+            paymentMethod?: string;
+            /** @description Must be true (the customer confirmed the purchase). */
+            confirmation: boolean;
+        };
+        /** @description The result of one bind gate */
+        PartnerBindGate: {
+            gate: string;
+            passed: boolean;
+            severity?: string;
+            reason?: string;
+        };
+        /** @description Result of the bind: PURCHASED (bound), PAYMENT_PENDING (pay the link, then bind again), REFERRED (staff decide) or GATES_FAILED (nothing bound) */
+        PartnerQuoteBindResponse: {
+            /** @enum {string} */
+            outcome: "PURCHASED" | "PAYMENT_PENDING" | "REFERRED" | "GATES_FAILED";
+            quoteId: components["schemas"]["Uuid"];
+            total: components["schemas"]["Money"];
+            policyNumber?: components["schemas"]["BusinessNumber"];
+            coverNoteDocumentId?: components["schemas"]["Uuid"];
+            paymentLink?: string;
+            paymentReference?: string;
+            ticketId?: components["schemas"]["Uuid"];
+            gates?: components["schemas"]["PartnerBindGate"][];
+            dryRun?: boolean;
+        };
+        /** @description Result of doc.ProofOfCover.issue in partner shape (issued once per policy transaction) */
+        PartnerPolicyGetCoverNoteResponse: {
+            policyNumber: components["schemas"]["BusinessNumber"];
+            documentId: components["schemas"]["Uuid"];
+            documentNumber?: string;
+        };
+        /** @description The latest transaction of a policy */
+        PartnerPolicyTransaction: {
+            kind: string;
+            effectiveAt?: components["schemas"]["Instant"];
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            total?: components["schemas"]["Money"];
+        };
+        /** @description Result of pol.Policy.get in partner shape */
+        PartnerPolicyGetResponse: {
+            policyNumber: components["schemas"]["BusinessNumber"];
+            productCode: string;
+            status?: string;
+            producerCode?: string;
+            currency?: string;
+            termNumber?: number;
+            termStart?: components["schemas"]["Instant"];
+            termEnd?: components["schemas"]["Instant"];
+            paymentPlan?: string;
+            latestTransaction?: components["schemas"]["PartnerPolicyTransaction"];
+        };
+        /** @description Partner payload (ACORD NGDS object: PolicyChange), mapped by CHN to pol.PolicyChange.create, pol.Job.updateDraft, pol.Job.quote and pol.Job.bind. With dryRun the change is priced and nothing is kept; without it the change is bound when the matrix allows it, else referred. */
+        PartnerPolicyChangeRequest: {
+            /** @description Today when absent. */
+            effectiveDate?: components["schemas"]["LocalDate"];
+            instructions: components["schemas"]["ChangeInstruction"][];
+        };
+        /** @description Result of the change */
+        PartnerPolicyChangeResponse: {
+            /** @enum {string} */
+            outcome: "APPLIED" | "REFERRED";
+            policyNumber: components["schemas"]["BusinessNumber"];
+            jobId?: components["schemas"]["Uuid"];
+            versionNo?: number;
+            effectiveAt?: components["schemas"]["Instant"];
+            premiumChange?: components["schemas"]["Money"];
+            taxChange?: components["schemas"]["Money"];
+            totalChange?: components["schemas"]["Money"];
+            additionalDue?: components["schemas"]["Money"];
+            refundDue?: components["schemas"]["Money"];
+            reasons?: string[];
+            ticketId?: components["schemas"]["Uuid"];
+            dryRun?: boolean;
+        };
+        /** @description Partner payload, mapped by CHN to a cancellation request that staff act on */
+        PartnerPolicyRequestCancellationRequest: {
+            reasonCode: components["schemas"]["Code"];
+            effectiveDate?: components["schemas"]["LocalDate"];
+        };
+        /** @description Result of the cancellation request (it never cancels by itself) */
+        PartnerPolicyRequestCancellationResponse: {
+            policyNumber: components["schemas"]["BusinessNumber"];
+            /** @enum {string} */
+            outcome: "REQUESTED";
+            ticketId?: components["schemas"]["Uuid"];
+            dryRun?: boolean;
+        };
+        /** @description A customer-visible document of an object of the partner book */
+        PartnerDocumentListForObjectResponse: {
+            documentId: components["schemas"]["Uuid"];
+            documentNumber?: string;
+            documentType: string;
+            language?: string;
+            createdAt?: components["schemas"]["Instant"];
+        };
         /** @description Page of chn.PartnerDocument.listForObject results */
         PartnerDocumentListForObjectPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["PartnerDocumentListForObjectResponse"][];
         };
-        /** @description Result of bil.BillingAccount.get in partner (ACORD-aligned) shape */
-        PartnerBillingAccountGetResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: Payment), mapped by CHN to bil.Payment.take */
-        PartnerInvoiceCreatePaymentLinkRequest: Record<string, never>;
-        /** @description Result of bil.Payment.take in partner (ACORD-aligned) shape */
-        PartnerInvoiceCreatePaymentLinkResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: —), mapped by CHN to bil.IntermediaryCollection.report */
-        PartnerCollectionReportRequest: Record<string, never>;
-        /** @description Result of bil.IntermediaryCollection.report in partner (ACORD-aligned) shape */
-        PartnerCollectionReportResponse: Record<string, never>;
-        /** @description Result of bil.AccountCurrent.get in partner (ACORD-aligned) shape */
-        PartnerAccountCurrentGetResponse: Record<string, never>;
-        /** @description Result of bil.Commission.statements in partner (ACORD-aligned) shape */
-        PartnerCommissionStatementListResponse: Record<string, never>;
+        /** @description One invoice of a billing account of the partner book */
+        PartnerInvoice: {
+            invoiceId: components["schemas"]["Uuid"];
+            invoiceNumber: string;
+            policyNumber: components["schemas"]["BusinessNumber"];
+            issueDate?: components["schemas"]["LocalDate"];
+            dueDate?: components["schemas"]["LocalDate"];
+            state: string;
+            total: components["schemas"]["Money"];
+            paid: components["schemas"]["Money"];
+            open: components["schemas"]["Money"];
+        };
+        /** @description Result of bil.BillingAccount.get in partner shape: the account, its balances and its invoices (at most 50, newest first) */
+        PartnerBillingAccountGetResponse: {
+            accountId: components["schemas"]["Uuid"];
+            accountNumber: string;
+            currency: components["schemas"]["CurrencyCode"];
+            status: string;
+            policyNumbers: components["schemas"]["BusinessNumber"][];
+            balances: {
+                writtenUnbilled?: components["schemas"]["Money"];
+                billed?: components["schemas"]["Money"];
+                overdue?: components["schemas"]["Money"];
+                collected?: components["schemas"]["Money"];
+                unapplied?: components["schemas"]["Money"];
+                credit?: components["schemas"]["Money"];
+            };
+            invoices: components["schemas"]["PartnerInvoice"][];
+        };
+        /** @description Partner payload (ACORD NGDS object: Payment), mapped by CHN to the payment-link check of the invoice (the hosted payment page takes the money; no payment is taken here) */
+        PartnerInvoiceCreatePaymentLinkRequest: {
+            /** @description The amount to pay; defaults to the open amount and may not exceed it. */
+            amount?: components["schemas"]["Money"];
+            partnerReference?: string;
+        };
+        /** @description Result of the payment-link check in partner shape */
+        PartnerInvoiceCreatePaymentLinkResponse: {
+            invoiceId: components["schemas"]["Uuid"];
+            invoiceNumber: string;
+            /** @enum {string} */
+            decision: "ALLOW" | "REFER" | "DENY";
+            payable: boolean;
+            amount: components["schemas"]["Money"];
+            /** @description Link of the hosted payment page; absent when the invoice is not payable. */
+            payUrl?: string;
+            reasons: string[];
+            dryRun?: boolean;
+        };
+        /** @description One collected premium of a collection report */
+        PartnerCollectionItem: {
+            invoiceNumber: string;
+            amount: components["schemas"]["Money"];
+            collectedOn?: components["schemas"]["LocalDate"];
+            insuredReference?: string;
+        };
+        /** @description Partner payload, mapped by CHN to bil.IntermediaryCollection.report; every invoice must belong to a policy of the partner book */
+        PartnerCollectionReportRequest: {
+            /** @description One of the partner producer codes; required when the partner has more than one. */
+            producerCode?: string;
+            reportRef: string;
+            reportDate?: components["schemas"]["LocalDate"];
+            items: components["schemas"]["PartnerCollectionItem"][];
+        };
+        /** @description Outcome of one line of a collection report */
+        PartnerCollectionLine: {
+            lineNo: number;
+            invoiceNumber?: string;
+            amount?: components["schemas"]["Money"];
+            status: string;
+            errorCode?: string;
+        };
+        /** @description Result of bil.IntermediaryCollection.report in partner shape */
+        PartnerCollectionReportResponse: {
+            collectionId?: components["schemas"]["Uuid"];
+            producerCode: string;
+            reportRef: string;
+            status: string;
+            lineCount?: number;
+            appliedCount?: number;
+            suspenseCount?: number;
+            rejectedCount?: number;
+            appliedAmount?: components["schemas"]["Money"];
+            suspenseAmount?: components["schemas"]["Money"];
+            lines: components["schemas"]["PartnerCollectionLine"][];
+            dryRun?: boolean;
+        };
+        /** @description One line of an account-current statement */
+        PartnerAccountCurrentItem: {
+            itemId: components["schemas"]["Uuid"];
+            kind: string;
+            invoiceNumber?: string;
+            collectedOn?: components["schemas"]["LocalDate"];
+            billed?: components["schemas"]["Money"];
+            collected: components["schemas"]["Money"];
+            status: string;
+            disputed: boolean;
+        };
+        /** @description Result of bil.AccountCurrent.get in partner shape: the monthly statement of one producer code */
+        PartnerAccountCurrentGetResponse: {
+            statementId: string;
+            producerCode: string;
+            /** @description yyyy-MM */
+            period: string;
+            currency: components["schemas"]["CurrencyCode"];
+            state: string;
+            premiumBilled: components["schemas"]["Money"];
+            commission: components["schemas"]["Money"];
+            collected: components["schemas"]["Money"];
+            balance: components["schemas"]["Money"];
+            itemCount?: number;
+            items: components["schemas"]["PartnerAccountCurrentItem"][];
+        };
+        /** @description One commission line of a statement */
+        PartnerCommissionLine: {
+            lineId: components["schemas"]["Uuid"];
+            kind: string;
+            invoiceNumber?: string;
+            base: components["schemas"]["Money"];
+            ratePct: components["schemas"]["Decimal"];
+            commission: components["schemas"]["Money"];
+            disputed: boolean;
+        };
+        /** @description Result of bil.Commission.statements in partner shape: one statement per producer code and month */
+        PartnerCommissionStatementListResponse: {
+            statementId: components["schemas"]["Uuid"];
+            producerCode: string;
+            /** @description yyyy-MM */
+            period: string;
+            currency: components["schemas"]["CurrencyCode"];
+            commission: components["schemas"]["Money"];
+            earned?: components["schemas"]["Money"];
+            clawedBack?: components["schemas"]["Money"];
+            paid?: components["schemas"]["Money"];
+            lineCount?: number;
+            state: string;
+            lines: components["schemas"]["PartnerCommissionLine"][];
+        };
         /** @description Page of chn.PartnerCommissionStatement.list results */
         PartnerCommissionStatementListPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["PartnerCommissionStatementListResponse"][];
         };
         /** @description Partner payload (ACORD NGDS object: Claim, Incident), mapped by CHN to clm.Fnol.submit */
-        PartnerClaimReportRequest: Record<string, never>;
+        PartnerClaimReportRequest: {
+            policyNumber: components["schemas"]["BusinessNumber"];
+            lossAt: components["schemas"]["Instant"];
+            lossCause: components["schemas"]["Code"];
+            lossLocation: string;
+            description: string;
+            attachmentRefs?: components["schemas"]["Uuid"][];
+            partnerReference?: string;
+        };
         /** @description Result of clm.Fnol.submit in partner (ACORD-aligned) shape */
-        PartnerClaimReportResponse: Record<string, never>;
-        /** @description Result of clm.ClaimTracking.get in partner (ACORD-aligned) shape */
-        PartnerClaimGetTrackingResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: Document), mapped by CHN to wrk.InboundDocument.submit */
-        PartnerDocumentUploadRequest: Record<string, never>;
-        /** @description Result of wrk.InboundDocument.submit in partner (ACORD-aligned) shape */
-        PartnerDocumentUploadResponse: Record<string, never>;
-        /** @description Result of pol.Policy.search, pol.Segment.changes in partner (ACORD-aligned) shape */
-        PartnerBookChangesResponse: Record<string, never>;
+        PartnerClaimReportResponse: {
+            claimNumber: components["schemas"]["BusinessNumber"];
+            policyNumber?: components["schemas"]["BusinessNumber"];
+            status: string;
+            requiredDocuments?: string[];
+        };
+        /** @description Result of clm.ClaimTracking.get in partner (ACORD-aligned) shape, with the same minimised fields as the customer portal */
+        PartnerClaimGetTrackingResponse: {
+            claimNumber: components["schemas"]["BusinessNumber"];
+            policyNumber?: components["schemas"]["BusinessNumber"];
+            status: string;
+            milestone?: string;
+            lossDate?: components["schemas"]["LocalDate"];
+            noticeOn?: components["schemas"]["LocalDate"];
+            reportedAt?: components["schemas"]["Instant"];
+        };
+        /** @description One uploaded file */
+        PartnerDocumentFile: {
+            fileName: string;
+            contentType: string;
+            /** @description Base64 of the bytes. */
+            content: string;
+        };
+        /** @description Partner payload (ACORD NGDS object: Document), mapped by CHN to wrk.InboundDocument.submit; the documents are scanned and land in the inbound queue linked to the policy */
+        PartnerDocumentUploadRequest: {
+            policyNumber: components["schemas"]["BusinessNumber"];
+            /** @description Suggested class for the triage. */
+            documentClass?: components["schemas"]["Code"];
+            files: components["schemas"]["PartnerDocumentFile"][];
+        };
+        /** @description Result of wrk.InboundDocument.submit in partner shape */
+        PartnerDocumentUploadResponse: {
+            envelopeId: components["schemas"]["Uuid"];
+            documentIds?: components["schemas"]["Uuid"][];
+            /** @enum {string} */
+            status: "RECEIVED";
+        };
+        /** @description Result of pol.Segment.changes in partner shape: one changed policy version of the partner book */
+        PartnerBookChangesResponse: {
+            policyNumber: components["schemas"]["BusinessNumber"];
+            producerCode: string;
+            segmentId: components["schemas"]["Uuid"];
+            transactionId: components["schemas"]["Uuid"];
+            validFrom?: components["schemas"]["Instant"];
+            validTo?: components["schemas"]["Instant"];
+            recordedFrom?: components["schemas"]["Instant"];
+            recordedTo?: components["schemas"]["Instant"];
+            changedAt: components["schemas"]["Instant"];
+        };
         /** @description Page of chn.PartnerBook.changes results */
         PartnerBookChangesPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["PartnerBookChangesResponse"][];
         };
-        /** @description Partner payload (ACORD NGDS object: —), mapped by CHN to clm.Service.request */
-        PartnerVendorServiceRequestRequest: Record<string, never>;
-        /** @description Result of clm.Service.request in partner (ACORD-aligned) shape */
-        PartnerVendorServiceRequestResponse: Record<string, never>;
-        /** @description Partner payload (ACORD NGDS object: —), mapped by CHN to clm.VendorInvoice.submit */
-        PartnerVendorInvoiceSubmitRequest: Record<string, never>;
-        /** @description Result of clm.VendorInvoice.submit in partner (ACORD-aligned) shape */
-        PartnerVendorInvoiceSubmitResponse: Record<string, never>;
+        /** @description Partner payload, mapped by CHN to clm.Service.request; the claim must belong to a policy of the partner book */
+        PartnerVendorServiceRequestRequest: {
+            claimNumber: components["schemas"]["BusinessNumber"];
+            /** @enum {string} */
+            serviceType: "REPAIRER" | "ASSESSOR" | "TOW";
+            vendorPartyId: components["schemas"]["Uuid"];
+            estimate?: components["schemas"]["Money"];
+            scheduledFor?: components["schemas"]["LocalDate"];
+        };
+        /** @description Result of clm.Service.request in partner shape */
+        PartnerVendorServiceRequestResponse: {
+            serviceId?: components["schemas"]["Uuid"];
+            claimNumber: components["schemas"]["BusinessNumber"];
+            serviceType: string;
+            vendorName?: string;
+            status: string;
+            estimate?: components["schemas"]["Money"];
+            scheduledFor?: components["schemas"]["LocalDate"];
+            requestedAt?: components["schemas"]["Instant"];
+            dryRun?: boolean;
+        };
+        /** @description Partner payload, mapped by CHN to clm.VendorInvoice.submit; the service must belong to a claim of the partner book */
+        PartnerVendorInvoiceSubmitRequest: {
+            claimNumber: components["schemas"]["BusinessNumber"];
+            serviceId: components["schemas"]["Uuid"];
+            invoiceNumber: string;
+            invoiceDate: components["schemas"]["LocalDate"];
+            amount: components["schemas"]["Money"];
+        };
+        /** @description Result of clm.VendorInvoice.submit in partner shape */
+        PartnerVendorInvoiceSubmitResponse: {
+            invoiceId?: components["schemas"]["Uuid"];
+            serviceId: components["schemas"]["Uuid"];
+            claimNumber: components["schemas"]["BusinessNumber"];
+            invoiceNumber: string;
+            invoiceDate?: components["schemas"]["LocalDate"];
+            amount?: components["schemas"]["Money"];
+            status: string;
+            dryRun?: boolean;
+        };
         /** @description MCP JSON-RPC 2.0 request (methods tools/list, tools/call, resources/read) */
         AgentMcpRequest: {
             /** @constant */
@@ -3808,16 +4397,16 @@ export interface components {
          *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
          */
         IdempotencyKey: components["schemas"]["Uuid"];
+        /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+        Cursor: string;
+        /** @description Page size, at most 200 (contract §3.5.5). */
+        Limit: number;
         /**
          * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
          *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
          *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
          */
         DryRun: boolean;
-        /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
-        Cursor: string;
-        /** @description Page size, at most 200 (contract §3.5.5). */
-        Limit: number;
         /**
          * @description Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),
          *     including what PRD rows call `asOf`, `asAt` or `date` (kept in the operation's `x-prd-param-names`). Given once,
@@ -4612,14 +5201,7 @@ export interface operations {
     };
     "chn.Quote.startMotor": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -4663,14 +5245,7 @@ export interface operations {
     };
     "chn.Quote.startHome": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -4837,14 +5412,7 @@ export interface operations {
     };
     "chn.Purchase.confirm": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -5010,6 +5578,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalCancellationSubmitResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "chn.PortalClaim.list": {
+        parameters: {
+            query?: {
+                state?: string;
+                /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
+                cursor?: components["parameters"]["Cursor"];
+                /** @description Page size, at most 200 (contract §3.5.5). */
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalClaimListPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "chn.PortalClaim.report": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalClaimReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalClaimReportResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableContent"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "chn.PortalClaim.getTracking": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Claim number */
+                no: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalClaim"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "chn.PortalClaim.proposePayee": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Claim number */
+                no: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalClaimPayeeProposalRequest"];
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalClaimPayeeProposalResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];
@@ -6610,6 +7346,8 @@ export interface operations {
     "chn.Webhook.deliveries": {
         parameters: {
             query?: {
+                subscriptionId?: string;
+                state?: string;
                 /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
@@ -6941,6 +7679,46 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    "chn.CoView.consent": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
+                 *     stores key → result for at least 7 days (`plt.idempotency_record`) and returns the original result on replay;
+                 *     a replay with a different payload fails with 409 and code `<MOD>-ERR-IDEMPOTENCY-MISMATCH`.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoViewConsentResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     "chn.CoView.start": {
         parameters: {
             query?: never;
@@ -6982,6 +7760,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
+            429: components["responses"]["TooManyRequests"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -7366,7 +8145,7 @@ export interface operations {
         };
         responses: {
             /** @description Success */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7997,7 +8776,14 @@ export interface operations {
     };
     "chn.PartnerAccountCurrent.get": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description One of the partner producer codes; required when the partner has more than one. */
+                producerCode?: string;
+                /** @description Month yyyy-MM; defaults to the current month. */
+                period?: string;
+                /** @description Three-letter currency code; defaults to EUR. */
+                currency?: string;
+            };
             header?: {
                 /**
                  * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
@@ -8032,6 +8818,10 @@ export interface operations {
     "chn.PartnerCommissionStatement.list": {
         parameters: {
             query?: {
+                /** @description One of the partner producer codes; required when the partner has more than one. */
+                producerCode?: string;
+                /** @description Month yyyy-MM. */
+                period?: string;
                 /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */
@@ -8103,7 +8893,7 @@ export interface operations {
         };
         responses: {
             /** @description Success */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8186,7 +8976,7 @@ export interface operations {
         };
         responses: {
             /** @description Success */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8207,6 +8997,8 @@ export interface operations {
     "chn.PartnerBook.changes": {
         parameters: {
             query?: {
+                /** @description Only policy versions changed at or after this instant (ignored when a cursor is given). */
+                since?: components["schemas"]["Instant"];
                 /** @description Opaque cursor from the previous page's `nextCursor` (cursor pagination, stable sort keys, contract §3.5.5). */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size, at most 200 (contract §3.5.5). */

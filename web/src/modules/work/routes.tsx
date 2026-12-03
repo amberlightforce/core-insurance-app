@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router';
 
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
+import { inboundRoles, requestRoles } from '../../auth/roles';
+import { RequireRole } from '../../auth/RequireRole';
 
 const routes: RouteObject[] = [
   {
@@ -10,15 +12,27 @@ const routes: RouteObject[] = [
   },
   {
     path: 'work/inbound',
-    lazy: async () => ({
-      Component: (await import('../work/inbound/InboundPage')).InboundPage,
-    }),
+    element: <RequireRole roles={inboundRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../work/inbound/InboundPage')).InboundPage,
+        }),
+      },
+    ],
   },
   {
     path: 'work/requests',
-    lazy: async () => ({
-      Component: (await import('../work/requests/RequestsPage')).RequestsPage,
-    }),
+    element: <RequireRole roles={requestRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../work/requests/RequestsPage')).RequestsPage,
+        }),
+      },
+    ],
   },
   {
     path: 'work/tasks/:activityId',

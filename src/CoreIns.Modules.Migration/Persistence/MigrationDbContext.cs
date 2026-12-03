@@ -55,6 +55,12 @@ internal sealed class MigrationDbContext(DbContextOptions<MigrationDbContext> op
 
     public DbSet<Services.Handover.HandoverUnitRow> HandoverUnits => Set<Services.Handover.HandoverUnitRow>();
 
+    public DbSet<Services.Archive.ArchiveDocumentRow> ArchiveDocuments => Set<Services.Archive.ArchiveDocumentRow>();
+
+    public DbSet<Services.Archive.ArchiveNoteRow> ArchiveNotes => Set<Services.Archive.ArchiveNoteRow>();
+
+    public DbSet<Services.Decommission.DecommissionTaskRow> DecommissionTasks => Set<Services.Decommission.DecommissionTaskRow>();
+
     protected override string Schema => MigrationModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -70,6 +76,8 @@ internal sealed class MigrationDbContext(DbContextOptions<MigrationDbContext> op
         Services.Cutover.CutoverModel.Configure(modelBuilder);
         Services.Coexistence.MisdirectedPaymentModel.Configure(modelBuilder);
         Services.Handover.HandoverModel.Configure(modelBuilder);
+        Services.Archive.ArchiveModel.Configure(modelBuilder);
+        Services.Decommission.DecommissionModel.Configure(modelBuilder);
 
         modelBuilder.Entity<BatchRow>(entity =>
         {

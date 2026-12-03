@@ -11,14 +11,14 @@ export default {
       to: '/billing/reconciliation',
       label: 'bankReconciliation',
       icon: 'bankReconciliation',
-      roles: billingRoles,
+      roles: [...billingRoles, 'Staff.Finance', 'Platform.Admin'],
     },
     {
       id: 'billing',
       to: '/billing/write-offs',
       label: 'writeOffs',
       icon: 'writeOffs',
-      roles: billingRoles,
+      roles: [...billingRoles, 'Platform.Admin'],
     },
     {
       id: 'billing',

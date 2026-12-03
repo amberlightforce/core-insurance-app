@@ -1359,54 +1359,101 @@ export interface components {
             /** @description The mart legal status; Unverified layouts are refused in Production. */
             legalStatus?: string;
         };
-        /** @description dat.ScrResults.submit request. PRD inputs: "entity, period, result file, preparer attestation" */
+        /** @description dat.ScrResults.submit request (BO-DAT-09). The result file is the risk function's CSV: one "dataPoint,value" line per SCR/MCR data point. The layout is Unverified (D-REG); the file is checked for completeness only. */
         ScrResultsSubmitRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
-            /** @description PRD: "result file" */
-            resultFile?: components["schemas"]["Unspecified"];
-            /** @description PRD: "preparer attestation" */
-            preparerAttestation?: components["schemas"]["Unspecified"];
+            /** @description The legal entity the results are for; must be the caller's legal entity. */
+            entity: string;
+            /** @description Reporting period: a year (2026) or a quarter (2026-Q3). */
+            period: string;
+            /** @description CSV text, header "dataPoint,value", then one line per data point; values are decimals with at most 2 decimals. */
+            resultFile: string;
+            /** @description The preparer's attestation that the figures are the risk function's approved results. */
+            preparerAttestation: string;
         };
-        /** @description dat.ScrResults.submit result. PRD outputs: "result set id, completeness findings, status" */
+        /** @description One completeness finding of an SCR/MCR result file. */
+        ScrCompletenessFinding: {
+            /** @description The data point the finding is about (empty for a file-level finding). */
+            dataPoint: string;
+            /**
+             * @description What is wrong.
+             * @enum {string}
+             */
+            code: "MISSING" | "INVALID_VALUE" | "DUPLICATE" | "UNKNOWN_DATA_POINT" | "BAD_LINE";
+            /**
+             * @description An ERROR makes the result set INCOMPLETE and blocks acceptance.
+             * @enum {string}
+             */
+            severity: "ERROR" | "WARNING";
+            /** @description Plain-language explanation. */
+            message: string;
+        };
+        /** @description dat.ScrResults.submit result: the stored result set (not stored on a dry run), the completeness findings and the status. */
         ScrResultsSubmitResponse: {
-            /** @description PRD: "result set id" */
-            resultSetId?: components["schemas"]["Uuid"];
-            /** @description PRD: "completeness findings" */
-            completenessFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            /** @description The result set (a dry run returns a fresh id that is not stored). */
+            resultSetId: components["schemas"]["Uuid"];
+            /** @description Findings of the completeness check. */
+            completenessFindings: components["schemas"]["ScrCompletenessFinding"][];
+            /**
+             * @description SUBMITTED when no finding is an ERROR; otherwise INCOMPLETE.
+             * @enum {string}
+             */
+            status: "SUBMITTED" | "INCOMPLETE";
+            /** @description Unverified: the SCR layout is not confirmed (D-REG); a result set cannot be accepted in Production. */
+            legalStatus?: string;
         };
-        /** @description dat.ScrResults.accept request. PRD inputs: "entity, period, result file, preparer attestation" */
+        /** @description dat.ScrResults.accept request (BO-DAT-09). A second person accepts a complete result set: not the preparer. */
         ScrResultsAcceptRequest: {
-            /** @description PRD: "entity" */
-            entity?: components["schemas"]["Unspecified"];
-            /** @description PRD: "period" */
-            period?: components["schemas"]["Unspecified"];
-            /** @description PRD: "result file" */
-            resultFile?: components["schemas"]["Unspecified"];
-            /** @description PRD: "preparer attestation" */
-            preparerAttestation?: components["schemas"]["Unspecified"];
+            /** @description The result set to accept. */
+            resultSetId: components["schemas"]["Uuid"];
+            /** @description Optional comment. */
+            comment?: string;
         };
-        /** @description dat.ScrResults.accept result. PRD outputs: "result set id, completeness findings, status" */
+        /** @description dat.ScrResults.accept result. */
         ScrResultsAcceptResponse: {
-            /** @description PRD: "result set id" */
-            resultSetId?: components["schemas"]["Uuid"];
-            /** @description PRD: "completeness findings" */
-            completenessFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            /** @description The accepted result set. */
+            resultSetId: components["schemas"]["Uuid"];
+            /** @description Findings recorded at submission. */
+            completenessFindings: components["schemas"]["ScrCompletenessFinding"][];
+            /**
+             * @description ACCEPTED.
+             * @enum {string}
+             */
+            status: "ACCEPTED";
+            /** @description The acceptor (actor kind:id). */
+            acceptedBy?: string;
         };
-        /** @description dat.ScrResults.get result. PRD outputs: "result set id, completeness findings, status" */
+        /** @description dat.ScrResults.get result: a stored SCR/MCR result set. */
         ScrResultsGetResponse: {
-            /** @description PRD: "result set id" */
-            resultSetId?: components["schemas"]["Uuid"];
-            /** @description PRD: "completeness findings" */
-            completenessFindings?: components["schemas"]["Unspecified"];
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
+            /** @description The result set. */
+            resultSetId: components["schemas"]["Uuid"];
+            /** @description Legal entity. */
+            entity: string;
+            /** @description Reporting period. */
+            period: string;
+            /** @description Findings of the completeness check. */
+            completenessFindings: components["schemas"]["ScrCompletenessFinding"][];
+            /**
+             * @description Status.
+             * @enum {string}
+             */
+            status: "SUBMITTED" | "INCOMPLETE" | "ACCEPTED";
+            /** @description The data points read from the file. */
+            dataPoints: {
+                /** @description Data point name. */
+                dataPoint: string;
+                /** @description Decimal value. */
+                value: string;
+            }[];
+            /** @description Unverified. */
+            legalStatus?: string;
+            /** @description The submitter (actor kind:id). */
+            preparedBy?: string;
+            /** @description When it was submitted. */
+            submittedAt?: components["schemas"]["Instant"];
+            /** @description The acceptor, once accepted. */
+            acceptedBy?: string;
+            /** @description When it was accepted. */
+            acceptedAt?: components["schemas"]["Instant"];
         };
         /** @description dat.Lineage.trace result. PRD outputs: "graph, source records ref" */
         LineageTraceResponse: {
@@ -1417,20 +1464,65 @@ export interface components {
             /** @description Cursor of the next page of source rows, or null on the last page (BO-DAT-05 contract addition). */
             nextCursor?: string | null;
         };
-        /** @description dat.Accumulation.snapshot result. PRD outputs: "aggregates" */
+        /** @description dat.Accumulation.snapshot result (BO-DAT-08): in-force exposure by postcode area, product and currency, as at validAt/knownAt. PRD outputs: "aggregates" */
         AccumulationSnapshotResponse: {
-            /** @description PRD: "aggregates" */
-            aggregates?: components["schemas"]["Unspecified"];
+            aggregates: {
+                /** @description Postcode area, or UNKNOWN for in-force terms without a recorded risk location. */
+                area: string;
+                productCode: string;
+                currency: components["schemas"]["CurrencyCode"];
+                /** @description Distinct in-force policy terms. */
+                policies: number;
+                /** @description Sum of the terms sums insured in `currency` (gross; net of reinsurance is BO-RI scope). */
+                sumInsured: components["schemas"]["Decimal"];
+            }[];
+            as: {
+                validAt: components["schemas"]["Instant"];
+                knownAt: components["schemas"]["Instant"];
+            };
+            /** @description Hash of the aggregates, so a snapshot can be cited. */
+            snapshotHash: components["schemas"]["Sha256"];
+            /** @description True when more than 1000 groups matched and the list was cut (TODO(hardening): paging). */
+            truncated?: boolean;
         };
-        /** @description dat.Accumulation.footprint result. PRD outputs: "aggregates" */
+        /** @description dat.Accumulation.footprint result (BO-DAT-08): the snapshot restricted to the event areas, plus claims reported to date. PRD outputs: "aggregates" */
         AccumulationFootprintResponse: {
-            /** @description PRD: "aggregates" */
-            aggregates?: components["schemas"]["Unspecified"];
+            /** @description The areas asked for. */
+            areas: string[];
+            aggregates: {
+                /** @description Postcode area, or UNKNOWN for in-force terms without a recorded risk location. */
+                area: string;
+                productCode: string;
+                currency: components["schemas"]["CurrencyCode"];
+                /** @description Distinct in-force policy terms. */
+                policies: number;
+                /** @description Sum of the terms sums insured in `currency` (gross; net of reinsurance is BO-RI scope). */
+                sumInsured: components["schemas"]["Decimal"];
+            }[];
+            as: {
+                validAt: components["schemas"]["Instant"];
+                knownAt: components["schemas"]["Instant"];
+            };
+            /** @description Claims reserved against the exposed terms, as known at knownAt. */
+            claims: {
+                reportedClaims: number;
+                currency: components["schemas"]["CurrencyCode"];
+                netReserve: components["schemas"]["Decimal"];
+            };
         };
-        /** @description dat.Accumulation.trend result. PRD outputs: "aggregates" */
+        /** @description dat.Accumulation.trend result (BO-DAT-08): month-end snapshots as known now (or at knownAt). PRD outputs: "aggregates" */
         AccumulationTrendResponse: {
-            /** @description PRD: "aggregates" */
-            aggregates?: components["schemas"]["Unspecified"];
+            aggregates: {
+                /** @description Month; measured at its last instant. */
+                month: string;
+                area: string;
+                currency: components["schemas"]["CurrencyCode"];
+                policies: number;
+                sumInsured: components["schemas"]["Decimal"];
+            }[];
+            as: {
+                knownAt: components["schemas"]["Instant"];
+            };
         };
         /** @description dat.Model.register request (DAT-CORE minimal registry) */
         ModelRegisterRequest: {
@@ -1638,69 +1730,140 @@ export interface components {
             /** @description PRD: "data set ref" */
             dataSetRef?: components["schemas"]["Unspecified"];
         };
-        /** @description dat.Actuarial.inputSet request. PRD inputs: "valuation date, model version, attestation" */
+        /** @description dat.Actuarial.inputSet request (BO-DAT-09): extracts the policy and claim files from FIN up to the valuation date and reconciles them to FIN's control totals. */
         ActuarialInputSetRequest: {
-            /** @description PRD: "valuation date" */
-            valuationDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "model version" */
-            modelVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "attestation" */
-            attestation?: components["schemas"]["Unspecified"];
+            /** @description Valuation date of the extract. */
+            valuationDate: components["schemas"]["LocalDate"];
+            /** @description The registered actuarial model, as "featureKey@version"; it must be ACTIVE in the model registry. */
+            modelVersion: string;
+            /** @description The preparer's attestation that the inputs are complete for the valuation. */
+            attestation: string;
         };
-        /** @description dat.Actuarial.inputSet result. PRD outputs: "status, FIN ack" */
+        /** @description FIN's acknowledgement of an actuarial step: the extract it produced (input set) or the result set it stored (result set). */
+        ActuarialFinAck: {
+            /** @description The fin.ActuarialInputs.extract the step used. */
+            extractId?: components["schemas"]["Uuid"];
+            /** @description Rows of the policy file. */
+            policyRowCount?: number;
+            /** @description Rows of the claim file. */
+            claimRowCount?: number;
+            /** @description LRC balance (excluding loss component) at the valuation date, credit positive. */
+            lrcBalance?: string;
+            /** @description LIC case-reserve balance at the valuation date, credit positive. */
+            licBalance?: string;
+            /** @description FIN's actuarial result set. */
+            resultSetId?: components["schemas"]["Uuid"];
+            /**
+             * @description FIN's status of the result set.
+             * @enum {string}
+             */
+            resultStatus?: "INVALID" | "VALIDATED" | "POSTED" | "REJECTED";
+            /** @description FIN's validation findings of the result set. */
+            validationFindings?: {
+                /** @description Finding code. */
+                code: string;
+                /** @description ERROR or WARNING. */
+                severity: string;
+                /** @description Explanation. */
+                message: string;
+                /** @description Line the finding is about. */
+                lineNo?: number;
+            }[];
+        };
+        /** @description dat.Actuarial.inputSet result. */
         ActuarialInputSetResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "FIN ack" */
-            finAck?: components["schemas"]["Unspecified"];
+            /** @description The stored input set. */
+            inputSetId: components["schemas"]["Uuid"];
+            /**
+             * @description READY: the files reconcile to FIN's control totals.
+             * @enum {string}
+             */
+            status: "READY";
+            /** @description What FIN answered (extract ids and control totals, or the result-set validation). */
+            finAck: components["schemas"]["ActuarialFinAck"];
         };
-        /** @description dat.Actuarial.run request. PRD inputs: "valuation date, model version, attestation" */
+        /** @description dat.Actuarial.run request (BO-DAT-09): opens a valuation run on a reconciled input set. The model must still be ACTIVE and the ledger unchanged since the extract; one open run exists per valuation date until it is superseded. A dry run checks all of this and stores nothing. */
         ActuarialRunRequest: {
-            /** @description PRD: "valuation date" */
-            valuationDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "model version" */
-            modelVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "attestation" */
-            attestation?: components["schemas"]["Unspecified"];
+            /** @description The input set to value. */
+            inputSetId: components["schemas"]["Uuid"];
+            /** @description The actuary's attestation that the run uses the input set as extracted. */
+            attestation: string;
         };
-        /** @description dat.Actuarial.run result. PRD outputs: "status, FIN ack" */
+        /** @description dat.Actuarial.run result. */
         ActuarialRunResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "FIN ack" */
-            finAck?: components["schemas"]["Unspecified"];
+            /** @description The run; the id FIN stores on the result set. */
+            runId: components["schemas"]["Uuid"];
+            /**
+             * @description OPEN: waiting for the result set.
+             * @enum {string}
+             */
+            status: "OPEN";
+            /** @description Valuation date. */
+            valuationDate: components["schemas"]["LocalDate"];
+            /** @description The model, featureKey@version. */
+            modelVersion: string;
+            /** @description What FIN answered (extract ids and control totals, or the result-set validation). */
+            finAck: components["schemas"]["ActuarialFinAck"];
         };
-        /** @description dat.ActuarialResultSet.submit request. PRD inputs: "valuation date, model version, attestation" */
+        /** @description One adjustment line of an actuarial result set: the change to post (positive increases the provision), in the functional currency, at most 2 decimals. */
+        ActuarialResultSetLine: {
+            /**
+             * @description The measure the line adjusts.
+             * @enum {string}
+             */
+            measure: "IBNR" | "LIC_ADJUSTMENT";
+            /** @description The IFRS 17 group the line belongs to. */
+            groupCode?: string;
+            /** @description Decimal amount as a string. */
+            amount: string;
+        };
+        /** @description dat.ActuarialResultSet.submit request (BO-DAT-09): the actuary's result set for an open run. DAT passes it to fin.ActuarialResults.submit; FIN checks it against the ledger and holds it for maker-checker approval. DAT posts no journals. */
         ActuarialResultSetSubmitRequest: {
-            /** @description PRD: "valuation date" */
-            valuationDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "model version" */
-            modelVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "attestation" */
-            attestation?: components["schemas"]["Unspecified"];
+            /** @description The open run. */
+            runId: components["schemas"]["Uuid"];
+            /** @description Declared sum of the IBNR lines. */
+            ibnrTotal: string;
+            /** @description Declared sum of the LIC adjustment lines. */
+            licAdjustmentTotal: string;
+            /** @description The LRC balance the actuary valued against (credit positive). */
+            lrcBalance: string;
+            /** @description The LIC balance the actuary valued against (credit positive). */
+            licBalance: string;
+            /** @description The adjustment lines. */
+            lines: components["schemas"]["ActuarialResultSetLine"][];
+            /** @description The actuary's sign-off statement for the result set. */
+            attestation: string;
         };
-        /** @description dat.ActuarialResultSet.submit result. PRD outputs: "status, FIN ack" */
+        /** @description dat.ActuarialResultSet.submit result. */
         ActuarialResultSetSubmitResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "FIN ack" */
-            finAck?: components["schemas"]["Unspecified"];
+            /** @description The run. */
+            runId: components["schemas"]["Uuid"];
+            /**
+             * @description RESULT_SUBMITTED when FIN validated the set and requested its approval; RESULT_INVALID when FIN found errors (resubmit).
+             * @enum {string}
+             */
+            status: "RESULT_INVALID" | "RESULT_SUBMITTED";
+            /** @description What FIN answered (extract ids and control totals, or the result-set validation). */
+            finAck: components["schemas"]["ActuarialFinAck"];
         };
-        /** @description dat.Actuarial.supersede request. PRD inputs: "valuation date, model version, attestation" */
+        /** @description dat.Actuarial.supersede request (BO-DAT-09): closes an open run so that a new run can be opened for the valuation date. Refused while FIN holds a VALIDATED result set (decide it in FIN first) and after FIN posted it. */
         ActuarialSupersedeRequest: {
-            /** @description PRD: "valuation date" */
-            valuationDate?: components["schemas"]["LocalDate"];
-            /** @description PRD: "model version" */
-            modelVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "attestation" */
-            attestation?: components["schemas"]["Unspecified"];
+            /** @description The run to supersede. */
+            runId: components["schemas"]["Uuid"];
+            /** @description Why the run is replaced. */
+            reason: string;
         };
-        /** @description dat.Actuarial.supersede result. PRD outputs: "status, FIN ack" */
+        /** @description dat.Actuarial.supersede result. */
         ActuarialSupersedeResponse: {
-            /** @description PRD: "status" */
-            status?: components["schemas"]["Unspecified"];
-            /** @description PRD: "FIN ack" */
-            finAck?: components["schemas"]["Unspecified"];
+            /** @description The superseded run. */
+            runId: components["schemas"]["Uuid"];
+            /**
+             * @description SUPERSEDED.
+             * @enum {string}
+             */
+            status: "SUPERSEDED";
+            /** @description What FIN answered (extract ids and control totals, or the result-set validation). */
+            finAck: components["schemas"]["ActuarialFinAck"];
         };
         /** @description dat.Subject.export request */
         SubjectExportRequest: {
@@ -1720,6 +1883,8 @@ export interface components {
             status: "ACTIVE" | "RESTRICTED" | "ERASED";
             /** @description Facts exported, blanked or restricted */
             factCount: number;
+            /** @description BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export). */
+            conformedRowCount?: number;
             /** @description True once the subject key is destroyed (crypto-shred) */
             keyDestroyed?: boolean;
             /** @description Exported facts (export only; empty once erased) */
@@ -1747,6 +1912,8 @@ export interface components {
             status: "ACTIVE" | "RESTRICTED" | "ERASED";
             /** @description Facts exported, blanked or restricted */
             factCount: number;
+            /** @description BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export). */
+            conformedRowCount?: number;
             /** @description True once the subject key is destroyed (crypto-shred) */
             keyDestroyed?: boolean;
             /** @description Exported facts (export only; empty once erased) */
@@ -1774,6 +1941,8 @@ export interface components {
             status: "ACTIVE" | "RESTRICTED" | "ERASED";
             /** @description Facts exported, blanked or restricted */
             factCount: number;
+            /** @description BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export). */
+            conformedRowCount?: number;
             /** @description True once the subject key is destroyed (crypto-shred) */
             keyDestroyed?: boolean;
             /** @description Exported facts (export only; empty once erased) */
@@ -1783,59 +1952,64 @@ export interface components {
                 value: string;
             }[];
         };
-        /** @description dat.PurposeGrant.request request. PRD inputs: "purpose, data set, columns, grantee, expiry" */
+        /** @description A purpose grant (BO-DAT-07, table dat.purpose_grant): permission for one grantee to read named columns of a data set for one purpose until an expiry. Fail closed: no ACTIVE, unexpired grant means no access. */
+        PurposeGrant: {
+            grantId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            status: "REQUESTED" | "ACTIVE" | "REJECTED" | "REVOKED";
+            /** @enum {string} */
+            purpose: "ACTUARIAL_ANALYSIS" | "REGULATORY_REPORTING" | "FINANCIAL_CLOSE" | "AUDIT";
+            /** @description A catalogued data set, e.g. rpt_conformed.fact_premium. */
+            dataSet: string;
+            columns: string[];
+            /** @description Actor key (kind:id) the grant is for. */
+            grantee: string;
+            expiresAt: components["schemas"]["Instant"];
+            requestedBy: string;
+            requestedAt: components["schemas"]["Instant"];
+            /** @description The second person who approved or rejected. */
+            decidedBy?: string;
+            decidedAt?: components["schemas"]["Instant"];
+            decisionNote?: string;
+            revokedBy?: string;
+            revokedAt?: components["schemas"]["Instant"];
+            revokeReason?: string;
+            recordVersion: number;
+        };
+        /** @description dat.PurposeGrant.request request (BO-DAT-07). */
         PurposeGrantRequestRequest: {
-            /** @description PRD: "purpose" */
-            purpose?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data set" */
-            dataSet?: components["schemas"]["Unspecified"];
-            /** @description PRD: "columns" */
-            columns?: components["schemas"]["Unspecified"];
-            /** @description PRD: "grantee" */
-            grantee?: components["schemas"]["Unspecified"];
-            /** @description PRD: "expiry" */
-            expiry?: components["schemas"]["Unspecified"];
+            /** @enum {string} */
+            purpose: "ACTUARIAL_ANALYSIS" | "REGULATORY_REPORTING" | "FINANCIAL_CLOSE" | "AUDIT";
+            dataSet: string;
+            columns: string[];
+            /** @description Actor key (kind:id) the grant is for, e.g. user:alice. */
+            grantee: string;
+            /** @description Must be in the future and at most 365 days ahead. */
+            expiry: components["schemas"]["Instant"];
         };
-        /** @description dat.PurposeGrant.request result. PRD outputs: "grant" */
+        /** @description dat.PurposeGrant.request result. */
         PurposeGrantRequestResponse: {
-            /** @description PRD: "grant" */
-            grant?: components["schemas"]["Unspecified"];
+            grant: components["schemas"]["PurposeGrant"];
         };
-        /** @description dat.PurposeGrant.decide request. PRD inputs: "purpose, data set, columns, grantee, expiry" */
+        /** @description dat.PurposeGrant.decide request (BO-DAT-07). A second person decides: not the requester and not the grantee. */
         PurposeGrantDecideRequest: {
-            /** @description PRD: "purpose" */
-            purpose?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data set" */
-            dataSet?: components["schemas"]["Unspecified"];
-            /** @description PRD: "columns" */
-            columns?: components["schemas"]["Unspecified"];
-            /** @description PRD: "grantee" */
-            grantee?: components["schemas"]["Unspecified"];
-            /** @description PRD: "expiry" */
-            expiry?: components["schemas"]["Unspecified"];
+            grantId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            note?: string;
         };
-        /** @description dat.PurposeGrant.decide result. PRD outputs: "grant" */
+        /** @description dat.PurposeGrant.decide result. */
         PurposeGrantDecideResponse: {
-            /** @description PRD: "grant" */
-            grant?: components["schemas"]["Unspecified"];
+            grant: components["schemas"]["PurposeGrant"];
         };
-        /** @description dat.PurposeGrant.revoke request. PRD inputs: "purpose, data set, columns, grantee, expiry" */
+        /** @description dat.PurposeGrant.revoke request (BO-DAT-07). */
         PurposeGrantRevokeRequest: {
-            /** @description PRD: "purpose" */
-            purpose?: components["schemas"]["Unspecified"];
-            /** @description PRD: "data set" */
-            dataSet?: components["schemas"]["Unspecified"];
-            /** @description PRD: "columns" */
-            columns?: components["schemas"]["Unspecified"];
-            /** @description PRD: "grantee" */
-            grantee?: components["schemas"]["Unspecified"];
-            /** @description PRD: "expiry" */
-            expiry?: components["schemas"]["Unspecified"];
+            grantId: components["schemas"]["Uuid"];
+            reason: string;
         };
-        /** @description dat.PurposeGrant.revoke result. PRD outputs: "grant" */
+        /** @description dat.PurposeGrant.revoke result. */
         PurposeGrantRevokeResponse: {
-            /** @description PRD: "grant" */
-            grant?: components["schemas"]["Unspecified"];
+            grant: components["schemas"]["PurposeGrant"];
         };
         /** @description dat.Synthetic.generate request. PRD inputs: "spec" */
         SyntheticGenerateRequest: {
@@ -3003,6 +3177,8 @@ export interface operations {
                 runId?: components["schemas"]["Uuid"];
                 /** @description Figure key within the run, e.g. GWP|MOTOR|2026-10| (BO-DAT-05). Required (here or through node). */
                 figureKey?: string;
+                /** @description BO-DAT-07: the purpose the caller reads under (ACTUARIAL_ANALYSIS, REGULATORY_REPORTING, FINANCIAL_CLOSE, AUDIT). The trace reads source rows, so an active purpose grant for that purpose and the caller is required; without one the answer is 403 DAT-ERR-062. */
+                purpose?: string;
                 /** @description PRD: "direction". Only "upstream" (the default) is served. */
                 direction?: string;
             };
@@ -3045,6 +3221,15 @@ export interface operations {
                  *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
                  */
                 validAt?: components["parameters"]["ValidAt"];
+                /**
+                 * @description Transaction (record) time, contract §3.5.5: the only name for a transaction-time instant (D-API-08), including
+                 *     PRD wording such as "as of record time". Query parameter only (D-API-09). Default now.
+                 */
+                knownAt?: components["parameters"]["KnownAt"];
+                /** @description Only this product (BO-DAT-08). */
+                productCode?: string;
+                /** @description Only postcode areas starting with this prefix (BO-DAT-08). */
+                area?: string;
             };
             header?: {
                 /**
@@ -3077,13 +3262,22 @@ export interface operations {
     };
     "dat.Accumulation.footprint": {
         parameters: {
-            query?: {
+            query: {
                 /**
                  * @description Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),
                  *     including what PRD rows call `asOf`, `asAt` or `date` (kept in the operation's `x-prd-param-names`). Given once,
                  *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
                  */
                 validAt?: components["parameters"]["ValidAt"];
+                /**
+                 * @description Transaction (record) time, contract §3.5.5: the only name for a transaction-time instant (D-API-08), including
+                 *     PRD wording such as "as of record time". Query parameter only (D-API-09). Default now.
+                 */
+                knownAt?: components["parameters"]["KnownAt"];
+                /** @description Only this product (BO-DAT-08). */
+                productCode?: string;
+                /** @description Comma-separated postcode areas of the event footprint (each an exact area, 1 to 50 of them; BO-DAT-08). PRD polygon and region footprints are TODO(hardening) until risk geocodes exist. */
+                areas: string;
             };
             header?: {
                 /**
@@ -3123,6 +3317,19 @@ export interface operations {
                  *     as this query parameter, never repeated in the body (D-API-09). Default now. Date or RFC 3339 instant.
                  */
                 validAt?: components["parameters"]["ValidAt"];
+                /**
+                 * @description Transaction (record) time, contract §3.5.5: the only name for a transaction-time instant (D-API-08), including
+                 *     PRD wording such as "as of record time". Query parameter only (D-API-09). Default now.
+                 */
+                knownAt?: components["parameters"]["KnownAt"];
+                /** @description Only this product (BO-DAT-08). */
+                productCode?: string;
+                /** @description Only postcode areas starting with this prefix (BO-DAT-08). */
+                area?: string;
+                /** @description First month of the series, YYYY-MM (default: 11 months before `to`). */
+                from?: string;
+                /** @description Last month of the series, YYYY-MM (default: the current month). At most 36 months. */
+                to?: string;
             };
             header?: {
                 /**
@@ -4013,14 +4220,7 @@ export interface operations {
     };
     "dat.PurposeGrant.request": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -4064,14 +4264,7 @@ export interface operations {
     };
     "dat.PurposeGrant.decide": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -4108,6 +4301,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -4115,14 +4309,7 @@ export interface operations {
     };
     "dat.PurposeGrant.revoke": {
         parameters: {
-            query?: {
-                /**
-                 * @description Dry-run, contract §3.5.3: run every check and return the full result (premium, charge deltas, issues, documents
-                 *     that would be produced) with no side effects. The header `X-Dry-Run: true` is accepted as an equivalent. A
-                 *     dry-run still requires an `Idempotency-Key` (its result is not stored as the command's result).
-                 */
-                dryRun?: components["parameters"]["DryRun"];
-            };
+            query?: never;
             header: {
                 /**
                  * @description Required on every command (state-changing operation), contract §3.5.3. A UUID chosen by the caller. The owner
@@ -4159,6 +4346,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
