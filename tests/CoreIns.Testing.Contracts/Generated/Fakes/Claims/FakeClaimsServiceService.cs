@@ -14,5 +14,8 @@ public sealed class FakeClaimsServiceService : global::CoreIns.Testing.Contracts
     {
     }
     /// <inheritdoc />
+    public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Claims.Contracts.Api.ServiceListPage> ListAsync(string id, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Claims.Contracts.Api.ServiceListPage>("clm.Service.list", [id], cancellationToken);
+
+    /// <inheritdoc />
     public global::System.Threading.Tasks.Task<global::CoreIns.Modules.Claims.Contracts.Api.ServiceRequestResponse> RequestAsync(global::CoreIns.Modules.Claims.Contracts.Api.ServiceRequestRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default) => RespondAsync<global::CoreIns.Modules.Claims.Contracts.Api.ServiceRequestResponse>("clm.Service.request", [request, options], cancellationToken);
 }

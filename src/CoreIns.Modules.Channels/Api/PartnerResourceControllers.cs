@@ -3,6 +3,8 @@ using CoreIns.Modules.Channels.Contracts.Api;
 using CoreIns.Modules.Channels.Queries;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Errors;
+using CoreIns.Platform.Http;
+using CoreIns.SharedKernel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -125,4 +127,72 @@ internal sealed class PartnerDocumentsController(PartnerResourceReader reader) :
     public async Task<IResult> UploadAsync(
         [FromBody] PartnerDocumentUploadRequest request, [FromServices] ICommandHandler<UploadPartnerDocument, PartnerDocumentUploadResponse> handler, CancellationToken cancellationToken) =>
         (await handler.HandleAsync(new UploadPartnerDocument(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+}
+
+/// <summary>REST facade of the partner finance resources (BO-CHN-10): billing account, payment link, collection report, account current and commission statements.</summary>
+[ApiController]
+[Route("api/chn/v1")]
+internal sealed class PartnerFinanceController(PartnerFinanceReader reader) : ControllerBase
+{
+    /// <summary>chn.PartnerBillingAccount.get.</summary>
+    [HttpGet("billing-accounts/{no}")]
+    [Authorize(Policy = "chn.PartnerBillingAccount.get")]
+    public async Task<IResult> BillingAccountAsync(string no, CancellationToken cancellationToken) =>
+        (await reader.GetBillingAccountAsync(no, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>chn.PartnerInvoice.createPaymentLink: <c>?dryRun=true</c> answers the same check (nothing is written).</summary>
+    [HttpPost("invoices/{no}/payment-links")]
+    [Authorize(Policy = "chn.PartnerInvoice.createPaymentLink")]
+    public async Task<IResult> PaymentLinkAsync(
+        string no, [FromBody] PartnerInvoiceCreatePaymentLinkRequest request, [FromServices] ICommandHandler<CreatePartnerPaymentLink, PartnerInvoiceCreatePaymentLinkResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new CreatePartnerPaymentLink(no, request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>chn.PartnerCollection.report: <c>?dryRun=true</c> checks the lines and previews.</summary>
+    [HttpPost("collections")]
+    [Authorize(Policy = "chn.PartnerCollection.report")]
+    public async Task<IResult> CollectionAsync(
+        [FromBody] PartnerCollectionReportRequest request, [FromServices] ICommandHandler<ReportPartnerCollection, PartnerCollectionReportResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new ReportPartnerCollection(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>chn.PartnerAccountCurrent.get.</summary>
+    [HttpGet("account-current")]
+    [Authorize(Policy = "chn.PartnerAccountCurrent.get")]
+    public async Task<IResult> AccountCurrentAsync([FromQuery] string? producerCode, [FromQuery] string? period, [FromQuery] string? currency, CancellationToken cancellationToken) =>
+        (await reader.GetAccountCurrentAsync(producerCode, period, currency, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>chn.PartnerCommissionStatement.list.</summary>
+    [HttpGet("commission-statements")]
+    [Authorize(Policy = "chn.PartnerCommissionStatement.list")]
+    public async Task<IResult> CommissionStatementsAsync(
+        [FromQuery] string? producerCode, [FromQuery] string? period, [FromQuery] string? cursor, [FromQuery] int? limit, CancellationToken cancellationToken) =>
+        (await reader.ListCommissionStatementsAsync(producerCode, period, cursor, limit, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+}
+
+/// <summary>REST facade of <c>chn.PartnerBook.changes</c> and the vendor resources (BO-CHN-10).</summary>
+[ApiController]
+[Route("api/chn/v1")]
+internal sealed class PartnerBookAndVendorController(PartnerFinanceReader reader) : ControllerBase
+{
+    /// <summary>chn.PartnerBook.changes: the cursor feed of changed policy versions of the partner book.</summary>
+    [HttpGet("book/changes")]
+    [Authorize(Policy = "chn.PartnerBook.changes")]
+    public async Task<IResult> ChangesAsync([FromQuery] string? cursor, [FromQuery] int? limit, [FromQuery] DateTimeOffset? since, CancellationToken cancellationToken) =>
+        (await reader.BookChangesAsync(cursor, limit, since is { } s ? Instant.FromDateTimeOffset(s) : null, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>chn.PartnerVendorService.request.</summary>
+    [HttpPost("vendor/services")]
+    [Authorize(Policy = "chn.PartnerVendorService.request")]
+    public async Task<IResult> ServiceAsync(
+        [FromBody] PartnerVendorServiceRequestRequest request, [FromServices] ICommandHandler<RequestPartnerVendorService, PartnerVendorServiceRequestResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new RequestPartnerVendorService(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+
+    /// <summary>chn.PartnerVendorInvoice.submit.</summary>
+    [HttpPost("vendor/invoices")]
+    [Authorize(Policy = "chn.PartnerVendorInvoice.submit")]
+    public async Task<IResult> InvoiceAsync(
+        [FromBody] PartnerVendorInvoiceSubmitRequest request, [FromServices] ICommandHandler<SubmitPartnerVendorInvoice, PartnerVendorInvoiceSubmitResponse> handler,
+        CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new SubmitPartnerVendorInvoice(request), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 }
