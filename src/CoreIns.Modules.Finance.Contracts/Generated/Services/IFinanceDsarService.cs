@@ -18,7 +18,7 @@ public interface IFinanceDsarService
     /// <para>Status: full. Wave W8.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: FIN-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: FIN-ERR-VALIDATION (400), FIN-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Finance.Contracts.Api.DsarExportResponse> ExportAsync(global::CoreIns.Modules.Finance.Contracts.Api.DsarExportRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -29,7 +29,7 @@ public interface IFinanceDsarService
     /// <para>Status: full. Wave W8.</para>
     /// <para>Exposure: internal; consumers: CMP.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: FIN-ERR-NOT-FOUND (404), FIN-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: FIN-ERR-VALIDATION (400), FIN-ERR-NOT-FOUND (404), FIN-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Finance.Contracts.Api.DsarRestrictResponse> RestrictAsync(global::CoreIns.Modules.Finance.Contracts.Api.DsarRestrictRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

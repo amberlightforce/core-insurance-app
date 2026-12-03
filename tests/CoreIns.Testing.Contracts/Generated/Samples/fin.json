@@ -129,12 +129,31 @@
       "status": "INVALID"
     },
     "fin.Dsar.export": {
-      "references": "unspecified",
-      "restrictionOutcome": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
     },
     "fin.Dsar.restrict": {
-      "restrictionOutcome": "unspecified",
-      "referencesRestricted": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "fin.Ifrs17Group.assignment": {
       "pending": true,
@@ -744,16 +763,53 @@
       "partyId": "01920977-c650-77fb-878a-7ebb21d9e00a"
     },
     "DsarExportResponse": {
-      "references": "unspecified",
-      "restrictionOutcome": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
+    },
+    "DsarOutcome": {
+      "recordClass": "sample",
+      "kind": "Erased",
+      "recordCount": 1,
+      "legalBasis": "sample",
+      "retentionEnd": "sample",
+      "detail": "sample"
     },
     "DsarRestrictRequest": {
       "partyId": "01928cd5-cf5e-780e-8061-9888fa1854be",
-      "dsarId": "01928e55-1ae6-7904-80e3-1c288d5fd7d0"
+      "dsarId": "01928e55-1ae6-7904-80e3-1c288d5fd7d0",
+      "scope": {
+        "reason": "sample",
+        "legalBasis": "sample",
+        "retentionEnd": "2026-10-07"
+      }
     },
     "DsarRestrictResponse": {
-      "restrictionOutcome": "unspecified",
-      "referencesRestricted": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
+    },
+    "DsarScope": {
+      "reason": "sample",
+      "legalBasis": "sample",
+      "retentionEnd": "2026-10-07"
     },
     "EarningResultResponse": {
       "run": {

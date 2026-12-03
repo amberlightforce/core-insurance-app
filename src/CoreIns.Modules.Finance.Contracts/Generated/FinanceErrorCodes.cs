@@ -154,7 +154,7 @@ public static class FinanceErrorCodes
 
     /// <summary>FIN-ERR-VALIDATION (HTTP 400).</summary>
     /// <remarks>
-    /// <para>Declared by 9 operation(s): fin.ActuarialInputs.extract, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate, fin.Close.evidencePack, fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
+    /// <para>Declared by 11 operation(s): fin.ActuarialInputs.extract, fin.ActuarialResults.reject, fin.ActuarialResults.submit, fin.ActuarialResults.validate, fin.Close.evidencePack, fin.Dsar.export, fin.Dsar.restrict, fin.Ifrs17.movements, fin.Ifrs17Group.list, fin.Journal.query, fin.PostingRules.list.</para>
     /// </remarks>
     public const string Validation = "FIN-ERR-VALIDATION";
 

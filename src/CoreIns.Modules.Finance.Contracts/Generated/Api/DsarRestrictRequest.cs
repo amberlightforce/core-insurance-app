@@ -4,17 +4,21 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Dsar.restrict request. PRD inputs: "party id, DSAR id"</summary>
+/// <summary>fin.Dsar.restrict request (BO-FIN-16). PRD inputs: "party id, DSAR id"</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarRestrictRequest
 {
     /// <summary>PRD: "party id"</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("partyId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.PartyId? PartyId { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PartyId { get; init; }
 
     /// <summary>PRD: "DSAR id"</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("dsarId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::CoreIns.SharedKernel.Identifiers.DsarId? DsarId { get; init; }
+
+    /// <summary>Contract member 'scope'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scope")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.Modules.Finance.Contracts.Api.DsarScope? Scope { get; init; }
 }

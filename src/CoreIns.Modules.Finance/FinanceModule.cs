@@ -85,6 +85,8 @@ public static class FinanceModule
         services.AddCommand<MigrationImport.ImportLic, CoreIns.Modules.Finance.Contracts.Api.ImportLicResponse, MigrationImport.ImportLicHandler>(CommandDescriptor.For("fin.Import.lic") with { SupportsDryRun = true });
         services.AddCommand<MigrationImport.ImportReverseBatch, CoreIns.Modules.Finance.Contracts.Api.ImportReverseBatchResponse, MigrationImport.ImportReverseBatchHandler>(CommandDescriptor.For("fin.Import.reverseBatch") with { SupportsDryRun = true });
         services.AddCommand<MigrationImport.ImportConvertCurrency, CoreIns.Modules.Finance.Contracts.Api.ImportConvertCurrencyResponse, MigrationImport.ImportConvertCurrencyHandler>(CommandDescriptor.For("fin.Import.convertCurrency") with { SupportsDryRun = true });
+        services.AddCommand<Commands.ExportDsar, CoreIns.Modules.Finance.Contracts.Api.DsarExportResponse, Commands.ExportDsarHandler>(CoreIns.Platform.Commands.CommandDescriptor.For("fin.Dsar.export"));
+        services.AddCommand<Commands.RestrictDsar, CoreIns.Modules.Finance.Contracts.Api.DsarRestrictResponse, Commands.RestrictDsarHandler>(CoreIns.Platform.Commands.CommandDescriptor.For("fin.Dsar.restrict"));
         services.AddCommand<Commands.DraftPostingRules, Domain.PostingRulesAuthoringResult, Commands.DraftPostingRulesHandler>(CommandDescriptor.For("fin.PostingRules.draft"));
         services.AddCommand<Commands.CompilePostingRules, Domain.PostingRulesAuthoringResult, Commands.CompilePostingRulesHandler>(CommandDescriptor.For("fin.PostingRules.compile"));
         services.AddCommand<Commands.TestPostingRules, Domain.PostingRulesAuthoringResult, Commands.TestPostingRulesHandler>(CommandDescriptor.For("fin.PostingRules.test") with { SupportsDryRun = true });

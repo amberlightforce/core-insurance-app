@@ -6151,6 +6151,8 @@ paths:
       - CMP
       x-permission: fin.Dsar.export
       x-error-codes:
+      - code: FIN-ERR-VALIDATION
+        status: 400
       - code: FIN-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -6216,6 +6218,8 @@ paths:
       - CMP
       x-permission: fin.Dsar.restrict
       x-error-codes:
+      - code: FIN-ERR-VALIDATION
+        status: 400
       - code: FIN-ERR-NOT-FOUND
         status: 404
       - code: FIN-ERR-IDEMPOTENCY-MISMATCH
@@ -9920,26 +9924,71 @@ components:
             items:
               $ref: '#/components/schemas/WrittenPremiumQueryItem'
       description: Page of fin.WrittenPremium.query results (cursor pagination, contract §3.5.5)
+    DsarScope:
+      type: object
+      description: 'Optional scope of a FIN subject-rights call (BO-FIN-16). reason, legalBasis and retentionEnd apply to restrict only; retentionEnd stays UNSET_F404 until F-404 names the ledger retention period.'
+      properties:
+        reason:
+          type: string
+        legalBasis:
+          type: string
+        retentionEnd:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+    DsarOutcome:
+      type: object
+      description: 'The outcome for one FIN record class of the subject. FIN records are statutory (ledger): they are restricted, never deleted.'
+      properties:
+        recordClass:
+          type: string
+        kind:
+          type: string
+          enum:
+          - Erased
+          - Anonymised
+          - Restricted
+          - NotHeld
+          - NotBuilt
+        recordCount:
+          type: integer
+        legalBasis:
+          type: string
+        retentionEnd:
+          type: string
+          description: A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set.
+        detail:
+          type: string
+      required:
+      - recordClass
+      - kind
+      - recordCount
     DsarExportRequest:
       type: object
-      description: 'fin.Dsar.export request. PRD inputs: "party id"'
+      description: 'fin.Dsar.export request (BO-FIN-16). PRD inputs: "party id". Read only.'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "party id"'
+      required:
+      - partyId
     DsarExportResponse:
       type: object
-      description: 'fin.Dsar.export result. PRD outputs: "references, restriction outcome"'
+      description: 'fin.Dsar.export result. PRD outputs: "references, restriction outcome": one outcome per record class plus the portable export of the ledger lines that name the party.'
       properties:
-        references:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "references"'
-        restrictionOutcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "restriction outcome"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarOutcome'
+        exportPayload:
+          type: string
+          description: Portable export of the FIN records (JSON text); holds only lines whose counterparty is the requested party.
+      required:
+      - module
+      - outcomes
     DsarRestrictRequest:
       type: object
-      description: 'fin.Dsar.restrict request. PRD inputs: "party id, DSAR id"'
+      description: 'fin.Dsar.restrict request (BO-FIN-16). PRD inputs: "party id, DSAR id"'
       properties:
         partyId:
           $ref: ../events/common.schema.json#/$defs/Uuid
@@ -9947,13 +9996,20 @@ components:
         dsarId:
           $ref: ../events/common.schema.json#/$defs/Uuid
           description: 'PRD: "DSAR id"'
+        scope:
+          $ref: '#/components/schemas/DsarScope'
+      required:
+      - partyId
     DsarRestrictResponse:
       type: object
-      description: 'fin.Dsar.restrict result. PRD outputs: "restriction outcome, references restricted"'
+      description: 'fin.Dsar.restrict result. PRD outputs: "restriction outcome, references restricted": one outcome per record class; ledger records are kept (Art. 17(3)(b)) and carry one restriction row.'
       properties:
-        restrictionOutcome:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "restriction outcome"'
-        referencesRestricted:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "references restricted"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarOutcome'
+      required:
+      - module
+      - outcomes
