@@ -1,0 +1,73 @@
+{
+  "renewals": {
+    "overline": "Policies · Renewals",
+    "title": "Renewal runs",
+    "lead": "Select the terms that end inside the renewal window, create and offer their renewals in one batch, and follow the run until it is finished.",
+    "back": "Policies",
+    "status": {
+      "RUNNING": "Running",
+      "PAUSED": "Paused",
+      "COMPLETED": "Completed",
+      "COMPLETED_WITH_ERRORS": "Completed with errors"
+    },
+    "outcome": {
+      "PENDING": "Waiting",
+      "CREATED": "Renewal created",
+      "WOULD_CREATE": "Would create",
+      "SKIPPED_NON_RENEWED": "Not renewed",
+      "SKIPPED_VULNERABLE": "Vulnerable customer",
+      "SKIPPED_EXISTING": "Already renewed",
+      "FAILED": "Failed"
+    },
+    "start": {
+      "title": "Start a run",
+      "window": "Window (days)",
+      "windowHelp": "Terms that end within this many days. Empty uses the configured lead time; it cannot be longer.",
+      "windowInvalid": "Enter a whole number of days, 1 or more.",
+      "product": "Product code",
+      "productHelp": "Optional. Empty covers every product.",
+      "dryRun": "Dry run",
+      "dryRunOn": "A dry run checks every term and records what would happen. No renewal is created or offered.",
+      "dryRunOff": "A live run creates and offers a renewal for every selected term.",
+      "submit": "Start live run",
+      "submitDry": "Start dry run",
+      "failed": "The run could not be started"
+    },
+    "run": {
+      "title": "Run progress",
+      "noneTitle": "No run yet",
+      "noneBody": "Start a run above. Its progress and any failed terms appear here.",
+      "notFound": "Run not found",
+      "dryRunTag": "Dry run",
+      "scope": "{hasProduct, select, yes {Window {days} days · product {product}} other {Window {days} days · all products}}",
+      "started": "Started {when}",
+      "progress": "Terms handled",
+      "counts": "Terms per outcome",
+      "runningNote": "The worker is processing this run. The page refreshes by itself.",
+      "pausedNote": "The run is paused. Resume it to continue with the remaining terms.",
+      "pause": "Pause run",
+      "resume": "Resume run",
+      "actionFailed": "The action failed"
+    },
+    "items": {
+      "title": "Terms of the run, failed first",
+      "seq": "No.",
+      "term": "Term",
+      "outcome": "Outcome",
+      "reason": "Reason",
+      "attempts": "Attempts",
+      "updated": "Updated",
+      "actions": "Actions",
+      "retry": "Retry",
+      "emptyTitle": "No terms selected",
+      "emptyBody": "No term ends inside the window for this selection.",
+      "truncated": "Showing {shown} of {total} terms."
+    },
+    "recent": {
+      "title": "Recent runs",
+      "empty": "No run has been started yet.",
+      "meta": "{when} · {total, plural, one {# term} other {# terms}} · {failed} failed{dry, select, yes { · dry run} other {}}",
+      "open": "Open"
+    }
+  }
+}

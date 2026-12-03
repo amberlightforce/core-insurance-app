@@ -59,7 +59,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/forms/add-manual
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/infer
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/remove-manual
 CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run
-CONTRACT_NOT_SERVED POST /api/pfc/v1/impact-analysises/run
 CONTRACT_NOT_SERVED POST /api/plt/v1/adapters/invoke
 CONTRACT_NOT_SERVED POST /api/plt/v1/approval/request
 # plt.Audit.append is in-process only (IAuditWriter, D-ARC-16): deliberately no REST route (BO-PLT-01).

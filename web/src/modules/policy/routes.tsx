@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 import { RequireRole } from '../../auth/RequireRole';
-import { packRollbackReviewerRoles } from '../../auth/roles';
+import { packRollbackReviewerRoles, renewalRoles } from '../../auth/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -28,6 +28,18 @@ const routes: RouteObject[] = [
     lazy: async () => ({
       Component: (await import('../quote/QuoteWizardPage')).QuoteWizardPage,
     }),
+  },
+  {
+    path: 'policies/renewals',
+    element: <RequireRole roles={renewalRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../policy/renewals/RenewalRunsPage')).RenewalRunsPage,
+        }),
+      },
+    ],
   },
   {
     path: 'policies/:policyId',
@@ -89,5 +101,5 @@ const routes: RouteObject[] = [
 export default {
   order: 40,
   routes,
-  implemented: ['/policies', '/policies/quotes', '/policies/pack-rollback'],
+  implemented: ['/policies', '/policies/quotes', '/policies/renewals', '/policies/pack-rollback'],
 } satisfies ModuleRoutes;

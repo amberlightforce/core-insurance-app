@@ -27,6 +27,7 @@
     "packs": "Market packs",
     "marketConfig": "Market configuration",
     "quotes": "Quotes",
+    "renewals": "Renewal runs",
     "fsStatements": "FS statements",
     "claimCertificates": "Claims certificates",
     "claimTracking": "Claim tracking",

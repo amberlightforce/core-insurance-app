@@ -71,20 +71,44 @@ internal static class RenewalRunSelection
 internal sealed class RenewalRunReader(PolicyDbContext db)
 {
     private const int MaxItems = 500;
+    private const int ListSize = 20;
 
-    public async Task<RenewalRunView?> GetAsync(Guid runId, CancellationToken cancellationToken)
+    public async Task<RenewalRunView?> GetAsync(Guid runId, CancellationToken cancellationToken, LegalEntityId? legalEntity = null)
     {
-        var run = await db.RenewalRuns.AsNoTracking().SingleOrDefaultAsync(r => r.RunId == runId, cancellationToken).ConfigureAwait(false);
-        if (run is null)
+        var query = db.RenewalRuns.AsNoTracking().Where(r => r.RunId == runId);
+        if (legalEntity is { } entity)
         {
-            return null;
+            query = query.Where(r => r.LegalEntityId == entity);
         }
 
+        var run = await query.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return run is null ? null : await BuildAsync(run, true, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>The newest runs of the legal entity with counters and no items (the console opens one run to see its items).</summary>
+    public async Task<RenewalRunListResponse> ListAsync(LegalEntityId legalEntity, CancellationToken cancellationToken)
+    {
+        var runs = await db.RenewalRuns.AsNoTracking().Where(r => r.LegalEntityId == legalEntity)
+            .OrderByDescending(r => r.CreatedAt).Take(ListSize).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var views = new List<RenewalRunView>();
+        foreach (var run in runs)
+        {
+            views.Add(await BuildAsync(run, false, cancellationToken).ConfigureAwait(false));
+        }
+
+        return new RenewalRunListResponse { Items = views };
+    }
+
+    private async Task<RenewalRunView> BuildAsync(RenewalRunRow run, bool withItems, CancellationToken cancellationToken)
+    {
+        var runId = run.RunId;
         var grouped = await db.RenewalRunItems.AsNoTracking().Where(i => i.RunId == runId).GroupBy(i => i.Outcome)
             .Select(g => new { Outcome = g.Key, Count = g.Count() }).ToListAsync(cancellationToken).ConfigureAwait(false);
         var counts = RenewalRunCodes.Outcomes.ToDictionary(o => o, o => grouped.FirstOrDefault(g => g.Outcome == o)?.Count ?? 0);
-        var rows = await db.RenewalRunItems.AsNoTracking().Where(i => i.RunId == runId)
-            .OrderBy(i => i.Outcome == RenewalRunCodes.Failed ? 0 : 1).ThenBy(i => i.Seq).Take(MaxItems).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var rows = withItems
+            ? await db.RenewalRunItems.AsNoTracking().Where(i => i.RunId == runId)
+                .OrderBy(i => i.Outcome == RenewalRunCodes.Failed ? 0 : 1).ThenBy(i => i.Seq).Take(MaxItems).ToListAsync(cancellationToken).ConfigureAwait(false)
+            : [];
         return new RenewalRunView
         {
             RunId = run.RunId,

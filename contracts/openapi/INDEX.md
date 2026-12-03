@@ -374,6 +374,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `pol.Renewal.decline` | POST `/api/pol/v1/renewals/decline` | C | yes | ui | CHN | W6 | full | REQ-POL-009, REQ-POL-245..REQ-POL-258 |
 | `pol.Renewal.nonRenew` | POST `/api/pol/v1/renewals/non-renew` | C | yes | ui | CHN | W6 | full | REQ-POL-009, REQ-POL-245..REQ-POL-258 |
 | `pol.Renewal.offer` | POST `/api/pol/v1/renewals/offer` | C | yes | ui | CHN | W6 | full | REQ-POL-009, REQ-POL-245..REQ-POL-258 |
+| `pol.RenewalRun.get` | GET `/api/pol/v1/renewal-runs/{id}` | Q |  | ui |  | W6 | full | REQ-POL-247 |
+| `pol.RenewalRun.list` | GET `/api/pol/v1/renewal-runs` | Q |  | ui |  | W6 | full | REQ-POL-247 |
 | `pol.RenewalRun.pause` | POST `/api/pol/v1/renewal-runs/pause` | C |  | ui |  | W6 | full | REQ-POL-247 |
 | `pol.RenewalRun.retryItem` | POST `/api/pol/v1/renewal-runs/retry-item` | C |  | ui |  | W6 | full | REQ-POL-247 |
 | `pol.RenewalRun.start` | POST `/api/pol/v1/renewal-runs/start` | C |  | ui |  | W6 | full | REQ-POL-247 |

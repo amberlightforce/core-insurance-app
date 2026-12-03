@@ -3539,11 +3539,30 @@
       "valueAtEffectiveDate": "12.50"
     },
     "ImpactAnalysisRunRequest": {
-      "version": "unspecified"
+      "changeSetId": "01922dd5-32af-71b8-8b6d-cb97c36f768c"
     },
     "ImpactAnalysisRunResponse": {
       "runId": "01929130-f570-74a2-8615-45bc5e15c3b5",
-      "asyncResult": "unspecified"
+      "status": "COMPLETED",
+      "productCode": "SAMPLE_CODE",
+      "baseVersion": "1.0",
+      "versions": [
+        {
+          "version": "1.0",
+          "isBase": true,
+          "policies": 1,
+          "quotes": 1
+        }
+      ],
+      "totalPolicies": 1,
+      "totalQuotes": 1,
+      "ratingImpactAvailable": true
+    },
+    "ImpactVersionCount": {
+      "version": "1.0",
+      "isBase": true,
+      "policies": 1,
+      "quotes": 1
     },
     "LegacyXrefGetResponse": {
       "legacyScheme": "sample",

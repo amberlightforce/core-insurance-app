@@ -4470,6 +4470,38 @@
       "attempts": 1,
       "updatedAt": "2026-10-07T09:00:00Z"
     },
+    "RenewalRunListResponse": {
+      "items": [
+        {
+          "runId": "01923e8b-0ebb-7d20-8227-2cc52942c2b4",
+          "status": "RUNNING",
+          "dryRun": true,
+          "product": "SAMPLE_CODE",
+          "windowDays": 1,
+          "total": 1,
+          "counts": {
+            "total": 1
+          },
+          "items": [
+            {
+              "itemId": "01928f34-78e9-777c-86ff-a4594a02633f",
+              "seq": 1,
+              "termId": "01929f7d-8a30-7a1a-806c-591bcb6bcaf3",
+              "policyId": "01923347-cb42-7166-81ea-d09f805e3d11",
+              "outcome": "PENDING",
+              "errorCode": "sample",
+              "detail": "sample",
+              "jobId": "0192e01a-03df-7006-8dd8-a78b28202266",
+              "attempts": 1,
+              "updatedAt": "2026-10-07T09:00:00Z"
+            }
+          ],
+          "requestedBy": "sample",
+          "createdAt": "2026-10-07T09:00:00Z",
+          "finishedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
     "RenewalRunPauseRequest": {
       "runId": "0192b8c6-cd25-781e-825b-8b85765211aa"
     },
