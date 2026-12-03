@@ -1,7 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 import { RequireRole } from '../../auth/RequireRole';
-import { withdrawalRoles } from '../../auth/roles';
+import { permissionMatrixRoles, withdrawalRoles } from '../../auth/roles';
 import type { ModuleRoutes } from '../../app-shell/moduleRegistry';
 
 const routes: RouteObject[] = [
@@ -25,10 +25,22 @@ const routes: RouteObject[] = [
       },
     ],
   },
+  {
+    path: 'admin/permission-matrix',
+    element: <RequireRole roles={permissionMatrixRoles} />,
+    children: [
+      {
+        index: true,
+        lazy: async () => ({
+          Component: (await import('../channels/matrix/PermissionMatrixPage')).PermissionMatrixPage,
+        }),
+      },
+    ],
+  },
 ];
 
 export default {
   order: 60,
   routes,
-  implemented: ['/channels/withdrawals'],
+  implemented: ['/channels/withdrawals', '/admin/permission-matrix'],
 } satisfies ModuleRoutes;

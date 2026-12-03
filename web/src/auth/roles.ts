@@ -54,6 +54,23 @@ export const inboundManagerRoles = [
 /** Roles that work distance-withdrawal requests (permission chn.Withdrawal.list). */
 export const withdrawalRoles = ['Staff.Underwriter', 'Staff.Billing', 'Platform.Admin'] as const;
 
+/**
+ * Roles that read the transaction-permission matrix, run its scenarios and compare versions
+ * (chn.PermissionMatrix.get / diff / runScenarios; dev users `underwriter`, `uwmanager`).
+ */
+export const permissionMatrixRoles = [
+  'Staff.Underwriter',
+  'Staff.UnderwritingManager',
+  'Platform.Admin',
+] as const;
+/** Makers: create a draft, edit its entries and submit it (chn.PermissionMatrix.createDraft / updateEntry / submit). */
+export const permissionMatrixMakerRoles = ['Staff.Underwriter', 'Platform.Admin'] as const;
+/** Checkers: approve and schedule a submitted matrix (chn.PermissionMatrix.schedule). */
+export const permissionMatrixCheckerRoles = [
+  'Staff.UnderwritingManager',
+  'Platform.Admin',
+] as const;
+
 /** Roles that see the billing back-office screens: refunds, receivables, releases, delinquency. */
 export const billingRoles = ['Staff.Billing', 'Staff.BillingManager'] as const;
 

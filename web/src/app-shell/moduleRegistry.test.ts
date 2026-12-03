@@ -28,6 +28,7 @@ describe('module registry', () => {
       '/underwriting/rules',
       '/policies/pack-rollback',
       '/channels/withdrawals',
+      '/admin/permission-matrix',
       '/claims',
       '/claims/fs-statements',
       '/claims/certificates',

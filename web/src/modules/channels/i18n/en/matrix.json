@@ -1,0 +1,194 @@
+{
+  "matrix": {
+    "title": "Permission matrix",
+    "lead": "Decide which transactions each channel and actor may do alone, which need a referral and which are refused. A change is drafted, tested with scenarios, submitted by one person and approved by another.",
+    "any": "Any",
+    "createDraft": "New draft",
+    "createFailed": "The draft could not be created",
+    "notFound": "This version does not exist in your legal entity.",
+    "outcome": {
+      "ALLOW": "Allow",
+      "REFER": "Refer",
+      "DENY": "Deny",
+      "ALLOWHelp": "Done without a person, within the amount limit if one is set.",
+      "REFERHelp": "Raises a referral for a person to decide.",
+      "DENYHelp": "Refused."
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "SUBMITTED": "Awaiting approval",
+      "SCHEDULED": "Approved"
+    },
+    "level": {
+      "EU": "EU rule",
+      "COUNTRY": "Country rule",
+      "LE": "Company"
+    },
+    "channel": {
+      "WEB_DIRECT": "Web direct",
+      "AGENCY": "Agency",
+      "STAFF": "Staff",
+      "API": "Partner API",
+      "AI_CHN": "AI channel"
+    },
+    "actor": {
+      "CUSTOMER": "Customer",
+      "AGENT": "Agent",
+      "STAFF": "Staff",
+      "PARTNER": "Partner",
+      "AI_AGENT": "AI agent"
+    },
+    "col": {
+      "transaction": "Transaction",
+      "channel": "Channel",
+      "actor": "Actor",
+      "product": "Product line",
+      "outcome": "Outcome",
+      "max": "Amount limit",
+      "level": "Set by",
+      "actions": "Actions"
+    },
+    "open": {
+      "title": "Open another version",
+      "label": "Open a version by id",
+      "help": "The matrix in force is shown by default. Paste the id of a draft to continue it.",
+      "invalid": "Enter a valid version id.",
+      "submit": "Open",
+      "inForce": "Show the matrix in force",
+      "recent": "Versions opened before"
+    },
+    "none": {
+      "title": "No matrix is in force",
+      "body": "Until a matrix is approved every transaction is refused. Start a draft: it begins from the built-in baseline."
+    },
+    "version": {
+      "title": "Version"
+    },
+    "facts": {
+      "version": "Version",
+      "createdBy": "Prepared by",
+      "submittedBy": "Submitted by",
+      "approvedBy": "Approved by",
+      "effectiveFrom": "In force from"
+    },
+    "flow": {
+      "title": "Approval steps",
+      "DRAFT": "1. Draft and test",
+      "DRAFTWho": "A maker edits entries and scenarios.",
+      "SUBMITTED": "2. Submit",
+      "SUBMITTEDWho": "The maker submits once every scenario passes.",
+      "SCHEDULED": "3. Approve and schedule",
+      "SCHEDULEDWho": "A different person approves and sets the start."
+    },
+    "banner": {
+      "draftTitle": "This draft changes nothing until it is approved",
+      "draft": "Customers and partners keep using the matrix in force. Edit entries, run scenarios, then submit.",
+      "readOnly": "You can read this draft. Editing and submitting need the maker role.",
+      "failing": "{count, plural, one {# scenario fails} other {# scenarios fail}}",
+      "failingBody": "The draft cannot be submitted until every scenario passes.",
+      "sodTitle": "You cannot approve this version",
+      "sod": "You prepared or submitted it. A different person must approve it (separation of duties).",
+      "checkTitle": "Waiting for your decision",
+      "check": "Review the changes below, then approve and schedule. A different person from the maker is required.",
+      "waiting": "Submitted. Waiting for approval by someone other than the maker.",
+      "scheduled": "Approved",
+      "inForce": "This is the matrix in force.",
+      "scheduledBody": "It applies from the date shown."
+    },
+    "entries": {
+      "title": "Entries",
+      "lead": "The most specific matching entry decides. A tie goes to the stricter outcome. Nothing matching is refused.",
+      "emptyTitle": "No entries"
+    },
+    "entry": {
+      "add": "Add entry",
+      "edit": "Edit",
+      "remove": "Remove",
+      "final": "Fixed by EU or country rules",
+      "addTitle": "Add an entry",
+      "editTitle": "Edit an entry",
+      "lead": "An entry for the same transaction, channel, actor and product line replaces the existing one.",
+      "productHelp": "Optional. Empty applies to every product line.",
+      "maxHelp": "Optional. Above this amount an allowed transaction is referred instead.",
+      "maxInvalid": "Enter an amount like 500 or 500.50.",
+      "required": "Required",
+      "save": "Save entry",
+      "saved": "Entry saved",
+      "failed": "The entry was not saved"
+    },
+    "remove": {
+      "title": "Remove entry",
+      "lead": "Remove {transaction} · {channel} · {actor} · {product}? Transactions it covered fall back to a less specific entry, or are refused.",
+      "submit": "Remove",
+      "done": "Entry removed",
+      "failed": "The entry was not removed"
+    },
+    "scenarios": {
+      "title": "Scenarios",
+      "lead": "A scenario states who asks for what and the outcome expected. Every scenario must pass before a draft can be submitted.",
+      "stored": "Saved scenarios",
+      "emptyTitle": "No scenarios",
+      "emptyBody": "Add scenarios to check the matrix before submitting it.",
+      "pending": "{count, plural, one {# scenario to try} other {# scenarios to try}}",
+      "pendingList": "Scenarios to try",
+      "run": "Run scenarios",
+      "save": "Save as the draft's scenarios",
+      "saveNote": "Saving replaces the scenarios stored with this draft.",
+      "runResults": "Run results",
+      "runFailed": "The scenarios could not be run",
+      "saveFailed": "The scenarios were not saved"
+    },
+    "scenario": {
+      "add": "Add scenario",
+      "addTitle": "Add a scenario",
+      "lead": "It is kept here until you run it or save it with the draft.",
+      "name": "Name",
+      "amount": "Amount",
+      "amountHelp": "Optional. Needed to test an amount limit.",
+      "expect": "Expected outcome",
+      "drop": "Drop",
+      "failed": "The scenario was not added"
+    },
+    "results": {
+      "name": "Scenario",
+      "expected": "Expected",
+      "actual": "Actual",
+      "verdict": "Result",
+      "pass": "Passes",
+      "fail": "Fails",
+      "entry": "Entry that decided",
+      "reasons": "Reasons"
+    },
+    "diff": {
+      "title": "Changes",
+      "lead": "Compared with the matrix in force.",
+      "none": "No differences from the matrix in force.",
+      "kind": "Change",
+      "entry": "Entry",
+      "change": "Outcome",
+      "added": "Added",
+      "removed": "Removed",
+      "changed": "Changed"
+    },
+    "submit": {
+      "open": "Submit for approval",
+      "title": "Submit for approval",
+      "lead": "{count, plural, =0 {No changes} one {# change} other {# changes}} compared with the matrix in force will go to a second person.",
+      "sod": "After submitting you cannot approve this version yourself.",
+      "submit": "Submit",
+      "done": "Submitted for approval",
+      "failed": "The submission was refused"
+    },
+    "schedule": {
+      "open": "Approve and schedule",
+      "title": "Approve and schedule",
+      "lead": "{count, plural, =0 {No changes} one {# change} other {# changes}} compared with the matrix in force will apply from the chosen time.",
+      "from": "In force from",
+      "fromHelp": "Optional. Empty means now. It cannot be in the past.",
+      "past": "Choose a time that is not in the past.",
+      "submit": "Approve",
+      "done": "Matrix approved",
+      "failed": "The approval was refused"
+    }
+  }
+}

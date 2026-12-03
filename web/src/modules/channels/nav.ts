@@ -1,4 +1,4 @@
-import { withdrawalRoles } from '../../auth/roles';
+import { permissionMatrixRoles, withdrawalRoles } from '../../auth/roles';
 import type { ModuleNav } from '../../app-shell/moduleRegistry';
 
 export default {
@@ -10,6 +10,13 @@ export default {
       label: 'withdrawals',
       icon: 'withdrawals',
       roles: withdrawalRoles,
+    },
+    {
+      id: 'admin',
+      to: '/admin/permission-matrix',
+      label: 'permissionMatrix',
+      icon: 'permissionMatrix',
+      roles: permissionMatrixRoles,
     },
   ],
 } satisfies ModuleNav;

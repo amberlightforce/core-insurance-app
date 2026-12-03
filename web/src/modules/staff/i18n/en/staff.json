@@ -74,7 +74,15 @@
       "FIN-ERR-GATES-FAILED": "The period cannot be closed yet: a checklist task is open or blocked.",
       "FIN-ERR-STATE": "This is not possible in the current state. Refresh and review it again.",
       "FIN-ERR-NOT-FOUND": "The finance record was not found.",
-      "BIL-ERR-SUSPENSE-STATE": "This receipt is not in the OPEN state any more. Reload the list."
+      "BIL-ERR-SUSPENSE-STATE": "This receipt is not in the OPEN state any more. Reload the list.",
+      "CHN-ERR-SELF-APPROVAL": "The person who prepared or submitted this matrix cannot approve it. A second user is required.",
+      "CHN-ERR-FINAL-ENTRY": "This entry is set by EU or country rules and cannot be changed.",
+      "CHN-ERR-SCENARIO-FAILED": "Not every scenario passes. Fix the entries or the scenarios, then submit again.",
+      "CHN-ERR-WRONG-STATE": "The matrix is not in the state this step needs. Refresh and review it again.",
+      "CHN-ERR-HUMAN-REQUIRED": "Only a signed-in person can change the permission matrix.",
+      "CHN-ERR-INVALID-ENTRY": "The entry or scenario is not valid.",
+      "CHN-ERR-UNKNOWN-TRANSACTION": "The transaction type is not in the catalogue.",
+      "CHN-ERR-NOT-FOUND": "The matrix does not exist in your legal entity."
     }
   },
   "noPermission": {

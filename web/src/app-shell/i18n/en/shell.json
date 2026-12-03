@@ -37,6 +37,7 @@
     "accountCurrents": "Account-currents",
     "commission": "Commission",
     "withdrawals": "Withdrawals",
+    "permissionMatrix": "Permission matrix",
     "packRollback": "Pack-rollback exceptions",
     "ruleSets": "Rule sets",
     "migration": "Migration",

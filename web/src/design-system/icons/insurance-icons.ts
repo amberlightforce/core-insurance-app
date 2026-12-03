@@ -51,6 +51,7 @@ import {
   ShieldCheck,
   ShieldHalf,
   Stamp,
+  TableProperties,
   Undo2,
   UserCheck,
   Users,
@@ -131,6 +132,7 @@ export const moduleIcons = {
   audit: ScrollText,
   inboundDocuments: FileInput,
   workRequests: MessageSquareText,
+  permissionMatrix: TableProperties,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ModuleIconName = keyof typeof moduleIcons;
