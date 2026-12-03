@@ -4,23 +4,19 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.Dsar.export request. PRD inputs: "party's policy and quote refs"</summary>
+/// <summary>rat.Dsar.export request (BO-RAT-13). PRD inputs: "party's policy and quote refs": RAT resolves the party's jobs and quotes itself (POL policyholder), so the caller passes the party. Read only.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportRequest
 {
-    /// <summary>PRD: "party's policy and quote refs"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("partySPolicy")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? PartySPolicy { get; init; }
+    /// <summary>The data subject.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("partyId")]
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PartyId { get; init; }
 
-    /// <summary>PRD: "party's policy and quote refs"</summary>
+    /// <summary>The DSAR task (optional, informative).</summary>
     /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'dsarTaskId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("quoteRefs")]
+    [global::System.Text.Json.Serialization.JsonPropertyName("dsarTaskId")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? QuoteRefs { get; init; }
+    public global::System.Guid? DsarTaskId { get; init; }
 }

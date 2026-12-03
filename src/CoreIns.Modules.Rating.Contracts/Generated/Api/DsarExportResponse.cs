@@ -4,15 +4,20 @@
 
 namespace CoreIns.Modules.Rating.Contracts.Api;
 
-/// <summary>rat.Dsar.export result. PRD outputs: "worksheet package"</summary>
+/// <summary>rat.Dsar.export result (BO-RAT-13). PRD outputs: "worksheet package": one outcome per record class plus the portable export of the subject's worksheets.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportResponse
 {
-    /// <summary>PRD: "worksheet package"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("worksheetPackage")]
+    /// <summary>Contract member 'module'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
+    public required string Module { get; init; }
+
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Rating.Contracts.Api.DsarOutcome> Outcomes { get; init; }
+
+    /// <summary>Portable export of the RAT worksheets (JSON text); holds only records of the requested party.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("exportPayload")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? WorksheetPackage { get; init; }
+    public string? ExportPayload { get; init; }
 }

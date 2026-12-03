@@ -81,10 +81,8 @@ CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/start
 CONTRACT_NOT_SERVED POST /api/plt/v1/workflows/terminate
 CONTRACT_NOT_SERVED POST /api/rat/v1/bonus-malus/transition
 CONTRACT_NOT_SERVED POST /api/rat/v1/comparisons/compare-versions
-CONTRACT_NOT_SERVED POST /api/rat/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/rat/v1/impact-analysises/resume
 CONTRACT_NOT_SERVED POST /api/rat/v1/impact-analysises/run
-CONTRACT_NOT_SERVED POST /api/rat/v1/legacy-ratings/import
 CONTRACT_NOT_SERVED POST /api/rat/v1/price-reviews/decide
 CONTRACT_NOT_SERVED POST /api/rat/v1/price-reviews/request
 CONTRACT_NOT_SERVED POST /api/rat/v1/pricing-modifications/propose

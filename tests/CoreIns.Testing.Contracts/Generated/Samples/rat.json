@@ -13,7 +13,18 @@
       "asyncResults": "unspecified"
     },
     "rat.Dsar.export": {
-      "worksheetPackage": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
     },
     "rat.GoldenSuite.run": {
       "runId": "01920244-53e0-7a40-87f9-c70558cf18dc",
@@ -48,7 +59,17 @@
       "metrics": "unspecified"
     },
     "rat.LegacyRating.import": {
-      "recordsOrDryRunReport": "unspecified"
+      "batchId": "01926803-edd2-749c-8460-d8a6c7912038",
+      "dryRun": true,
+      "imported": 1,
+      "alreadyImported": 1,
+      "items": [
+        {
+          "sourceKey": "sample",
+          "status": "IMPORTED",
+          "legacyRatingId": "01922810-27bd-7c69-858d-43b43368222c"
+        }
+      ]
     },
     "rat.PriceReview.request": {
       "reviewCase": "unspecified",
@@ -247,11 +268,30 @@
       }
     },
     "DsarExportRequest": {
-      "partySPolicy": "unspecified",
-      "quoteRefs": "unspecified"
+      "partyId": "0192fd6c-5226-73a4-852f-a408cf2965f1",
+      "dsarTaskId": "01927c94-5b8c-7afc-828a-3eb19e616ced"
     },
     "DsarExportResponse": {
-      "worksheetPackage": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
+    },
+    "DsarOutcome": {
+      "recordClass": "sample",
+      "kind": "Erased",
+      "recordCount": 1,
+      "legalBasis": "sample",
+      "retentionEnd": "sample",
+      "detail": "sample"
     },
     "GoldenCaseResult": {
       "suite": "sample",
@@ -358,11 +398,100 @@
       "progress": "unspecified",
       "metrics": "unspecified"
     },
+    "LegacyRatingBreakdown": {
+      "sourceKey": "sample",
+      "policyId": "0192a1da-b083-740e-810c-9711284a24e7",
+      "productCode": "sample",
+      "ratedOn": "2026-10-07",
+      "legacyPremium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "legacyTaxTotal": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "coverages": [
+        {
+          "coverageCode": "sample",
+          "premium": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ],
+      "factors": [
+        {
+          "code": "sample",
+          "value": "12.50",
+          "label": "sample"
+        }
+      ]
+    },
+    "LegacyRatingCoverage": {
+      "coverageCode": "sample",
+      "premium": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "LegacyRatingFactor": {
+      "code": "sample",
+      "value": "12.50",
+      "label": "sample"
+    },
+    "LegacyRatingImportItem": {
+      "sourceKey": "sample",
+      "status": "IMPORTED",
+      "legacyRatingId": "019276d9-0720-7f14-8741-28184a673d6a"
+    },
     "LegacyRatingImportRequest": {
-      "legacyBreakdowns": "unspecified"
+      "batchId": "0192275f-86fc-7f5f-84c0-9d9d058e42a0",
+      "legacyBreakdowns": [
+        {
+          "sourceKey": "sample",
+          "policyId": "01922e46-20ec-7f14-835e-2a07622728b1",
+          "productCode": "sample",
+          "ratedOn": "2026-10-07",
+          "legacyPremium": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "legacyTaxTotal": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "coverages": [
+            {
+              "coverageCode": "sample",
+              "premium": {
+                "amount": "120.50",
+                "currency": "EUR"
+              }
+            }
+          ],
+          "factors": [
+            {
+              "code": "sample",
+              "value": "12.50",
+              "label": "sample"
+            }
+          ]
+        }
+      ]
     },
     "LegacyRatingImportResponse": {
-      "recordsOrDryRunReport": "unspecified"
+      "batchId": "0192221a-bc2f-7da1-8718-c6d59091dc9e",
+      "dryRun": true,
+      "imported": 1,
+      "alreadyImported": 1,
+      "items": [
+        {
+          "sourceKey": "sample",
+          "status": "IMPORTED",
+          "legacyRatingId": "0192d619-fdda-779e-8e37-6bc4edaa7b0c"
+        }
+      ]
     },
     "PriceReviewDecideRequest": {
       "worksheet": "unspecified",

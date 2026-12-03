@@ -338,6 +338,97 @@ namespace CoreIns.Modules.Rating.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.LegacyRatingRow", b =>
+                {
+                    b.Property<Guid>("LegacyRatingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("legacy_rating_id");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<string>("Coverages")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("coverages");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<string>("Factors")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("factors");
+
+                    b.Property<DateTime>("ImportedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("imported_at");
+
+                    b.Property<string>("ImportedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("imported_by");
+
+                    b.Property<decimal>("LegacyPremium")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("legacy_premium");
+
+                    b.Property<decimal?>("LegacyTaxTotal")
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("legacy_tax_total");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("origin");
+
+                    b.Property<Guid?>("PolicyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("policy_id");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("product_code");
+
+                    b.Property<DateOnly?>("RatedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("rated_on");
+
+                    b.Property<string>("SourceKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_key");
+
+                    b.HasKey("LegacyRatingId")
+                        .HasName("pk_legacy_rating");
+
+                    b.HasIndex("BatchId")
+                        .HasDatabaseName("ix_legacy_rating_batch");
+
+                    b.HasIndex("PolicyId")
+                        .HasDatabaseName("ix_legacy_rating_policy");
+
+                    b.HasIndex("LegalEntityId", "SourceKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_legacy_rating_source");
+
+                    b.ToTable("legacy_rating", "rat", t =>
+                        {
+                            t.HasCheckConstraint("ck_legacy_rating_origin", "origin = 'MIGRATION'");
+
+                            t.HasCheckConstraint("ck_legacy_rating_premium", "legacy_premium >= 0");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Rating.Persistence.RateActivationRow", b =>
                 {
                     b.Property<Guid>("ActivationId")
