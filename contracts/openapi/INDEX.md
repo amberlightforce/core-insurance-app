@@ -12,7 +12,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PFC](#pfc) | 36 | 33 | 3 | 17 | 19 | 1 | 1 | 0 |
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
-| [POL](#pol) | 58 | 55 | 3 | 40 | 18 | 8 | 10 | 0 |
+| [POL](#pol) | 60 | 57 | 3 | 40 | 20 | 8 | 10 | 0 |
 | [BIL](#bil) | 94 | 94 | 0 | 59 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 62 | 62 | 0 | 42 | 20 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1284 | 1061 | 223 | 819 | 465 | 125 | 69 | 63 |
+| **Total** | 1286 | 1063 | 223 | 819 | 467 | 125 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -374,6 +374,8 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `pol.Renewal.decline` | POST `/api/pol/v1/renewals/decline` | C | yes | ui | CHN | W6 | full | REQ-POL-009, REQ-POL-245..REQ-POL-258 |
 | `pol.Renewal.nonRenew` | POST `/api/pol/v1/renewals/non-renew` | C | yes | ui | CHN | W6 | full | REQ-POL-009, REQ-POL-245..REQ-POL-258 |
 | `pol.Renewal.offer` | POST `/api/pol/v1/renewals/offer` | C | yes | ui | CHN | W6 | full | REQ-POL-009, REQ-POL-245..REQ-POL-258 |
+| `pol.RenewalRun.get` | GET `/api/pol/v1/renewal-runs/{id}` | Q |  | ui |  | W6 | full | REQ-POL-247 |
+| `pol.RenewalRun.list` | GET `/api/pol/v1/renewal-runs` | Q |  | ui |  | W6 | full | REQ-POL-247 |
 | `pol.RenewalRun.pause` | POST `/api/pol/v1/renewal-runs/pause` | C |  | ui |  | W6 | full | REQ-POL-247 |
 | `pol.RenewalRun.retryItem` | POST `/api/pol/v1/renewal-runs/retry-item` | C |  | ui |  | W6 | full | REQ-POL-247 |
 | `pol.RenewalRun.start` | POST `/api/pol/v1/renewal-runs/start` | C |  | ui |  | W6 | full | REQ-POL-247 |

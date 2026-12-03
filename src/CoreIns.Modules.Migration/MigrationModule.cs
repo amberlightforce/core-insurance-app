@@ -88,6 +88,8 @@ public static class MigrationModule
 
         services.AddCommand<RedriveBatch, BatchResponse, RedriveBatchHandler>(CommandDescriptor.For("mig.Batch.redrive"));
         services.AddCommand<CheckConformance, ConformanceResponse, CheckConformanceHandler>(CommandDescriptor.For("mig.ImportContract.conformance"));
+        services.AddCommand<EnquiryGet, EnquiryResponse, EnquiryGetHandler>(CommandDescriptor.For("mig.Enquiry.get") with { Idempotent = false });
+        services.AddCommandAuditor<EnquiryGet, EnquiryResponse, EnquiryGetAuditor>();
         services.AddCommand<ArchiveSubjectExportCommand, ArchiveDsarResponse, ArchiveDsarHandler>(CommandDescriptor.For("mig.Archive.subjectExport") with { Idempotent = false });
         services.AddCommand<ArchiveRectificationNoteCommand, ArchiveDsarResponse, ArchiveDsarHandler>(CommandDescriptor.For("mig.Archive.rectificationNote"));
         services.AddCommand<ArchiveRestrictCommand, ArchiveDsarResponse, ArchiveDsarHandler>(CommandDescriptor.For("mig.Archive.restrict"));

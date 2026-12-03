@@ -194,7 +194,7 @@ public sealed class MigrationReadApiTests(PostgresFixture database) : IClassFixt
         var marks = after!["summaryMasterMarks"]!.AsArray();
         marks.Single(m => m.Text("objectType") == "Policy").Text("master").ShouldBe("CORE");
         marks.Single(m => m.Text("objectType") == "Claim").Text("master").ShouldBe("NONE");
-        after["freshness"]!["asOf"].ShouldNotBeNull();
+        after["freshness"]!["answeredAt"].ShouldNotBeNull();
     }
 
     /// <summary>Imports into memory; ids listed in <see cref="FailOnce"/> fail on their first real attempt.</summary>

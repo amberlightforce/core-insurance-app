@@ -100,6 +100,8 @@ internal static class MigrationErrors
             .Describe("Εκκρεμούν προαπαιτούμενα του παροπλισμού· δείτε τη λίστα ελέγχου.", "Prerequisites of the decommissioning are open; see the checklist."),
         ErrorDefinition.For(ModuleCode.MIG, DecommissionSod, 403, "Διαχωρισμός καθηκόντων στον παροπλισμό", "Separation of duties in the decommissioning")
             .Describe("Όποιος βεβαίωσε προαπαιτούμενο δεν μπορεί να επιβεβαιώσει τον παροπλισμό.", "Whoever attested a prerequisite cannot confirm the decommissioning."),
+        ErrorDefinition.For(ModuleCode.MIG, "LEGACY-UNAVAILABLE", 503, "Το παλαιό σύστημα δεν είναι διαθέσιμο", "The legacy system is unavailable", retryable: true)
+            .Describe("Η ανάγνωση από το παλαιό σύστημα δεν ολοκληρώθηκε· εμφανίζονται μόνο οι ενδείξεις κυρίου συστήματος.", "The legacy read did not complete; only the master marks are shown."),
     ];
 }
 

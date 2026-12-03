@@ -150,8 +150,8 @@ internal sealed class MigrationController : ControllerBase
     [Authorize(Policy = MigrationPermissions.EnquiryGet)]
     public async Task<IResult> GetEnquiryAsync(
         [FromQuery] string? party, [FromQuery] string? policyKey, [FromQuery] string? claimKey,
-        [FromServices] MigrationArchiveReader reader, CancellationToken cancellationToken) =>
-        (await reader.EnquireAsync(party, policyKey, claimKey, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+        [FromServices] ICommandHandler<EnquiryGet, EnquiryResponse> handler, CancellationToken cancellationToken) =>
+        (await handler.HandleAsync(new EnquiryGet(party, policyKey, claimKey), cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
 
     [HttpGet("archives/search")]
     [Authorize(Policy = MigrationPermissions.ArchiveSearch)]

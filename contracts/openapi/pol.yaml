@@ -2508,6 +2508,102 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/pol/v1/renewal-runs:
+    get:
+      operationId: pol.RenewalRun.list
+      summary: Renewal runs
+      description: |-
+        Renewal runs
+
+        The newest 20 runs of the legal entity with counters per outcome and no items; get returns the items.
+      tags:
+      - RenewalRun
+      x-requirement:
+      - REQ-POL-247
+      x-wave: W6
+      x-work-packages:
+      - W6-POL-03
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'n/a'
+      x-exposure:
+      - ui
+      x-permission: pol.RenewalRun.list
+      x-error-codes: []
+      x-source:
+      - PRD-05 §9.1 l.1791
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenewalRunListResponse'
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/pol/v1/renewal-runs/{id}:
+    get:
+      operationId: pol.RenewalRun.get
+      summary: Renewal run
+      description: |-
+        Renewal run
+
+        One run with counters and up to 500 items, failed ones first. The console polls it while the run is RUNNING.
+      tags:
+      - RenewalRun
+      x-requirement:
+      - REQ-POL-247
+      x-wave: W6
+      x-work-packages:
+      - W6-POL-03
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'n/a'
+      x-exposure:
+      - ui
+      x-permission: pol.RenewalRun.get
+      x-error-codes:
+      - code: POL-ERR-NOT-FOUND
+        status: 404
+      x-source:
+      - PRD-05 §9.1 l.1791
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: id
+        in: path
+        required: true
+        description: Identifier of the run
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RenewalRunView'
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
   /api/pol/v1/renewal-runs/start:
     post:
       operationId: pol.RenewalRun.start
@@ -6994,6 +7090,16 @@ components:
       - items
       - requestedBy
       - createdAt
+    RenewalRunListResponse:
+      type: object
+      description: 'pol.RenewalRun.list result: the newest runs of the legal entity, newest first; items are empty (counters only).'
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RenewalRunView'
+      required:
+      - items
     RenewalRunStartResponse:
       type: object
       description: 'pol.RenewalRun.start result: the run, RUNNING; the worker processes it.'

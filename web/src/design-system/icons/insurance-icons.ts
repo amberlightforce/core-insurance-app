@@ -1,5 +1,6 @@
 import {
   CloudLightning,
+  RefreshCcw,
   Radar,
   Eraser,
   HandCoins,
@@ -105,6 +106,7 @@ export const moduleIcons = {
   admin: Settings,
   // Sub-destinations that share a module id get their own glyph, so no two rail entries look alike.
   quotes: FilePenLine,
+  renewals: RefreshCcw,
   packRollback: History,
   ruleSets: ListChecks,
   withdrawals: DoorOpen,

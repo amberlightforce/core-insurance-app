@@ -16,6 +16,9 @@ export const underwritingRoles = ['Staff.UnderwritingManager', 'Platform.Admin']
  */
 export const ruleSetAuthorRoles = underwritingRoles;
 
+/** Roles that run and watch the batch renewal run (permissions pol.RenewalRun.*; the underwriting managers only). */
+export const renewalRoles = ['Staff.UnderwritingManager'] as const;
+
 /** Roles that review pack-rollback exceptions (the same reviewers as the referral workbench). */
 export const packRollbackReviewerRoles = underwritingRoles;
 
