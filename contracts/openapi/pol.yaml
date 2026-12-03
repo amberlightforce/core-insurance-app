@@ -2531,6 +2531,7 @@ paths:
       x-dry-run-note: 'n/a'
       x-exposure:
       - ui
+      x-bounded: newest 20 renewal runs of the legal entity, counters only; no cursor
       x-permission: pol.RenewalRun.list
       x-error-codes: []
       x-source:
