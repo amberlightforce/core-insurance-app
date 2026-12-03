@@ -520,7 +520,7 @@ describe('EarningRunPage with a run', () => {
       url: '/finance/earning',
     });
     expect(await screen.findByText('2026-11')).toBeInTheDocument();
-    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('12', { ignore: 'script, style, [data-type]' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Εκτέλεση κατάκτησης' }));
     const dialog = await screen.findByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Εκτέλεση κατάκτησης' }));
