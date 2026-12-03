@@ -4,23 +4,15 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Dsar.restrict result. PRD outputs: "restriction outcome, references restricted"</summary>
+/// <summary>fin.Dsar.restrict result. PRD outputs: "restriction outcome, references restricted": one outcome per record class; ledger records are kept (Art. 17(3)(b)) and carry one restriction row.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarRestrictResponse
 {
-    /// <summary>PRD: "restriction outcome"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("restrictionOutcome")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RestrictionOutcome { get; init; }
+    /// <summary>Contract member 'module'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
+    public required string Module { get; init; }
 
-    /// <summary>PRD: "references restricted"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("referencesRestricted")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? ReferencesRestricted { get; init; }
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.DsarOutcome> Outcomes { get; init; }
 }

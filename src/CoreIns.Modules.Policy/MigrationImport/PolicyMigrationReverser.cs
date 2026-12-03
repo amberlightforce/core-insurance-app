@@ -27,6 +27,21 @@ internal sealed class PolicyMigrationReverser(PolicyDbContext db, RequestContext
         var legalEntity = JobSupport.LegalEntity(context, legalEntities);
         var imports = await db.MigrationImports.AsNoTracking()
             .Where(m => m.BatchId == batchId && m.LegalEntityId == legalEntity).OrderBy(m => m.ImportedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return await ReverseAsync(imports, dryRun, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Named reversal of the policies imported under the given legacy numbers (<c>pol.Import.reverse</c> with sourceKeys, BO-POL-12); the same checks as the batch reversal.</summary>
+    public async Task<IReadOnlyList<ReversalOutcome>> ReverseKeysAsync(IReadOnlyCollection<string> legacyNumbers, bool dryRun, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(legacyNumbers);
+        var legalEntity = JobSupport.LegalEntity(context, legalEntities);
+        var imports = await db.MigrationImports.AsNoTracking()
+            .Where(m => legacyNumbers.Contains(m.LegacyNumber) && m.LegalEntityId == legalEntity).OrderBy(m => m.ImportedAt).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return await ReverseAsync(imports, dryRun, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<ReversalOutcome>> ReverseAsync(List<MigrationImportRow> imports, bool dryRun, CancellationToken cancellationToken)
+    {
         var outcomes = new List<ReversalOutcome>(imports.Count);
         foreach (var import in imports)
         {

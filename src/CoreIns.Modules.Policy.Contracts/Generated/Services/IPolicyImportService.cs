@@ -18,7 +18,7 @@ public interface IPolicyImportService
     /// <para>Status: full. Wave unscheduled.</para>
     /// <para>Exposure: internal; consumers: .</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: POL-ERR-VALIDATION (422), POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.ImportConvertCurrencyResponse> ConvertCurrencyAsync(global::CoreIns.Modules.Policy.Contracts.Api.ImportConvertCurrencyRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -29,9 +29,9 @@ public interface IPolicyImportService
     /// <para>Status: minimal. Wave W4.</para>
     /// <para>Exposure: internal; consumers: MIG.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: POL-ERR-VALIDATION (422), POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> PolicyAsync(global::CoreIns.Modules.Policy.Contracts.Api.ImportPolicyRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.ImportPolicyResponse> PolicyAsync(global::CoreIns.Modules.Policy.Contracts.Api.ImportPolicyRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
     /// <summary>Named reversal of origin=MIGRATION objects (XMR-D-260)</summary>
     /// <remarks>
@@ -40,7 +40,7 @@ public interface IPolicyImportService
     /// <para>Status: full. Wave unscheduled.</para>
     /// <para>Exposure: internal; consumers: .</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: POL-ERR-MIGRATION-REVERSAL-BLOCKED (409), POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: POL-ERR-VALIDATION (422), POL-ERR-MIGRATION-REVERSAL-BLOCKED (409), POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.ImportReverseResponse> ReverseAsync(global::CoreIns.Modules.Policy.Contracts.Api.ImportReverseRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 
@@ -51,7 +51,7 @@ public interface IPolicyImportService
     /// <para>Status: minimal. Wave W4.</para>
     /// <para>Exposure: internal; consumers: MIG.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
+    /// <para>Errors: POL-ERR-VALIDATION (422), POL-ERR-IDEMPOTENCY-MISMATCH (409).</para>
     /// </remarks>
-    global::System.Threading.Tasks.Task<global::System.Text.Json.JsonElement> TermAsync(global::CoreIns.Modules.Policy.Contracts.Api.ImportTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.ImportTermResponse> TermAsync(global::CoreIns.Modules.Policy.Contracts.Api.ImportTermRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

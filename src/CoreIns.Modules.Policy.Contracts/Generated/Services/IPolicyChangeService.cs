@@ -18,7 +18,7 @@ public interface IPolicyChangeService
     /// <para>Status: full. Wave W6.</para>
     /// <para>Exposure: ui; consumers: BIL.</para>
     /// <para>Command: idempotent on options.IdempotencyKey; supports dry-run (options.DryRun).</para>
-    /// <para>Errors: POL-ERR-ILLEGAL-TRANSITION (422), POL-ERR-EFFDATE-LIMIT (422), POL-ERR-AFTER-CANCELLATION (422), POL-ERR-JOB-CONFLICT (409), POL-ERR-IDEMPOTENCY-MISMATCH (409), POL-ERR-VALIDATION (422), POL-ERR-NOT-FOUND (404).</para>
+    /// <para>Errors: POL-ERR-SUBJECT-RESTRICTED (409), POL-ERR-ILLEGAL-TRANSITION (422), POL-ERR-EFFDATE-LIMIT (422), POL-ERR-AFTER-CANCELLATION (422), POL-ERR-JOB-CONFLICT (409), POL-ERR-IDEMPOTENCY-MISMATCH (409), POL-ERR-VALIDATION (422), POL-ERR-NOT-FOUND (404).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Policy.Contracts.Api.PolicyChangeCreateResponse> CreateOutOfSequenceAsync(global::CoreIns.Modules.Policy.Contracts.Api.ChangeCreateOutOfSequenceRequest request, global::CoreIns.Platform.Contracts.CommandOptions options, global::System.Threading.CancellationToken cancellationToken = default);
 }

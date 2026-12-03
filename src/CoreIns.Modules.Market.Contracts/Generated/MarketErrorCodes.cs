@@ -8,9 +8,9 @@ namespace CoreIns.Modules.Market.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public static class MarketErrorCodes
 {
-    /// <summary>MKT-ERR-CFG-VALIDATION (HTTP 400).</summary>
+    /// <summary>MKT-ERR-CFG-VALIDATION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 2 operation(s): mkt.ConfigChangeRequest.get, mkt.ConfigChangeRequest.list.</para>
+    /// <para>Declared by 5 operation(s): mkt.ConfigChangeRequest.get, mkt.ConfigChangeRequest.list, mkt.CrossBorder.basis, mkt.CrossBorder.check, mkt.RiskLocation.resolve.</para>
     /// </remarks>
     public const string CfgValidation = "MKT-ERR-CFG-VALIDATION";
 
@@ -131,7 +131,7 @@ public static class MarketErrorCodes
     /// <summary>The HTTP status each code maps to (the most frequent declaration when operations disagree); codes registered without a status are absent.</summary>
     public static global::System.Collections.Generic.IReadOnlyDictionary<string, int> HttpStatus { get; } = new global::System.Collections.Generic.Dictionary<string, int>(global::System.StringComparer.Ordinal)
     {
-        [CfgValidation] = 400,
+        [CfgValidation] = 422,
         [IdempotencyMismatch] = 409,
         [PackActivationState] = 409,
         [PackAlreadyActive] = 409,

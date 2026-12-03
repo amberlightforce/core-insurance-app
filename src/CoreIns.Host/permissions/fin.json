@@ -69,6 +69,8 @@
         "fin.GLExtract.corrective": [ "Staff.Finance", "Platform.Admin" ],
         "fin.GLExtract.acknowledge": [ "Staff.Finance", "Platform.Admin" ],
         "fin.GLExtract.list": [ "Staff.Finance", "Platform.Admin" ],
+        "fin.Dsar.export": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "fin.Dsar.restrict": [ "Staff.ComplianceOfficer", "Platform.Admin" ],
         "fin.Fx.revalue": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Fx.translate": [ "Staff.Finance", "Platform.Admin" ],
         "fin.Fx.runs": [ "Staff.Finance", "Platform.Admin" ],

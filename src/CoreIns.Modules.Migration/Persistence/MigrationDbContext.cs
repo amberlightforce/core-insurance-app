@@ -53,6 +53,8 @@ internal sealed class MigrationDbContext(DbContextOptions<MigrationDbContext> op
 
     public DbSet<Services.Coexistence.MisdirectedPaymentRow> MisdirectedPayments => Set<Services.Coexistence.MisdirectedPaymentRow>();
 
+    public DbSet<Services.Handover.HandoverUnitRow> HandoverUnits => Set<Services.Handover.HandoverUnitRow>();
+
     protected override string Schema => MigrationModule.Schema;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -67,6 +69,7 @@ internal sealed class MigrationDbContext(DbContextOptions<MigrationDbContext> op
         Services.Waves.WaveModel.Configure(modelBuilder);
         Services.Cutover.CutoverModel.Configure(modelBuilder);
         Services.Coexistence.MisdirectedPaymentModel.Configure(modelBuilder);
+        Services.Handover.HandoverModel.Configure(modelBuilder);
 
         modelBuilder.Entity<BatchRow>(entity =>
         {

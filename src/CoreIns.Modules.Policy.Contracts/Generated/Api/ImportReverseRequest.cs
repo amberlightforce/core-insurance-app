@@ -19,7 +19,7 @@ public sealed record ImportReverseRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? ImportBatchId { get; init; }
 
-    /// <summary>PRD: "importBatchId or sourceKeys" (optional)</summary>
+    /// <summary>Legacy policy numbers (array of strings) to reverse, within their own batches (optional)</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>

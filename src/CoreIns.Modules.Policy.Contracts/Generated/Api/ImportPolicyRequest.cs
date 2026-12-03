@@ -4,11 +4,19 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Import.policy request. PRD inputs: "legacy payload, sourceKey"</summary>
+/// <summary>pol.Import.policy request (BO-POL-12). Same validation as a live bind; premium, tax and levies are taken as given. Idempotent by sourceKey (the legacy policy number): a repeat answers the policy of the first import.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ImportPolicyRequest
 {
-    /// <summary>PRD: "legacy payload"</summary>
+    /// <summary>Migration batch the policy belongs to (named reversal works per batch); a new one is generated when absent</summary>
+    /// <remarks>
+    /// <para>Untyped id: no SharedKernel id type is mapped for 'batchId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
+    /// </remarks>
+    [global::System.Text.Json.Serialization.JsonPropertyName("batchId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Guid? BatchId { get; init; }
+
+    /// <summary>The legacy policy: legacyNumber, mode, policyholderPartyId, product, termStart, risk, charges (see the migration mapping spec)</summary>
     /// <remarks>
     /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
     /// </remarks>
@@ -16,11 +24,8 @@ public sealed record ImportPolicyRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Text.Json.JsonElement? LegacyPayload { get; init; }
 
-    /// <summary>PRD: "sourceKey"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>The legacy policy number; must equal legacyPayload.legacyNumber when both are given</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("sourceKey")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? SourceKey { get; init; }
+    public string? SourceKey { get; init; }
 }

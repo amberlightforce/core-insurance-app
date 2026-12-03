@@ -23,9 +23,9 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [WRK](#wrk) | 61 | 26 | 35 | 41 | 20 | 9 | 3 | 14 |
 | [PLT](#plt) | 102 | 74 | 28 | 66 | 36 | 24 | 0 | 10 |
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
-| [MIG](#mig) | 53 | 53 | 0 | 35 | 18 | 5 | 0 | 12 |
+| [MIG](#mig) | 57 | 57 | 0 | 38 | 19 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1275 | 1052 | 223 | 812 | 463 | 125 | 69 | 63 |
+| **Total** | 1279 | 1056 | 223 | 815 | 464 | 125 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
@@ -1426,6 +1426,10 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `mig.Dq.findings` | GET `/api/mig/v1/quality/findings` | Q |  | ui |  | W9 | full | REQ-MIG-047..REQ-MIG-050 |
 | `mig.Dq.waive` | POST `/api/mig/v1/quality/waive` | C |  | ui |  | W9 | full | REQ-MIG-047..REQ-MIG-050 |
 | `mig.Enquiry.get` | GET `/api/mig/v1/enquiries/get` | Q |  | ui |  | W9 | full | REQ-MIG-152 |
+| `mig.Handover.confirm` | POST `/api/mig/v1/handover-units/confirm` | C |  | ui |  | W9 | full | REQ-MIG-162, REQ-MIG-163, REQ-MIG-164 … |
+| `mig.Handover.handoff` | POST `/api/mig/v1/handover-units/handoff` | C |  | ui |  | W9 | full | REQ-MIG-162, REQ-MIG-163, REQ-MIG-164 … |
+| `mig.Handover.list` | GET `/api/mig/v1/handover-units` | Q |  | ui |  | W9 | full | REQ-MIG-162, REQ-MIG-163, REQ-MIG-164 … |
+| `mig.Handover.register` | POST `/api/mig/v1/handover-units/register` | C |  | ui |  | W9 | full | REQ-MIG-162, REQ-MIG-163, REQ-MIG-164 … |
 | `mig.ImportContract.conformance` | POST `/api/mig/v1/import-contracts/conformance` | C |  | ui |  | W9 | full | REQ-MIG-001 |
 | `mig.Mapping.create` | POST `/api/mig/v1/mapping/specs` | C |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |
 | `mig.Mapping.get` | GET `/api/mig/v1/mapping/specs/{id}` | Q |  | ui |  | W9 | full | REQ-MIG-054..REQ-MIG-062 |

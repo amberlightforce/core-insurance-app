@@ -112,11 +112,31 @@
       ]
     },
     "pol.Dsar.export": {
-      "exportPackage": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
     },
     "pol.Dsar.restrict": {
-      "restrictionStatus": "unspecified",
-      "retentionConflicts": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
     },
     "pol.Earning.compute": {
       "termId": "0192ed63-5530-7d8c-8ec5-971fe8ab220f",
@@ -184,13 +204,13 @@
       "conversionReport": "unspecified"
     },
     "pol.Import.policy": {
-      "key": "value"
+      "outcome": "unspecified"
     },
     "pol.Import.reverse": {
       "perObjectOutcome": "unspecified"
     },
     "pol.Import.term": {
-      "key": "value"
+      "outcome": "unspecified"
     },
     "pol.Job.bind": {
       "jobId": "019290b6-3ea3-78ac-8383-44c77f5a005b",
@@ -2132,17 +2152,53 @@
       "dsarTaskId": "0192091e-3df7-7743-8f24-4f643a7db36c"
     },
     "DsarExportResponse": {
-      "exportPackage": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ],
+      "exportPayload": "sample"
+    },
+    "DsarOutcome": {
+      "recordClass": "sample",
+      "kind": "Erased",
+      "recordCount": 1,
+      "legalBasis": "sample",
+      "retentionEnd": "sample",
+      "detail": "sample"
     },
     "DsarRestrictRequest": {
       "partyId": "01921dba-1966-7b89-8a0f-30d7b54e35e4",
       "dsarTaskId": "01928c39-1e93-7293-8516-92fe0efb7644",
-      "restrict": "unspecified",
-      "lift": "unspecified"
+      "scope": {
+        "reason": "sample",
+        "legalBasis": "sample",
+        "retentionEnd": "2026-10-07"
+      }
     },
     "DsarRestrictResponse": {
-      "restrictionStatus": "unspecified",
-      "retentionConflicts": "unspecified"
+      "module": "sample",
+      "outcomes": [
+        {
+          "recordClass": "sample",
+          "kind": "Erased",
+          "recordCount": 1,
+          "legalBasis": "sample",
+          "retentionEnd": "sample",
+          "detail": "sample"
+        }
+      ]
+    },
+    "DsarScope": {
+      "reason": "sample",
+      "legalBasis": "sample",
+      "retentionEnd": "2026-10-07"
     },
     "EarningComputeRequest": {
       "termId": "019221c7-717e-77d5-80bd-794a05a87fbc",
@@ -2239,14 +2295,19 @@
       "overrideAvailable": true
     },
     "ImportConvertCurrencyRequest": {
-      "planId": "019228a4-5863-7822-8662-9a324d95f112"
+      "planId": "019228a4-5863-7822-8662-9a324d95f112",
+      "plan": "unspecified"
     },
     "ImportConvertCurrencyResponse": {
       "conversionReport": "unspecified"
     },
     "ImportPolicyRequest": {
+      "batchId": "0192f0cb-41fa-7b6d-875c-aa52fe3c4498",
       "legacyPayload": "unspecified",
-      "sourceKey": "unspecified"
+      "sourceKey": "sample"
+    },
+    "ImportPolicyResponse": {
+      "outcome": "unspecified"
     },
     "ImportReverseRequest": {
       "importBatchId": "01921d48-b78e-7513-80b5-a82b96c4ba36"
@@ -2255,8 +2316,12 @@
       "perObjectOutcome": "unspecified"
     },
     "ImportTermRequest": {
+      "batchId": "01925cb4-7b3a-74a6-86e7-708a1d587916",
       "legacyPayload": "unspecified",
-      "sourceKey": "unspecified"
+      "sourceKey": "sample"
+    },
+    "ImportTermResponse": {
+      "outcome": "unspecified"
     },
     "JobBindRequest": {
       "jobId": "0192804b-5203-754a-85fb-80fe27f3e7d6",

@@ -4,23 +4,20 @@
 
 namespace CoreIns.Modules.Finance.Contracts.Api;
 
-/// <summary>fin.Dsar.export result. PRD outputs: "references, restriction outcome"</summary>
+/// <summary>fin.Dsar.export result. PRD outputs: "references, restriction outcome": one outcome per record class plus the portable export of the ledger lines that name the party.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarExportResponse
 {
-    /// <summary>PRD: "references"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("references")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? References { get; init; }
+    /// <summary>Contract member 'module'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
+    public required string Module { get; init; }
 
-    /// <summary>PRD: "restriction outcome"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("restrictionOutcome")]
+    /// <summary>Contract member 'outcomes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("outcomes")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Finance.Contracts.Api.DsarOutcome> Outcomes { get; init; }
+
+    /// <summary>Portable export of the FIN records (JSON text); holds only lines whose counterparty is the requested party.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("exportPayload")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RestrictionOutcome { get; init; }
+    public string? ExportPayload { get; init; }
 }

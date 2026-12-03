@@ -8,24 +8,98 @@ namespace CoreIns.Modules.Market.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record CrossBorderBasisResponse
 {
-    /// <summary>PRD: "authorised + reason"</summary>
+    /// <summary>True when the business is domestic or a registered authorisation covers the host State, class and date</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("authorised")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public bool? Authorised { get; init; }
+    public required bool Authorised { get; init; }
 
-    /// <summary>PRD: "authorised + reason"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Why the answer is what it is</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("reason")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Reason { get; init; }
+    public required ReasonValue Reason { get; init; }
 
-    /// <summary>PRD: "DOMESTIC/FOS/FOE"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Business basis, DOMESTIC (home State), FOS (freedom to provide services) or FOE (freedom of establishment)</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("domesticFosFoe")]
+    public required DomesticFosFoeValue DomesticFosFoe { get; init; }
+
+    /// <summary>Home State of the legal entity</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("entityCountry")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DomesticFosFoe { get; init; }
+    public string? EntityCountry { get; init; }
+
+    /// <summary>Host State as normalised (ISO 3166-1 alpha-2)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("hostState")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? HostState { get; init; }
+
+    /// <summary>Contract member 'class'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("class")]
+    public string? Class { get; init; }
+
+    /// <summary>Contract member 'validAt'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("validAt")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.SharedKernel.BusinessDate? ValidAt { get; init; }
+
+    /// <summary>The registered authorisation relied on, when there is one</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("authorisation")]
+    public global::CoreIns.Modules.Market.Contracts.Api.CrossBorderAuthorisationRef? Authorisation { get; init; }
+
+    /// <summary>Contract member 'taxBasis'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("taxBasis")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::CoreIns.Modules.Market.Contracts.Api.CrossBorderTaxBasis? TaxBasis { get; init; }
+
+    /// <summary>Weakest legal status of the values the answer rests on</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? LegalStatus { get; init; }
+
+    /// <summary>True when the answer rests on a value that is not Settled; callers must not rely on it in Production</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("failClosed")]
+    public required bool FailClosed { get; init; }
+
+    /// <summary>Contract member 'usableInProduction'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("usableInProduction")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? UsableInProduction { get; init; }
+
+    /// <summary>Contract member 'notes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("notes")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Collections.Generic.IReadOnlyList<string>? Notes { get; init; }
+
+    /// <summary>Why the answer is what it is</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<ReasonValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum ReasonValue
+    {
+        /// <summary><c>NOT_CROSS_BORDER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NOT_CROSS_BORDER")]
+        NotCrossBorder,
+
+        /// <summary><c>AUTHORISED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AUTHORISED")]
+        Authorised,
+
+        /// <summary><c>NO_AUTHORISATION_ON_RECORD</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("NO_AUTHORISATION_ON_RECORD")]
+        NoAuthorisationOnRecord,
+    }
+
+    /// <summary>Business basis, DOMESTIC (home State), FOS (freedom to provide services) or FOE (freedom of establishment)</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<DomesticFosFoeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum DomesticFosFoeValue
+    {
+        /// <summary><c>DOMESTIC</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("DOMESTIC")]
+        Domestic,
+
+        /// <summary><c>FOS</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FOS")]
+        Fos,
+
+        /// <summary><c>FOE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FOE")]
+        Foe,
+    }
 }

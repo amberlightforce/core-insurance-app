@@ -39,8 +39,31 @@
     },
     "mkt.CrossBorder.check": {
       "authorised": true,
-      "reason": "unspecified",
-      "domesticFosFoe": "unspecified"
+      "reason": "NOT_CROSS_BORDER",
+      "domesticFosFoe": "DOMESTIC",
+      "entityCountry": "sample",
+      "hostState": "sample",
+      "class": "sample",
+      "validAt": "2026-10-07",
+      "authorisation": {
+        "ref": "sample",
+        "basis": "FOS",
+        "effectiveFrom": "2026-10-07",
+        "effectiveTo": "2026-10-07",
+        "legalStatus": "sample"
+      },
+      "taxBasis": {
+        "jurisdiction": "sample",
+        "basis": "HOME_STATE",
+        "legalStatus": "sample",
+        "source": "sample"
+      },
+      "legalStatus": "sample",
+      "failClosed": true,
+      "usableInProduction": true,
+      "notes": [
+        "sample"
+      ]
     },
     "mkt.Currency.convertFixed": {
       "converted": "unspecified",
@@ -76,8 +99,25 @@
       "validity": "unspecified"
     },
     "mkt.RiskLocation.resolve": {
-      "jurisdiction": "unspecified",
-      "ruleApplied": "unspecified"
+      "jurisdiction": {
+        "country": "sample",
+        "subdivision": "sample",
+        "subdivisionLegalStatus": "sample",
+        "postcode": "sample",
+        "postcodeArea": "sample"
+      },
+      "ruleApplied": {
+        "code": "sample",
+        "name": "sample",
+        "source": "sample",
+        "legalStatus": "sample"
+      },
+      "legalStatus": "sample",
+      "failClosed": true,
+      "usableInProduction": true,
+      "notes": [
+        "sample"
+      ]
     },
     "mkt.Rounding.apply": {
       "amountAfterRounding": {
@@ -896,20 +936,79 @@
       "validFrom": "2026-10-07",
       "validTo": "2026-10-07"
     },
+    "CrossBorderAuthorisationRef": {
+      "ref": "sample",
+      "basis": "FOS",
+      "effectiveFrom": "2026-10-07",
+      "effectiveTo": "2026-10-07",
+      "legalStatus": "sample"
+    },
     "CrossBorderBasisResponse": {
       "authorised": true,
-      "reason": "unspecified",
-      "domesticFosFoe": "unspecified"
+      "reason": "NOT_CROSS_BORDER",
+      "domesticFosFoe": "DOMESTIC",
+      "entityCountry": "sample",
+      "hostState": "sample",
+      "class": "sample",
+      "validAt": "2026-10-07",
+      "authorisation": {
+        "ref": "sample",
+        "basis": "FOS",
+        "effectiveFrom": "2026-10-07",
+        "effectiveTo": "2026-10-07",
+        "legalStatus": "sample"
+      },
+      "taxBasis": {
+        "jurisdiction": "sample",
+        "basis": "HOME_STATE",
+        "legalStatus": "sample",
+        "source": "sample"
+      },
+      "legalStatus": "sample",
+      "failClosed": true,
+      "usableInProduction": true,
+      "notes": [
+        "sample"
+      ]
     },
     "CrossBorderCheckRequest": {
-      "entity": "unspecified",
-      "hostState": "unspecified",
-      "class": "unspecified"
+      "entity": "sample",
+      "hostState": "sample",
+      "class": "sample"
     },
     "CrossBorderCheckResponse": {
       "authorised": true,
-      "reason": "unspecified",
-      "domesticFosFoe": "unspecified"
+      "reason": "NOT_CROSS_BORDER",
+      "domesticFosFoe": "DOMESTIC",
+      "entityCountry": "sample",
+      "hostState": "sample",
+      "class": "sample",
+      "validAt": "2026-10-07",
+      "authorisation": {
+        "ref": "sample",
+        "basis": "FOS",
+        "effectiveFrom": "2026-10-07",
+        "effectiveTo": "2026-10-07",
+        "legalStatus": "sample"
+      },
+      "taxBasis": {
+        "jurisdiction": "sample",
+        "basis": "HOME_STATE",
+        "legalStatus": "sample",
+        "source": "sample"
+      },
+      "legalStatus": "sample",
+      "failClosed": true,
+      "usableInProduction": true,
+      "notes": [
+        "sample"
+      ]
+    },
+    "CrossBorderTaxBasis": {
+      "jurisdiction": "sample",
+      "basis": "HOME_STATE",
+      "legalStatus": "sample",
+      "source": "sample"
     },
     "CurrencyConvertFixedRequest": {
       "amount": {
@@ -1290,14 +1389,72 @@
       "codes": "unspecified",
       "validity": "unspecified"
     },
+    "RiskLocationAttributes": {
+      "propertyCountry": "sample",
+      "registrationCountry": "sample",
+      "policyTakenOutCountry": "sample",
+      "travelStart": "2026-10-07",
+      "travelEnd": "2026-10-07",
+      "postcode": "sample"
+    },
+    "RiskLocationJurisdiction": {
+      "country": "sample",
+      "subdivision": "sample",
+      "subdivisionLegalStatus": "sample",
+      "postcode": "sample",
+      "postcodeArea": "sample"
+    },
+    "RiskLocationPolicyholder": {
+      "legalPerson": true,
+      "residenceCountry": "sample",
+      "residencePostcode": "sample",
+      "establishmentCountry": "sample",
+      "establishmentPostcode": "sample"
+    },
     "RiskLocationResolveRequest": {
-      "riskType": "unspecified",
-      "attributes": "unspecified",
-      "policyholder": "unspecified"
+      "riskType": "BUILDING",
+      "attributes": {
+        "propertyCountry": "sample",
+        "registrationCountry": "sample",
+        "policyTakenOutCountry": "sample",
+        "travelStart": "2026-10-07",
+        "travelEnd": "2026-10-07",
+        "postcode": "sample"
+      },
+      "policyholder": {
+        "legalPerson": true,
+        "residenceCountry": "sample",
+        "residencePostcode": "sample",
+        "establishmentCountry": "sample",
+        "establishmentPostcode": "sample"
+      }
     },
     "RiskLocationResolveResponse": {
-      "jurisdiction": "unspecified",
-      "ruleApplied": "unspecified"
+      "jurisdiction": {
+        "country": "sample",
+        "subdivision": "sample",
+        "subdivisionLegalStatus": "sample",
+        "postcode": "sample",
+        "postcodeArea": "sample"
+      },
+      "ruleApplied": {
+        "code": "sample",
+        "name": "sample",
+        "source": "sample",
+        "legalStatus": "sample"
+      },
+      "legalStatus": "sample",
+      "failClosed": true,
+      "usableInProduction": true,
+      "notes": [
+        "sample"
+      ]
+    },
+    "RiskLocationRule": {
+      "code": "sample",
+      "name": "sample",
+      "source": "sample",
+      "legalStatus": "sample"
     },
     "RoundingApplyRequest": {
       "amount": {

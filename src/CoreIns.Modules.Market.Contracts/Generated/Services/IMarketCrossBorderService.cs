@@ -17,6 +17,7 @@ public interface IMarketCrossBorderService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W8.</para>
     /// <para>Exposure: ui; consumers: POL.</para>
+    /// <para>Errors: MKT-ERR-CFG-VALIDATION (422).</para>
     /// </remarks>
     /// <param name="validAt">Valid (business) time, contract §3.5.5: the only name for a valid-time decision instant (D-API-02, D-API-08),</param>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.CrossBorderCheckResponse> CheckAsync(global::CoreIns.Modules.Market.Contracts.Api.CrossBorderCheckRequest request, global::CoreIns.Platform.Contracts.ValidAt? validAt = null, global::System.Threading.CancellationToken cancellationToken = default);

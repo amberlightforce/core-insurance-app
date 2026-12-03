@@ -4,16 +4,15 @@
 
 namespace CoreIns.Modules.Policy.Contracts.Api;
 
-/// <summary>pol.Dsar.restrict request. PRD inputs: "partyId, dsarTaskId, restrict / lift"</summary>
+/// <summary>pol.Dsar.restrict request (BO-POL-12). PRD inputs: "partyId, dsarTaskId, restrict / lift"; lift is not built (TODO(hardening)).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record DsarRestrictRequest
 {
     /// <summary>PRD: "partyId"</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("partyId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.Identifiers.PartyId? PartyId { get; init; }
+    public required global::CoreIns.SharedKernel.Identifiers.PartyId PartyId { get; init; }
 
-    /// <summary>PRD: "dsarTaskId"</summary>
+    /// <summary>PRD: "dsarTaskId" (optional, informative)</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'dsarTaskId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
@@ -21,19 +20,8 @@ public sealed record DsarRestrictRequest
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public global::System.Guid? DsarTaskId { get; init; }
 
-    /// <summary>PRD: "restrict"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("restrict")]
+    /// <summary>Contract member 'scope'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("scope")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Restrict { get; init; }
-
-    /// <summary>PRD: "lift"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("lift")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Lift { get; init; }
+    public global::CoreIns.Modules.Policy.Contracts.Api.DsarScope? Scope { get; init; }
 }

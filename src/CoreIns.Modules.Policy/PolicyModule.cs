@@ -226,6 +226,15 @@ public static class PolicyModule
         services.AddPackRollback();
 
         services.AddSingleton<CoreIns.SharedKernel.Dsar.IDsarParticipant, CoreIns.Modules.Policy.Services.Dsar.PolicyDsarParticipant>();
+
+        // BO-POL-12: migration import/reverse REST and subject-rights REST over the existing importer, reverser and DSAR participant.
+        services.AddScoped<Commands.Import.PolicyImportRunner>();
+        services.AddCommand<Commands.Import.ImportPolicy, CoreIns.Modules.Policy.Contracts.Api.ImportPolicyResponse, Commands.Import.ImportPolicyHandler>(CommandDescriptor.For("pol.Import.policy") with { SupportsDryRun = true });
+        services.AddCommand<Commands.Import.ImportTerm, CoreIns.Modules.Policy.Contracts.Api.ImportTermResponse, Commands.Import.ImportTermHandler>(CommandDescriptor.For("pol.Import.term") with { SupportsDryRun = true });
+        services.AddCommand<Commands.Import.ImportReverse, CoreIns.Modules.Policy.Contracts.Api.ImportReverseResponse, Commands.Import.ImportReverseHandler>(CommandDescriptor.For("pol.Import.reverse") with { SupportsDryRun = true });
+        services.AddCommand<Commands.Import.ImportConvertCurrency, CoreIns.Modules.Policy.Contracts.Api.ImportConvertCurrencyResponse, Commands.Import.ImportConvertCurrencyHandler>(CommandDescriptor.For("pol.Import.convertCurrency") with { SupportsDryRun = true });
+        services.AddCommand<Commands.Dsar.ExportDsar, CoreIns.Modules.Policy.Contracts.Api.DsarExportResponse, Commands.Dsar.ExportDsarHandler>(CommandDescriptor.For("pol.Dsar.export"));
+        services.AddCommand<Commands.Dsar.RestrictDsar, CoreIns.Modules.Policy.Contracts.Api.DsarRestrictResponse, Commands.Dsar.RestrictDsarHandler>(CommandDescriptor.For("pol.Dsar.restrict"));
         services.AddErrorDefinitions(Errors);
         return services;
     }

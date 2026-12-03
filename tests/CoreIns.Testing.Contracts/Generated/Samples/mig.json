@@ -419,6 +419,81 @@
       "summaryMasterMarks": "unspecified",
       "freshness": "unspecified"
     },
+    "HandoverUnit": {
+      "id": "019248c4-04df-7437-89c3-33e983114d17",
+      "waveId": "01929f52-1c4b-707e-8e9f-555baa1493a4",
+      "kind": "BUREAU_VEHICLE",
+      "unitKey": "sample",
+      "policyKey": "sample",
+      "cutDate": "2026-10-07",
+      "state": "PENDING",
+      "legalStatus": "UNVERIFIED",
+      "handoverId": "sample",
+      "evidenceRef": "sample",
+      "registeredAt": "2026-10-07T09:00:00Z",
+      "handedAt": "2026-10-07T09:00:00Z",
+      "confirmedAt": "2026-10-07T09:00:00Z"
+    },
+    "HandoverUnitConfirmRequest": {
+      "id": "01928c2b-ecc3-74e2-85d4-d0fdb9065f30",
+      "evidenceRef": "sample"
+    },
+    "HandoverUnitHandoff": {
+      "handoverId": "sample",
+      "fileName": "sample",
+      "format": "sample",
+      "count": 1,
+      "content": "sample",
+      "items": [
+        {
+          "id": "0192073a-332c-7d52-8bfd-77dab52a6767",
+          "waveId": "0192ede7-b295-78e7-8982-bfe12eb26a6e",
+          "kind": "BUREAU_VEHICLE",
+          "unitKey": "sample",
+          "policyKey": "sample",
+          "cutDate": "2026-10-07",
+          "state": "PENDING",
+          "legalStatus": "UNVERIFIED",
+          "handoverId": "sample",
+          "evidenceRef": "sample",
+          "registeredAt": "2026-10-07T09:00:00Z",
+          "handedAt": "2026-10-07T09:00:00Z",
+          "confirmedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
+    "HandoverUnitHandoffRequest": {
+      "waveId": "01924531-cc67-798e-8d17-1f8dc15fc258",
+      "kind": "sample",
+      "note": "sample"
+    },
+    "HandoverUnitList": {
+      "total": 1,
+      "items": [
+        {
+          "id": "01922794-7048-7ecc-896f-6bcbabf4e485",
+          "waveId": "0192e611-42c6-7482-8279-5eda9e1766bd",
+          "kind": "BUREAU_VEHICLE",
+          "unitKey": "sample",
+          "policyKey": "sample",
+          "cutDate": "2026-10-07",
+          "state": "PENDING",
+          "legalStatus": "UNVERIFIED",
+          "handoverId": "sample",
+          "evidenceRef": "sample",
+          "registeredAt": "2026-10-07T09:00:00Z",
+          "handedAt": "2026-10-07T09:00:00Z",
+          "confirmedAt": "2026-10-07T09:00:00Z"
+        }
+      ]
+    },
+    "HandoverUnitRegisterRequest": {
+      "waveId": "01926f65-0b45-7210-87e5-7c29210164fe",
+      "kind": "BUREAU_VEHICLE",
+      "unitKey": "sample",
+      "policyKey": "sample",
+      "cutDate": "2026-10-07"
+    },
     "ImportContractConformanceRequest": {
       "module": "unspecified",
       "operation": "unspecified"

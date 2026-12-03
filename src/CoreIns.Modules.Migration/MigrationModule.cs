@@ -13,6 +13,7 @@ using CoreIns.Modules.Migration.Services.SignOff;
 using CoreIns.Modules.Migration.Services.Mapping;
 using CoreIns.Modules.Migration.Services.Waves;
 using CoreIns.Modules.Migration.Services.Coexistence;
+using CoreIns.Modules.Migration.Services.Handover;
 using CoreIns.Modules.Migration.Services.Cutover;
 using CoreIns.Modules.Migration.Services.Quality;
 using CoreIns.Modules.Migration.Services.Staging;
@@ -129,6 +130,11 @@ public static class MigrationModule
         services.AddCommand<HandoffMisdirectedPayments, HandoffView, MisdirectedPaymentCommandHandler>(CommandDescriptor.For("mig.MisdirectedPayment.handoff"));
         services.AddCommand<AcknowledgeMisdirectedPayment, MisdirectedPaymentView, MisdirectedPaymentCommandHandler>(CommandDescriptor.For("mig.MisdirectedPayment.acknowledge"));
         services.AddEventHandler<PaymentReceivedV1, PaymentReceivedRerouteHandler>(EventDescriptor.From(PaymentReceivedV1.Descriptor), PaymentReceivedRerouteHandler.Name, ModuleCode.MIG);
+
+        services.AddScoped<HandoverService>();
+        services.AddCommand<RegisterHandoverUnit, HandoverUnitView, HandoverCommandHandler>(CommandDescriptor.For("mig.Handover.register"));
+        services.AddCommand<HandoffHandoverUnits, HandoverFileView, HandoverCommandHandler>(CommandDescriptor.For("mig.Handover.handoff"));
+        services.AddCommand<ConfirmHandoverUnit, HandoverUnitView, HandoverCommandHandler>(CommandDescriptor.For("mig.Handover.confirm"));
 
         services.AddScoped<IMigrationXrefService, MigrationXrefService>();
         services.AddScoped<IMigrationRoutingService, MigrationRoutingService>();
