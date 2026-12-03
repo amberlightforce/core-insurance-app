@@ -292,11 +292,14 @@ internal sealed class ChangeBindService(
             oos.Record(plan, closedLater, oldTerm, policyId, job.JobId, transactionId, oosSetId, plan.Reversed[0].Source, today, moved, pricing.Premium.Amount, t, transactionId.Value.ToString());
         }
 
+        var (riskArea, sumInsured) = RiskAccumulationFacts.From(tree, currency);
         events.Publish(new OutgoingEvent(
             EventDescriptor.From(PolicyChangedV1.Descriptor), "Policy", policyId.Value.ToString(),
             new PolicyChangedV1
             {
                 TransactionId = transactionId,
+                RiskPostcodeArea = riskArea,
+                SumInsured = sumInsured,
                 Kind = PolicyChangedV1.KindValue.Change,
                 EffectiveDate = eff.ToBusinessDate(zone),
                 ChangedElements =

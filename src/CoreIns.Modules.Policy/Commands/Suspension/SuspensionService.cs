@@ -147,11 +147,14 @@ internal sealed class SuspensionService(
             RecordVersion = 1, CreatedAt = t, UpdatedAt = t,
         });
 
+        var (riskArea, sumInsured) = RiskAccumulationFacts.From(JobSupport.FromJson<RiskTree>(snapshot), Currency.FromCode(term.Currency));
         events.Publish(new OutgoingEvent(
             EventDescriptor.From(PolicyChangedV1.Descriptor), "Policy", policyId.Value.ToString(),
             new PolicyChangedV1
             {
                 TransactionId = transactionId,
+                RiskPostcodeArea = riskArea,
+                SumInsured = sumInsured,
                 Kind = suspending ? PolicyChangedV1.KindValue.Suspension : PolicyChangedV1.KindValue.Reactivation,
                 EffectiveDate = effective.ToBusinessDate(zone),
                 ChangedElements = [.. vehicles.Select(locator => new ChangedElement { Locator = locator, ElementType = ChangeNames.VehicleElementType })],

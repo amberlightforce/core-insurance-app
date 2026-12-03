@@ -59,6 +59,22 @@ public sealed class SuspensionTests(PostgresFixture database) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task PolicyChanged_carries_the_risk_postcode_area_and_sum_insured_of_the_bound_risk()
+    {
+        // BO-DAT-08: DAT groups accumulation by the coarse area and sums the insured value; the full postcode never leaves POL.
+        await _h.ExecuteAsync(
+            $"SET session_replication_role = replica; UPDATE pol.segment SET snapshot = jsonb_set(snapshot, '{{vehicles,0,fields}}', '{{\"garagingPostcode\":\"10558\"}}') WHERE term_id = '{_h.TermId}' AND recorded_to IS NULL");
+        var insured = await _h.ScalarAsync<decimal>($"SELECT (snapshot->'vehicles'->0->'value'->>'amount')::numeric FROM pol.segment WHERE term_id = '{_h.TermId}' AND recorded_to IS NULL LIMIT 1");
+        (await SuspendAsync()).Response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var payload = JsonNode.Parse(await _h.ScalarAsync<string>($"SELECT payload::text FROM plt.outbox_message WHERE event_type = 'PolicyChanged' AND business_keys->>'policyId' = '{_h.PolicyId}'"))!;
+        payload.Text("riskPostcodeArea").ShouldBe("105");
+        decimal.Parse(payload.Text("sumInsured.amount")!, System.Globalization.CultureInfo.InvariantCulture).ShouldBe(insured);
+        payload.Text("sumInsured.currency").ShouldBe("EUR");
+        payload.ToJsonString().ShouldNotContain("10558");
+    }
+
+    [Fact]
     public async Task Suspending_twice_or_reactivating_an_active_term_is_refused()
     {
         (await SuspendAsync()).Response.StatusCode.ShouldBe(HttpStatusCode.Created);
