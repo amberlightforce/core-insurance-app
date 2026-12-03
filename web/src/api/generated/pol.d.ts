@@ -152,11 +152,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Versions
-         * @description Versions
+         * Compare two quote versions
+         * @description Compare two quote versions of a job (BO-POL-04, REQ-POL-151).
          *
-         *     PRD inputs: jobId, sourceVersion
-         *     PRD outputs: new version; comparison
+         *     Field-level difference of the two risk trees (vehicles, drivers, coverage selections and question sets, elements matched by locator or coverage code) and of the rated charge lines, plus the premium, taxes and total of each version. Read-only; swapping the two versions mirrors the result (ADDED becomes REMOVED, before and after swap, the difference changes sign).
          */
         post: operations["pol.Job.compareVersions"];
         delete?: never;
@@ -244,11 +243,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Handle preemption
-         * @description Handle preemption
+         * Handle preemption (rebase a change onto the new head)
+         * @description Rebase a preempted policy change job onto the term's new head (BO-POL-04, REQ-POL-064).
          *
-         *     PRD inputs: jobId
-         *     PRD outputs: rebased draft, conflicts
+         *     Three-way merge of the job's draft (yours) with the term's current risk at the effective date (theirs) against the risk the job started from (original): a field only you changed applies silently, a field only the other transaction changed is taken over, a field both changed differently and an element the other side removed (or you removed while the other side changed it) become open conflicts, never silently dropped. Until a conflict is resolved the draft holds the other side's value. A Quoted job is branched into a new Draft version first (the old quote is superseded). Bind refuses a job with open conflicts (POL-ERR-CONFLICTS-OPEN).
          */
         post: operations["pol.Job.rebase"];
         delete?: never;
@@ -268,10 +266,7 @@ export interface paths {
         put?: never;
         /**
          * Resolve conflicts
-         * @description Resolve conflicts
-         *
-         *     PRD inputs: jobId, resolutions[]
-         *     PRD outputs: conflicts state
+         * @description Decide open rebase conflicts of a job's current draft (BO-POL-04, REQ-POL-102): per conflict ACCEPT_YOURS (the draft keeps your value, or re-adds your element) or DISCARD_YOURS (the draft keeps the other transaction's value). Every decision is recorded with the actor and time. Resolutions are applied together or not at all.
          */
         post: operations["pol.Job.resolveConflicts"];
         delete?: never;
@@ -290,11 +285,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Edit lease
-         * @description Edit lease
-         *
-         *     PRD inputs: jobId
-         *     PRD outputs: lease
+         * Take or renew the edit lease
+         * @description Take the edit lease of a job's draft (BO-POL-04, REQ-POL-055). The lease lasts 30 minutes by default (Policy:LeaseMinutes); the holder calling again renews it, and pol.Job.updateDraft by the holder renews it too. A second user gets 409 POL-ERR-LOCKED while it is held; an expired or released lease can be taken.
          */
         post: operations["pol.Job.lease"];
         delete?: never;
@@ -313,11 +305,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Edit lease
-         * @description Edit lease
-         *
-         *     PRD inputs: jobId
-         *     PRD outputs: lease
+         * Release the edit lease
+         * @description Release the edit lease (BO-POL-04, REQ-POL-055). The holder may release it; so may a supervisor holding pol.Job.releaseAnyLease. A lease that is already released or expired is returned as it is; a job that never had a lease is not found.
          */
         post: operations["pol.Job.releaseLease"];
         delete?: never;
@@ -711,6 +700,50 @@ export interface paths {
          *     PRD outputs: job
          */
         post: operations["pol.Renewal.nonRenew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pol/v1/renewal-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Renewal runs
+         * @description Renewal runs
+         *
+         *     The newest 20 runs of the legal entity with counters per outcome and no items; get returns the items.
+         */
+        get: operations["pol.RenewalRun.list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pol/v1/renewal-runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Renewal run
+         * @description Renewal run
+         *
+         *     One run with counters and up to 500 items, failed ones first. The console polls it while the run is RUNNING.
+         */
+        get: operations["pol.RenewalRun.get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1657,19 +1690,56 @@ export interface components {
             sourceJobId?: components["schemas"]["Uuid"];
             sourceVersionNo?: number;
         };
-        /** @description pol.Job.compareVersions request. PRD inputs: "jobId, sourceVersion" */
+        /** @description pol.Job.compareVersions request: two versions of one job (BO-POL-04). sourceVersion is the "before" side, targetVersion the "after" side. */
         JobCompareVersionsRequest: {
-            /** @description PRD: "jobId" */
-            jobId?: components["schemas"]["Uuid"];
-            /** @description PRD: "sourceVersion" */
-            sourceVersion?: components["schemas"]["Unspecified"];
+            jobId: components["schemas"]["Uuid"];
+            sourceVersion: number;
+            targetVersion: number;
         };
-        /** @description pol.Job.compareVersions result. PRD outputs: "new version; comparison" */
+        /** @description One field-level difference of two risk trees. path is a stable key such as vehicles[<locator>].use, drivers[<locator>].yearFirstLicensed, coverages[<coverageCode>@<elementLocator>].selected or questionSets[<code>]; an ADDED or REMOVED element has no field. before/after are the JSON text of the value (absent when the side has no value). */
+        JobFieldChange: {
+            path: string;
+            /** @enum {string} */
+            section: "vehicles" | "drivers" | "coverages" | "questionSets";
+            /** @description The element's locator, coverage key or question-set code */
+            elementKey: string;
+            field?: string;
+            /** @enum {string} */
+            change: "ADDED" | "REMOVED" | "CHANGED";
+            before?: string;
+            after?: string;
+        };
+        /** @description One difference of the rated charge lines of two versions, keyed by element locator, coverage and charge type. Amounts are absent on the side that has no such line. */
+        JobChargeChange: {
+            elementLocator: string;
+            coverageCode: string;
+            chargeType: string;
+            /** @enum {string} */
+            change: "ADDED" | "REMOVED" | "CHANGED";
+            beforeAmount?: components["schemas"]["Money"];
+            afterAmount?: components["schemas"]["Money"];
+            beforeAnnualRate?: components["schemas"]["Decimal"];
+            afterAnnualRate?: components["schemas"]["Decimal"];
+        };
+        /** @description Premium, taxes and total of a version; absent members when the version was not priced (a Draft). */
+        JobVersionTotals: {
+            premium?: components["schemas"]["Money"];
+            taxes?: components["schemas"]["Money"];
+            total?: components["schemas"]["Money"];
+        };
+        /** @description pol.Job.compareVersions result: the field-level difference of the two versions, the charge-line differences and the totals (REQ-POL-151). */
         JobCompareVersionsResponse: {
-            /** @description PRD: "new version" */
-            newVersion?: components["schemas"]["Unspecified"];
-            /** @description PRD: "comparison" */
-            comparison?: components["schemas"]["Unspecified"];
+            jobId: components["schemas"]["Uuid"];
+            sourceVersion: number;
+            targetVersion: number;
+            /** @description True when neither the risk trees nor the charge lines differ */
+            identical: boolean;
+            riskChanges: components["schemas"]["JobFieldChange"][];
+            chargeChanges: components["schemas"]["JobChargeChange"][];
+            source: components["schemas"]["JobVersionTotals"];
+            target: components["schemas"]["JobVersionTotals"];
+            /** @description target minus source, per member priced on both sides */
+            difference?: components["schemas"]["JobVersionTotals"];
         };
         /** @description Typed from REQ-POL-001, REQ-POL-003, REQ-POL-170. PRD inputs: "jobId, versionNo, paymentPlanOption, holdIssuance, confirmation, disclosureEvidence (CHN presentation receipt, optional)" */
         JobBindRequest: {
@@ -1887,49 +1957,102 @@ export interface components {
             /** @description True when the job was already NotTaken (nothing was written, no event published) */
             replayed: boolean;
         };
-        /** @description pol.Job.rebase request. PRD inputs: "jobId" */
+        /** @description A rebase conflict (REQ-POL-064, REQ-POL-100): the original value (the risk the job started from), yours (the draft) and theirs (the term now), as JSON text; absent where the side has no value (an element that was removed or never existed). rule is MANUAL: a person decides (the product conflict rule of REQ-PFC-136 is not wired yet). */
+        JobConflict: {
+            conflictId: components["schemas"]["Uuid"];
+            path: string;
+            /** @enum {string} */
+            section: "vehicles" | "drivers" | "coverages" | "questionSets";
+            elementKey: string;
+            field?: string;
+            /** @enum {string} */
+            kind: "FIELD_CHANGED" | "ELEMENT_REMOVED_BY_OTHER" | "ELEMENT_REMOVED_BY_YOU";
+            original?: string;
+            yours?: string;
+            theirs?: string;
+            rule: string;
+            /** @enum {string} */
+            state: "OPEN" | "ACCEPT_YOURS" | "DISCARD_YOURS" | "SUPERSEDED";
+            decidedBy?: string;
+            decidedAt?: components["schemas"]["Instant"];
+        };
+        /** @description pol.Job.rebase request: the preempted policy change job and the version to rebase (BO-POL-04). */
         JobRebaseRequest: {
-            /** @description PRD: "jobId" */
-            jobId?: components["schemas"]["Uuid"];
+            jobId: components["schemas"]["Uuid"];
+            versionNo: number;
+            /** @description The job's record version as read */
+            expectedRecordVersion: number;
         };
-        /** @description pol.Job.rebase result. PRD outputs: "rebased draft, conflicts" */
+        /** @description The draft version that holds the rebased risk tree. A Quoted job is branched, so this can be a new version. */
+        JobRebasedDraft: {
+            versionNo: number;
+            quoteId: components["schemas"]["Uuid"];
+            /** @description expectedDraftVersion for pol.Job.updateDraft */
+            draftVersion: number;
+            riskTree: components["schemas"]["RiskTree"];
+        };
+        /** @description pol.Job.rebase result: the rebased draft and its conflicts. Until a conflict is resolved the draft holds the other side value; the job base transaction is the new head. */
         JobRebaseResponse: {
-            /** @description PRD: "rebased draft" */
-            rebasedDraft?: components["schemas"]["Unspecified"];
-            /** @description PRD: "conflicts" */
-            conflicts?: components["schemas"]["Unspecified"];
+            jobId: components["schemas"]["Uuid"];
+            state: components["schemas"]["JobStateCode"];
+            recordVersion: number;
+            previousBaseTransactionId: components["schemas"]["Uuid"];
+            baseTransactionId: components["schemas"]["Uuid"];
+            /** @description Fields and elements of the draft that applied without a conflict */
+            appliedChanges: number;
+            rebasedDraft: components["schemas"]["JobRebasedDraft"];
+            conflicts: components["schemas"]["JobConflict"][];
+            openConflicts: number;
         };
-        /** @description pol.Job.resolveConflicts request. PRD inputs: "jobId, resolutions[]" */
+        /** @description One decision of pol.Job.resolveConflicts. */
+        JobConflictResolution: {
+            conflictId: components["schemas"]["Uuid"];
+            /** @enum {string} */
+            decision: "ACCEPT_YOURS" | "DISCARD_YOURS";
+        };
+        /** @description pol.Job.resolveConflicts request: decisions for open conflicts of the job current draft version (BO-POL-04). */
         JobResolveConflictsRequest: {
-            /** @description PRD: "jobId" */
-            jobId?: components["schemas"]["Uuid"];
-            /** @description PRD: "resolutions[]" */
-            resolutions?: components["schemas"]["Unspecified"][];
+            jobId: components["schemas"]["Uuid"];
+            versionNo: number;
+            expectedRecordVersion: number;
+            resolutions: components["schemas"]["JobConflictResolution"][];
         };
-        /** @description pol.Job.resolveConflicts result. PRD outputs: "conflicts state" */
+        /** @description pol.Job.resolveConflicts result: the conflicts of the draft with their state, the draft after the decisions and how many are still open (bind needs 0). */
         JobResolveConflictsResponse: {
-            /** @description PRD: "conflicts state" */
-            conflictsState?: components["schemas"]["Unspecified"];
+            jobId: components["schemas"]["Uuid"];
+            versionNo: number;
+            draftVersion: number;
+            recordVersion: number;
+            conflicts: components["schemas"]["JobConflict"][];
+            openConflicts: number;
         };
-        /** @description pol.Job.lease request. PRD inputs: "jobId" */
+        /** @description The edit lease of a job (REQ-POL-055). held is true while it is unreleased and unexpired. */
+        JobLease: {
+            jobId: components["schemas"]["Uuid"];
+            /** @description The actor that holds (or held) the lease */
+            holder: string;
+            acquiredAt: components["schemas"]["Instant"];
+            expiresAt: components["schemas"]["Instant"];
+            releasedAt?: components["schemas"]["Instant"];
+            held: boolean;
+            /** @description True when the caller already held the lease and this call extended it */
+            renewed?: boolean;
+        };
+        /** @description pol.Job.lease request. */
         JobLeaseRequest: {
-            /** @description PRD: "jobId" */
-            jobId?: components["schemas"]["Uuid"];
+            jobId: components["schemas"]["Uuid"];
         };
-        /** @description pol.Job.lease result. PRD outputs: "lease" */
+        /** @description pol.Job.lease result: the lease the caller now holds. */
         JobLeaseResponse: {
-            /** @description PRD: "lease" */
-            lease?: components["schemas"]["Unspecified"];
+            lease: components["schemas"]["JobLease"];
         };
-        /** @description pol.Job.releaseLease request. PRD inputs: "jobId" */
+        /** @description pol.Job.releaseLease request. */
         JobReleaseLeaseRequest: {
-            /** @description PRD: "jobId" */
-            jobId?: components["schemas"]["Uuid"];
+            jobId: components["schemas"]["Uuid"];
         };
-        /** @description pol.Job.releaseLease result. PRD outputs: "lease" */
+        /** @description pol.Job.releaseLease result: the lease after the release (held false). */
         JobReleaseLeaseResponse: {
-            /** @description PRD: "lease" */
-            lease?: components["schemas"]["Unspecified"];
+            lease: components["schemas"]["JobLease"];
         };
         /** @description One job of pol.Job.list (REQ-POL-331). Newest first (created_at desc, job_id desc, keyset). `jobs` is the slim legacy object of the in-process caller (jobId, jobType, state, createdAt). */
         JobListItem: {
@@ -2443,6 +2566,10 @@ export interface components {
             createdAt: components["schemas"]["Instant"];
             finishedAt?: components["schemas"]["Instant"];
         };
+        /** @description pol.RenewalRun.list result: the newest runs of the legal entity, newest first; items are empty (counters only). */
+        RenewalRunListResponse: {
+            items: components["schemas"]["RenewalRunView"][];
+        };
         /** @description pol.RenewalRun.start result: the run, RUNNING; the worker processes it. */
         RenewalRunStartResponse: {
             run: components["schemas"]["RenewalRunView"];
@@ -2464,19 +2591,26 @@ export interface components {
         RenewalRunPauseResponse: {
             run: components["schemas"]["RenewalRunView"];
         };
-        /** @description pol.PolicyMove.execute request. PRD inputs: "policyIds, targetAccountId, requestRef" */
+        /** @description pol.PolicyMove.execute request (BO-POL-15). PRD inputs: "policyIds, targetAccountId, requestRef" */
         PolicyMoveExecuteRequest: {
-            /** @description PRD: "policyIds" */
-            policyIds?: components["schemas"]["Uuid"][];
-            /** @description PRD: "targetAccountId" */
-            targetAccountId?: components["schemas"]["Uuid"];
-            /** @description PRD: "requestRef" */
-            requestRef?: components["schemas"]["Unspecified"];
+            /** @description PRD: "policyIds"; all or none move */
+            policyIds: components["schemas"]["Uuid"][];
+            /** @description PRD: "targetAccountId"; must be a PTY account that is not withdrawn */
+            targetAccountId: components["schemas"]["Uuid"];
+            /** @description PRD: "requestRef"; the PTY restructure request id, echoed on the history row */
+            requestRef?: components["schemas"]["Uuid"];
+            /** @description The BIL billing account the policies' terms move to (bil.BillingAccount.moveTerm, MOVE). Absent leaves billing as it is. */
+            targetBillingAccountId?: components["schemas"]["Uuid"];
+            reason?: string;
         };
         /** @description pol.PolicyMove.execute result. PRD outputs: "re-point map" */
         PolicyMoveExecuteResponse: {
-            /** @description PRD: "re-point map" */
-            rePointMap?: components["schemas"]["Unspecified"];
+            /** @description PRD: "re-point map"; one entry per policy that moved (from the old account id, to the new one) */
+            rePointMap: components["schemas"]["RepointMap"];
+            movedPolicyIds: components["schemas"]["Uuid"][];
+            /** @description Policies already on the target account (nothing done) */
+            unchangedPolicyIds: components["schemas"]["Uuid"][];
+            billingTermsMoved: number;
         };
         /** @description pol.Term.timeline result (REQ-POL-002, REQ-POL-085): the term and its transactions in sequence order, as known at effectiveKnownAt. */
         TermTimelineResponse: {
@@ -2555,26 +2689,99 @@ export interface components {
         PolicySearchPage: components["schemas"]["PageEnvelope"] & {
             items?: components["schemas"]["PolicySearchItem"][];
         };
-        /** @description pol.Earning.compute request. PRD inputs: "termId, asOf, knownAt" */
+        /** @description pol.Earning.compute request (REQ-POL-118, BO-POL-11). A read-only computation (a dry run by nature: nothing is stored). The as-of day is the asOf (validAt) parameter, default today; knownAt limits the charge lines and transactions to what was recorded by then. PRD inputs: "termId, asOf, knownAt" */
         EarningComputeRequest: {
             /** @description PRD: "termId" */
-            termId?: components["schemas"]["Uuid"];
+            termId: components["schemas"]["Uuid"];
+            /** @description Also return the per-day earnings (one row per covered day with a non-zero amount); default false */
+            includeDaily?: boolean;
         };
-        /** @description pol.Earning.compute result. PRD outputs: "per element × charge type" */
-        EarningComputeResponse: Record<string, never>;
-        /** @description pol.Charges.reconcile request. PRD inputs: "termId or period, counterpart totals" */
+        /** @description pol.Earning.compute result (BO-POL-11). Premium-category charge lines only: each line is spread over its own valid period one calendar day at a time, rounded cumulatively through DecimalRounding (the MKT default rule, NX-EC-01) so that the days of a line add up to its amount exactly; days the cover was suspended earn nothing. PRD outputs: "per element × charge type" */
+        EarningComputeResponse: {
+            termId?: components["schemas"]["Uuid"];
+            policyId?: components["schemas"]["Uuid"];
+            /** @description Business day the earned amount is cumulated to (inclusive) */
+            validAt?: components["schemas"]["LocalDate"];
+            currency?: components["schemas"]["CurrencyCode"];
+            /** @description Net written premium of the term (sum of the premium lines) */
+            termPremium?: components["schemas"]["Money"];
+            /** @description Premium earned up to and including asOf */
+            earned?: components["schemas"]["Money"];
+            /** @description termPremium minus earned (includes premium of suspended days, which is not earned) */
+            unearned?: components["schemas"]["Money"];
+            /** @description Premium that falls on suspended days up to asOf (not earned, REQ-POL-236) */
+            suspendedPremium?: components["schemas"]["Money"];
+            /** @description Days of the term up to asOf on which the cover was not suspended */
+            coveredDays?: components["schemas"]["NonNegativeInt"];
+            /** @description Days of the term up to asOf on which the cover was suspended */
+            suspendedDays?: components["schemas"]["NonNegativeInt"];
+            lines?: components["schemas"]["EarningLine"][];
+            /** @description Per-day earnings, only with includeDaily */
+            daily?: components["schemas"]["EarningDay"][];
+        };
+        /** @description Earning of one element and charge type (BO-POL-11) */
+        EarningLine: {
+            elementLocator?: components["schemas"]["Text"];
+            coverageCode?: components["schemas"]["Code"];
+            chargeType?: components["schemas"]["Code"];
+            written?: components["schemas"]["Money"];
+            earned?: components["schemas"]["Money"];
+            unearned?: components["schemas"]["Money"];
+            /** @description The part of the written premium that falls on suspended days up to asOf */
+            suspended?: components["schemas"]["Money"];
+        };
+        /** @description Premium earned on one business day (BO-POL-11) */
+        EarningDay: {
+            date?: components["schemas"]["LocalDate"];
+            amount?: components["schemas"]["Money"];
+        };
+        /** @description pol.Charges.reconcile request (REQ-POL-122, BO-POL-11). Compares the charge lines of each transaction (premium, tax plus levy) with the transaction totals, and optionally the term's net lines with totals a counterpart (BIL, FIN, RI) holds. Give a termId or a period (the terms whose written date lies in it). PRD inputs: "termId or period, counterpart totals" */
         ChargesReconcileRequest: {
             /** @description PRD: "termId or period" (optional) */
             termId?: components["schemas"]["Uuid"];
             /** @description PRD: "termId or period" (optional) */
-            period?: components["schemas"]["Unspecified"];
-            /** @description PRD: "counterpart totals" */
-            counterpartTotals?: components["schemas"]["Unspecified"];
+            period?: components["schemas"]["ReconcilePeriod"];
+            /** @description PRD: "counterpart totals" (optional): what the counterpart holds per term, compared with the written charge lines */
+            counterpartTotals?: components["schemas"]["CounterpartTotal"][];
         } & (unknown | unknown);
-        /** @description pol.Charges.reconcile result. PRD outputs: "differences" */
+        /** @description Written-date period [from, to] (both inclusive) of the terms to reconcile; at most 366 days */
+        ReconcilePeriod: {
+            from: components["schemas"]["LocalDate"];
+            to: components["schemas"]["LocalDate"];
+        };
+        /** @description Totals a counterpart holds for one term; a field left out is not compared */
+        CounterpartTotal: {
+            termId: components["schemas"]["Uuid"];
+            premium?: components["schemas"]["Money"];
+            /** @description Tax plus levy */
+            taxes?: components["schemas"]["Money"];
+            total?: components["schemas"]["Money"];
+        };
+        /** @description pol.Charges.reconcile result (BO-POL-11). PRD outputs: "differences" */
         ChargesReconcileResponse: {
-            /** @description PRD: "differences" */
-            differences?: components["schemas"]["Unspecified"];
+            termsChecked?: components["schemas"]["NonNegativeInt"];
+            /** @description One row per mismatch; empty when everything agrees */
+            differences?: components["schemas"]["ChargeDifference"][];
+        };
+        /** @description One mismatch found by pol.Charges.reconcile (BO-POL-11) */
+        ChargeDifference: {
+            termId?: components["schemas"]["Uuid"];
+            policyId?: components["schemas"]["Uuid"];
+            /** @description The transaction that disagrees with its charge lines (transaction level only) */
+            transactionId?: components["schemas"]["Uuid"];
+            /**
+             * @description TRANSACTION_VS_CHARGES compares one transaction with its own lines; TERM_VS_COUNTERPART compares the term's net lines with the counterpart's total
+             * @enum {string}
+             */
+            kind?: "TRANSACTION_VS_CHARGES" | "TERM_VS_COUNTERPART";
+            /** @enum {string} */
+            field?: "PREMIUM" | "TAXES" | "TOTAL";
+            /** @description The sum of the charge lines */
+            expected?: components["schemas"]["Money"];
+            /** @description The transaction or counterpart total */
+            actual?: components["schemas"]["Money"];
+            /** @description actual minus expected */
+            difference?: components["schemas"]["Money"];
         };
         /** @description pol.Segment.changes result: one segment version, ordered by the instant it last changed (recordedTo when closed, else recordedFrom) */
         SegmentChangesItem: {
@@ -2623,29 +2830,39 @@ export interface components {
             /** @description Always false until a limit-override permission exists */
             overrideAvailable: boolean;
         };
-        /** @description pol.Import.policy request. PRD inputs: "legacy payload, sourceKey" */
+        /** @description pol.Import.policy request (BO-POL-12). Same validation as a live bind; premium, tax and levies are taken as given. Idempotent by sourceKey (the legacy policy number): a repeat answers the policy of the first import. */
         ImportPolicyRequest: {
-            /** @description PRD: "legacy payload" */
+            /** @description Migration batch the policy belongs to (named reversal works per batch); a new one is generated when absent */
+            batchId?: components["schemas"]["Uuid"];
+            /** @description The legacy policy: legacyNumber, mode, policyholderPartyId, product, termStart, risk, charges (see the migration mapping spec) */
             legacyPayload?: components["schemas"]["Unspecified"];
-            /** @description PRD: "sourceKey" */
-            sourceKey?: components["schemas"]["Unspecified"];
+            /** @description The legacy policy number; must equal legacyPayload.legacyNumber when both are given */
+            sourceKey?: string;
         };
         /** @description pol.Import.policy result. PRD outputs: "outcome" */
-        ImportPolicyResponse: Record<string, never>;
-        /** @description pol.Import.term request. PRD inputs: "legacy payload, sourceKey" */
+        ImportPolicyResponse: {
+            /** @description IMPORTED, ALREADY_IMPORTED or WOULD_IMPORT (dry run) with the policy id and batch id */
+            outcome?: components["schemas"]["Unspecified"];
+        };
+        /** @description pol.Import.term request (BO-POL-12). Renewal-based conversion: imports the renewal term of a legacy policy (mode RENEWAL_BASED; the legacy pre-term is kept as history, never converted). Idempotent by sourceKey. */
         ImportTermRequest: {
-            /** @description PRD: "legacy payload" */
+            /** @description Migration batch the term belongs to; a new one is generated when absent */
+            batchId?: components["schemas"]["Uuid"];
+            /** @description The legacy policy and renewal term (as pol.Import.policy; mode is forced to RENEWAL_BASED) */
             legacyPayload?: components["schemas"]["Unspecified"];
-            /** @description PRD: "sourceKey" */
-            sourceKey?: components["schemas"]["Unspecified"];
+            /** @description The legacy policy number; must equal legacyPayload.legacyNumber when both are given */
+            sourceKey?: string;
         };
         /** @description pol.Import.term result. PRD outputs: "outcome" */
-        ImportTermResponse: Record<string, never>;
+        ImportTermResponse: {
+            /** @description IMPORTED, ALREADY_IMPORTED or WOULD_IMPORT (dry run) with the policy id and batch id */
+            outcome?: components["schemas"]["Unspecified"];
+        };
         /** @description pol.Import.reverse request. PRD inputs: "importBatchId or sourceKeys" */
         ImportReverseRequest: {
             /** @description PRD: "importBatchId or sourceKeys" (optional) */
             importBatchId?: components["schemas"]["Uuid"];
-            /** @description PRD: "importBatchId or sourceKeys" (optional) */
+            /** @description Legacy policy numbers (array of strings) to reverse, within their own batches (optional) */
             sourceKeys?: components["schemas"]["Unspecified"];
         } & (unknown | unknown);
         /** @description pol.Import.reverse result. PRD outputs: "per-object outcome (reversed, refused with reason)" */
@@ -2657,41 +2874,57 @@ export interface components {
         ImportConvertCurrencyRequest: {
             /** @description PRD: "planId" */
             planId?: components["schemas"]["Uuid"];
+            /** @description Changeover plan {fromCurrency, toCurrency, rate}; previewed on the charge lines of the policies, nothing is applied (BO-POL-12) */
+            plan?: components["schemas"]["Unspecified"];
         };
         /** @description pol.Import.convertCurrency result. PRD outputs: "conversion report" */
         ImportConvertCurrencyResponse: {
             /** @description PRD: "conversion report" */
             conversionReport?: components["schemas"]["Unspecified"];
         };
-        /** @description pol.Dsar.export request. PRD inputs: "partyId, dsarTaskId" */
+        /** @description Optional scope of a POL restrict call (BO-POL-12): reason, legalBasis and retentionEnd; retentionEnd stays UNSET_F404 until F-404 names the retention period. */
+        DsarScope: {
+            reason?: string;
+            legalBasis?: string;
+            retentionEnd?: components["schemas"]["LocalDate"];
+        };
+        /** @description The outcome for one POL record class of the subject. Policy records are statutory: they are restricted, never deleted. */
+        DsarOutcome: {
+            recordClass: string;
+            /** @enum {string} */
+            kind: "Erased" | "Anonymised" | "Restricted" | "NotHeld" | "NotBuilt";
+            recordCount: number;
+            legalBasis?: string;
+            /** @description A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set. */
+            retentionEnd?: string;
+            detail?: string;
+        };
+        /** @description pol.Dsar.export request (BO-POL-12). PRD inputs: "partyId, dsarTaskId". Read only. */
         DsarExportRequest: {
             /** @description PRD: "partyId" */
-            partyId?: components["schemas"]["Uuid"];
-            /** @description PRD: "dsarTaskId" */
+            partyId: components["schemas"]["Uuid"];
+            /** @description PRD: "dsarTaskId" (optional, informative) */
             dsarTaskId?: components["schemas"]["Uuid"];
         };
-        /** @description pol.Dsar.export result. PRD outputs: "export package" */
+        /** @description pol.Dsar.export result. PRD outputs: "export package": one outcome per record class plus the portable export of the policyholder's jobs, quotes, policies, terms, transactions and charge lines. */
         DsarExportResponse: {
-            /** @description PRD: "export package" */
-            exportPackage?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["DsarOutcome"][];
+            /** @description Portable export of the POL records (JSON text); holds only records of the requested party. */
+            exportPayload?: string;
         };
-        /** @description pol.Dsar.restrict request. PRD inputs: "partyId, dsarTaskId, restrict / lift" */
+        /** @description pol.Dsar.restrict request (BO-POL-12). PRD inputs: "partyId, dsarTaskId, restrict / lift"; lift is not built (TODO(hardening)). */
         DsarRestrictRequest: {
             /** @description PRD: "partyId" */
-            partyId?: components["schemas"]["Uuid"];
-            /** @description PRD: "dsarTaskId" */
+            partyId: components["schemas"]["Uuid"];
+            /** @description PRD: "dsarTaskId" (optional, informative) */
             dsarTaskId?: components["schemas"]["Uuid"];
-            /** @description PRD: "restrict" */
-            restrict?: components["schemas"]["Unspecified"];
-            /** @description PRD: "lift" */
-            lift?: components["schemas"]["Unspecified"];
+            scope?: components["schemas"]["DsarScope"];
         };
-        /** @description pol.Dsar.restrict result. PRD outputs: "restriction status, retention conflicts" */
+        /** @description pol.Dsar.restrict result. PRD outputs: "restriction status, retention conflicts": one outcome per record class; policy and fiscal records are kept (retention) and carry one restriction row. */
         DsarRestrictResponse: {
-            /** @description PRD: "restriction status" */
-            restrictionStatus?: components["schemas"]["Unspecified"];
-            /** @description PRD: "retention conflicts" */
-            retentionConflicts?: components["schemas"]["Unspecified"];
+            module: string;
+            outcomes: components["schemas"]["DsarOutcome"][];
         };
         /** @enum {string} */
         PsrExceptionStatus: "PENDING" | "PROCEED" | "HOLD" | "RESCINDED";
@@ -2888,6 +3121,22 @@ export interface components {
         Counts: {
             [key: string]: components["schemas"]["NonNegativeInt"];
         };
+        /**
+         * @description Module code (contract §3.6.1).
+         * @enum {string}
+         */
+        ModuleCode: "PTY" | "PFC" | "RAT" | "UW" | "POL" | "BIL" | "CLM" | "RI" | "FIN" | "DOC" | "CMP" | "CHN" | "WRK" | "PLT" | "DAT" | "MIG" | "MKT";
+        /** @description Reference to a business object owned by a module. */
+        ObjectRef: {
+            module: components["schemas"]["ModuleCode"];
+            type: components["schemas"]["Code"];
+            id: string;
+        };
+        RepointMap: {
+            reference?: components["schemas"]["ObjectRef"];
+            from: string;
+            to: string;
+        }[];
         /** @description ISO 3166-1 alpha-2 code. */
         CountryCode: string;
         /** @description Time window [from, to); `to` is null when open-ended. */
@@ -3353,6 +3602,8 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -3542,6 +3793,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3586,6 +3838,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3630,6 +3883,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -3674,6 +3928,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
@@ -4550,6 +4805,72 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    "pol.RenewalRun.list": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenewalRunListResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    "pol.RenewalRun.get": {
+        parameters: {
+            query?: never;
+            header?: {
+                /**
+                 * @description W3C Trace Context on every call (contract §3.5.6). The trace id is technical only and never a business key
+                 *     (D5, D-CON-01). If absent the gateway starts a new trace; every response and Problem Details carries the trace id.
+                 */
+                traceparent?: components["parameters"]["Traceparent"];
+                /** @description UI language for localised titles, messages and bilingual reference labels (`el` or `en`, R-101, REQ-MKT-337). */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifier of the run */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RenewalRunView"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     "pol.RenewalRun.start": {
         parameters: {
             query?: never;
@@ -5113,6 +5434,8 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };
@@ -5149,6 +5472,8 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableContent"];
             500: components["responses"]["InternalError"];
         };
     };

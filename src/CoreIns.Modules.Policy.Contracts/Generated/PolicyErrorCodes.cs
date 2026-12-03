@@ -82,7 +82,7 @@ public static class PolicyErrorCodes
 
     /// <summary>POL-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 33 operation(s): pol.Cancellation.create, pol.Change.createOutOfSequence, pol.Charges.reconcile, pol.Earning.compute, pol.Job.bind, pol.Job.compareVersions, pol.Job.copyVersion, pol.Job.get, pol.Job.lease, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, ….</para>
+    /// <para>Declared by 34 operation(s): pol.Cancellation.create, pol.Change.createOutOfSequence, pol.Charges.reconcile, pol.Earning.compute, pol.Job.bind, pol.Job.compareVersions, pol.Job.copyVersion, pol.Job.get, pol.Job.lease, pol.Job.newVersion, pol.Job.notTaken, pol.Job.quote, ….</para>
     /// </remarks>
     public const string NotFound = "POL-ERR-NOT-FOUND";
 

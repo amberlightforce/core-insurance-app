@@ -42,6 +42,8 @@
         "pol.RenewalRun.start": [ "Staff.UnderwritingManager" ],
         "pol.RenewalRun.pause": [ "Staff.UnderwritingManager" ],
         "pol.RenewalRun.retryItem": [ "Staff.UnderwritingManager" ],
+        "pol.RenewalRun.list": [ "Staff.UnderwritingManager" ],
+        "pol.RenewalRun.get": [ "Staff.UnderwritingManager" ],
         "pol.PolicyChange.create": [ "Staff.Underwriter" ],
         "pol.change": [ "Staff.Underwriter" ],
         "pol.Change.createOutOfSequence": [ "Staff.Underwriter" ],

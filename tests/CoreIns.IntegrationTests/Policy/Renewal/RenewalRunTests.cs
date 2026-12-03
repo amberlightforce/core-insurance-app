@@ -247,6 +247,32 @@ public sealed class RenewalRunTests(PostgresFixture database) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task The_console_reads_a_run_with_its_items_and_lists_recent_runs_for_the_managers_only()
+    {
+        await BindAsync(2);
+        await _renewal.GoToAsync(30);
+        var (_, body) = await StartAsync();
+        var runId = RunId(body);
+
+        var (got, run) = await _renewal.GetAsync($"/api/pol/v1/renewal-runs/{runId}", RenewalHarness.Manager);
+        got.StatusCode.ShouldBe(HttpStatusCode.OK, run?.ToJsonString());
+        run!["status"]!.ToString().ShouldBe("RUNNING");
+        run["total"]!.GetValue<int>().ShouldBe(2);
+        run["items"]!.AsArray().Count.ShouldBe(2);
+
+        var (listed, list) = await _renewal.GetAsync("/api/pol/v1/renewal-runs", RenewalHarness.Manager);
+        listed.StatusCode.ShouldBe(HttpStatusCode.OK, list?.ToJsonString());
+        var first = list!["items"]!.AsArray().First(i => i!["runId"]!.ToString() == runId)!;
+        first["total"]!.GetValue<int>().ShouldBe(2);
+        first["items"]!.AsArray().Count.ShouldBe(0, "the list carries counters only");
+
+        var (missing, missingBody) = await _renewal.GetAsync($"/api/pol/v1/renewal-runs/{Guid.NewGuid()}", RenewalHarness.Manager);
+        RenewalHarness.ShouldFailWith(missing, missingBody, HttpStatusCode.NotFound, "POL-ERR-NOT-FOUND");
+        (await _renewal.GetAsync($"/api/pol/v1/renewal-runs/{runId}", Underwriter)).Response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await _renewal.GetAsync("/api/pol/v1/renewal-runs", Underwriter)).Response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task A_window_longer_than_the_lead_time_and_a_product_filter_are_honoured()
     {
         await BindAsync(1);
