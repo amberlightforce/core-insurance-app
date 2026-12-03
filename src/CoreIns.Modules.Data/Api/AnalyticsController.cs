@@ -59,6 +59,51 @@ internal sealed class AnalyticsController : ControllerBase
         return (await reader.KpiAsync(legalEntity, kpiCode, filters, period, validAt, knownAt, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
     }
 
+    /// <summary>dat.Accumulation.snapshot (BO-DAT-08).</summary>
+    [HttpGet("api/dat/v1/accumulation/snapshot")]
+    [Authorize(Policy = "dat.Accumulation.snapshot")]
+    public async Task<IResult> SnapshotAsync(
+        [FromQuery] string? validAt, [FromQuery] string? knownAt, [FromQuery] string? productCode, [FromQuery] string? area,
+        [FromServices] AccumulationReader reader, CancellationToken cancellationToken)
+    {
+        if (Scope() is not { } legalEntity)
+        {
+            return NoScope();
+        }
+
+        return (await reader.SnapshotAsync(legalEntity, validAt, knownAt, productCode, area, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+    }
+
+    /// <summary>dat.Accumulation.footprint (BO-DAT-08).</summary>
+    [HttpGet("api/dat/v1/accumulation/footprint")]
+    [Authorize(Policy = "dat.Accumulation.footprint")]
+    public async Task<IResult> FootprintAsync(
+        [FromQuery] string? validAt, [FromQuery] string? knownAt, [FromQuery] string? productCode, [FromQuery] string? areas,
+        [FromServices] AccumulationReader reader, CancellationToken cancellationToken)
+    {
+        if (Scope() is not { } legalEntity)
+        {
+            return NoScope();
+        }
+
+        return (await reader.FootprintAsync(legalEntity, validAt, knownAt, productCode, areas, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+    }
+
+    /// <summary>dat.Accumulation.trend (BO-DAT-08).</summary>
+    [HttpGet("api/dat/v1/accumulation/trend")]
+    [Authorize(Policy = "dat.Accumulation.trend")]
+    public async Task<IResult> TrendAsync(
+        [FromQuery] string? knownAt, [FromQuery] string? productCode, [FromQuery] string? area, [FromQuery] string? from, [FromQuery] string? to,
+        [FromServices] AccumulationReader reader, CancellationToken cancellationToken)
+    {
+        if (Scope() is not { } legalEntity)
+        {
+            return NoScope();
+        }
+
+        return (await reader.TrendAsync(legalEntity, knownAt, productCode, area, from, to, cancellationToken).ConfigureAwait(false)).ToHttpResult(HttpContext);
+    }
+
     private string? Scope() => HttpContext.RequestServices.GetRequiredService<RequestContext>().LegalEntity?.Value;
 
     private IResult NoScope() =>

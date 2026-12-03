@@ -237,6 +237,9 @@ internal sealed class DataDbContext(DbContextOptions<DataDbContext> options) : M
             e.Property(x => x.TermId).HasColumnName("term_id");
             e.Property(x => x.Status).HasColumnName("status");
             e.Property(x => x.Reason).HasColumnName("reason");
+            e.Property(x => x.PostcodeArea).HasColumnName("postcode_area");
+            e.Property(x => x.SumInsured).HasColumnName("sum_insured").HasColumnType("numeric(20,2)");
+            e.Property(x => x.SumInsuredCurrency).HasColumnName("sum_insured_currency");
             e.HasIndex(x => new { x.LegalEntity, x.TermId }).HasDatabaseName("ix_fact_policy_term_term");
         });
 
@@ -696,6 +699,14 @@ internal sealed class FactPolicyTermRow : ConformedFactRow
     public string Status { get; set; } = string.Empty;
 
     public string? Reason { get; set; }
+
+    /// <summary>Coarse postcode area of the risk from the policy event (BO-DAT-08); null when the event carried none.</summary>
+    public string? PostcodeArea { get; set; }
+
+    /// <summary>Sum insured of the term (BO-DAT-08); null when unknown.</summary>
+    public decimal? SumInsured { get; set; }
+
+    public string? SumInsuredCurrency { get; set; }
 }
 
 /// <summary>One premium-ledger amount per invoice and charge category (credit notes are negative).</summary>

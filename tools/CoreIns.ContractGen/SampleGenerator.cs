@@ -31,6 +31,8 @@ internal sealed class SampleGenerator(Documents docs)
         ["^[0-9a-f]{32}$"] = "4bf92f3577b34da6a3ce929d0e0e4736",
         ["^(?!0{32})[0-9a-f]{32}$"] = "4bf92f3577b34da6a3ce929d0e0e4736",
         ["^-?(0|[1-9]\\d*)(\\.\\d+)?$"] = "12.50",
+        ["^[A-Z0-9]+$"] = "104",
+        ["^\\d{4}-\\d{2}$"] = "2026-10",
         ["^(PTY|PFC|RAT|UW|POL|BIL|CLM|RI|FIN|DOC|CMP|CHN|WRK|PLT|DAT|MIG|MKT)-ERR-[A-Z0-9]+(-[A-Z0-9]+)*$"] = "PLT-ERR-VALIDATION",
         ["^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"] = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
     };

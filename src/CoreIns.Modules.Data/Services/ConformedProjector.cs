@@ -137,6 +137,13 @@ internal sealed class ConformedProjector(DataDbContext db, IClock clock)
         var policyId = (keys is null ? null : GuidOrNull(keys, "policyId")) ?? (Guid.TryParse(Text(wire, "aggregateId"), out var agg) ? (Guid?)agg : null)
             ?? throw new InvalidDataException("policyId is missing.");
         var product = Opt(payload, "productCode") ?? (keys is null ? null : Opt(keys, "productCode"));
+        var area = Opt(payload, "riskPostcodeArea")?.ToUpperInvariant();
+        if (area is not null && (area.Length is < 1 or > 6 || !area.All(char.IsAsciiLetterOrDigit)))
+        {
+            throw new InvalidDataException("riskPostcodeArea is malformed.");
+        }
+
+        (decimal Amount, string Currency)? insured = payload["sumInsured"] is { } si ? MoneyOf(si) : null;
         return async (le, eventId, now, ct) =>
         {
             var term = termId ?? await db.FactPolicyTerms.AsNoTracking().Where(f => f.LegalEntity == le && f.PolicyId == policyId)
@@ -144,8 +151,12 @@ internal sealed class ConformedProjector(DataDbContext db, IClock clock)
                 ?? throw new InvalidDataException("termId is missing and the policy has no known term.");
             var current = await db.FactPolicyTerms.AsNoTracking()
                 .Where(f => f.LegalEntity == le && f.TermId == term && f.RecordedTo == null && f.ValidTo == null)
-                .Select(f => new { f.ValidFrom, f.ProductCode }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+                .Select(f => new { f.ValidFrom, f.ProductCode, f.PostcodeArea, f.SumInsured, f.SumInsuredCurrency }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
             var code = product ?? (current is { } c && c.ProductCode != Unknown ? c.ProductCode : Unknown);
+            // A change that carries no location or sum insured keeps the prior values (BO-DAT-08).
+            var postcode = area ?? current?.PostcodeArea;
+            var sum = insured?.Amount ?? current?.SumInsured;
+            var sumCurrency = insured?.Currency ?? current?.SumInsuredCurrency;
             if (current is { } prior)
             {
                 // Close the superseded record; when the change is later in valid time keep the earlier state up to it.
@@ -156,8 +167,8 @@ internal sealed class ConformedProjector(DataDbContext db, IClock clock)
                 {
                     await db.Database.ExecuteSqlInterpolatedAsync(
                         $"""
-                        INSERT INTO rpt_conformed.fact_policy_term (row_id, legal_entity, product_code, valid_from, valid_to, recorded_from, recorded_to, source_event_id, policy_id, term_id, status, reason)
-                        SELECT gen_random_uuid(), legal_entity, product_code, valid_from, {validFrom}, {now}, NULL, source_event_id, policy_id, term_id, status, reason
+                        INSERT INTO rpt_conformed.fact_policy_term (row_id, legal_entity, product_code, valid_from, valid_to, recorded_from, recorded_to, source_event_id, policy_id, term_id, status, reason, postcode_area, sum_insured, sum_insured_currency)
+                        SELECT gen_random_uuid(), legal_entity, product_code, valid_from, {validFrom}, {now}, NULL, source_event_id, policy_id, term_id, status, reason, postcode_area, sum_insured, sum_insured_currency
                         FROM rpt_conformed.fact_policy_term WHERE legal_entity = {le} AND term_id = {term} AND recorded_to = {now} AND valid_to IS NULL
                         """, ct).ConfigureAwait(false);
                 }
@@ -169,8 +180,8 @@ internal sealed class ConformedProjector(DataDbContext db, IClock clock)
 
             await db.Database.ExecuteSqlInterpolatedAsync(
                 $"""
-                INSERT INTO rpt_conformed.fact_policy_term (row_id, legal_entity, product_code, valid_from, valid_to, recorded_from, recorded_to, source_event_id, policy_id, term_id, status, reason)
-                VALUES ({Guid.CreateVersion7()}, {le}, {code}, {validFrom}, NULL, {now}, NULL, {eventId}, {policyId}, {term}, {status}, {reason})
+                INSERT INTO rpt_conformed.fact_policy_term (row_id, legal_entity, product_code, valid_from, valid_to, recorded_from, recorded_to, source_event_id, policy_id, term_id, status, reason, postcode_area, sum_insured, sum_insured_currency)
+                VALUES ({Guid.CreateVersion7()}, {le}, {code}, {validFrom}, NULL, {now}, NULL, {eventId}, {policyId}, {term}, {status}, {reason}, {postcode}, {sum}, {sumCurrency})
                 """, ct).ConfigureAwait(false);
         };
     }
