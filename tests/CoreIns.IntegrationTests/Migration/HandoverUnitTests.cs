@@ -169,16 +169,18 @@ public sealed class HandoverUnitTests(PostgresFixture database) : IClassFixture<
         list.Response.StatusCode.ShouldBe(HttpStatusCode.OK, list.Body?.ToJsonString());
         list.Body!["total"]!.GetValue<int>().ShouldBe(0);
 
-        // The reference is opaque: spaces, plates with Greek letters and a formula start are not accepted as plain text beyond the pattern.
+        // The reference is opaque: spaces, Greek plates and formula starters (= @ +) do not match the pattern; a leading minus does and is neutralised in the file.
         await RegisterAsync(waveId, "BUREAU_VEHICLE", "ΑΒΓ 1234", expect: HttpStatusCode.UnprocessableContent);
         await RegisterAsync(waveId, "BOGUS", "V-1", expect: HttpStatusCode.UnprocessableContent);
         await RegisterAsync(waveId, "BUREAU_VEHICLE", "V-1", cutDate: "10/05/2027", expect: HttpStatusCode.UnprocessableContent);
         await RegisterAsync(Guid.NewGuid().ToString(), "BUREAU_VEHICLE", "V-1", expect: HttpStatusCode.NotFound);
-        var formula = "=CMD-" + Id();
-        await RegisterAsync(waveId, "FISCAL_DOCUMENT", formula, "@POL");
+        await RegisterAsync(waveId, "FISCAL_DOCUMENT", "=CMD-" + Id(), "POL-1", expect: HttpStatusCode.UnprocessableContent);
+        await RegisterAsync(waveId, "FISCAL_DOCUMENT", "-1+1", "@POL", expect: HttpStatusCode.UnprocessableContent);
+        var formula = "-CMD-" + Id();
+        await RegisterAsync(waveId, "FISCAL_DOCUMENT", formula, "-POL");
         var file = await SendAsync(HttpMethod.Post, "/api/mig/v1/handover-units/handoff", new { waveId }, "mia", Manager);
         var content = file.Body!["content"]!.GetValue<string>();
-        content.ShouldContain($"\"'{formula}\",\"'@POL\"");
+        content.ShouldContain($"\"'{formula}\",\"'-POL\"");
         content.ShouldNotContain($"\"{formula}\"");
 
         (await SendAsync(HttpMethod.Get, "/api/mig/v1/handover-units?kind=BOGUS", null, "mia", Manager)).Response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
@@ -210,6 +212,13 @@ public sealed class HandoverUnitTests(PostgresFixture database) : IClassFixture<
 
         // Hand over outside Production, then Production still refuses the confirmation.
         (await SendAsync(HttpMethod.Post, "/api/mig/v1/handover-units/handoff", new { waveId }, "mia", Manager)).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        await using var second = _factory.Services.CreateAsyncScope();
+        var sp2 = second.ServiceProvider;
+        var context2 = sp2.GetRequiredService<RequestContext>();
+        context2.Actor = ActorRef.Service("test-handover");
+        context2.LegalEntity = LegalEntityCode.Parse("GR-TEST");
+        context2.Jurisdiction = Jurisdiction.Parse("GR");
+        production = new HandoverService(sp2.GetRequiredService<MigrationDbContext>(), context2, sp2.GetRequiredService<ILegalEntityDirectory>(), sp2.GetRequiredService<IClock>(), new FakeEnvironment("Production"));
         var confirm = await production.ConfirmAsync(new HandoverConfirmBody(id, "BUR-9"), Ct);
         confirm.IsSuccess.ShouldBeFalse();
         confirm.Error.Detail!.ShouldContain("Unverified");
