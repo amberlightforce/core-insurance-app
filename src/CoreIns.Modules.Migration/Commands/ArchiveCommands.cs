@@ -68,6 +68,9 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
     public Task<Result<ArchiveDsarResponse>> HandleAsync(ArchiveEraseCommand command, CancellationToken cancellationToken) =>
         RunAsync(command.Body, ArchiveDsarKind.Erase, cancellationToken);
 
+    /// <summary>The outcome names of the contract: NOT_HELD, RESTRICTED, ERASED.</summary>
+    private static string OutcomeName(DsarOutcomeKind kind) => kind == DsarOutcomeKind.NotHeld ? "NOT_HELD" : kind.ToString().ToUpperInvariant();
+
     private static DomainError Invalid(string detail) => DomainError.Of(ModuleCode.MIG, MigrationErrors.Validation, detail);
 
     private static string? ScopeText(JsonElement? scope, string name, int max, out bool bad)
@@ -180,7 +183,7 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
 
             outcomes.AddRange(result.Outcomes.Select(o => new ArchiveSubjectOutcome(
                 subjectId, o.RecordClass,
-                kind == ArchiveDsarKind.RectificationNote && o.Kind != DsarOutcomeKind.NotHeld ? "NOTED" : o.Kind.ToString().ToUpperInvariant(),
+                kind == ArchiveDsarKind.RectificationNote && o.Kind != DsarOutcomeKind.NotHeld ? "NOTED" : OutcomeName(o.Kind),
                 o.RecordCount, o.LegalBasis, o.RetentionEnd, o.Detail)));
         }
 
