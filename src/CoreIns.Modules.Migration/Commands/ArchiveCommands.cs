@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using CoreIns.Modules.Migration.Domain;
+using CoreIns.Modules.Migration.Services.Archive;
 using CoreIns.Modules.Migration.Services.Dsar;
 using CoreIns.Platform.Commands;
 using CoreIns.Platform.Context;
@@ -46,7 +47,7 @@ internal sealed record ArchiveRestrictCommand(ArchiveDsarBody Body) : ICommand<A
 internal sealed record ArchiveEraseCommand(ArchiveDsarBody Body) : ICommand<ArchiveDsarResponse>;
 
 /// <summary>Handlers of the archive DSAR operations; all delegate to <see cref="MigrationDsarParticipant"/>.</summary>
-internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participants, RequestContext context)
+internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participants, RequestContext context, ArchiveNotes notes)
     : ICommandHandler<ArchiveSubjectExportCommand, ArchiveDsarResponse>,
       ICommandHandler<ArchiveRectificationNoteCommand, ArchiveDsarResponse>,
       ICommandHandler<ArchiveRestrictCommand, ArchiveDsarResponse>,
@@ -66,6 +67,9 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
 
     public Task<Result<ArchiveDsarResponse>> HandleAsync(ArchiveEraseCommand command, CancellationToken cancellationToken) =>
         RunAsync(command.Body, ArchiveDsarKind.Erase, cancellationToken);
+
+    /// <summary>The outcome names of the contract: NOT_HELD, RESTRICTED, ERASED.</summary>
+    private static string OutcomeName(DsarOutcomeKind kind) => kind == DsarOutcomeKind.NotHeld ? "NOT_HELD" : kind.ToString().ToUpperInvariant();
 
     private static DomainError Invalid(string detail) => DomainError.Of(ModuleCode.MIG, MigrationErrors.Validation, detail);
 
@@ -155,8 +159,14 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
                     exports.Add(new ArchiveSubjectExport(subjectId, result.ExportPayload));
                     break;
                 case ArchiveDsarKind.RectificationNote:
-                    // TODO(hardening): persist the note against the archive records; today it is held by the audit trail of this command only.
+                    // The note is stored next to the sealed records (mig.archive_note) and never alters them; a dry run stores nothing.
                     result = await preview.PreviewAsync(subject, null, cancellationToken).ConfigureAwait(false);
+                    var held = result.Outcomes.Where(o => o.Kind != DsarOutcomeKind.NotHeld).Sum(o => o.RecordCount);
+                    if (held > 0 && !context.DryRun)
+                    {
+                        await notes.RecordAsync(body.DsarId, body.TaskId, subjectId, note!, held, cancellationToken).ConfigureAwait(false);
+                    }
+
                     break;
                 case ArchiveDsarKind.Restrict:
                     result = context.DryRun
@@ -173,7 +183,7 @@ internal sealed class ArchiveDsarHandler(IEnumerable<IDsarParticipant> participa
 
             outcomes.AddRange(result.Outcomes.Select(o => new ArchiveSubjectOutcome(
                 subjectId, o.RecordClass,
-                kind == ArchiveDsarKind.RectificationNote && o.Kind != DsarOutcomeKind.NotHeld ? "NOTED" : o.Kind.ToString().ToUpperInvariant(),
+                kind == ArchiveDsarKind.RectificationNote && o.Kind != DsarOutcomeKind.NotHeld ? "NOTED" : OutcomeName(o.Kind),
                 o.RecordCount, o.LegalBasis, o.RetentionEnd, o.Detail)));
         }
 

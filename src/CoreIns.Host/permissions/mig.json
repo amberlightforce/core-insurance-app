@@ -58,7 +58,12 @@
         "mig.Handover.list": [ "Staff.MigrationManager", "Staff.Finance", "Staff.ComplianceOfficer", "Platform.Admin" ],
         "mig.Handover.register": [ "Staff.MigrationManager", "Platform.Admin" ],
         "mig.Handover.handoff": [ "Staff.MigrationManager", "Platform.Admin" ],
-        "mig.Handover.confirm": [ "Staff.MigrationManager", "Platform.Admin" ]
+        "mig.Handover.confirm": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "mig.Archive.load": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "mig.Archive.verify": [ "Staff.MigrationManager", "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "mig.Decommission.checklist": [ "Staff.MigrationManager", "Staff.Finance", "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "mig.Decommission.attest": [ "Staff.MigrationManager", "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "mig.Decommission.confirm": [ "Staff.MigrationManager", "Platform.Admin" ]
       }
     },
     "Authority": {

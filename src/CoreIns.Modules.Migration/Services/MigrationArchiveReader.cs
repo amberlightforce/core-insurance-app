@@ -4,6 +4,7 @@ using CoreIns.Modules.Migration.Commands;
 using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Modules.Migration.Domain;
 using CoreIns.Modules.Migration.Persistence;
+using CoreIns.Modules.Migration.Services.Archive;
 using CoreIns.Modules.Migration.Services.Dsar;
 using CoreIns.Platform.Context;
 using CoreIns.Platform.Errors;
@@ -18,7 +19,8 @@ namespace CoreIns.Modules.Migration.Services;
 
 /// <summary>A masked archive record: the legacy key is partly hidden and the payload is never returned, only its field names.</summary>
 internal sealed record ArchiveRecordView(
-    Guid Id, Guid BatchId, string Module, string ObjectType, string LegacyKeyMasked, string Outcome, Guid? CoreId, bool Restricted, IReadOnlyList<string> PayloadFields);
+    Guid Id, Guid BatchId, string Module, string ObjectType, string LegacyKeyMasked, string Outcome, Guid? CoreId, bool Restricted, IReadOnlyList<string> PayloadFields,
+    string Source = "BATCH_ITEM", string? RetentionClass = null, string? RetentionEnd = null, string? RetentionLegalStatus = null, string? ContentHash = null, int NoteCount = 0);
 
 internal sealed record ArchiveRecordPage(IReadOnlyList<ArchiveRecordView> Items, string? NextCursor, int Limit);
 
@@ -67,6 +69,18 @@ internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestConte
         }
     }
 
+    private static string[] NameList(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<string[]>(json) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
     private async Task<List<ArchiveRecordView>> ViewsAsync(List<BatchItemRow> rows, CancellationToken cancellationToken)
     {
         var cores = rows.Where(r => r.CoreId is not null).Select(r => r.CoreId!.Value).Distinct().ToList();
@@ -79,7 +93,27 @@ internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestConte
             r.ItemId, r.BatchId, r.ModuleName, r.ObjectType, Mask(r.LegacyId), r.Outcome, r.CoreId, r.CoreId is { } c && restricted.Contains(c), Fields(r.Payload)))];
     }
 
-    /// <summary>Searches migrated items by legacy key or core id. Keys are required (comma separated): the archive is never listed whole.</summary>
+    /// <summary>Masked views of sealed archive documents (BO-MIG-15): key partly hidden, field names only, retention end and hash, rectification notes counted.</summary>
+    private async Task<List<ArchiveRecordView>> DocumentViewsAsync(List<ArchiveDocumentRow> rows, CancellationToken cancellationToken)
+    {
+        var parties = rows.Where(r => r.PartyId is not null).Select(r => r.PartyId!.Value).Distinct().ToList();
+        var restricted = parties.Count == 0
+            ? []
+            : await db.Set<DsarRestrictionRow>().AsNoTracking()
+                .Where(r => parties.Contains(r.PartyId) && r.RecordClass == MigrationDsarParticipant.ArchiveDocument)
+                .Select(r => r.PartyId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var noteCounts = parties.Count == 0
+            ? []
+            : await db.ArchiveNotes.AsNoTracking().Where(n => parties.Contains(n.PartyId)).GroupBy(n => n.PartyId).Select(g => new { g.Key, Count = g.Count() })
+                .ToDictionaryAsync(g => g.Key, g => g.Count, cancellationToken).ConfigureAwait(false);
+        return [.. rows.Select(r => new ArchiveRecordView(
+            r.DocumentId, Guid.Empty, r.ModuleName, r.ObjectType, Mask(r.LegacyKey), "ARCHIVED", r.PartyId, r.PartyId is { } p && restricted.Contains(p),
+            NameList(r.FieldNames),
+            "ARCHIVE_DOCUMENT", r.RetentionClass, r.RetentionEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), r.RetentionLegalStatus, r.ContentHash,
+            r.PartyId is { } q && noteCounts.TryGetValue(q, out var count) ? count : 0))];
+    }
+
+    /// <summary>Searches migrated items and sealed archive documents by legacy key or core id. Keys are required (comma separated): the archive is never listed whole.</summary>
     public async Task<Result<ArchiveRecordPage>> SearchAsync(string? keys, string? cursor, int? limit, CancellationToken cancellationToken)
     {
         var list = (keys ?? string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Distinct(StringComparer.Ordinal).ToList();
@@ -93,11 +127,16 @@ internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestConte
         var size = Math.Clamp(limit ?? 50, 1, 200);
         var offset = BatchCursor.Decode(cursor);
         var batchIds = db.Batches.AsNoTracking().Where(b => b.LegalEntityId == legalEntity).Select(b => b.BatchId);
-        var rows = await db.Items.AsNoTracking()
+        // Two sources, one ordered list: migrated items first, then sealed archive documents.
+        var window = offset + size + 1;
+        var itemRows = await db.Items.AsNoTracking()
             .Where(i => batchIds.Contains(i.BatchId) && (list.Contains(i.LegacyId) || (i.CoreId != null && ids.Contains(i.CoreId.Value))))
-            .OrderBy(i => i.BatchId).ThenBy(i => i.Seq).Skip(offset).Take(size + 1).ToListAsync(cancellationToken).ConfigureAwait(false);
-        var page = rows.Take(size).ToList();
-        return new ArchiveRecordPage(await ViewsAsync(page, cancellationToken).ConfigureAwait(false), rows.Count > size ? (offset + size).ToString(CultureInfo.InvariantCulture) : null, size);
+            .OrderBy(i => i.BatchId).ThenBy(i => i.Seq).Take(window).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var docRows = await db.ArchiveDocuments.AsNoTracking()
+            .Where(d => d.LegalEntityId == legalEntity && (list.Contains(d.LegacyKey) || (d.PartyId != null && ids.Contains(d.PartyId.Value))))
+            .OrderBy(d => d.ModuleName).ThenBy(d => d.ObjectType).ThenBy(d => d.LegacyKey).Take(window).ToListAsync(cancellationToken).ConfigureAwait(false);
+        var views = (await ViewsAsync(itemRows, cancellationToken).ConfigureAwait(false)).Concat(await DocumentViewsAsync(docRows, cancellationToken).ConfigureAwait(false)).Skip(offset).Take(size + 1).ToList();
+        return new ArchiveRecordPage([.. views.Take(size)], views.Count > size ? (offset + size).ToString(CultureInfo.InvariantCulture) : null, size);
     }
 
     public async Task<Result<ArchiveRecordsResponse>> GetAsync(Guid itemId, CancellationToken cancellationToken)
@@ -105,9 +144,15 @@ internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestConte
         var legalEntity = LegalEntity;
         var batchIds = db.Batches.AsNoTracking().Where(b => b.LegalEntityId == legalEntity).Select(b => b.BatchId);
         var row = await db.Items.AsNoTracking().SingleOrDefaultAsync(i => i.ItemId == itemId && batchIds.Contains(i.BatchId), cancellationToken).ConfigureAwait(false);
-        return row is null
-            ? MigrationErrors.NotFound("The archive record")
-            : new ArchiveRecordsResponse(await ViewsAsync([row], cancellationToken).ConfigureAwait(false));
+        if (row is null)
+        {
+            var document = await db.ArchiveDocuments.AsNoTracking().SingleOrDefaultAsync(d => d.DocumentId == itemId && d.LegalEntityId == legalEntity, cancellationToken).ConfigureAwait(false);
+            return document is null
+                ? MigrationErrors.NotFound("The archive record")
+                : new ArchiveRecordsResponse(await DocumentViewsAsync([document], cancellationToken).ConfigureAwait(false));
+        }
+
+        return new ArchiveRecordsResponse(await ViewsAsync([row], cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>Unified summary of one party, policy or claim: who is master of each object today and how fresh the migrated data is.</summary>

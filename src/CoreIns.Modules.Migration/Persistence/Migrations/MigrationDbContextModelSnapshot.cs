@@ -321,6 +321,157 @@ namespace CoreIns.Modules.Migration.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Migration.Services.Archive.ArchiveDocumentRow", b =>
+                {
+                    b.Property<Guid>("DocumentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id");
+
+                    b.Property<Guid>("ArchiveId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("archive_id");
+
+                    b.Property<DateOnly>("ClosedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("closed_on");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<string>("FieldNames")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("field_names");
+
+                    b.Property<string>("LegacyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legacy_key");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<DateTime>("LoadedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("loaded_at");
+
+                    b.Property<string>("LoadedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("loaded_by");
+
+                    b.Property<string>("ModuleName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("module");
+
+                    b.Property<string>("ObjectType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("object_type");
+
+                    b.Property<Guid?>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<string>("RetentionClass")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("retention_class");
+
+                    b.Property<DateOnly>("RetentionEnd")
+                        .HasColumnType("date")
+                        .HasColumnName("retention_end");
+
+                    b.Property<string>("RetentionLegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("retention_legal_status");
+
+                    b.Property<DateTime?>("VerifiedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("verified_at");
+
+                    b.Property<bool?>("VerifiedOk")
+                        .HasColumnType("boolean")
+                        .HasColumnName("verified_ok");
+
+                    b.HasKey("DocumentId")
+                        .HasName("pk_archive_document");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_archive_document_party");
+
+                    b.HasIndex("LegalEntityId", "ModuleName", "ObjectType", "LegacyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_archive_document_key");
+
+                    b.ToTable("archive_document", "mig", t =>
+                        {
+                            t.HasCheckConstraint("ck_archive_document_class", "retention_class IN ('CLAIM_CLOSED','POLICY_EXPIRED','QUOTE_LAPSED')");
+
+                            t.HasCheckConstraint("ck_archive_document_legal", "retention_legal_status IN ('UNVERIFIED','PENDING_OPINION','SETTLED')");
+                        });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Migration.Services.Archive.ArchiveNoteRow", b =>
+                {
+                    b.Property<Guid>("NoteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("note_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("DsarId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dsar_id");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("party_id");
+
+                    b.Property<int>("RecordCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("record_count");
+
+                    b.Property<Guid>("TaskId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_id");
+
+                    b.HasKey("NoteId")
+                        .HasName("pk_archive_note");
+
+                    b.HasIndex("PartyId")
+                        .HasDatabaseName("ix_archive_note_party");
+
+                    b.HasIndex("LegalEntityId", "DsarId", "TaskId", "PartyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_archive_note_task");
+
+                    b.ToTable("archive_note", "mig");
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Migration.Services.Coexistence.MisdirectedPaymentRow", b =>
                 {
                     b.Property<Guid>("RerouteId")
@@ -558,6 +709,45 @@ namespace CoreIns.Modules.Migration.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_cutover_step_status", "status IN ('PENDING','IN_PROGRESS','DONE','ROLLED_BACK')");
                         });
+                });
+
+            modelBuilder.Entity("CoreIns.Modules.Migration.Services.Decommission.DecommissionTaskRow", b =>
+                {
+                    b.Property<Guid>("TaskId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_id");
+
+                    b.Property<DateTime>("AttestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("attested_at");
+
+                    b.Property<string>("AttestedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("attested_by");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("EvidenceRef")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.HasKey("TaskId")
+                        .HasName("pk_decommission_task");
+
+                    b.HasIndex("LegalEntityId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_decommission_task_code");
+
+                    b.ToTable("decommission_task", "mig");
                 });
 
             modelBuilder.Entity("CoreIns.Modules.Migration.Services.Handover.HandoverUnitRow", b =>

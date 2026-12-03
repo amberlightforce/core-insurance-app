@@ -14,6 +14,8 @@ using CoreIns.Modules.Migration.Services.Mapping;
 using CoreIns.Modules.Migration.Services.Waves;
 using CoreIns.Modules.Migration.Services.Coexistence;
 using CoreIns.Modules.Migration.Services.Handover;
+using CoreIns.Modules.Migration.Services.Archive;
+using CoreIns.Modules.Migration.Services.Decommission;
 using CoreIns.Modules.Migration.Services.Cutover;
 using CoreIns.Modules.Migration.Services.Quality;
 using CoreIns.Modules.Migration.Services.Staging;
@@ -137,6 +139,15 @@ public static class MigrationModule
         services.AddCommand<RegisterHandoverUnit, HandoverUnitView, HandoverCommandHandler>(CommandDescriptor.For("mig.Handover.register"));
         services.AddCommand<HandoffHandoverUnits, HandoverFileView, HandoverCommandHandler>(CommandDescriptor.For("mig.Handover.handoff"));
         services.AddCommand<ConfirmHandoverUnit, HandoverUnitView, HandoverCommandHandler>(CommandDescriptor.For("mig.Handover.confirm"));
+
+        services.AddScoped<ArchiveLoader>();
+        services.AddScoped<ArchiveNotes>();
+        services.AddCommand<LoadArchive, ArchiveLoadView, ArchiveLoadHandler>(CommandDescriptor.For("mig.Archive.load"));
+        services.AddCommand<VerifyArchive, ArchiveVerifyView, ArchiveLoadHandler>(CommandDescriptor.For("mig.Archive.verify"));
+
+        services.AddScoped<DecommissionService>();
+        services.AddCommand<AttestDecommission, DecommissionChecklistView, DecommissionCommandHandler>(CommandDescriptor.For("mig.Decommission.attest"));
+        services.AddCommand<ConfirmDecommission, DecommissionChecklistView, DecommissionCommandHandler>(CommandDescriptor.For("mig.Decommission.confirm"));
 
         services.AddScoped<IMigrationXrefService, MigrationXrefService>();
         services.AddScoped<IMigrationRoutingService, MigrationRoutingService>();
