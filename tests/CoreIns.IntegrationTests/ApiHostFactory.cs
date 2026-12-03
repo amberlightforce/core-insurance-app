@@ -69,6 +69,7 @@ internal sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOption
     public const string SchemeName = "Test";
     public const string RolesHeader = "X-Test-Roles";
     public const string UserHeader = "X-Test-User";
+    public const string IdTypeHeader = "X-Test-Idtyp";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -80,6 +81,11 @@ internal sealed class TestAuthHandler(IOptionsMonitor<AuthenticationSchemeOption
         var identity = new ClaimsIdentity(SchemeName, ClaimTypes.Name, ClaimTypes.Role);
         var user = Request.Headers.TryGetValue(UserHeader, out var name) ? name.ToString() : "test-user";
         identity.AddClaim(new Claim(ClaimTypes.Name, user));
+        if (Request.Headers.TryGetValue(IdTypeHeader, out var idType))
+        {
+            identity.AddClaim(new Claim("idtyp", idType.ToString()));
+        }
+
         foreach (var role in roles.ToString().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             identity.AddClaim(new Claim(ClaimTypes.Role, role));

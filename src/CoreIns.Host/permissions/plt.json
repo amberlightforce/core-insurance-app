@@ -90,11 +90,6 @@
         "plt.DevClock.get": [ "Platform.Admin" ]
       }
     },
-    "IdentityAccess": {
-      // BO-PLT-06: roles that may be held through a time-boxed elevation approved by a second administrator. Roles not listed here can never be requested.
-      "ElevatableRoles": [ "Platform.Admin", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager" ],
-      "MaxElevationMinutes": 480
-    },
     "Authority": {
       // BO-PLT-05: any administrator may decide a role grant (the maker can never decide their own request: four eyes in plt.Approval).
       // ILLUSTRATIVE (no approved authority matrix; ignored in Production, so role grants fail closed there until an approved grant is configured).
