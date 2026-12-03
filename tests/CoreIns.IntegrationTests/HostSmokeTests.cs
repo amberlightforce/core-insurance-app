@@ -88,8 +88,12 @@ public sealed class HostSmokeTests(PostgresFixture database) : IClassFixture<Pos
         (await Can("idempotency_record", "DELETE")).ShouldBeTrue();
         (await Can("__ef_migrations_history", "SELECT")).ShouldBeFalse();
 
+        // The platform schema grows with every module that stores platform state, so a fixed table count goes stale; what must hold
+        // is that no plt table is ever truncatable by the app role, and the original tables still exist.
         await using var history = dataSource.CreateCommand("SELECT count(*) FROM pg_tables WHERE schemaname = 'plt'");
-        ((long)(await history.ExecuteScalarAsync(ct))!).ShouldBe(17); // (4 further platform tables since) 9 of F-1b + number_series and data_key (SL-0) + approval_request (SL2-PLT) + dev_clock (SL3-PLT-SUPPORT)
+        ((long)(await history.ExecuteScalarAsync(ct))!).ShouldBeGreaterThanOrEqualTo(17); // 9 of F-1b + number_series and data_key (SL-0) + approval_request (SL2-PLT) + dev_clock (SL3-PLT-SUPPORT) + 4 more
+        await using var truncatable = dataSource.CreateCommand("SELECT string_agg(c.relname, ', ') FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'plt' AND c.relkind IN ('r', 'p') AND has_table_privilege('app', c.oid, 'TRUNCATE')");
+        (await truncatable.ExecuteScalarAsync(ct)).ShouldBe(DBNull.Value, "the app role must not be able to TRUNCATE any plt table");
         (await Can("approval_request", "UPDATE")).ShouldBeTrue();
         (await Can("approval_request", "DELETE")).ShouldBeFalse();
         (await Can("dev_clock", "UPDATE")).ShouldBeTrue();

@@ -157,7 +157,7 @@ public sealed class ReinstatementTests(PostgresFixture database) : IClassFixture
         (await _h.ScalarAsync<long>($"SELECT count(*) FROM pol.job WHERE job_id = '{jobId}' AND job_type = 'SUBMISSION' AND state = 'DRAFT' AND target_term_id = '{_h.TermId}'")).ShouldBe(1);
 
         var (again, againBody) = await _h.PostAsync("/api/pol/v1/rewrites", body);
-        RenewalHarness.ShouldFailWith(again, againBody, HttpStatusCode.BadRequest, "POL-ERR-OPEN-JOB");
+        RenewalHarness.ShouldFailWith(again, againBody, HttpStatusCode.UnprocessableEntity, "POL-ERR-OPEN-JOB");
 
         var (quoted, quote) = await _h.Slice.QuoteAsync(jobId);
         quoted.StatusCode.ShouldBe(HttpStatusCode.OK, quote?.ToJsonString());

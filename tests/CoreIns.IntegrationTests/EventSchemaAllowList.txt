@@ -2,6 +2,7 @@
 # Format: <EventType> <key as printed in the failure message>. TODO(hardening): fix producers/schemas and empty this list.
 # Test-only events defined by the Platform test harness (not catalogued).
 WidgetCreated $: no event schema
+WidgetRenamed $: no event schema
 # TODO(hardening): RI emits bare JSON numbers for sectionNo/layerNo; the OpenObject schema rejects bare numbers (use strings).
 RIContractActivated $.payload.sectionsAndLayers[].sectionNo: anyOf
 RIContractActivated $.payload.sectionsAndLayers[].layerNo: anyOf
