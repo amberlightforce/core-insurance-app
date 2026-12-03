@@ -111,6 +111,7 @@ public sealed class DataLineageTests(PostgresFixture database) : IClassFixture<P
     [Fact]
     public async Task Trace_reaches_the_source_rows_and_the_raw_event_ids_and_lists_adjustments()
     {
+        await DataGrantApi.GrantTraceAsync(_factory, DataGrantApi.Key("test-user")); // BO-DAT-07: tracing reads source rows
         var product = $"MOTOR-{Guid.NewGuid():N}";
         var term = Guid.NewGuid();
         await IngestAsync(Issued(term, product));
@@ -124,7 +125,7 @@ public sealed class DataLineageTests(PostgresFixture database) : IClassFixture<P
         var key = $"GWP|{product}|2026-10|";
         await CallAsync(HttpMethod.Post, "/api/dat/v1/marts/adjust", new { runId, figureKey = key, amount = new { amount = "-5.00", currency = "EUR" }, reason = "Credit", evidence = "DOC-9" }, user: "maker");
 
-        var trace = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?runId={runId}&figureKey={Uri.EscapeDataString(key)}");
+        var trace = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?purpose=AUDIT&runId={runId}&figureKey={Uri.EscapeDataString(key)}");
         var refs = trace!["sourceRecordsRef"]!;
         refs.Text("sourceCount").ShouldBe("2");
         refs.Text("tracedCount").ShouldBe("2");
@@ -141,11 +142,11 @@ public sealed class DataLineageTests(PostgresFixture database) : IClassFixture<P
         trace["nextCursor"].ShouldBeNull();
 
         // The node shorthand and paging by limit reach the same rows.
-        var paged = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?node={runId}/{Uri.EscapeDataString(key)}&limit=1");
+        var paged = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?purpose=AUDIT&node={runId}/{Uri.EscapeDataString(key)}&limit=1");
         paged!["sourceRecordsRef"]!["rows"]!.AsArray().Count.ShouldBe(1);
         var cursor = paged.Text("nextCursor");
         cursor.ShouldNotBeNullOrEmpty();
-        var rest = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?runId={runId}&figureKey={Uri.EscapeDataString(key)}&limit=1&cursor={cursor}");
+        var rest = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?purpose=AUDIT&runId={runId}&figureKey={Uri.EscapeDataString(key)}&limit=1&cursor={cursor}");
         rest!["sourceRecordsRef"]!["rows"]!.AsArray().Single()!["sourceEventId"]!.ToString().ShouldNotBe(paged["sourceRecordsRef"]!["rows"]![0]!["sourceEventId"]!.ToString());
         rest["nextCursor"].ShouldBeNull();
     }
@@ -153,6 +154,7 @@ public sealed class DataLineageTests(PostgresFixture database) : IClassFixture<P
     [Fact]
     public async Task Trace_of_the_claims_loss_ratio_covers_premium_and_claim_rows_and_the_ri_mart_traces_raw_cessions()
     {
+        await DataGrantApi.GrantTraceAsync(_factory, DataGrantApi.Key("test-user"));
         var product = $"HOME-{Guid.NewGuid():N}";
         var term = Guid.NewGuid();
         await IngestAsync(Issued(term, product));
@@ -168,7 +170,7 @@ public sealed class DataLineageTests(PostgresFixture database) : IClassFixture<P
         }, "2026-10-12T00:00:00Z", product));
 
         var run = await RunAsync(new { mart = "CLAIMS_EXPERIENCE", productCode = product, validAt = "2026-12-31" });
-        var trace = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?runId={run.Text("runId")}&figureKey={Uri.EscapeDataString($"LOSS_RATIO|{product}||")}");
+        var trace = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?purpose=AUDIT&runId={run.Text("runId")}&figureKey={Uri.EscapeDataString($"LOSS_RATIO|{product}||")}");
         var refs = trace!["sourceRecordsRef"]!;
         refs["complete"]!.GetValue<bool>().ShouldBeTrue();
         refs.Text("tracedCount").ShouldBe("3");
@@ -183,7 +185,7 @@ public sealed class DataLineageTests(PostgresFixture database) : IClassFixture<P
             VALUES ('{cession}', 'ri.CessionCalculated', 'CessionCalculated', 'RI', '1.0', 'Policy', '{Guid.NewGuid()}', 1, '2026-10-15T00:00:00Z', '{Entity}', 'LIVE', '{envelope.ToJsonString()}'::jsonb, '2026-10-15T00:00:00Z')
             """);
         var ri = await RunAsync(new { mart = "RI_CESSION_SUMMARY", period = "2026-10", validAt = "2026-12-31" });
-        var riTrace = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?runId={ri.Text("runId")}&figureKey={Uri.EscapeDataString($"CEDED_PREMIUM|ALL|2026-10|{contract}")}");
+        var riTrace = await CallAsync(HttpMethod.Get, $"/api/dat/v1/lineage/trace?purpose=AUDIT&runId={ri.Text("runId")}&figureKey={Uri.EscapeDataString($"CEDED_PREMIUM|ALL|2026-10|{contract}")}");
         var riRefs = riTrace!["sourceRecordsRef"]!;
         riRefs["complete"]!.GetValue<bool>().ShouldBeTrue();
         riRefs["rows"]!.AsArray().Single()!["sourceEventId"]!.ToString().ShouldBe(cession.ToString());

@@ -93,6 +93,7 @@ public static class PolicyModule
         services.AddScoped<PolicyReads>();
         services.AddScoped<IPolicyInForceQuery, PolicyInForceQuery>();
         services.AddScoped<IPolicyCoverReader, PolicyCoverReader>(); // BO-DOC-08
+        services.AddScoped<IPolicyProductVersionQuery, PolicyProductVersionQuery>(); // BO-PFC-08
 
         services.AddScoped<IValidator<CreateSubmission>, CreateSubmissionValidator>();
         services.AddCommandAuditor<CreateSubmission, SubmissionCreateResponse, CreateSubmissionAuditor>();

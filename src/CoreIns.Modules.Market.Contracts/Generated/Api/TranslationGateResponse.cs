@@ -4,39 +4,37 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.Translation.gate result. PRD outputs: "result, failures, bundle versions, evidence ref"</summary>
+/// <summary>mkt.Translation.gate result. FAIL when a key is missing or empty in a language: the release does not publish.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TranslationGateResponse
 {
-    /// <summary>PRD: "result"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'result'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("result")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Result { get; init; }
+    public required ResultValue Result { get; init; }
 
-    /// <summary>PRD: "failures"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'failures'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("failures")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Failures { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Market.Contracts.Api.TranslationGateFailure> Failures { get; init; }
 
-    /// <summary>PRD: "bundle versions"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'bundleVersions'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("bundleVersions")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? BundleVersions { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Market.Contracts.Api.TranslationGateBundleVersion> BundleVersions { get; init; }
 
-    /// <summary>PRD: "evidence ref"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Digest of the candidate and the checked bundles, for the release record.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("evidenceRef")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? EvidenceRef { get; init; }
+    public required string EvidenceRef { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<ResultValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum ResultValue
+    {
+        /// <summary><c>PASS</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("PASS")]
+        Pass,
+
+        /// <summary><c>FAIL</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FAIL")]
+        Fail,
+    }
 }

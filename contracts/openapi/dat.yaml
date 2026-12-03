@@ -1472,7 +1472,10 @@ paths:
       x-exposure:
       - ui
       x-permission: dat.Lineage.trace
-      x-error-codes: []
+      x-error-codes:
+      - code: DAT-ERR-062
+        note: no active purpose grant covers the source rows this trace would read (fail closed)
+        status: 403
       x-source:
       - PRD-15 §9.1 l.1460
       parameters:
@@ -1497,6 +1500,12 @@ paths:
         in: query
         required: false
         description: 'Figure key within the run, e.g. GWP|MOTOR|2026-10| (BO-DAT-05). Required (here or through node).'
+        schema:
+          type: string
+      - name: purpose
+        in: query
+        required: false
+        description: 'BO-DAT-07: the purpose the caller reads under (ACTUARIAL_ANALYSIS, REGULATORY_REPORTING, FINANCIAL_CLOSE, AUDIT). The trace reads source rows, so an active purpose grant for that purpose and the caller is required; without one the answer is 403 DAT-ERR-062.'
         schema:
           type: string
       - name: direction
@@ -3087,14 +3096,14 @@ paths:
       x-io-shared: 3
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Yes'
+      x-dry-run: false
+      x-dry-run-note: 'PRD: Yes (not served: a grant is cheap to request and revoke; no dry run)'
       x-exposure:
       - ui
       x-permission: dat.PurposeGrant.request
       x-error-codes:
       - code: DAT-ERR-061
-        note: purpose not allowed for columns
+        note: 'purpose not allowed for columns, or unknown data set or column'
         status: 422
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
@@ -3105,7 +3114,6 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -3152,15 +3160,21 @@ paths:
       x-io-shared: 3
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Yes'
+      x-dry-run: false
+      x-dry-run-note: 'PRD: Yes (not served: a grant is cheap to request and revoke; no dry run)'
       x-exposure:
       - ui
       x-permission: dat.PurposeGrant.decide
       x-error-codes:
-      - code: DAT-ERR-061
-        note: purpose not allowed for columns
+      - code: DAT-ERR-063
+        note: 'the decider must be a second person (not the requester, not the grantee)'
         status: 422
+      - code: DAT-ERR-NOT-FOUND
+        note: grant not found
+        status: 404
+      - code: DAT-ERR-STALE
+        note: the grant is not in a state that allows the decision
+        status: 409
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3170,7 +3184,6 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -3190,6 +3203,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -3217,15 +3232,18 @@ paths:
       x-io-shared: 3
       x-operation-kind: command
       x-idempotency: required
-      x-dry-run: true
-      x-dry-run-note: 'PRD: Yes'
+      x-dry-run: false
+      x-dry-run-note: 'PRD: Yes (not served: a grant is cheap to request and revoke; no dry run)'
       x-exposure:
       - ui
       x-permission: dat.PurposeGrant.revoke
       x-error-codes:
-      - code: DAT-ERR-061
-        note: purpose not allowed for columns
-        status: 422
+      - code: DAT-ERR-NOT-FOUND
+        note: grant not found
+        status: 404
+      - code: DAT-ERR-STALE
+        note: the grant is not active
+        status: 409
       - code: DAT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -3235,7 +3253,6 @@ paths:
       - $ref: common.yaml#/components/parameters/IdempotencyKey
       - $ref: common.yaml#/components/parameters/Traceparent
       - $ref: common.yaml#/components/parameters/AcceptLanguage
-      - $ref: common.yaml#/components/parameters/DryRun
       requestBody:
         required: true
         content:
@@ -3255,6 +3272,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -4662,6 +4681,10 @@ components:
           type: integer
           minimum: 0
           description: Facts exported, blanked or restricted
+        conformedRowCount:
+          type: integer
+          minimum: 0
+          description: 'BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export).'
         keyDestroyed:
           type: boolean
           description: True once the subject key is destroyed (crypto-shred)
@@ -4714,6 +4737,10 @@ components:
           type: integer
           minimum: 0
           description: Facts exported, blanked or restricted
+        conformedRowCount:
+          type: integer
+          minimum: 0
+          description: 'BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export).'
         keyDestroyed:
           type: boolean
           description: True once the subject key is destroyed (crypto-shred)
@@ -4766,6 +4793,10 @@ components:
           type: integer
           minimum: 0
           description: Facts exported, blanked or restricted
+        conformedRowCount:
+          type: integer
+          minimum: 0
+          description: 'BO-DAT-07: rows of the conformed reporting layer (rpt_conformed) linked to the subject that were anonymised (erasure), flagged restricted (restriction) or found (export).'
         keyDestroyed:
           type: boolean
           description: True once the subject key is destroyed (crypto-shred)
@@ -4782,84 +4813,131 @@ components:
                 type: string
               value:
                 type: string
+    PurposeGrant:
+      type: object
+      description: 'A purpose grant (BO-DAT-07, table dat.purpose_grant): permission for one grantee to read named columns of a data set for one purpose until an expiry. Fail closed: no ACTIVE, unexpired grant means no access.'
+      required: [grantId, status, purpose, dataSet, columns, grantee, expiresAt, requestedBy, requestedAt, recordVersion]
+      properties:
+        grantId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        status:
+          type: string
+          enum: [REQUESTED, ACTIVE, REJECTED, REVOKED]
+        purpose:
+          type: string
+          enum: [ACTUARIAL_ANALYSIS, REGULATORY_REPORTING, FINANCIAL_CLOSE, AUDIT]
+        dataSet:
+          type: string
+          maxLength: 128
+          description: 'A catalogued data set, e.g. rpt_conformed.fact_premium.'
+        columns:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+            maxLength: 64
+        grantee:
+          type: string
+          maxLength: 128
+          description: 'Actor key (kind:id) the grant is for.'
+        expiresAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        requestedBy:
+          type: string
+        requestedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decidedBy:
+          type: string
+          description: 'The second person who approved or rejected.'
+        decidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decisionNote:
+          type: string
+          maxLength: 1000
+        revokedBy:
+          type: string
+        revokedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        revokeReason:
+          type: string
+          maxLength: 1000
+        recordVersion:
+          type: integer
+          minimum: 1
     PurposeGrantRequestRequest:
       type: object
-      description: 'dat.PurposeGrant.request request. PRD inputs: "purpose, data set, columns, grantee, expiry"'
+      description: 'dat.PurposeGrant.request request (BO-DAT-07).'
+      required: [purpose, dataSet, columns, grantee, expiry]
       properties:
         purpose:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "purpose"'
+          type: string
+          enum: [ACTUARIAL_ANALYSIS, REGULATORY_REPORTING, FINANCIAL_CLOSE, AUDIT]
         dataSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "data set"'
+          type: string
+          minLength: 1
+          maxLength: 128
         columns:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "columns"'
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+            minLength: 1
+            maxLength: 64
         grantee:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grantee"'
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: 'Actor key (kind:id) the grant is for, e.g. user:alice.'
         expiry:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "expiry"'
+          $ref: ../events/common.schema.json#/$defs/Instant
+          description: 'Must be in the future and at most 365 days ahead.'
     PurposeGrantRequestResponse:
       type: object
-      description: 'dat.PurposeGrant.request result. PRD outputs: "grant"'
+      description: 'dat.PurposeGrant.request result.'
+      required: [grant]
       properties:
         grant:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grant"'
+          $ref: '#/components/schemas/PurposeGrant'
     PurposeGrantDecideRequest:
       type: object
-      description: 'dat.PurposeGrant.decide request. PRD inputs: "purpose, data set, columns, grantee, expiry"'
+      description: 'dat.PurposeGrant.decide request (BO-DAT-07). A second person decides: not the requester and not the grantee.'
+      required: [grantId, decision]
       properties:
-        purpose:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "purpose"'
-        dataSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "data set"'
-        columns:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "columns"'
-        grantee:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grantee"'
-        expiry:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "expiry"'
+        grantId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        decision:
+          type: string
+          enum: [APPROVE, REJECT]
+        note:
+          type: string
+          maxLength: 1000
     PurposeGrantDecideResponse:
       type: object
-      description: 'dat.PurposeGrant.decide result. PRD outputs: "grant"'
+      description: 'dat.PurposeGrant.decide result.'
+      required: [grant]
       properties:
         grant:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grant"'
+          $ref: '#/components/schemas/PurposeGrant'
     PurposeGrantRevokeRequest:
       type: object
-      description: 'dat.PurposeGrant.revoke request. PRD inputs: "purpose, data set, columns, grantee, expiry"'
+      description: 'dat.PurposeGrant.revoke request (BO-DAT-07).'
+      required: [grantId, reason]
       properties:
-        purpose:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "purpose"'
-        dataSet:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "data set"'
-        columns:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "columns"'
-        grantee:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grantee"'
-        expiry:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "expiry"'
+        grantId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 1000
     PurposeGrantRevokeResponse:
       type: object
-      description: 'dat.PurposeGrant.revoke result. PRD outputs: "grant"'
+      description: 'dat.PurposeGrant.revoke result.'
+      required: [grant]
       properties:
         grant:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "grant"'
+          $ref: '#/components/schemas/PurposeGrant'
     SyntheticGenerateRequest:
       type: object
       description: 'dat.Synthetic.generate request. PRD inputs: "spec"'

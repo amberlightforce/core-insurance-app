@@ -80,6 +80,15 @@
           "Platform.DesignAuthority",
           "Platform.Admin"
         ],
+        "mkt.L10n.bundle": ["Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.Finance", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.RecoverySpecialist", "Agency.Administrator", "Agency.OfficeManager", "Agency.Agent", "Customer.Portal", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority"],
+        "mkt.L10n.format": ["Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.Finance", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.RecoverySpecialist", "Agency.Administrator", "Agency.OfficeManager", "Agency.Agent", "Customer.Portal", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority"],
+        "mkt.L10n.searchKeys": ["Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.Finance", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.RecoverySpecialist", "Agency.Administrator", "Agency.OfficeManager", "Agency.Agent", "Customer.Portal", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority"],
+        "mkt.L10n.caseMap": ["Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.Finance", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.RecoverySpecialist", "Agency.Administrator", "Agency.OfficeManager", "Agency.Agent", "Customer.Portal", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority"],
+        "mkt.L10nUiLanguage.resolve": ["Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.Finance", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.RecoverySpecialist", "Agency.Administrator", "Agency.OfficeManager", "Agency.Agent", "Customer.Portal", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority"],
+        "mkt.Translation.gate": ["Platform.ReleaseManager", "Platform.DesignAuthority", "Platform.Admin"],
+        "mkt.Terminology.list": ["Platform.ReleaseManager", "Platform.DesignAuthority", "Platform.Admin"],
+        "mkt.Terminology.propose": ["Platform.ReleaseManager"],
+        "mkt.Terminology.approve": ["Platform.DesignAuthority"],
         "mkt.PackActivation.get": [
           "Platform.ReleaseManager",
           "Platform.DesignAuthority",

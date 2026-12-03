@@ -10,11 +10,6 @@ CONTRACT_NOT_SERVED GET /api/doc/v1/forms/{}
 CONTRACT_NOT_SERVED GET /api/fin/v1/fiscal-reconciliation/results
 CONTRACT_NOT_SERVED GET /api/fin/v1/periods/status
 CONTRACT_NOT_SERVED GET /api/mkt/v1/capabilities/get
-CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/bundle
-CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/case-map
-CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/format
-CONTRACT_NOT_SERVED GET /api/mkt/v1/l10n/search-keys
-CONTRACT_NOT_SERVED GET /api/mkt/v1/terminology
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/add-business-days
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/business-days-between
 CONTRACT_NOT_SERVED GET /api/plt/v1/calendars/end-of-period
@@ -57,9 +52,6 @@ CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request
 CONTRACT_NOT_SERVED POST /api/dat/v1/analytics/ask
 CONTRACT_NOT_SERVED POST /api/dat/v1/feature-store/build-training-set
 CONTRACT_NOT_SERVED POST /api/dat/v1/populations/sample
-CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/decide
-CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/request
-CONTRACT_NOT_SERVED POST /api/dat/v1/purpose-grants/revoke
 CONTRACT_NOT_SERVED POST /api/dat/v1/synthetic/generate
 CONTRACT_NOT_SERVED POST /api/doc/v1/documents/delete-draft
 CONTRACT_NOT_SERVED POST /api/doc/v1/form-patterns/validate-references
@@ -67,11 +59,6 @@ CONTRACT_NOT_SERVED POST /api/doc/v1/forms/add-manual
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/infer
 CONTRACT_NOT_SERVED POST /api/doc/v1/forms/remove-manual
 CONTRACT_NOT_SERVED POST /api/fin/v1/fiscal-reconciliation/run
-CONTRACT_NOT_SERVED POST /api/mkt/v1/l10n-ui-languages/resolve
-CONTRACT_NOT_SERVED POST /api/mkt/v1/terminology/approve
-CONTRACT_NOT_SERVED POST /api/mkt/v1/terminology/propose
-CONTRACT_NOT_SERVED POST /api/mkt/v1/translations/gate
-CONTRACT_NOT_SERVED POST /api/pfc/v1/impact-analysises/run
 CONTRACT_NOT_SERVED POST /api/plt/v1/adapters/invoke
 CONTRACT_NOT_SERVED POST /api/plt/v1/approval/request
 # plt.Audit.append is in-process only (IAuditWriter, D-ARC-16): deliberately no REST route (BO-PLT-01).

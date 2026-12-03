@@ -69,3 +69,21 @@ internal sealed class ChangeSetsController : ControllerBase
         CancellationToken cancellationToken) =>
         this.Respond(await handler.HandleAsync(new RebaseChangeSet(request), cancellationToken).ConfigureAwait(false));
 }
+
+/// <summary>REST facade of the read-only impact analysis, BO-PFC-08.</summary>
+[ApiController]
+[Route("api/pfc/v1/impact-analysises")]
+internal sealed class ImpactAnalysesController : ControllerBase
+{
+    /// <summary>pfc.ImpactAnalysis.run → 202: counts of policies and open quotes per version of the change set's product. Changes nothing.</summary>
+    [HttpPost("run")]
+    [Authorize(Policy = ProductPermissions.ImpactAnalysisRun)]
+    public async Task<IResult> RunAsync(
+        [FromBody] ImpactAnalysisRunRequest request,
+        [FromServices] ICommandHandler<RunImpactAnalysis, ImpactAnalysisRunResponse> handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(new RunImpactAnalysis(request), cancellationToken).ConfigureAwait(false);
+        return result.IsFailure ? this.ProblemOf(result.Error) : Results.Json(result.Value, statusCode: StatusCodes.Status202Accepted);
+    }
+}

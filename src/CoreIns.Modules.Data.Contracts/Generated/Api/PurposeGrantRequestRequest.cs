@@ -4,47 +4,49 @@
 
 namespace CoreIns.Modules.Data.Contracts.Api;
 
-/// <summary>dat.PurposeGrant.request request. PRD inputs: "purpose, data set, columns, grantee, expiry"</summary>
+/// <summary>dat.PurposeGrant.request request (BO-DAT-07).</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record PurposeGrantRequestRequest
 {
-    /// <summary>PRD: "purpose"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'purpose'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("purpose")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Purpose { get; init; }
+    public required PurposeValue Purpose { get; init; }
 
-    /// <summary>PRD: "data set"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'dataSet'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("dataSet")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? DataSet { get; init; }
+    public required string DataSet { get; init; }
 
-    /// <summary>PRD: "columns"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'columns'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("columns")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Columns { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<string> Columns { get; init; }
 
-    /// <summary>PRD: "grantee"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Actor key (kind:id) the grant is for, e.g. user:alice.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("grantee")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Grantee { get; init; }
+    public required string Grantee { get; init; }
 
-    /// <summary>PRD: "expiry"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Must be in the future and at most 365 days ahead.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("expiry")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Expiry { get; init; }
+    public required global::CoreIns.SharedKernel.Instant Expiry { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<PurposeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum PurposeValue
+    {
+        /// <summary><c>ACTUARIAL_ANALYSIS</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("ACTUARIAL_ANALYSIS")]
+        ActuarialAnalysis,
+
+        /// <summary><c>REGULATORY_REPORTING</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("REGULATORY_REPORTING")]
+        RegulatoryReporting,
+
+        /// <summary><c>FINANCIAL_CLOSE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("FINANCIAL_CLOSE")]
+        FinancialClose,
+
+        /// <summary><c>AUDIT</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("AUDIT")]
+        Audit,
+    }
 }

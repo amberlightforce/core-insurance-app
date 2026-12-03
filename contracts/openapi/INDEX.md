@@ -1387,9 +1387,9 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `dat.Monitor.metrics` | POST `/api/dat/v1/monitor/metrics` | C | yes | internal |  | W8 | full | REQ-DAT-005, REQ-DAT-210, REQ-DAT-211 |
 | `dat.Population.aggregate` | GET `/api/dat/v1/populations/aggregate` | Q |  | ui | PFC, RAT | W8 | full | REQ-DAT-087, REQ-DAT-163, REQ-DAT-167 … |
 | `dat.Population.sample` | POST `/api/dat/v1/populations/sample` | Q |  | ui | RAT | W8 | full | REQ-DAT-087, REQ-DAT-163, REQ-DAT-167 … |
-| `dat.PurposeGrant.decide` | POST `/api/dat/v1/purpose-grants/decide` | C | yes | ui |  | W8 | full | REQ-DAT-264 |
-| `dat.PurposeGrant.request` | POST `/api/dat/v1/purpose-grants/request` | C | yes | ui |  | W8 | full | REQ-DAT-264 |
-| `dat.PurposeGrant.revoke` | POST `/api/dat/v1/purpose-grants/revoke` | C | yes | ui |  | W8 | full | REQ-DAT-264 |
+| `dat.PurposeGrant.decide` | POST `/api/dat/v1/purpose-grants/decide` | C |  | ui |  | W8 | full | REQ-DAT-264 |
+| `dat.PurposeGrant.request` | POST `/api/dat/v1/purpose-grants/request` | C |  | ui |  | W8 | full | REQ-DAT-264 |
+| `dat.PurposeGrant.revoke` | POST `/api/dat/v1/purpose-grants/revoke` | C |  | ui |  | W8 | full | REQ-DAT-264 |
 | `dat.Quarantine.release` | POST `/api/dat/v1/quarantine/release` | C | yes | ui |  | W8 | full | REQ-DAT-001, REQ-DAT-007, REQ-DAT-034 |
 | `dat.Query.asOf` | GET `/api/dat/v1/queries/as-of` | Q |  | ui |  | W8 | full | REQ-DAT-002, REQ-DAT-082 |
 | `dat.Restriction.apply` | POST `/api/dat/v1/restriction/apply` | C | yes | internal | CMP | W8 | full | REQ-DAT-009, REQ-DAT-270..REQ-DAT-275 |

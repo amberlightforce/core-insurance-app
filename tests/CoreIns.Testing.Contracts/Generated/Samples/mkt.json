@@ -73,12 +73,18 @@
       "rule": "unspecified"
     },
     "mkt.L10n.bundle": {
-      "bundle": "unspecified",
-      "formattedString": "unspecified"
+      "language": "el",
+      "version": "sample",
+      "notModified": true,
+      "namespaces": {
+        "sample": {
+          "sample": "sample"
+        }
+      }
     },
     "mkt.L10n.format": {
-      "bundle": "unspecified",
-      "formattedString": "unspecified"
+      "formattedString": "sample",
+      "regionFormat": "GR"
     },
     "mkt.RegimeCode.get": {
       "codes": "unspecified",
@@ -1027,29 +1033,43 @@
       "rule": "unspecified"
     },
     "L10nBundleResponse": {
-      "bundle": "unspecified",
-      "formattedString": "unspecified"
+      "language": "el",
+      "version": "sample",
+      "notModified": true,
+      "namespaces": {
+        "sample": {
+          "sample": "sample"
+        }
+      }
     },
     "L10nCaseMapResponse": {
-      "mappedText": "unspecified",
-      "ruleVersion": "unspecified"
+      "mappedText": "sample",
+      "ruleVersion": "sample"
     },
     "L10nFormatResponse": {
-      "bundle": "unspecified",
-      "formattedString": "unspecified"
+      "formattedString": "sample",
+      "regionFormat": "GR"
     },
     "L10nSearchKeysResponse": {
-      "normalisedKeys": "unspecified"
+      "normalisedKeys": [
+        "sample"
+      ],
+      "ruleVersion": "sample"
     },
     "L10nUiLanguageResolveRequest": {
-      "userId": "01925635-8b4e-7298-86bc-ac18bb7b2eb0",
-      "browserLanguages": "unspecified",
-      "legalEntity": "unspecified"
+      "profileLanguage": "el",
+      "deviceChoice": "el",
+      "browserLanguages": [
+        "sample"
+      ],
+      "legalEntity": "sample"
     },
     "L10nUiLanguageResolveResponse": {
       "language": "el",
-      "source": "unspecified",
-      "allowedLanguages": "unspecified"
+      "source": "PROFILE",
+      "allowedLanguages": [
+        "el"
+      ]
     },
     "PackActivationDecideRequest": {
       "activationId": "0192e2c2-b9d7-7ca8-89f0-34f75ce0b7ab",
@@ -1585,49 +1605,101 @@
       "values": "unspecified"
     },
     "TerminologyApproveRequest": {
-      "term": "unspecified",
-      "renderings": "unspecified",
-      "decision": "unspecified"
+      "entryId": "019264a1-80c2-7763-8832-ff8da68740b0",
+      "decision": "APPROVE"
     },
     "TerminologyApproveResponse": {
-      "entries": [
-        "unspecified"
-      ]
+      "entry": {
+        "entryId": "01923dd2-5792-7c92-8796-6f6242db4a10",
+        "term": "sample",
+        "version": 1,
+        "status": "PENDING_APPROVAL",
+        "renderings": {
+          "sample": "sample"
+        },
+        "proposedAt": "2026-10-07T09:00:00Z",
+        "decidedAt": "2026-10-07T09:00:00Z"
+      }
     },
     "TerminologyListItem": {
-      "entries": [
-        "unspecified"
-      ]
+      "entryId": "0192c3b1-ccc7-7c1e-81b9-b9698db2972b",
+      "term": "sample",
+      "version": 1,
+      "status": "PENDING_APPROVAL",
+      "renderings": {
+        "sample": "sample"
+      },
+      "proposedAt": "2026-10-07T09:00:00Z",
+      "decidedAt": "2026-10-07T09:00:00Z"
     },
     "TerminologyListPage": {
       "items": [
         {
-          "entries": [
-            "unspecified"
-          ]
+          "entryId": "0192cf08-a8df-71e5-8848-3f4471f51099",
+          "term": "sample",
+          "version": 1,
+          "status": "PENDING_APPROVAL",
+          "renderings": {
+            "sample": "sample"
+          },
+          "proposedAt": "2026-10-07T09:00:00Z",
+          "decidedAt": "2026-10-07T09:00:00Z"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
     },
     "TerminologyProposeRequest": {
-      "term": "unspecified",
-      "renderings": "unspecified",
-      "decision": "unspecified"
+      "term": "sample",
+      "renderings": {
+        "sample": "sample"
+      }
     },
     "TerminologyProposeResponse": {
-      "entries": [
-        "unspecified"
-      ]
+      "entry": {
+        "entryId": "01926b78-4747-7481-860d-8d7af586c26d",
+        "term": "sample",
+        "version": 1,
+        "status": "PENDING_APPROVAL",
+        "renderings": {
+          "sample": "sample"
+        },
+        "proposedAt": "2026-10-07T09:00:00Z",
+        "decidedAt": "2026-10-07T09:00:00Z"
+      }
+    },
+    "TranslationGateBundleVersion": {
+      "language": "el",
+      "version": "sample"
+    },
+    "TranslationGateFailure": {
+      "namespace": "sample",
+      "key": "sample",
+      "language": "sample",
+      "reason": "MISSING"
     },
     "TranslationGateRequest": {
-      "releaseCandidate": "2026-10-07"
+      "module": "sample",
+      "version": "sample",
+      "buildId": "sample"
     },
     "TranslationGateResponse": {
-      "result": "unspecified",
-      "failures": "unspecified",
-      "bundleVersions": "unspecified",
-      "evidenceRef": "unspecified"
+      "result": "PASS",
+      "failures": [
+        {
+          "namespace": "sample",
+          "key": "sample",
+          "language": "sample",
+          "reason": "MISSING"
+        }
+      ],
+      "bundleVersions": [
+        {
+          "language": "el",
+          "version": "sample"
+        }
+      ],
+      "evidenceRef": "sample"
     }
   }
 }

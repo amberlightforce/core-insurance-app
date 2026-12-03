@@ -4,23 +4,25 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.L10n.bundle result. PRD outputs: "bundle / formatted string"</summary>
+/// <summary>mkt.L10n.bundle result: the messages of one language, flattened to dotted keys per namespace.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record L10nBundleResponse
 {
-    /// <summary>PRD: "bundle"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("bundle")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Bundle { get; init; }
+    /// <summary>Contract member 'language'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("language")]
+    public required string Language { get; init; }
 
-    /// <summary>PRD: "formatted string"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("formattedString")]
+    /// <summary>Content digest of the bundle; send it back as `version` to learn whether it changed.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("version")]
+    public required string Version { get; init; }
+
+    /// <summary>True when the requested version is the current one; `namespaces` is then absent.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("notModified")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? FormattedString { get; init; }
+    public bool? NotModified { get; init; }
+
+    /// <summary>Namespace to (dotted key to message). ICU message syntax is kept as is.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("namespaces")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Collections.Generic.IReadOnlyDictionary<string, global::System.Collections.Generic.IReadOnlyDictionary<string, string>>? Namespaces { get; init; }
 }

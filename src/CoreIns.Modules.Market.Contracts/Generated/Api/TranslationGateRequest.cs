@@ -4,12 +4,22 @@
 
 namespace CoreIns.Modules.Market.Contracts.Api;
 
-/// <summary>mkt.Translation.gate request. PRD inputs: "release candidate (module or pack, version, build id)"</summary>
+/// <summary>mkt.Translation.gate request: the release candidate whose translations are checked.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record TranslationGateRequest
 {
-    /// <summary>PRD: "release candidate (module or pack, version, build id)"</summary>
-    [global::System.Text.Json.Serialization.JsonPropertyName("releaseCandidate")]
+    /// <summary>Namespace to check (a web module, shell, ds or common); every namespace when absent.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("module")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::CoreIns.SharedKernel.BusinessDate? ReleaseCandidate { get; init; }
+    public string? Module { get; init; }
+
+    /// <summary>Release version (recorded in the evidence reference).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("version")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Version { get; init; }
+
+    /// <summary>Build id (recorded in the evidence reference).</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("buildId")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? BuildId { get; init; }
 }

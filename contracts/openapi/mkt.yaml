@@ -1926,12 +1926,12 @@ paths:
   /api/mkt/v1/l10n/bundle:
     get:
       operationId: mkt.L10n.bundle
-      summary: Translations and formatting
+      summary: UI message bundle
       description: |-
-        Translations and formatting
+        UI message bundle of a language: the web i18n namespaces plus the approved terminology renderings (REQ-MKT-005).
 
-        PRD inputs: language, version / value, region format
-        PRD outputs: bundle / formatted string
+        PRD inputs: language, version
+        PRD outputs: bundle
       tags:
       - L10n
       x-requirement:
@@ -1956,7 +1956,13 @@ paths:
       x-consumers:
       - CHN
       x-permission: mkt.L10n.bundle
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1512
       parameters:
@@ -1965,27 +1971,23 @@ paths:
       - name: language
         in: query
         required: false
-        description: 'PRD: "language"'
+        description: UI language (el or en).
         schema:
           $ref: ../events/common.schema.json#/$defs/LanguageCode
       - name: version
         in: query
         required: false
-        description: 'PRD: "version"'
+        description: The bundle version the client already holds; when equal to the current one the response has notModified true and no namespaces.
         schema:
           type: string
-      - name: value
+          maxLength: 64
+      - name: namespace
         in: query
         required: false
-        description: 'PRD: "value"'
+        description: Only this namespace (a web module such as billing, or shell, ds, common, terminology).
         schema:
           type: string
-      - name: regionFormat
-        in: query
-        required: false
-        description: 'PRD: "region format"'
-        schema:
-          type: string
+          maxLength: 64
       responses:
         '200':
           description: Success
@@ -2004,12 +2006,12 @@ paths:
   /api/mkt/v1/l10n/format:
     get:
       operationId: mkt.L10n.format
-      summary: Translations and formatting
+      summary: Region formatting
       description: |-
-        Translations and formatting
+        Region-format display of a number, percentage, date or amount (display only: no rounding rule is applied).
 
-        PRD inputs: language, version / value, region format
-        PRD outputs: bundle / formatted string
+        PRD inputs: language, value, region format
+        PRD outputs: formatted string
       tags:
       - L10n
       x-requirement:
@@ -2035,7 +2037,13 @@ paths:
       - CHN
       - DOC
       x-permission: mkt.L10n.format
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1512
       parameters:
@@ -2044,27 +2052,43 @@ paths:
       - name: language
         in: query
         required: false
-        description: 'PRD: "language"'
+        description: UI language (el or en).
         schema:
           $ref: ../events/common.schema.json#/$defs/LanguageCode
-      - name: version
+      - name: kind
         in: query
-        required: false
-        description: 'PRD: "version"'
+        required: true
+        description: What the value is.
         schema:
           type: string
+          enum:
+          - NUMBER
+          - PERCENT
+          - DATE
+          - MONEY
       - name: value
         in: query
-        required: false
-        description: 'PRD: "value"'
+        required: true
+        description: A plain number (1234.5), a ratio for PERCENT (0.24 is 24%), a date (yyyy-MM-dd) or an amount.
         schema:
           type: string
+          maxLength: 40
       - name: regionFormat
         in: query
         required: false
-        description: 'PRD: "region format"'
+        description: Region format (GR or GB); defaults from the language. Formats follow the region, never the language.
         schema:
           type: string
+          enum:
+          - GR
+          - GB
+      - name: currency
+        in: query
+        required: false
+        description: ISO 4217 code, required for MONEY.
+        schema:
+          type: string
+          pattern: ^[A-Z]{3}$
       responses:
         '200':
           description: Success
@@ -2111,7 +2135,13 @@ paths:
       x-exposure:
       - ui
       x-permission: mkt.L10n.searchKeys
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1513
       parameters:
@@ -2119,22 +2149,24 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - name: text
         in: query
-        required: false
-        description: 'PRD: "text"'
+        required: true
         schema:
           type: string
+          maxLength: 500
       - name: language
         in: query
-        required: false
-        description: 'PRD: "language"'
+        required: true
         schema:
           $ref: ../events/common.schema.json#/$defs/LanguageCode
       - name: script
         in: query
         required: false
-        description: 'PRD: "script"'
+        description: ISO 15924 script of the text (Grek or Latn); detected when absent.
         schema:
           type: string
+          enum:
+          - Grek
+          - Latn
       responses:
         '200':
           description: Success
@@ -2180,7 +2212,13 @@ paths:
       x-exposure:
       - ui
       x-permission: mkt.L10n.caseMap
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1514
       parameters:
@@ -2188,22 +2226,24 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - name: text
         in: query
-        required: false
-        description: 'PRD: "text"'
+        required: true
         schema:
           type: string
+          maxLength: 500
       - name: language
         in: query
-        required: false
-        description: 'PRD: "language"'
+        required: true
         schema:
           $ref: ../events/common.schema.json#/$defs/LanguageCode
       - name: mode
         in: query
-        required: false
-        description: 'PRD: "mode (UPPER, LOWER, TITLE)"'
+        required: true
         schema:
           type: string
+          enum:
+          - UPPER
+          - LOWER
+          - TITLE
       responses:
         '200':
           description: Success
@@ -2249,7 +2289,13 @@ paths:
       x-exposure:
       - ui
       x-permission: mkt.L10nUiLanguage.resolve
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1515
       x-prd-name:
@@ -2308,7 +2354,13 @@ paths:
       x-exposure:
       - ui
       x-permission: mkt.Translation.gate
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1516
       parameters:
@@ -2340,7 +2392,7 @@ paths:
       operationId: mkt.Terminology.list
       summary: Terminology base of record
       description: |-
-        Terminology base of record
+        Terminology base of record: the approved bilingual renderings of a term and the proposals waiting for a second approver.
 
         PRD inputs: term, renderings / decision
         PRD outputs: entries
@@ -2366,7 +2418,13 @@ paths:
       x-exposure:
       - ui
       x-permission: mkt.Terminology.list
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-L10N-VALIDATION
+        note: 'a parameter is missing or malformed'
+        status: 422
+      - code: MKT-ERR-L10N-UNSUPPORTED-LANGUAGE
+        note: 'no bundle or language rules are held for the language'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1517
       parameters:
@@ -2374,6 +2432,18 @@ paths:
       - $ref: common.yaml#/components/parameters/AcceptLanguage
       - $ref: common.yaml#/components/parameters/Cursor
       - $ref: common.yaml#/components/parameters/Limit
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/TerminologyStatus'
+      - name: term
+        in: query
+        required: false
+        description: Only entries of this term (case-insensitive).
+        schema:
+          type: string
+          maxLength: 120
       responses:
         '200':
           description: Success
@@ -2421,6 +2491,18 @@ paths:
       - ui
       x-permission: mkt.Terminology.propose
       x-error-codes:
+      - code: MKT-ERR-TERM-VALIDATION
+        note: 'term and an el and en rendering are required'
+        status: 422
+      - code: MKT-ERR-TERM-NOT-FOUND
+        note: 'no such proposal'
+        status: 404
+      - code: MKT-ERR-SOD-VIOLATION
+        note: 'the proposer cannot approve their own proposal'
+        status: 403
+      - code: MKT-ERR-STALE
+        note: 'the proposal is no longer pending or another proposal of the term is waiting'
+        status: 409
       - code: MKT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -2488,6 +2570,18 @@ paths:
       - ui
       x-permission: mkt.Terminology.approve
       x-error-codes:
+      - code: MKT-ERR-TERM-VALIDATION
+        note: 'term and an el and en rendering are required'
+        status: 422
+      - code: MKT-ERR-TERM-NOT-FOUND
+        note: 'no such proposal'
+        status: 404
+      - code: MKT-ERR-SOD-VIOLATION
+        note: 'the proposer cannot approve their own proposal'
+        status: 403
+      - code: MKT-ERR-STALE
+        note: 'the proposal is no longer pending or another proposal of the term is waiting'
+        status: 409
       - code: MKT-ERR-IDEMPOTENCY-MISMATCH
         note: contract §3.5.3 (replay with a different payload)
         status: 409
@@ -4913,108 +5007,225 @@ components:
           description: 'PRD: "source"'
     L10nBundleResponse:
       type: object
-      description: 'mkt.L10n.bundle result. PRD outputs: "bundle / formatted string"'
-      properties:
-        bundle:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "bundle"'
-        formattedString:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "formatted string"'
-    L10nFormatResponse:
-      type: object
-      description: 'mkt.L10n.format result. PRD outputs: "bundle / formatted string"'
-      properties:
-        bundle:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "bundle"'
-        formattedString:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "formatted string"'
-    L10nSearchKeysResponse:
-      type: object
-      description: 'mkt.L10n.searchKeys result. PRD outputs: "normalised keys"'
-      properties:
-        normalisedKeys:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "normalised keys"'
-    L10nCaseMapResponse:
-      type: object
-      description: 'mkt.L10n.caseMap result. PRD outputs: "mapped text, rule version"'
-      properties:
-        mappedText:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "mapped text"'
-        ruleVersion:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "rule version"'
-    L10nUiLanguageResolveRequest:
-      type: object
-      description: 'mkt.L10nUiLanguage.resolve request. PRD inputs: "user id or device choice, browser languages, legal entity"'
-      properties:
-        userId:
-          $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "user id or device choice" (optional)'
-        deviceChoice:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "user id or device choice" (optional)'
-        browserLanguages:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "browser languages"'
-        legalEntity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "legal entity"'
-      oneOf:
-      - required:
-        - userId
-      - required:
-        - deviceChoice
-    L10nUiLanguageResolveResponse:
-      type: object
-      description: 'mkt.L10nUiLanguage.resolve result. PRD outputs: "language, source (PROFILE, DEVICE, BROWSER, ENTITY_DEFAULT),
-        allowed languages"'
+      description: 'mkt.L10n.bundle result: the messages of one language, flattened to dotted keys per namespace.'
       properties:
         language:
           $ref: ../events/common.schema.json#/$defs/LanguageCode
-          description: 'PRD: "language"'
-        source:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "source (PROFILE, DEVICE, BROWSER, ENTITY_DEFAULT)"'
-        allowedLanguages:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "allowed languages"'
-    TranslationGateRequest:
+        version:
+          type: string
+          maxLength: 64
+          description: Content digest of the bundle; send it back as `version` to learn whether it changed.
+        notModified:
+          type: boolean
+          description: True when the requested version is the current one; `namespaces` is then absent.
+        namespaces:
+          type: object
+          description: Namespace to (dotted key to message). ICU message syntax is kept as is.
+          additionalProperties:
+            type: object
+            additionalProperties:
+              type: string
+      required:
+      - language
+      - version
+    L10nFormatResponse:
       type: object
-      description: 'mkt.Translation.gate request. PRD inputs: "release candidate (module or pack, version, build id)"'
+      description: 'mkt.L10n.format result: the formatted text.'
       properties:
-        releaseCandidate:
-          $ref: ../events/common.schema.json#/$defs/LocalDate
-          description: 'PRD: "release candidate (module or pack, version, build id)"'
-    TranslationGateResponse:
+        formattedString:
+          type: string
+          maxLength: 100
+        regionFormat:
+          type: string
+          enum:
+          - GR
+          - GB
+      required:
+      - formattedString
+      - regionFormat
+    L10nSearchKeysResponse:
       type: object
-      description: 'mkt.Translation.gate result. PRD outputs: "result, failures, bundle versions, evidence ref"'
+      description: 'mkt.L10n.searchKeys result: the search keys of the text (case, accent and punctuation folded by the language rules; Latin-script variants of Greek text from the bound name transliterator).'
       properties:
-        result:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "result"'
-        failures:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "failures"'
-        bundleVersions:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "bundle versions"'
-        evidenceRef:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "evidence ref"'
-    TerminologyListItem:
-      type: object
-      description: 'mkt.Terminology.list result. PRD outputs: "entries"'
-      properties:
-        entries:
+        normalisedKeys:
           type: array
           items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entries"'
+            type: string
+            maxLength: 600
+        ruleVersion:
+          type: string
+          maxLength: 64
+      required:
+      - normalisedKeys
+      - ruleVersion
+    L10nCaseMapResponse:
+      type: object
+      description: 'mkt.L10n.caseMap result: the text under the language rules.'
+      properties:
+        mappedText:
+          type: string
+          maxLength: 600
+        ruleVersion:
+          type: string
+          maxLength: 64
+      required:
+      - mappedText
+      - ruleVersion
+    L10nUiLanguageResolveRequest:
+      type: object
+      description: 'mkt.L10nUiLanguage.resolve request. Order: the stored profile language, the device choice, the first browser language that is allowed, then the legal entity default. The profile language is read by the caller from the user profile (MKT holds no profile data).'
+      properties:
+        profileLanguage:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
+          description: The user's stored UI language, when there is one.
+        deviceChoice:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
+          description: The language chosen on this device.
+        browserLanguages:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            maxLength: 35
+          description: Accept-Language tags in order of preference.
+        legalEntity:
+          type: string
+          maxLength: 32
+          description: Legal entity code; defaults to the caller's entity.
+    L10nUiLanguageResolveResponse:
+      type: object
+      description: 'mkt.L10nUiLanguage.resolve result.'
+      properties:
+        language:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
+        source:
+          type: string
+          enum:
+          - PROFILE
+          - DEVICE
+          - BROWSER
+          - ENTITY_DEFAULT
+        allowedLanguages:
+          type: array
+          items:
+            $ref: ../events/common.schema.json#/$defs/LanguageCode
+      required:
+      - language
+      - source
+      - allowedLanguages
+    TranslationGateRequest:
+      type: object
+      description: 'mkt.Translation.gate request: the release candidate whose translations are checked.'
+      properties:
+        module:
+          type: string
+          maxLength: 64
+          description: Namespace to check (a web module, shell, ds or common); every namespace when absent.
+        version:
+          type: string
+          maxLength: 64
+          description: Release version (recorded in the evidence reference).
+        buildId:
+          type: string
+          maxLength: 64
+          description: Build id (recorded in the evidence reference).
+    TranslationGateFailure:
+      type: object
+      properties:
+        namespace:
+          type: string
+          maxLength: 64
+        key:
+          type: string
+          maxLength: 300
+        language:
+          type: string
+          maxLength: 8
+          description: The language that lacks the key.
+        reason:
+          type: string
+          enum:
+          - MISSING
+          - EMPTY
+          - UNKNOWN_NAMESPACE
+      required:
+      - namespace
+      - reason
+    TranslationGateBundleVersion:
+      type: object
+      properties:
+        language:
+          $ref: ../events/common.schema.json#/$defs/LanguageCode
+        version:
+          type: string
+          maxLength: 64
+      required:
+      - language
+      - version
+    TranslationGateResponse:
+      type: object
+      description: 'mkt.Translation.gate result. FAIL when a key is missing or empty in a language: the release does not publish.'
+      properties:
+        result:
+          type: string
+          enum:
+          - PASS
+          - FAIL
+        failures:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationGateFailure'
+        bundleVersions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TranslationGateBundleVersion'
+        evidenceRef:
+          type: string
+          maxLength: 128
+          description: Digest of the candidate and the checked bundles, for the release record.
+      required:
+      - result
+      - failures
+      - bundleVersions
+      - evidenceRef
+    TerminologyStatus:
+      type: string
+      enum:
+      - PENDING_APPROVAL
+      - APPROVED
+      - REJECTED
+      - SUPERSEDED
+    TerminologyListItem:
+      type: object
+      description: One version of a term in the terminology base of record.
+      properties:
+        entryId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        term:
+          type: string
+          maxLength: 120
+        version:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/TerminologyStatus'
+        renderings:
+          type: object
+          description: Language to approved wording.
+          additionalProperties:
+            type: string
+            maxLength: 500
+        proposedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+        decidedAt:
+          $ref: ../events/common.schema.json#/$defs/Instant
+      required:
+      - entryId
+      - term
+      - version
+      - status
+      - renderings
+      - proposedAt
     TerminologyListPage:
       allOf:
       - $ref: common.yaml#/components/schemas/PageEnvelope
@@ -5027,48 +5238,51 @@ components:
       description: Page of mkt.Terminology.list results (cursor pagination, contract §3.5.5)
     TerminologyProposeRequest:
       type: object
-      description: 'mkt.Terminology.propose request. PRD inputs: "term, renderings / decision"'
+      description: 'mkt.Terminology.propose request: a new wording of a term. It takes effect only when a different person approves it.'
       properties:
         term:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "term"'
+          type: string
+          minLength: 1
+          maxLength: 120
         renderings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "renderings"'
-        decision:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decision"'
+          type: object
+          description: Language to wording; el and en are both required.
+          additionalProperties:
+            type: string
+            maxLength: 500
+      required:
+      - term
+      - renderings
     TerminologyProposeResponse:
       type: object
-      description: 'mkt.Terminology.propose result. PRD outputs: "entries"'
+      description: 'mkt.Terminology.propose result: the pending entry.'
       properties:
-        entries:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entries"'
+        entry:
+          $ref: '#/components/schemas/TerminologyListItem'
+      required:
+      - entry
     TerminologyApproveRequest:
       type: object
-      description: 'mkt.Terminology.approve request. PRD inputs: "term, renderings / decision"'
+      description: 'mkt.Terminology.approve request: the second approver decides a pending proposal.'
       properties:
-        term:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "term"'
-        renderings:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "renderings"'
+        entryId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
         decision:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "decision"'
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+      required:
+      - entryId
+      - decision
     TerminologyApproveResponse:
       type: object
-      description: 'mkt.Terminology.approve result. PRD outputs: "entries"'
+      description: 'mkt.Terminology.approve result: the decided entry.'
       properties:
-        entries:
-          type: array
-          items:
-            $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entries"'
+        entry:
+          $ref: '#/components/schemas/TerminologyListItem'
+      required:
+      - entry
     RoundingApplyRequest:
       type: object
       description: 'mkt.Rounding.apply request. PRD inputs: "amount, currency, purpose, context" (REQ-MKT-195). Precedence:

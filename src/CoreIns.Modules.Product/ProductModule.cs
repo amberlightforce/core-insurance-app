@@ -130,6 +130,10 @@ public static class ProductModule
             services.AddHostedService<ReleaseSweeper>();
         }
 
+        // BO-PFC-08: read-only impact analysis (counts of policies and quotes per version, asked of POL in-process).
+        services.AddScoped<IValidator<RunImpactAnalysis>, RunImpactAnalysisValidator>();
+        services.AddCommand<RunImpactAnalysis, ImpactAnalysisRunResponse, RunImpactAnalysisHandler>(CommandDescriptor.For("pfc.ImpactAnalysis.run"));
+
         // In-process contracts other modules call (D-ARC-16).
         services.AddScoped<IProductProductVersionService, ProductProductVersionService>();
         services.AddScoped<IProductCatalogueService, ProductCatalogueService>();
@@ -180,6 +184,8 @@ public static class ProductModule
             .Describe("Το προϊόν τροποποιήθηκε ταυτόχρονα. Φορτώστε ξανά και δοκιμάστε πάλι.", "The product was changed concurrently. Reload and retry."),
         ErrorDefinition.For(ModuleCode.PFC, "CHANGE-SET-NOT-FOUND", 404, "Άγνωστο σύνολο αλλαγών", "Unknown change set")
             .Describe("Το σύνολο αλλαγών δεν υπάρχει για τη νομική σας οντότητα.", "The change set does not exist for your legal entity."),
+        ErrorDefinition.For(ModuleCode.PFC, "DATA-UNAVAILABLE", 503, "Τα δεδομένα δεν είναι διαθέσιμα", "Data unavailable")
+            .Describe("Δεν ήταν δυνατή η ανάγνωση των ασφαλιστηρίων για την ανάλυση επίπτωσης. Δοκιμάστε ξανά αργότερα.", "The policies could not be read for the impact analysis. Retry later."),
         ErrorDefinition.For(ModuleCode.PFC, "CHANGE-SET-STATE", 409, "Το σύνολο αλλαγών δεν είναι ανοιχτό", "The change set is not open")
             .Describe("Μόνο ανοιχτό σύνολο αλλαγών μπορεί να τροποποιηθεί ή να εγκαταλειφθεί.", "Only an open change set can be edited or abandoned."),
         ErrorDefinition.For(ModuleCode.PFC, "INVALID-EDIT", 422, "Μη έγκυρη επεξεργασία", "Invalid edit")

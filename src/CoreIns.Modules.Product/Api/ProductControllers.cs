@@ -47,6 +47,7 @@ internal static class ProductPermissions
     public const string ChangeSetAbandon = "pfc.ChangeSet.abandon";
     public const string ChangeSetRevert = "pfc.ChangeSet.revert";
     public const string ChangeSetRebase = "pfc.ChangeSet.rebase";
+    public const string ImpactAnalysisRun = "pfc.ImpactAnalysis.run";
     public const string Submit = "pfc.ProductVersion.submit";
     public const string Diff = "pfc.ProductVersion.diff";
     public const string Export = "pfc.ProductVersion.export";

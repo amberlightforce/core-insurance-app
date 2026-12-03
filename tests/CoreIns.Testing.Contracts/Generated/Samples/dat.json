@@ -56,6 +56,7 @@
       "subjectToken": "sample",
       "status": "ACTIVE",
       "factCount": 1,
+      "conformedRowCount": 1,
       "keyDestroyed": true,
       "facts": [
         {
@@ -95,6 +96,7 @@
       "subjectToken": "sample",
       "status": "ACTIVE",
       "factCount": 1,
+      "conformedRowCount": 1,
       "keyDestroyed": true,
       "facts": [
         {
@@ -108,6 +110,7 @@
       "subjectToken": "sample",
       "status": "ACTIVE",
       "factCount": 1,
+      "conformedRowCount": 1,
       "keyDestroyed": true,
       "facts": [
         {
@@ -414,6 +417,7 @@
       "subjectToken": "sample",
       "status": "ACTIVE",
       "factCount": 1,
+      "conformedRowCount": 1,
       "keyDestroyed": true,
       "facts": [
         {
@@ -686,35 +690,109 @@
       "rowsOrAggregates": "unspecified",
       "snapshotHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
     },
+    "PurposeGrant": {
+      "grantId": "01920cd6-f7a3-722c-83dc-332575a23f02",
+      "status": "REQUESTED",
+      "purpose": "ACTUARIAL_ANALYSIS",
+      "dataSet": "sample",
+      "columns": [
+        "sample"
+      ],
+      "grantee": "sample",
+      "expiresAt": "2026-10-07T09:00:00Z",
+      "requestedBy": "sample",
+      "requestedAt": "2026-10-07T09:00:00Z",
+      "decidedBy": "sample",
+      "decidedAt": "2026-10-07T09:00:00Z",
+      "decisionNote": "sample",
+      "revokedBy": "sample",
+      "revokedAt": "2026-10-07T09:00:00Z",
+      "revokeReason": "sample",
+      "recordVersion": 1
+    },
     "PurposeGrantDecideRequest": {
-      "purpose": "unspecified",
-      "dataSet": "unspecified",
-      "columns": "unspecified",
-      "grantee": "unspecified",
-      "expiry": "unspecified"
+      "grantId": "0192f14c-8496-78c0-844c-b1d9fa52d562",
+      "decision": "APPROVE",
+      "note": "sample"
     },
     "PurposeGrantDecideResponse": {
-      "grant": "unspecified"
+      "grant": {
+        "grantId": "01924827-5000-76e4-88f3-c2c8057df792",
+        "status": "REQUESTED",
+        "purpose": "ACTUARIAL_ANALYSIS",
+        "dataSet": "sample",
+        "columns": [
+          "sample"
+        ],
+        "grantee": "sample",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "requestedBy": "sample",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionNote": "sample",
+        "revokedBy": "sample",
+        "revokedAt": "2026-10-07T09:00:00Z",
+        "revokeReason": "sample",
+        "recordVersion": 1
+      }
     },
     "PurposeGrantRequestRequest": {
-      "purpose": "unspecified",
-      "dataSet": "unspecified",
-      "columns": "unspecified",
-      "grantee": "unspecified",
-      "expiry": "unspecified"
+      "purpose": "ACTUARIAL_ANALYSIS",
+      "dataSet": "sample",
+      "columns": [
+        "sample"
+      ],
+      "grantee": "sample",
+      "expiry": "2026-10-07T09:00:00Z"
     },
     "PurposeGrantRequestResponse": {
-      "grant": "unspecified"
+      "grant": {
+        "grantId": "01928c5d-cdb2-7e6f-8cb8-15486a0067b2",
+        "status": "REQUESTED",
+        "purpose": "ACTUARIAL_ANALYSIS",
+        "dataSet": "sample",
+        "columns": [
+          "sample"
+        ],
+        "grantee": "sample",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "requestedBy": "sample",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionNote": "sample",
+        "revokedBy": "sample",
+        "revokedAt": "2026-10-07T09:00:00Z",
+        "revokeReason": "sample",
+        "recordVersion": 1
+      }
     },
     "PurposeGrantRevokeRequest": {
-      "purpose": "unspecified",
-      "dataSet": "unspecified",
-      "columns": "unspecified",
-      "grantee": "unspecified",
-      "expiry": "unspecified"
+      "grantId": "0192901c-9aab-7c7f-8998-3c7db1ff126a",
+      "reason": "sample"
     },
     "PurposeGrantRevokeResponse": {
-      "grant": "unspecified"
+      "grant": {
+        "grantId": "01929ebb-afaa-7110-8db7-c7bb52f4cb51",
+        "status": "REQUESTED",
+        "purpose": "ACTUARIAL_ANALYSIS",
+        "dataSet": "sample",
+        "columns": [
+          "sample"
+        ],
+        "grantee": "sample",
+        "expiresAt": "2026-10-07T09:00:00Z",
+        "requestedBy": "sample",
+        "requestedAt": "2026-10-07T09:00:00Z",
+        "decidedBy": "sample",
+        "decidedAt": "2026-10-07T09:00:00Z",
+        "decisionNote": "sample",
+        "revokedBy": "sample",
+        "revokedAt": "2026-10-07T09:00:00Z",
+        "revokeReason": "sample",
+        "recordVersion": 1
+      }
     },
     "QuarantineReleaseRequest": {
       "ids": [
@@ -742,6 +820,7 @@
       "subjectToken": "sample",
       "status": "ACTIVE",
       "factCount": 1,
+      "conformedRowCount": 1,
       "keyDestroyed": true,
       "facts": [
         {
@@ -828,6 +907,7 @@
       "subjectToken": "sample",
       "status": "ACTIVE",
       "factCount": 1,
+      "conformedRowCount": 1,
       "keyDestroyed": true,
       "facts": [
         {

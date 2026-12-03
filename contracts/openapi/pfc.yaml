@@ -1895,7 +1895,9 @@ paths:
       operationId: pfc.ImpactAnalysis.run
       summary: Impact report
       description: |-
-        Impact report
+        Impact report (BO-PFC-08). Read only: counts the policies and open quotes pinned to each Locked version of the change set's product,
+        asked of POL in-process (capability "POL policies by product version"), and never changes a policy. Counts only in P1; the rating
+        impact (RAT impact analysis) is reported as not available. The result is returned in the response (no queue).
 
         PRD inputs: version
         PRD outputs: run id; async result
@@ -1916,6 +1918,8 @@ paths:
       - ui
       x-permission: pfc.ImpactAnalysis.run
       x-error-codes:
+      - code: PFC-ERR-CHANGE-SET-NOT-FOUND
+        status: 404
       - code: PFC-ERR-DATA-UNAVAILABLE
         status: 503
       - code: PFC-ERR-IDEMPOTENCY-MISMATCH
@@ -1946,6 +1950,8 @@ paths:
           $ref: common.yaml#/components/responses/Unauthorized
         '403':
           $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
         '409':
           $ref: common.yaml#/components/responses/Conflict
         '422':
@@ -4717,21 +4723,72 @@ components:
       - source
     ImpactAnalysisRunRequest:
       type: object
-      description: 'pfc.ImpactAnalysis.run request. PRD inputs: "version"'
+      description: pfc.ImpactAnalysis.run request (BO-PFC-08). The change set whose product versions are analysed.
       properties:
-        version:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "version"'
+        changeSetId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+      required:
+      - changeSetId
     ImpactAnalysisRunResponse:
       type: object
-      description: 'pfc.ImpactAnalysis.run result. PRD outputs: "run id; async result"'
+      description: 'pfc.ImpactAnalysis.run result: counts of the policies and open quotes on each Locked version of the change set''s product'
       properties:
         runId:
           $ref: ../events/common.schema.json#/$defs/Uuid
-          description: 'PRD: "run id"'
-        asyncResult:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "async result"'
+        status:
+          type: string
+          enum: [COMPLETED]
+          description: The analysis runs inline, so a returned run is always COMPLETED
+        productCode:
+          $ref: ../events/common.schema.json#/$defs/Code
+        baseVersion:
+          $ref: ../events/common.schema.json#/$defs/ProductVersionNumber
+        versions:
+          type: array
+          description: Every Locked version of the product, oldest first
+          items:
+            $ref: '#/components/schemas/ImpactVersionCount'
+        totalPolicies:
+          type: integer
+          minimum: 0
+          description: Policies in force on the base version (the version the change set is based on)
+        totalQuotes:
+          type: integer
+          minimum: 0
+          description: Open quotes (Draft or Quoted jobs) on the base version
+        ratingImpactAvailable:
+          type: boolean
+          description: False until the rating impact analysis (RAT) is wired; counts only in P1
+      required:
+      - runId
+      - status
+      - productCode
+      - baseVersion
+      - versions
+      - totalPolicies
+      - totalQuotes
+      - ratingImpactAvailable
+    ImpactVersionCount:
+      type: object
+      properties:
+        version:
+          $ref: ../events/common.schema.json#/$defs/ProductVersionNumber
+        isBase:
+          type: boolean
+          description: True for the version the change set is based on
+        policies:
+          type: integer
+          minimum: 0
+          description: Distinct policies whose current term is pinned to this version and in force (or scheduled / pending cancellation) now
+        quotes:
+          type: integer
+          minimum: 0
+          description: Open quote jobs (Draft or Quoted) pinned to this version
+      required:
+      - version
+      - isBase
+      - policies
+      - quotes
     PogUpdateRequest:
       type: object
       description: pfc.Pog.update request (BO-PFC-06a). Merge patch of the maintained fields; absent fields are unchanged.
