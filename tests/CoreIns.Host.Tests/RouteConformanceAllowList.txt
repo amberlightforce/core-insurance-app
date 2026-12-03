@@ -3,10 +3,6 @@
 # TODO(hardening): this file is the HD-08 backlog. Fix an item, delete its line; the test fails on stale lines and on any NEW drift.
 # SERVED_NOT_IN_CONTRACT: implemented but missing from the contract (dev-only /dev/ routes may stay here permanently).
 # CONTRACT_NOT_SERVED: specified but not implemented yet.
-CONTRACT_NOT_SERVED GET /api/chn/v1/account-current
-CONTRACT_NOT_SERVED GET /api/chn/v1/billing-accounts/{}
-CONTRACT_NOT_SERVED GET /api/chn/v1/book/changes
-CONTRACT_NOT_SERVED GET /api/chn/v1/commission-statements
 CONTRACT_NOT_SERVED GET /api/chn/v1/languages/{}
 CONTRACT_NOT_SERVED GET /api/chn/v1/wallets/status
 CONTRACT_NOT_SERVED GET /api/dat/v1/accumulation/footprint
@@ -54,15 +50,11 @@ CONTRACT_NOT_SERVED GET /api/wrk/v1/participants
 CONTRACT_NOT_SERVED GET /api/wrk/v1/participants/objects-for
 CONTRACT_NOT_SERVED POST /api/bil/v1/billing-accounts
 CONTRACT_NOT_SERVED POST /api/chn/v1/aggregators/quote
-CONTRACT_NOT_SERVED POST /api/chn/v1/collections
 CONTRACT_NOT_SERVED POST /api/chn/v1/deep-links/open
 CONTRACT_NOT_SERVED POST /api/chn/v1/dsar/erase
 CONTRACT_NOT_SERVED POST /api/chn/v1/dsar/export
 CONTRACT_NOT_SERVED POST /api/chn/v1/dsar/restrict
-CONTRACT_NOT_SERVED POST /api/chn/v1/invoices/{}/payment-links
 CONTRACT_NOT_SERVED POST /api/chn/v1/languages/set
-CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/invoices
-CONTRACT_NOT_SERVED POST /api/chn/v1/vendor/services
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/cancel
 CONTRACT_NOT_SERVED POST /api/chn/v1/wallets/start
 CONTRACT_NOT_SERVED POST /api/clm/v1/redresses/request

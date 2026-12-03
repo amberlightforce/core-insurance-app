@@ -11,6 +11,16 @@ namespace CoreIns.Modules.Claims.Contracts;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public interface IClaimsServiceService
 {
+    /// <summary>Service requests of a claim</summary>
+    /// <remarks>
+    /// <para>Operation clm.Service.list (query; HTTP GET /api/clm/v1/claims/{id}/services).</para>
+    /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
+    /// <para>Status: full. Wave W7.</para>
+    /// <para>Exposure: ui; consumers: CHN.</para>
+    /// </remarks>
+    /// <param name="id">Identifier of the Claim</param>
+    global::System.Threading.Tasks.Task<global::CoreIns.Modules.Claims.Contracts.Api.ServiceListPage> ListAsync(string id, global::System.Threading.CancellationToken cancellationToken = default);
+
     /// <summary>Request a vendor service</summary>
     /// <remarks>
     /// <para>Operation clm.Service.request (command; HTTP POST /api/clm/v1/services/request).</para>

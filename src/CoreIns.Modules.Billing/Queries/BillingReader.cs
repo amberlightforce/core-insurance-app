@@ -17,6 +17,22 @@ namespace CoreIns.Modules.Billing.Queries;
 /// </summary>
 internal sealed class BillingReader(BillingDbContext db)
 {
+    /// <summary>The id of the account with this business number (BO-CHN-10: channel callers address accounts by number), or null.</summary>
+    public async Task<BillingAccountId?> AccountIdByNumberAsync(LegalEntityId legalEntity, string number, CancellationToken cancellationToken)
+    {
+        var id = await db.Accounts.AsNoTracking().Where(a => a.LegalEntityId == legalEntity && a.AccountNumber == number)
+            .Select(a => (BillingAccountId?)a.BillingAccountId).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return id;
+    }
+
+    /// <summary>The id of the invoice with this business number (BO-CHN-10), or null.</summary>
+    public async Task<InvoiceId?> InvoiceIdByNumberAsync(LegalEntityId legalEntity, string number, CancellationToken cancellationToken)
+    {
+        var id = await db.Invoices.AsNoTracking().Where(i => i.LegalEntityId == legalEntity && i.InvoiceNumber == number)
+            .Select(i => (InvoiceId?)i.InvoiceId).FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+        return id;
+    }
+
     public async Task<BillingAccountGetResponse?> AccountAsync(LegalEntityId legalEntity, BillingAccountId id, CancellationToken cancellationToken)
     {
         var account = await db.Accounts.AsNoTracking()

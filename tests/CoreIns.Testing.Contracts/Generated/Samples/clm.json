@@ -614,6 +614,35 @@
       "setId": "019235c5-90ff-790a-8fbf-ddefb92198db",
       "status": "unspecified"
     },
+    "clm.Service.list": {
+      "items": [
+        {
+          "serviceId": "01923b82-1d79-717c-8cdc-a173851ddba1",
+          "claimId": "0192529e-0a43-7257-8a11-be7522f39f54",
+          "exposureId": "01924b94-199f-7255-84d2-f4022d0b8500",
+          "serviceType": "REPAIRER",
+          "vendorPartyId": "0192340e-7ad1-7b6b-8bf5-01d91070649b",
+          "vendorName": "sample",
+          "status": "REQUESTED",
+          "estimate": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "scheduledFor": "2026-10-07",
+          "payeeAccountId": "01927f86-fe5a-7946-8043-37f868e01e3b",
+          "maskedIban": "GR1601101250000000012300695",
+          "payeeVerification": "sample",
+          "cancelReason": "SAMPLE_CODE",
+          "requestedAt": "2026-10-07T09:00:00Z",
+          "acceptedAt": "2026-10-07T09:00:00Z",
+          "completedAt": "2026-10-07T09:00:00Z",
+          "cancelledAt": "2026-10-07T09:00:00Z",
+          "recordVersion": 1
+        }
+      ],
+      "nextCursor": "sample",
+      "limit": 1
+    },
     "clm.Service.request": {
       "service": {
         "serviceId": "0192f440-5265-757c-8579-fb57ef58cc19",

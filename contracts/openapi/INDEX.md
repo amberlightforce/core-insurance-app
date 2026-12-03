@@ -568,7 +568,7 @@ Operation families named only as `Resource.*` in the PRD (members named by the o
 | `clm.Recovery.writeOff` | POST `/api/clm/v1/recoveries/write-off` | C | yes | ui |  | W7 | full | REQ-CLM-143..REQ-CLM-151 |
 | `clm.Redress.request` | POST `/api/clm/v1/redresses/request` | C | yes | ui | CMP | unscheduled | full | REQ-CLM-265 |
 | `clm.Service.cancel` | POST `/api/clm/v1/services/cancel` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
-| `clm.Service.list` | GET `/api/clm/v1/claims/{id}/services` | Q |  | ui |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
+| `clm.Service.list` | GET `/api/clm/v1/claims/{id}/services` | Q |  | ui | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.request` | POST `/api/clm/v1/services/request` | C | yes | ui, partner | CHN | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Service.update` | PATCH `/api/clm/v1/services/{id}` | C | yes | ui, partner |  | W7 | full | REQ-CLM-188..REQ-CLM-200 |
 | `clm.Siu.conclude` | POST `/api/clm/v1/siu/conclude` | C |  | internal |  | W7 | full | REQ-CLM-201..REQ-CLM-209 |

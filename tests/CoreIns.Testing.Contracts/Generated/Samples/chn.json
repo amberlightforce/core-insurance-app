@@ -758,6 +758,121 @@
       "state": "ACTIVE",
       "createdAt": "2026-10-07T09:00:00Z"
     },
+    "PartnerAccountCurrentGetResponse": {
+      "statementId": "sample",
+      "producerCode": "sample",
+      "period": "sample",
+      "currency": "EUR",
+      "state": "sample",
+      "premiumBilled": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "commission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "collected": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "balance": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "itemCount": 1,
+      "items": [
+        {
+          "itemId": "0192922c-3544-76dd-8e37-16b643fd8b71",
+          "kind": "sample",
+          "invoiceNumber": "sample",
+          "collectedOn": "2026-10-07",
+          "billed": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "collected": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "sample",
+          "disputed": true
+        }
+      ]
+    },
+    "PartnerAccountCurrentItem": {
+      "itemId": "0192ec9d-3691-713e-857b-b6342b9804a6",
+      "kind": "sample",
+      "invoiceNumber": "sample",
+      "collectedOn": "2026-10-07",
+      "billed": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "collected": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "status": "sample",
+      "disputed": true
+    },
+    "PartnerBillingAccountGetResponse": {
+      "accountId": "0192130f-e6b2-7b51-8f01-d1ee69e0f4a5",
+      "accountNumber": "sample",
+      "currency": "EUR",
+      "status": "sample",
+      "policyNumbers": [
+        "SAMPLE-000001"
+      ],
+      "balances": {
+        "writtenUnbilled": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "billed": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "overdue": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "collected": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "unapplied": {
+          "amount": "120.50",
+          "currency": "EUR"
+        },
+        "credit": {
+          "amount": "120.50",
+          "currency": "EUR"
+        }
+      },
+      "invoices": [
+        {
+          "invoiceId": "0192ecd2-1c96-736e-8923-365297a424e4",
+          "invoiceNumber": "sample",
+          "policyNumber": "SAMPLE-000001",
+          "issueDate": "2026-10-07",
+          "dueDate": "2026-10-07",
+          "state": "sample",
+          "total": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "paid": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "open": {
+            "amount": "120.50",
+            "currency": "EUR"
+          }
+        }
+      ]
+    },
     "PartnerBindGate": {
       "gate": "sample",
       "passed": true,
@@ -767,11 +882,30 @@
     "PartnerBookChangesPage": {
       "items": [
         {
-          "key": "value"
+          "policyNumber": "SAMPLE-000001",
+          "producerCode": "sample",
+          "segmentId": "0192fc8e-49dc-74f6-836d-8a0019d58674",
+          "transactionId": "01923760-b7e2-7271-844b-9d4774bfeaa8",
+          "validFrom": "2026-10-07T09:00:00Z",
+          "validTo": "2026-10-07T09:00:00Z",
+          "recordedFrom": "2026-10-07T09:00:00Z",
+          "recordedTo": "2026-10-07T09:00:00Z",
+          "changedAt": "2026-10-07T09:00:00Z"
         }
       ],
       "nextCursor": "sample",
       "limit": 1
+    },
+    "PartnerBookChangesResponse": {
+      "policyNumber": "SAMPLE-000001",
+      "producerCode": "sample",
+      "segmentId": "0192c3c6-215b-72dc-8990-489fd589e9af",
+      "transactionId": "0192dcd9-6f0a-72b9-8e6e-dede0a4785b6",
+      "validFrom": "2026-10-07T09:00:00Z",
+      "validTo": "2026-10-07T09:00:00Z",
+      "recordedFrom": "2026-10-07T09:00:00Z",
+      "recordedTo": "2026-10-07T09:00:00Z",
+      "changedAt": "2026-10-07T09:00:00Z"
     },
     "PartnerClaimGetTrackingResponse": {
       "claimNumber": "SAMPLE-000001",
@@ -815,14 +949,174 @@
       "createdAt": "2026-10-07T09:00:00Z",
       "updatedAt": "2026-10-07T09:00:00Z"
     },
+    "PartnerCollectionItem": {
+      "invoiceNumber": "sample",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "collectedOn": "2026-10-07",
+      "insuredReference": "sample"
+    },
+    "PartnerCollectionLine": {
+      "lineNo": 1,
+      "invoiceNumber": "sample",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "status": "sample",
+      "errorCode": "sample"
+    },
+    "PartnerCollectionReportRequest": {
+      "producerCode": "sample",
+      "reportRef": "sample",
+      "reportDate": "2026-10-07",
+      "items": [
+        {
+          "invoiceNumber": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "collectedOn": "2026-10-07",
+          "insuredReference": "sample"
+        }
+      ]
+    },
+    "PartnerCollectionReportResponse": {
+      "collectionId": "0192a5cb-f35a-717e-8e04-68c9e33d7457",
+      "producerCode": "sample",
+      "reportRef": "sample",
+      "status": "sample",
+      "lineCount": 1,
+      "appliedCount": 1,
+      "suspenseCount": 1,
+      "rejectedCount": 1,
+      "appliedAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "suspenseAmount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "lines": [
+        {
+          "lineNo": 1,
+          "invoiceNumber": "sample",
+          "amount": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "status": "sample",
+          "errorCode": "sample"
+        }
+      ],
+      "dryRun": true
+    },
+    "PartnerCommissionLine": {
+      "lineId": "0192a7e1-a191-7c05-852e-20056cb79eaf",
+      "kind": "sample",
+      "invoiceNumber": "sample",
+      "base": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "ratePct": "12.50",
+      "commission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "disputed": true
+    },
     "PartnerCommissionStatementListPage": {
       "items": [
         {
-          "key": "value"
+          "statementId": "0192a728-e5b6-7080-8ce2-8ebfb11d8e56",
+          "producerCode": "sample",
+          "period": "sample",
+          "currency": "EUR",
+          "commission": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "earned": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "clawedBack": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "paid": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "lineCount": 1,
+          "state": "sample",
+          "lines": [
+            {
+              "lineId": "0192416a-79a6-76cb-8c69-2b89b789eaca",
+              "kind": "sample",
+              "invoiceNumber": "sample",
+              "base": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "ratePct": "12.50",
+              "commission": {
+                "amount": "120.50",
+                "currency": "EUR"
+              },
+              "disputed": true
+            }
+          ]
         }
       ],
       "nextCursor": "sample",
       "limit": 1
+    },
+    "PartnerCommissionStatementListResponse": {
+      "statementId": "01926abb-e161-74a3-80e2-d78d7dbf2792",
+      "producerCode": "sample",
+      "period": "sample",
+      "currency": "EUR",
+      "commission": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "earned": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "clawedBack": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "paid": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "lineCount": 1,
+      "state": "sample",
+      "lines": [
+        {
+          "lineId": "01921e89-d752-757b-8d58-d4dd04b3424c",
+          "kind": "sample",
+          "invoiceNumber": "sample",
+          "base": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "ratePct": "12.50",
+          "commission": {
+            "amount": "120.50",
+            "currency": "EUR"
+          },
+          "disputed": true
+        }
+      ]
     },
     "PartnerDocumentFile": {
       "fileName": "sample",
@@ -866,6 +1160,48 @@
         "0192ab98-8eee-7a50-8c22-90d6d3bf7098"
       ],
       "status": "RECEIVED"
+    },
+    "PartnerInvoice": {
+      "invoiceId": "01927fd2-710d-7719-8f91-0c7fb9eafa13",
+      "invoiceNumber": "sample",
+      "policyNumber": "SAMPLE-000001",
+      "issueDate": "2026-10-07",
+      "dueDate": "2026-10-07",
+      "state": "sample",
+      "total": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "paid": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "open": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "PartnerInvoiceCreatePaymentLinkRequest": {
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "partnerReference": "sample"
+    },
+    "PartnerInvoiceCreatePaymentLinkResponse": {
+      "invoiceId": "019256ff-4c0d-78b1-8d5f-e3e59e8fbbbc",
+      "invoiceNumber": "sample",
+      "decision": "ALLOW",
+      "payable": true,
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "payUrl": "sample",
+      "reasons": [
+        "sample"
+      ],
+      "dryRun": true
     },
     "PartnerPolicyChangeRequest": {
       "effectiveDate": "2026-10-07",
@@ -1202,6 +1538,53 @@
         "state": "ACTIVE",
         "createdAt": "2026-10-07T09:00:00Z"
       }
+    },
+    "PartnerVendorInvoiceSubmitRequest": {
+      "claimNumber": "SAMPLE-000001",
+      "serviceId": "0192abb4-d70d-74bc-8922-c8a4bee6d64d",
+      "invoiceNumber": "sample",
+      "invoiceDate": "2026-10-07",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      }
+    },
+    "PartnerVendorInvoiceSubmitResponse": {
+      "invoiceId": "019249b2-cf5c-7637-8641-4e53aac67fbf",
+      "serviceId": "0192b21f-6fb7-765d-89b2-0a0c68e6fc4e",
+      "claimNumber": "SAMPLE-000001",
+      "invoiceNumber": "sample",
+      "invoiceDate": "2026-10-07",
+      "amount": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "status": "sample",
+      "dryRun": true
+    },
+    "PartnerVendorServiceRequestRequest": {
+      "claimNumber": "SAMPLE-000001",
+      "serviceType": "REPAIRER",
+      "vendorPartyId": "01924175-cc7b-7503-84a9-be57ade00ac4",
+      "estimate": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "scheduledFor": "2026-10-07"
+    },
+    "PartnerVendorServiceRequestResponse": {
+      "serviceId": "01923a42-b9d2-7672-842a-c85175155e9e",
+      "claimNumber": "SAMPLE-000001",
+      "serviceType": "sample",
+      "vendorName": "sample",
+      "status": "sample",
+      "estimate": {
+        "amount": "120.50",
+        "currency": "EUR"
+      },
+      "scheduledFor": "2026-10-07",
+      "requestedAt": "2026-10-07T09:00:00Z",
+      "dryRun": true
     },
     "PermissionEvaluateRequest": {
       "raiseTicket": true,

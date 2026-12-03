@@ -1,5 +1,7 @@
 using CoreIns.Modules.Claims.Api;
 using CoreIns.Modules.Claims.Commands;
+using CoreIns.Modules.Claims.Commands.Vendors;
+using CoreIns.Modules.Claims.Persistence;
 using CoreIns.Modules.Claims.Contracts;
 using CoreIns.Modules.Claims.Contracts.Api;
 using CoreIns.Modules.Claims.Domain;
@@ -10,6 +12,7 @@ using CoreIns.Platform.Contracts;
 using CoreIns.Platform.Errors;
 using CoreIns.SharedKernel.Identifiers;
 using CoreIns.SharedKernel.Results;
+using Microsoft.EntityFrameworkCore;
 
 namespace CoreIns.Modules.Claims.Services;
 
@@ -125,4 +128,39 @@ internal sealed class ClaimsTransactionSetService : IClaimsTransactionSetService
 {
     public Task<TransactionSetApproveResponse> ApproveAsync(TransactionSetApproveRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
         throw InProcess.NotAvailable("clm.TransactionSet.approve (decide through plt.Approval.decide)");
+}
+
+/// <summary>
+/// The in-process contract <see cref="IClaimsServiceService"/> (BO-CHN-10): the CHN partner facade requests a vendor service and lists the services of a claim
+/// (to check that a service belongs to a claim of the partner book). CHN owns the ownership check; CLM applies its own rules unchanged.
+/// </summary>
+internal sealed class ClaimsServiceService(
+    RequestContext context, ClaimProtection protection, ClaimsDbContext db, ServiceSupport support, ICommandHandler<RequestService, ServiceRequestResponse> request) : IClaimsServiceService
+{
+    public Task<ServiceRequestResponse> RequestAsync(ServiceRequestRequest requestBody, CommandOptions options, CancellationToken cancellationToken = default) =>
+        InProcess.RunAsync(context, request, new RequestService(requestBody), options, cancellationToken);
+
+    public async Task<ServiceListPage> ListAsync(string id, CancellationToken cancellationToken = default)
+    {
+        var legalEntity = protection.Current(context);
+        var claim = Guid.TryParse(id, out var guid)
+            ? await db.Claims.AsNoTracking().Where(c => c.LegalEntityId == legalEntity && c.ClaimId == new ClaimId(guid))
+                .Select(c => new { c.ClaimId, c.InsuredPartyId }).SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false)
+            : null;
+        if (claim is null)
+        {
+            throw new DomainException(ClaimSupport.NotFound("claim"));
+        }
+
+        var rows = await db.ServiceRequests.AsNoTracking().Where(s => s.LegalEntityId == legalEntity && s.ClaimId == claim.ClaimId)
+            .OrderBy(s => s.RequestedAt).ThenBy(s => s.ServiceId).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return new ServiceListPage { Items = await support.ViewsAsync(rows, claim.InsuredPartyId, cancellationToken).ConfigureAwait(false), NextCursor = null, Limit = 200 };
+    }
+}
+
+/// <summary>The in-process contract <see cref="IClaimsVendorInvoiceService"/> (BO-CHN-10): the CHN partner facade submits a vendor invoice.</summary>
+internal sealed class ClaimsVendorInvoiceService(RequestContext context, ICommandHandler<SubmitVendorInvoice, VendorInvoiceSubmitResponse> submit) : IClaimsVendorInvoiceService
+{
+    public Task<VendorInvoiceSubmitResponse> SubmitAsync(VendorInvoiceSubmitRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
+        InProcess.RunAsync(context, submit, new SubmitVendorInvoice(request), options, cancellationToken);
 }

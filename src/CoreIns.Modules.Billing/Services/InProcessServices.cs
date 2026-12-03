@@ -42,11 +42,15 @@ internal sealed class BillingAccountService(
     ICommandHandler<AttachTermToAccount, BillingAccountTermMoveResult> attach, ICommandHandler<MoveTerm, BillingAccountTermMoveResult> move) : IBillingBillingAccountService
 {
     public async Task<BillingAccountGetResponse> GetAsync(string id, CancellationToken cancellationToken = default) =>
-        InProcess.Found(
-            Guid.TryParse(id, out var guid)
-                ? await reader.AccountAsync(InProcess.LegalEntity(context, legalEntities), new BillingAccountId(guid), cancellationToken).ConfigureAwait(false)
-                : null,
-            "billing account");
+        InProcess.Found(await FindAsync(id, cancellationToken).ConfigureAwait(false), "billing account");
+
+    /// <summary>The id is the account's UUID or its business number (BO-CHN-10).</summary>
+    private async Task<BillingAccountGetResponse?> FindAsync(string id, CancellationToken cancellationToken)
+    {
+        var entity = InProcess.LegalEntity(context, legalEntities);
+        BillingAccountId? accountId = Guid.TryParse(id, out var guid) ? new BillingAccountId(guid) : await reader.AccountIdByNumberAsync(entity, id, cancellationToken).ConfigureAwait(false);
+        return accountId is { } found ? await reader.AccountAsync(entity, found, cancellationToken).ConfigureAwait(false) : null;
+    }
 
     public Task<BillingAccountTermMoveResult> AttachTermAsync(BillingAccountAttachTermRequest request, CommandOptions options, CancellationToken cancellationToken = default) =>
         InProcess.RunAsync(context, attach, new AttachTermToAccount(request), options, cancellationToken);
@@ -59,11 +63,15 @@ internal sealed class BillingAccountService(
 internal sealed class InvoiceService(RequestContext context, ILegalEntityDirectory legalEntities, BillingReader reader) : IBillingInvoiceService
 {
     public async Task<InvoiceGetResponse> GetAsync(string id, CancellationToken cancellationToken = default) =>
-        InProcess.Found(
-            Guid.TryParse(id, out var guid)
-                ? await reader.InvoiceAsync(InProcess.LegalEntity(context, legalEntities), new InvoiceId(guid), cancellationToken).ConfigureAwait(false)
-                : null,
-            "invoice");
+        InProcess.Found(await FindAsync(id, cancellationToken).ConfigureAwait(false), "invoice");
+
+    /// <summary>The id is the invoice's UUID or its business number (BO-CHN-10).</summary>
+    private async Task<InvoiceGetResponse?> FindAsync(string id, CancellationToken cancellationToken)
+    {
+        var entity = InProcess.LegalEntity(context, legalEntities);
+        InvoiceId? invoiceId = Guid.TryParse(id, out var guid) ? new InvoiceId(guid) : await reader.InvoiceIdByNumberAsync(entity, id, cancellationToken).ConfigureAwait(false);
+        return invoiceId is { } found ? await reader.InvoiceAsync(entity, found, cancellationToken).ConfigureAwait(false) : null;
+    }
 
     public Task<InvoiceListPage> ListAsync(
         string? cursor = null, int? limit = null, BillingAccountId? billingAccountId = null, PolicyId? policyId = null, PolicyTermId? policyTermId = null,
