@@ -3148,7 +3148,9 @@ paths:
       - LegacyRating
       x-requirement:
       - REQ-RAT-271
-      x-wave: unscheduled
+      x-wave: W9
+      x-work-packages:
+      - W9-RAT-01
       x-status: full
       x-maturity: pre-release
       x-operation-kind: command
@@ -5023,32 +5025,179 @@ components:
           description: 'PRD: "current statement and document ref"'
     LegacyRatingImportRequest:
       type: object
-      description: 'rat.LegacyRating.import request. PRD inputs: "legacy breakdowns"'
+      description: 'rat.LegacyRating.import request (BO-RAT-13). PRD inputs: "legacy breakdowns". The legacy premium and rating factors of migrated policies, stored as read-only records for the renewal comparison; nothing is re-rated. All-or-nothing: one invalid breakdown refuses the request.'
       properties:
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: Migration batch the records belong to (optional; a new id is made when absent).
         legacyBreakdowns:
-          $ref: common.yaml#/components/schemas/Unspecified
+          type: array
+          minItems: 1
+          maxItems: 500
+          items:
+            $ref: '#/components/schemas/LegacyRatingBreakdown'
           description: 'PRD: "legacy breakdowns"'
+      required:
+      - legacyBreakdowns
+    LegacyRatingBreakdown:
+      type: object
+      description: 'The legacy rating of one policy term (BO-RAT-13): the legacy premium, optional per-coverage split and the legacy factors.'
+      properties:
+        sourceKey:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Legacy policy number the rating belongs to (the POL import source key); unique per legal entity, so a repeat import is answered ALREADY_IMPORTED.
+        policyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The migrated POL policy, when already imported (optional link for the renewal comparison).
+        productCode:
+          type: string
+          minLength: 1
+          maxLength: 100
+        ratedOn:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+          description: Date the legacy system rated the term (optional).
+        legacyPremium:
+          $ref: common.yaml#/components/schemas/Money
+          description: Legacy net premium before tax; must be zero or more. Equals the sum of coverages when given.
+        legacyTaxTotal:
+          $ref: common.yaml#/components/schemas/Money
+          description: Legacy tax and levy total (optional); same currency as the premium.
+        coverages:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/LegacyRatingCoverage'
+        factors:
+          type: array
+          maxItems: 200
+          items:
+            $ref: '#/components/schemas/LegacyRatingFactor'
+      required:
+      - sourceKey
+      - productCode
+      - legacyPremium
+    LegacyRatingCoverage:
+      type: object
+      properties:
+        coverageCode:
+          type: string
+          minLength: 1
+          maxLength: 100
+        premium:
+          $ref: common.yaml#/components/schemas/Money
+      required:
+      - coverageCode
+      - premium
+    LegacyRatingFactor:
+      type: object
+      description: One legacy rating factor (a loading, discount or relativity) as the legacy system stated it. Informative only.
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 100
+        value:
+          $ref: ../events/common.schema.json#/$defs/Decimal
+        label:
+          type: string
+          maxLength: 200
+      required:
+      - code
+      - value
     LegacyRatingImportResponse:
       type: object
-      description: 'rat.LegacyRating.import result. PRD outputs: "records or dry-run report"'
+      description: 'rat.LegacyRating.import result (BO-RAT-13). PRD outputs: "records or dry-run report": one entry per breakdown; on a dry run nothing is written and new ones read WOULD_IMPORT.'
       properties:
-        recordsOrDryRunReport:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "records or dry-run report"'
+        batchId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        dryRun:
+          type: boolean
+        imported:
+          type: integer
+          description: Records written (or, on a dry run, that would be).
+        alreadyImported:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LegacyRatingImportItem'
+      required:
+      - batchId
+      - dryRun
+      - imported
+      - alreadyImported
+      - items
+    LegacyRatingImportItem:
+      type: object
+      properties:
+        sourceKey:
+          type: string
+        status:
+          type: string
+          enum:
+          - IMPORTED
+          - WOULD_IMPORT
+          - ALREADY_IMPORTED
+        legacyRatingId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The stored record (absent on a dry run for a new record).
+      required:
+      - sourceKey
+      - status
+    DsarOutcome:
+      type: object
+      description: 'The outcome for one RAT record class of the subject. Worksheets are quote evidence: they are retained, never deleted.'
+      properties:
+        recordClass:
+          type: string
+        kind:
+          type: string
+          enum:
+          - Erased
+          - Anonymised
+          - Restricted
+          - NotHeld
+          - NotBuilt
+        recordCount:
+          type: integer
+        legalBasis:
+          type: string
+        retentionEnd:
+          type: string
+          description: A date (yyyy-MM-dd) or the marker UNSET_F404 while the retention period is not set.
+        detail:
+          type: string
+      required:
+      - recordClass
+      - kind
+      - recordCount
     DsarExportRequest:
       type: object
-      description: 'rat.Dsar.export request. PRD inputs: "party''s policy and quote refs"'
+      description: 'rat.Dsar.export request (BO-RAT-13). PRD inputs: "party''s policy and quote refs": RAT resolves the party''s jobs and quotes itself (POL policyholder), so the caller passes the party. Read only.'
       properties:
-        partySPolicy:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party''s policy and quote refs"'
-        quoteRefs:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "party''s policy and quote refs"'
+        partyId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: The data subject.
+        dsarTaskId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+          description: 'The DSAR task (optional, informative).'
+      required:
+      - partyId
     DsarExportResponse:
       type: object
-      description: 'rat.Dsar.export result. PRD outputs: "worksheet package"'
+      description: 'rat.Dsar.export result (BO-RAT-13). PRD outputs: "worksheet package": one outcome per record class plus the portable export of the subject''s worksheets.'
       properties:
-        worksheetPackage:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "worksheet package"'
+        module:
+          type: string
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DsarOutcome'
+        exportPayload:
+          type: string
+          description: Portable export of the RAT worksheets (JSON text); holds only records of the requested party.
+      required:
+      - module
+      - outcomes

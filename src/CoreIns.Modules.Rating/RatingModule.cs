@@ -104,6 +104,17 @@ public static class RatingModule
         services.AddScoped<IRatingServicingTax, RatingServicingTax>();
 
         services.AddSingleton<CoreIns.SharedKernel.Dsar.IDsarParticipant, CoreIns.Modules.Rating.Services.Dsar.RatingDsarParticipant>();
+        services.AddCommand<ExportDsar, DsarExportResponse, ExportDsarHandler>(CommandDescriptor.For("rat.Dsar.export")); // BO-RAT-13
+
+        // BO-RAT-13: legacy rating import (read-only records for the renewal comparison), through the MIG importer SPI and a REST command.
+        services.AddScoped<CoreIns.Modules.Rating.MigrationImport.RatingMigrationImporter>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationImporter>(sp => sp.GetRequiredService<CoreIns.Modules.Rating.MigrationImport.RatingMigrationImporter>());
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationReverser, CoreIns.Modules.Rating.MigrationImport.RatingMigrationReverser>();
+        services.AddScoped<CoreIns.Modules.Migration.Contracts.Spi.IMigrationConformanceSamples>(sp =>
+            CoreIns.Modules.Migration.Contracts.Spi.EmbeddedConformanceSamples.Load(typeof(RatingModule).Assembly, sp.GetRequiredService<CoreIns.Platform.Time.IClock>().Now.ToDateTimeOffset()));
+        services.AddScoped<IValidator<ImportLegacyRatings>, ImportLegacyRatingsValidator>();
+        services.AddCommandAuditor<ImportLegacyRatings, LegacyRatingImportResponse, ImportLegacyRatingsAuditor>();
+        services.AddCommand<ImportLegacyRatings, LegacyRatingImportResponse, ImportLegacyRatingsHandler>(CommandDescriptor.For("rat.LegacyRating.import") with { SupportsDryRun = true });
         services.AddErrorDefinitions(Errors);
         return services;
     }

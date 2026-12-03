@@ -1,0 +1,42 @@
+{
+  "module": "RAT",
+  "samples": [
+    {
+      "name": "valid",
+      "objectType": "LegacyRating",
+      "legacyId": "CONF-RAT-1",
+      "valid": true,
+      "environmentCodes": [ "MIG-ERR-DEPENDENCY", "MIG-ERR-DUPLICATE" ],
+      "payload": {
+        "sourceKey": "CONF-RAT-1",
+        "productCode": "MOTOR-GR",
+        "ratedOn": "{{date-30d}}",
+        "legacyPremium": { "amount": "420.50", "currency": "EUR" },
+        "legacyTaxTotal": { "amount": "42.05", "currency": "EUR" },
+        "coverages": [
+          { "coverageCode": "MTPL", "premium": { "amount": "300.00", "currency": "EUR" } },
+          { "coverageCode": "GLASS", "premium": { "amount": "120.50", "currency": "EUR" } }
+        ],
+        "factors": [
+          { "code": "BONUS_MALUS", "value": "0.85", "label": "No-claims discount" },
+          { "code": "AGE_LOADING", "value": "1.10" }
+        ]
+      }
+    },
+    {
+      "name": "coverages-do-not-add-up",
+      "objectType": "LegacyRating",
+      "legacyId": "CONF-RAT-2",
+      "valid": false,
+      "expectedErrorCode": "MIG-ERR-VALIDATION",
+      "payload": {
+        "sourceKey": "CONF-RAT-2",
+        "productCode": "MOTOR-GR",
+        "legacyPremium": { "amount": "420.50", "currency": "EUR" },
+        "coverages": [
+          { "coverageCode": "MTPL", "premium": { "amount": "300.00", "currency": "EUR" } }
+        ]
+      }
+    }
+  ]
+}

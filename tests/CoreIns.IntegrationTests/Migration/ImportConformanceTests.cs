@@ -22,6 +22,7 @@ public sealed class ImportConformanceTests(PostgresFixture database) : IClassFix
     [InlineData("CMP")]
     [InlineData("FIN")]
     [InlineData("POL")]
+    [InlineData("RAT")]
     [InlineData("RI")]
     public async Task Every_module_importer_passes_its_dry_run_samples_and_leaves_no_rows(string module)
     {
