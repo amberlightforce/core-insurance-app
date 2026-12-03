@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using CoreIns.Modules.Migration.Commands;
+using CoreIns.Modules.Migration.Contracts.Spi;
 using CoreIns.Modules.Migration.Domain;
 using CoreIns.Modules.Migration.Persistence;
 using CoreIns.Modules.Migration.Services.Dsar;
@@ -26,13 +27,24 @@ internal sealed record ArchiveRecordsResponse(IReadOnlyList<ArchiveRecordView> R
 /// <summary>A master mark of one object in the unified enquiry.</summary>
 internal sealed record EnquiryMark(string ObjectType, string Key, string Master, string? ValidFrom, string? ValidTo, Guid? CoreId, string? Source);
 
-internal sealed record EnquiryFreshness(string AsOf, string? LastMigratedAt);
+internal sealed record EnquiryFreshness(string AnsweredAt, string? LastMigratedAt);
 
-internal sealed record EnquiryResponse(IReadOnlyList<EnquiryMark> SummaryMasterMarks, EnquiryFreshness Freshness);
+/// <summary>Masked, read-only legacy view of a policy or claim (the holder name is never returned in full).</summary>
+internal sealed record EnquiryLegacySummary(
+    string ObjectType, string Key, string SourceSystem, string AnsweredAt, string Status, string? Description, string? HolderMasked,
+    string? EffectiveFrom, string? EffectiveTo, string? Amount, string? Currency);
+
+internal sealed record EnquiryResponse(
+    IReadOnlyList<EnquiryMark> SummaryMasterMarks, EnquiryFreshness Freshness, IReadOnlyList<EnquiryLegacySummary> LegacySummaries, bool Degraded, string? DegradedReason);
 
 /// <summary>Read side of the migration archive (masked) and of the unified cross-system enquiry.</summary>
-internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, MigrationReader reader, IClock clock)
+internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, MigrationReader reader, IClock clock, IEnumerable<ILegacyEnquiryAdapter> legacyAdapters)
 {
+    /// <summary>How long one legacy read may take before the enquiry answers degraded.</summary>
+    internal static readonly TimeSpan LegacyTimeout = TimeSpan.FromSeconds(3);
+
+    internal const string LegacyUnavailable = "LEGACY-UNAVAILABLE";
+
     private const int MaxKeys = 50;
     private const int MaxKeyLength = 200;
 
@@ -126,6 +138,8 @@ internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestConte
         var now = clock.Now.ToDateTimeOffset();
         var today = new BusinessDate(DateOnly.FromDateTime(now.UtcDateTime));
         var marks = new List<EnquiryMark>();
+        var legacy = new List<EnquiryLegacySummary>();
+        var degraded = false;
         Instant? last = null;
         foreach (var (type, key) in requested)
         {
@@ -140,8 +154,51 @@ internal sealed class MigrationArchiveReader(MigrationDbContext db, RequestConte
             }
 
             marks.Add(new EnquiryMark(type, key, route.MasterState, route.ValidFrom, route.ValidTo, xref?.CoreId, xref?.Source));
+
+            // A core-mastered object has no legacy view; parties have no legacy summary. The legacy read is best effort.
+            if (route.MasterState != RouteState.Core && type is "Policy" or "Claim")
+            {
+                var (summary, failed) = await ReadLegacyAsync(type, key, cancellationToken).ConfigureAwait(false);
+                degraded |= failed;
+                if (summary is not null)
+                {
+                    legacy.Add(summary);
+                }
+            }
         }
 
-        return new EnquiryResponse(marks, new EnquiryFreshness(now.ToString("O", CultureInfo.InvariantCulture), last?.ToDateTimeOffset().ToString("O", CultureInfo.InvariantCulture)));
+        return new EnquiryResponse(
+            marks, new EnquiryFreshness(now.ToString("O", CultureInfo.InvariantCulture), last?.ToDateTimeOffset().ToString("O", CultureInfo.InvariantCulture)),
+            legacy, degraded, degraded ? ModuleCode.MIG.ToString() + "-ERR-" + LegacyUnavailable : null);
     }
+
+    private async Task<(EnquiryLegacySummary? Summary, bool Failed)> ReadLegacyAsync(string type, string key, CancellationToken cancellationToken)
+    {
+        var adapter = legacyAdapters.FirstOrDefault();
+        if (adapter is null)
+        {
+            return (null, true);
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        timeout.CancelAfter(LegacyTimeout);
+        try
+        {
+            var raw = await adapter.GetSummaryAsync(new LegacyEnquiryRequest(type, key), timeout.Token).ConfigureAwait(false);
+            return (raw is null ? null : new EnquiryLegacySummary(
+                type, key, raw.SourceSystem, raw.AnsweredAt.ToString("O", CultureInfo.InvariantCulture), raw.Status, raw.Description,
+                MaskName(raw.HolderName), raw.EffectiveFrom, raw.EffectiveTo, raw.Amount, raw.Currency), false);
+        }
+        catch (Exception e) when (e is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            // The legacy system is slow or down: the enquiry still answers with its marks (degraded), never with the legacy detail.
+            return (null, true);
+        }
+    }
+
+    /// <summary>Keeps the first letter of each word of a name; everything else is hidden.</summary>
+    internal static string? MaskName(string? name) =>
+        string.IsNullOrWhiteSpace(name)
+            ? null
+            : string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => string.Concat(w.AsSpan(0, 1), new string('*', Math.Min(w.Length - 1, 6)))));
 }

@@ -94,6 +94,8 @@ internal static class MigrationErrors
             .Describe("Υπάρχει νεότερη εκτέλεση ή τα αποτελέσματα άλλαξαν· ζητήστε νέα υπογραφή.", "A newer run exists or the results changed; request sign-off again."),
         ErrorDefinition.For(ModuleCode.MIG, NotReversible, 422, "Η δέσμη δεν αναιρείται", "The batch is not reversible")
             .Describe("Μονάδα της δέσμης δεν διαθέτει αναιρέτη.", "A module of the batch has no reverser."),
+        ErrorDefinition.For(ModuleCode.MIG, "LEGACY-UNAVAILABLE", 503, "Το παλαιό σύστημα δεν είναι διαθέσιμο", "The legacy system is unavailable", retryable: true)
+            .Describe("Η ανάγνωση από το παλαιό σύστημα δεν ολοκληρώθηκε· εμφανίζονται μόνο οι ενδείξεις κυρίου συστήματος.", "The legacy read did not complete; only the master marks are shown."),
     ];
 }
 

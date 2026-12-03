@@ -4,23 +4,27 @@
 
 namespace CoreIns.Modules.Migration.Contracts.Api;
 
-/// <summary>mig.Enquiry.get result. PRD outputs: "summary with master marks, freshness"</summary>
+/// <summary>mig.Enquiry.get result: the master mark of each requested object, the freshness of the migrated data and, for objects a legacy system still masters, a read-only legacy summary (BO-MIG-16). When the legacy read fails or times out the marks still come back (HTTP 200) with degraded true and degradedReason MIG-ERR-LEGACY-UNAVAILABLE.</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record EnquiryGetResponse
 {
-    /// <summary>PRD: "summary with master marks"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'summaryMasterMarks'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("summaryMasterMarks")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? SummaryMasterMarks { get; init; }
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Migration.Contracts.Api.EnquiryMark> SummaryMasterMarks { get; init; }
 
-    /// <summary>PRD: "freshness"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'freshness'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("freshness")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Freshness { get; init; }
+    public required global::CoreIns.Modules.Migration.Contracts.Api.EnquiryFreshness Freshness { get; init; }
+
+    /// <summary>One summary per object with a legacy or transitioning master that the legacy adapter could answer.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legacySummaries")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Migration.Contracts.Api.EnquiryLegacySummary> LegacySummaries { get; init; }
+
+    /// <summary>True when a legacy read failed or timed out; the marks are still valid.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("degraded")]
+    public required bool Degraded { get; init; }
+
+    /// <summary>MIG-ERR-LEGACY-UNAVAILABLE when degraded.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("degradedReason")]
+    public string? DegradedReason { get; init; }
 }

@@ -12,7 +12,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [PFC](#pfc) | 36 | 33 | 3 | 17 | 19 | 1 | 1 | 0 |
 | [RAT](#rat) | 47 | 47 | 0 | 24 | 23 | 3 | 2 | 0 |
 | [UW](#uw) | 84 | 60 | 24 | 57 | 27 | 3 | 2 | 4 |
-| [POL](#pol) | 58 | 55 | 3 | 40 | 18 | 8 | 10 | 0 |
+| [POL](#pol) | 60 | 57 | 3 | 40 | 20 | 8 | 10 | 0 |
 | [BIL](#bil) | 94 | 94 | 0 | 59 | 35 | 6 | 5 | 1 |
 | [CLM](#clm) | 85 | 85 | 0 | 58 | 27 | 11 | 9 | 5 |
 | [RI](#ri) | 121 | 115 | 6 | 85 | 36 | 9 | 0 | 0 |
@@ -25,7 +25,7 @@ Columns: **Kind** C = command (requires `Idempotency-Key`), Q = query; **DR** = 
 | [DAT](#dat) | 47 | 47 | 0 | 28 | 19 | 4 | 0 | 0 |
 | [MIG](#mig) | 57 | 57 | 0 | 38 | 19 | 5 | 0 | 12 |
 | [MKT](#mkt) | 50 | 41 | 9 | 18 | 32 | 0 | 0 | 5 |
-| **Total** | 1279 | 1056 | 223 | 815 | 464 | 125 | 69 | 63 |
+| **Total** | 1281 | 1058 | 223 | 815 | 466 | 125 | 69 | 63 |
 
 Contract anchors: 174; covered by operations or families: 164; not an API (reason in `anchors.yaml`): 10.
 
