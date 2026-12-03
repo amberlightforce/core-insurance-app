@@ -17,6 +17,8 @@
         "pfc.ChangeSet.abandon": [ "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
         "pfc.ChangeSet.revert": [ "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
         "pfc.ChangeSet.rebase": [ "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
+        // BO-PFC-08 (roles illustrative): read-only impact counts on a change set.
+        "pfc.ImpactAnalysis.run": [ "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
         // BO-PFC-03 (roles illustrative): diff and export are read by authoring staff, YAML or JSON import creates a draft.
         "pfc.ProductVersion.diff": [ "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority", "Staff.Underwriter" ],
         "pfc.ProductVersion.export": [ "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],

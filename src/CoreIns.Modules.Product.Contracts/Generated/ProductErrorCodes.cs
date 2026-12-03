@@ -16,7 +16,7 @@ public static class ProductErrorCodes
 
     /// <summary>PFC-ERR-CHANGE-SET-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 9 operation(s): pfc.ChangeSet.abandon, pfc.ChangeSet.edit, pfc.ChangeSet.get, pfc.ChangeSet.rebase, pfc.ChangeSet.revert, pfc.ProductVersion.cancelSchedule, pfc.ProductVersion.schedule, pfc.ProductVersion.signOff, pfc.ProductVersion.submit.</para>
+    /// <para>Declared by 10 operation(s): pfc.ChangeSet.abandon, pfc.ChangeSet.edit, pfc.ChangeSet.get, pfc.ChangeSet.rebase, pfc.ChangeSet.revert, pfc.ImpactAnalysis.run, pfc.ProductVersion.cancelSchedule, pfc.ProductVersion.schedule, pfc.ProductVersion.signOff, pfc.ProductVersion.submit.</para>
     /// </remarks>
     public const string ChangeSetNotFound = "PFC-ERR-CHANGE-SET-NOT-FOUND";
 

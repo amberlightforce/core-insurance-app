@@ -4,23 +4,52 @@
 
 namespace CoreIns.Modules.Product.Contracts.Api;
 
-/// <summary>pfc.ImpactAnalysis.run result. PRD outputs: "run id; async result"</summary>
+/// <summary>pfc.ImpactAnalysis.run result: counts of the policies and open quotes on each Locked version of the change set's product</summary>
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record ImpactAnalysisRunResponse
 {
-    /// <summary>PRD: "run id"</summary>
+    /// <summary>Contract member 'runId'.</summary>
     /// <remarks>
     /// <para>Untyped id: no SharedKernel id type is mapped for 'runId' (tools/CoreIns.ContractGen/IdTypeMap.cs).</para>
     /// </remarks>
     [global::System.Text.Json.Serialization.JsonPropertyName("runId")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Guid? RunId { get; init; }
+    public required global::System.Guid RunId { get; init; }
 
-    /// <summary>PRD: "async result"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
-    [global::System.Text.Json.Serialization.JsonPropertyName("asyncResult")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? AsyncResult { get; init; }
+    /// <summary>The analysis runs inline, so a returned run is always COMPLETED</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("status")]
+    public required StatusValue Status { get; init; }
+
+    /// <summary>Contract member 'productCode'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("productCode")]
+    public required string ProductCode { get; init; }
+
+    /// <summary>Contract member 'baseVersion'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("baseVersion")]
+    public required global::CoreIns.SharedKernel.Identifiers.ProductVersionNumber BaseVersion { get; init; }
+
+    /// <summary>Every Locked version of the product, oldest first</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("versions")]
+    public required global::System.Collections.Generic.IReadOnlyList<global::CoreIns.Modules.Product.Contracts.Api.ImpactVersionCount> Versions { get; init; }
+
+    /// <summary>Policies in force on the base version (the version the change set is based on)</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("totalPolicies")]
+    public required int TotalPolicies { get; init; }
+
+    /// <summary>Open quotes (Draft or Quoted jobs) on the base version</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("totalQuotes")]
+    public required int TotalQuotes { get; init; }
+
+    /// <summary>False until the rating impact analysis (RAT) is wired; counts only in P1</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("ratingImpactAvailable")]
+    public required bool RatingImpactAvailable { get; init; }
+
+    /// <summary>The analysis runs inline, so a returned run is always COMPLETED</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<StatusValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum StatusValue
+    {
+        /// <summary><c>COMPLETED</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("COMPLETED")]
+        Completed,
+    }
 }
