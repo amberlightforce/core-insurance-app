@@ -22,7 +22,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-BATCH-STATE (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 14 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Mapping.preview, mig.Mapping.publish, mig.MisdirectedPayment.acknowledge, mig.Signoff.approve, mig.Signoff.reject, mig.Signoff.request, mig.Wave.adjust, mig.Wave.close, ….</para>
+    /// <para>Declared by 17 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Handover.confirm, mig.Handover.handoff, mig.Handover.register, mig.Mapping.preview, mig.Mapping.publish, mig.MisdirectedPayment.acknowledge, mig.Signoff.approve, mig.Signoff.reject, ….</para>
     /// </remarks>
     public const string BatchState = "MIG-ERR-BATCH-STATE";
 
@@ -40,7 +40,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-IDEMPOTENCY-MISMATCH (HTTP 409).</summary>
     /// <remarks>
-    /// <para>Declared by 35 operation(s): mig.Archive.erase, mig.Archive.rectificationNote, mig.Archive.restrict, mig.Archive.subjectExport, mig.Batch.approve, mig.Batch.create, mig.Batch.pause, mig.Batch.redrive, mig.Batch.resume, mig.Batch.reverse, mig.Batch.start, mig.Cutover.completeStep, ….</para>
+    /// <para>Declared by 38 operation(s): mig.Archive.erase, mig.Archive.rectificationNote, mig.Archive.restrict, mig.Archive.subjectExport, mig.Batch.approve, mig.Batch.create, mig.Batch.pause, mig.Batch.redrive, mig.Batch.resume, mig.Batch.reverse, mig.Batch.start, mig.Cutover.completeStep, ….</para>
     /// </remarks>
     public const string IdempotencyMismatch = "MIG-ERR-IDEMPOTENCY-MISMATCH";
 
@@ -58,7 +58,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-NOT-FOUND (HTTP 404).</summary>
     /// <remarks>
-    /// <para>Declared by 22 operation(s): mig.Cutover.completeStep, mig.Cutover.get, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Mapping.get, mig.Mapping.preview, mig.Mapping.publish, mig.MisdirectedPayment.acknowledge, mig.Profile.run, ….</para>
+    /// <para>Declared by 24 operation(s): mig.Cutover.completeStep, mig.Cutover.get, mig.Cutover.plan, mig.Cutover.rollback, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Handover.confirm, mig.Handover.register, mig.Mapping.get, mig.Mapping.preview, mig.Mapping.publish, ….</para>
     /// </remarks>
     public const string NotFound = "MIG-ERR-NOT-FOUND";
 
@@ -82,7 +82,7 @@ public static class MigrationErrorCodes
 
     /// <summary>MIG-ERR-VALIDATION (HTTP 422).</summary>
     /// <remarks>
-    /// <para>Declared by 27 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Mapping.create, mig.Mapping.list, mig.Mapping.preview, mig.Mapping.publish, mig.MisdirectedPayment.acknowledge, mig.MisdirectedPayment.handoff, mig.MisdirectedPayment.list, ….</para>
+    /// <para>Declared by 31 operation(s): mig.Cutover.completeStep, mig.Cutover.plan, mig.Cutover.startStep, mig.Dq.findings, mig.Dq.waive, mig.Handover.confirm, mig.Handover.handoff, mig.Handover.list, mig.Handover.register, mig.Mapping.create, mig.Mapping.list, mig.Mapping.preview, ….</para>
     /// </remarks>
     public const string Validation = "MIG-ERR-VALIDATION";
 

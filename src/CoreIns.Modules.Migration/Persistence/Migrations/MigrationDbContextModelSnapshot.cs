@@ -560,6 +560,108 @@ namespace CoreIns.Modules.Migration.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CoreIns.Modules.Migration.Services.Handover.HandoverUnitRow", b =>
+                {
+                    b.Property<Guid>("UnitId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<string>("ConfirmedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("confirmed_by");
+
+                    b.Property<DateOnly>("CutDate")
+                        .HasColumnType("date")
+                        .HasColumnName("cut_date");
+
+                    b.Property<string>("EvidenceRef")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<DateTime?>("HandedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("handed_at");
+
+                    b.Property<string>("HandoverId")
+                        .HasColumnType("text")
+                        .HasColumnName("handover_id");
+
+                    b.Property<string>("HandoverNote")
+                        .HasColumnType("text")
+                        .HasColumnName("handover_note");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("LegalEntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("legal_entity_id");
+
+                    b.Property<string>("LegalStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("legal_status");
+
+                    b.Property<string>("PolicyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_key");
+
+                    b.Property<int>("RecordVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("record_version");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("registered_at");
+
+                    b.Property<string>("RegisteredBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("registered_by");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("UnitKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("unit_key");
+
+                    b.Property<Guid>("WaveId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("wave_id");
+
+                    b.HasKey("UnitId")
+                        .HasName("pk_handover_unit");
+
+                    b.HasIndex("LegalEntityId", "WaveId", "State")
+                        .HasDatabaseName("ix_handover_unit_wave_state");
+
+                    b.HasIndex("LegalEntityId", "WaveId", "Kind", "UnitKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_handover_unit_key");
+
+                    b.ToTable("handover_unit", "mig", t =>
+                        {
+                            t.HasCheckConstraint("ck_handover_unit_kind", "kind IN ('BUREAU_VEHICLE','FISCAL_DOCUMENT')");
+
+                            t.HasCheckConstraint("ck_handover_unit_legal", "legal_status IN ('UNVERIFIED','PENDING_OPINION','SETTLED')");
+
+                            t.HasCheckConstraint("ck_handover_unit_state", "state IN ('PENDING','HANDED','CONFIRMED')");
+                        });
+                });
+
             modelBuilder.Entity("CoreIns.Modules.Migration.Services.Mapping.CodeMapRow", b =>
                 {
                     b.Property<Guid>("EntryId")

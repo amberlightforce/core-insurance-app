@@ -3,6 +3,7 @@ using System.Text.Json;
 using CoreIns.Modules.Migration.Commands;
 using CoreIns.Modules.Migration.Domain;
 using CoreIns.Modules.Migration.Persistence;
+using CoreIns.Modules.Migration.Services.Handover;
 using CoreIns.Modules.Migration.Services.Mapping;
 using CoreIns.Modules.Migration.Services.Quality;
 using CoreIns.Modules.Migration.Services.SignOff;
@@ -41,7 +42,7 @@ internal sealed record WaveView(
 /// term left over stays PLANNED until the wave closes it NOT_CONVERTED for a later wave.
 /// </summary>
 internal sealed class WaveService(
-    MigrationDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, MappingService mappings, SignOffService signOff, IServiceProvider services)
+    MigrationDbContext db, RequestContext context, ILegalEntityDirectory legalEntities, IClock clock, MappingService mappings, SignOffService signOff, HandoverService handovers, IServiceProvider services)
 {
     public const int MaxRecords = 100_000;
     public const int DefaultTermPage = 200;
@@ -343,6 +344,7 @@ internal sealed class WaveService(
 
         var unfinished = await UnfinishedBatchesAsync(wave.WaveId, cancellationToken).ConfigureAwait(false);
         blockers.AddRange(unfinished.Select(b => $"BATCH_NOT_FINISHED: {b}"));
+        blockers.AddRange((await handovers.OpenUnitsAsync(wave.WaveId, wave.LegalEntityId, cancellationToken).ConfigureAwait(false)).Select(u => $"HANDOVER_UNCONFIRMED: {u}"));
         var status = await signOff.StatusAsync(wave.Scope, cancellationToken).ConfigureAwait(false);
         if (!status.IsSuccess)
         {

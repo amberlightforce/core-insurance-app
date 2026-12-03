@@ -3445,6 +3445,291 @@ paths:
           $ref: common.yaml#/components/responses/UnprocessableContent
         '500':
           $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/handover-units:
+    get:
+      operationId: mig.Handover.list
+      summary: List bureau and fiscal hand-over units
+      description: |-
+        List bureau and fiscal hand-over units
+
+        Inputs: optional waveId, kind, state, limit and offset. Outputs: the hand-over units of the legal entity with their state (PENDING, HANDED, CONFIRMED), cut date and evidence. The legal values behind the units are Unverified (OQ-012).
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-162
+      - REQ-MIG-163
+      - REQ-MIG-164
+      - REQ-MIG-165
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-bounded: 'Page of at most 500 items (limit and offset)'
+      x-operation-kind: query
+      x-idempotency: none
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-14: a read'
+      x-exposure:
+      - ui
+      x-permission: mig.Handover.list
+      x-error-codes:
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      x-source:
+      - BO-MIG-14
+      parameters:
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      - name: waveId
+        in: query
+        required: false
+        description: Only the units of this wave.
+        schema:
+          type: string
+          format: uuid
+      - name: kind
+        in: query
+        required: false
+        description: BUREAU_VEHICLE or FISCAL_DOCUMENT; both when absent.
+        schema:
+          type: string
+          enum: [BUREAU_VEHICLE, FISCAL_DOCUMENT]
+      - name: state
+        in: query
+        required: false
+        description: PENDING, HANDED or CONFIRMED; all when absent.
+        schema:
+          type: string
+          enum: [PENDING, HANDED, CONFIRMED]
+      - name: limit
+        in: query
+        required: false
+        description: Page size, 1 to 500 (default 100).
+        schema:
+          type: integer
+      - name: offset
+        in: query
+        required: false
+        description: Items to skip.
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverUnitList'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/handover-units/register:
+    post:
+      operationId: mig.Handover.register
+      summary: Register a hand-over unit
+      description: |-
+        Register a hand-over unit
+
+        Inputs: the wave, the kind (one vehicle for the bureau, one fiscal document), an opaque unit reference, the legacy policy key and the cut date (the start of the core term at renewal or the conversion date mid-term; legacy reports up to the day before). Outputs: the unit, PENDING. Registering the same wave, kind and unit reference again returns the existing unit. The unit reference is an opaque id (vehicle record id, legacy MARK), never a plate or a name. A closed wave takes no new units.
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-162
+      - REQ-MIG-163
+      - REQ-MIG-164
+      - REQ-MIG-165
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-14: records a tracking unit; nothing is transmitted to any bureau or tax authority'
+      x-exposure:
+      - ui
+      x-permission: mig.Handover.register
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      - code: MIG-ERR-NOT-FOUND
+        status: 404
+      - code: MIG-ERR-BATCH-STATE
+        status: 409
+      x-source:
+      - BO-MIG-14
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverUnitRegisterRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverUnit'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/handover-units/handoff:
+    post:
+      operationId: mig.Handover.handoff
+      summary: Produce the hand-over file
+      description: |-
+        Produce the hand-over file
+
+        Inputs: optional wave and kind filters and a note. Outputs: a CSV file with every PENDING unit, which moves to HANDED under one hand-over id and the clock time. The file carries no personal data: unit id, kind, opaque unit reference, legacy policy key, cut date. The transmission to the bureau or the tax authority belongs to CMP and is not done here. The legal values are Unverified (OQ-012), so the call is refused in Production.
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-162
+      - REQ-MIG-163
+      - REQ-MIG-164
+      - REQ-MIG-165
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-14: moves tracking units between states; nothing is transmitted'
+      x-exposure:
+      - ui
+      x-permission: mig.Handover.handoff
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      - code: MIG-ERR-BATCH-STATE
+        status: 409
+      x-source:
+      - BO-MIG-14
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverUnitHandoffRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverUnitHandoff'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '409':
+          $ref: common.yaml#/components/responses/Conflict
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
+  /api/mig/v1/handover-units/confirm:
+    post:
+      operationId: mig.Handover.confirm
+      summary: Confirm a hand-over unit
+      description: |-
+        Confirm a hand-over unit
+
+        Inputs: the unit id and the evidence reference (the bureau or tax authority acknowledgement). Outputs: the unit, CONFIRMED. Only a HANDED unit can be confirmed; confirming again with the same evidence returns the unit, with a different one is refused. A wave cannot close while any of its units is not CONFIRMED. Refused in Production while the legal values are Unverified (OQ-012).
+      tags:
+      - Coexistence
+      x-requirement:
+      - REQ-MIG-162
+      - REQ-MIG-163
+      - REQ-MIG-164
+      - REQ-MIG-165
+      x-wave: W9
+      x-work-packages:
+      - W9-MIG-04
+      x-status: full
+      x-maturity: pre-release
+      x-operation-kind: command
+      x-idempotency: required
+      x-dry-run: false
+      x-dry-run-note: 'BO-MIG-14: moves a tracking unit between states; nothing is transmitted'
+      x-exposure:
+      - ui
+      x-permission: mig.Handover.confirm
+      x-error-codes:
+      - code: MIG-ERR-IDEMPOTENCY-MISMATCH
+        status: 409
+      - code: MIG-ERR-VALIDATION
+        status: 422
+      - code: MIG-ERR-NOT-FOUND
+        status: 404
+      - code: MIG-ERR-BATCH-STATE
+        status: 409
+      x-source:
+      - BO-MIG-14
+      parameters:
+      - $ref: common.yaml#/components/parameters/IdempotencyKey
+      - $ref: common.yaml#/components/parameters/Traceparent
+      - $ref: common.yaml#/components/parameters/AcceptLanguage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverUnitConfirmRequest'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverUnit'
+        '400':
+          $ref: common.yaml#/components/responses/BadRequest
+        '401':
+          $ref: common.yaml#/components/responses/Unauthorized
+        '403':
+          $ref: common.yaml#/components/responses/Forbidden
+        '404':
+          $ref: common.yaml#/components/responses/NotFound
+        '422':
+          $ref: common.yaml#/components/responses/UnprocessableContent
+        '500':
+          $ref: common.yaml#/components/responses/InternalError
 x-operation-families:
 - family: mig.Cohort.*
   summary: Plan and run waves and cohorts
@@ -5109,3 +5394,114 @@ components:
           type: string
           description: The legacy receipt or posting reference, 1 to 100 characters.
       required: [id, legacyReference]
+    HandoverUnit:
+      type: object
+      properties:
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        waveId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum: [BUREAU_VEHICLE, FISCAL_DOCUMENT]
+        unitKey:
+          type: string
+          description: Opaque vehicle record id or legacy MARK; never a plate or a name.
+        policyKey:
+          type: string
+          description: The legacy policy key the unit belongs to.
+        cutDate:
+          type: string
+          format: date
+          description: From this day the core reports (bureau) or issues (fiscal); legacy up to the day before.
+        state:
+          type: string
+          enum: [PENDING, HANDED, CONFIRMED]
+        legalStatus:
+          type: string
+          enum: [UNVERIFIED]
+          description: The legal values behind the unit are Unverified (OQ-012); Production refuses hand-off and confirmation.
+        handoverId:
+          type: [string, 'null']
+        evidenceRef:
+          type: [string, 'null']
+        registeredAt:
+          type: string
+          format: date-time
+        handedAt:
+          type: [string, 'null']
+          format: date-time
+        confirmedAt:
+          type: [string, 'null']
+          format: date-time
+      required: [id, waveId, kind, unitKey, policyKey, cutDate, state, legalStatus, registeredAt]
+    HandoverUnitList:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverUnit'
+      required: [total, items]
+    HandoverUnitRegisterRequest:
+      type: object
+      properties:
+        waveId:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        kind:
+          type: string
+          enum: [BUREAU_VEHICLE, FISCAL_DOCUMENT]
+        unitKey:
+          type: string
+          description: 'Opaque reference, 1 to 64 characters: letters, digits, dot, underscore, colon, slash, hyphen.'
+        policyKey:
+          type: string
+          description: The legacy policy key, 1 to 64 characters.
+        cutDate:
+          type: string
+          format: date
+      required: [waveId, kind, unitKey, policyKey, cutDate]
+    HandoverUnitHandoffRequest:
+      type: object
+      properties:
+        waveId:
+          type: [string, 'null']
+          format: uuid
+          description: Only the units of this wave; all waves when absent.
+        kind:
+          type: [string, 'null']
+          description: BUREAU_VEHICLE or FISCAL_DOCUMENT; both when absent.
+        note:
+          type: [string, 'null']
+          description: Optional remark, at most 500 characters.
+    HandoverUnitHandoff:
+      type: object
+      properties:
+        handoverId:
+          type: string
+        fileName:
+          type: string
+        format:
+          type: string
+          description: CSV.
+        count:
+          type: integer
+        content:
+          type: string
+          description: The file content, one line per unit with a header line.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverUnit'
+      required: [handoverId, fileName, format, count, content, items]
+    HandoverUnitConfirmRequest:
+      type: object
+      properties:
+        id:
+          $ref: ../events/common.schema.json#/$defs/Uuid
+        evidenceRef:
+          type: string
+          description: The bureau or tax authority acknowledgement reference, 1 to 100 characters.
+      required: [id, evidenceRef]

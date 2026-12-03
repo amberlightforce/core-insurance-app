@@ -54,7 +54,11 @@
         "mig.Cutover.rollback": [ "Staff.MigrationManager", "Platform.Admin" ],
         "mig.MisdirectedPayment.list": [ "Staff.MigrationManager", "Staff.Billing", "Staff.Finance", "Platform.Admin" ],
         "mig.MisdirectedPayment.handoff": [ "Staff.MigrationManager", "Platform.Admin" ],
-        "mig.MisdirectedPayment.acknowledge": [ "Staff.MigrationManager", "Platform.Admin" ]
+        "mig.MisdirectedPayment.acknowledge": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "mig.Handover.list": [ "Staff.MigrationManager", "Staff.Finance", "Staff.ComplianceOfficer", "Platform.Admin" ],
+        "mig.Handover.register": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "mig.Handover.handoff": [ "Staff.MigrationManager", "Platform.Admin" ],
+        "mig.Handover.confirm": [ "Staff.MigrationManager", "Platform.Admin" ]
       }
     },
     "Authority": {
