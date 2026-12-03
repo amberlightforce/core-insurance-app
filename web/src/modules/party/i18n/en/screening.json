@@ -1,0 +1,90 @@
+{
+  "screening": {
+    "open": "Screening cases",
+    "title": "Screening cases",
+    "lead": "Possible sanctions matches that need a person's decision. One compliance officer proposes Clear or True match with a rationale, and a second one approves or rejects it. A true match blocks the party.",
+    "back": "Back to customers",
+    "queue": "Case queue",
+    "queueHelp": "Choose a case to see the evidence and decide. Names on this screen are personal data and are shown to compliance roles only.",
+    "allStatuses": "All statuses",
+    "emptyTitle": "No cases in this view",
+    "emptyBody": "Screening hits appear here when a customer, payee or bind check finds a possible match.",
+    "columns": {
+      "number": "Case",
+      "subject": "Screened name",
+      "status": "Status",
+      "score": "Best match",
+      "hits": "Hits",
+      "opened": "Opened"
+    },
+    "status": {
+      "OPEN": "Open",
+      "PENDING_APPROVAL": "Pending approval",
+      "CLEARED": "Cleared",
+      "TRUE_MATCH": "True match"
+    },
+    "caseTitle": "Case {number}",
+    "subject": "Screened name",
+    "country": "Country",
+    "caller": "Raised by",
+    "lists": "List versions",
+    "opened": "Opened",
+    "decisionTitle": "Decision",
+    "undecided": "No decision has been proposed yet.",
+    "proposedDecision": "Proposed decision",
+    "proposedBy": "Proposed by",
+    "proposedAt": "Proposed at",
+    "decidedBy": "Decided by",
+    "decidedAt": "Decided at",
+    "rationale": "Rationale",
+    "rationaleHelp": "Explain why the evidence is or is not the same person. This is audited.",
+    "rationaleRequired": "Enter a comment",
+    "comment": "Comment",
+    "ownTitle": "You proposed this decision",
+    "ownBody": "A different compliance officer must approve or reject it. You cannot approve your own proposal.",
+    "blockedTitle": "Party blocked",
+    "blockedBody": "A confirmed true match blocks binding and payments for this party.",
+    "decision": {
+      "label": "Decision",
+      "required": "Choose a decision",
+      "CLEAR": "Clear (false positive)",
+      "CLEARHelp": "The evidence is a different person or entity.",
+      "TRUE_MATCH": "True match",
+      "TRUE_MATCHHelp": "The evidence is the same person or entity."
+    },
+    "evidence": {
+      "title": "Evidence",
+      "none": "The case holds no matches.",
+      "list": "List",
+      "name": "Matched name",
+      "score": "Score",
+      "reason": "Reason"
+    },
+    "propose": {
+      "open": "Propose decision",
+      "title": "Propose a decision",
+      "lead": "Record your decision on this case. A second compliance officer must approve it before it takes effect.",
+      "submit": "Propose",
+      "failed": "The decision could not be proposed",
+      "done": "The decision was proposed and awaits a second approver."
+    },
+    "approve": {
+      "open": "Approve",
+      "title": "Approve the decision",
+      "lead": "Approve «{decision}». The case is closed and the decision takes effect.",
+      "submit": "Approve decision",
+      "failed": "The decision could not be approved",
+      "done": "The decision was approved."
+    },
+    "approveHelp": "Optional note for the audit trail.",
+    "reject": {
+      "open": "Reject",
+      "title": "Reject the proposal",
+      "lead": "The case returns to Open so that a new decision can be proposed.",
+      "submit": "Reject proposal",
+      "failed": "The proposal could not be rejected",
+      "done": "The proposal was rejected and the case is open again."
+    },
+    "rejectHelp": "Say why the proposal is not accepted."
+  }
+}
