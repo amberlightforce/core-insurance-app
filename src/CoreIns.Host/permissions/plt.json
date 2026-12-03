@@ -18,6 +18,18 @@
         "plt.User.disable": [ "Platform.Admin" ],
         "plt.RoleAssignment.grant": [ "Platform.Admin" ],
         "plt.RoleAssignment.revoke": [ "Platform.Admin" ],
+        // BO-PLT-06: external users. Inviting is an administrator's act; the redeeming journeys run as the signed-in External ID identity (the code is the secret, the identity is the caller's own).
+        "plt.ExternalUser.invite": [ "Platform.Admin" ],
+        "plt.ExternalUser.register": [ "Anonymous.Prospect", "Customer.Portal", "Agency.Administrator", "Agency.Agent", "Agency.OfficeManager" ],
+        "plt.ExternalUser.link": [ "Anonymous.Prospect", "Customer.Portal", "Agency.Administrator", "Agency.Agent", "Agency.OfficeManager" ],
+        "plt.ExternalUser.recover": [ "Anonymous.Prospect", "Customer.Portal", "Agency.Administrator", "Agency.Agent", "Agency.OfficeManager", "Platform.Admin" ],
+        // BO-PLT-06: privileged access. Staff ask and end their own elevation; only a standing administrator approves (a second person, never through an elevation).
+        "plt.PrivilegedAccess.request": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer", "Staff.MigrationManager", "Staff.DataSteward", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
+        "plt.PrivilegedAccess.approve": [ "Platform.Admin" ],
+        "plt.PrivilegedAccess.revoke": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer", "Staff.MigrationManager", "Staff.DataSteward", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
+        // BO-PLT-06: agent tokens. Agent applications exchange for a delegation; an administrator grants their scopes (approve/decide/administer scopes are never grantable).
+        "plt.Token.exchange": [ "Service.Agent" ],
+        "plt.Token.grantAgentScope": [ "Platform.Admin" ],
         // Every signed-in person reads and sets their own language.
         "plt.UserProfile.getPreferences": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer", "Staff.MigrationManager", "Staff.DataSteward", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
         "plt.UserProfile.setLanguage": [ "Staff.Underwriter", "Staff.UnderwritingManager", "Staff.Billing", "Staff.BillingManager", "Staff.Finance", "Staff.ClaimsHandler", "Staff.ClaimsManager", "Staff.RecoverySpecialist", "Staff.ReinsuranceAccountant", "Staff.ReinsuranceManager", "Staff.ComplianceOfficer", "Staff.MigrationManager", "Staff.DataSteward", "Platform.Admin", "Platform.ReleaseManager", "Platform.DesignAuthority" ],
@@ -77,6 +89,11 @@
         "plt.DevClock.advance": [ "Platform.Admin" ],
         "plt.DevClock.get": [ "Platform.Admin" ]
       }
+    },
+    "IdentityAccess": {
+      // BO-PLT-06: roles that may be held through a time-boxed elevation approved by a second administrator. Roles not listed here can never be requested.
+      "ElevatableRoles": [ "Platform.Admin", "Staff.ComplianceOfficer", "Staff.DataSteward", "Staff.MigrationManager" ],
+      "MaxElevationMinutes": 480
     },
     "Authority": {
       // BO-PLT-05: any administrator may decide a role grant (the maker can never decide their own request: four eyes in plt.Approval).

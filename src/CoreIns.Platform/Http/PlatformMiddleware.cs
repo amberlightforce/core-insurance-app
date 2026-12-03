@@ -71,6 +71,7 @@ public sealed class RequestContextMiddleware(RequestDelegate next)
             var kind = string.Equals(user.FindFirstValue("idtyp"), "app", StringComparison.OrdinalIgnoreCase) ? ActorKind.Service : ActorKind.User;
             context.Actor = new ActorRef(kind, id);
             context.Roles = [.. user.FindAll(ClaimTypes.Role).Concat(user.FindAll("roles")).Select(c => c.Value).Distinct(StringComparer.Ordinal)];
+            context.ElevatedRoles = [.. user.FindAll(CoreIns.Platform.Identity.ElevationClaims.ElevatedRole).Select(c => c.Value).Distinct(StringComparer.Ordinal)];
         }
 
         context.Language = LanguageResolver.Resolve(http);
@@ -364,12 +365,13 @@ public sealed class UserProvisioningMiddleware(RequestDelegate next)
 public static class PlatformApplicationBuilderExtensions
 {
     /// <summary>
-    /// Adds the request context, sign-in provisioning (BO-PLT-05) and idempotency middleware. Call after authentication and authorisation, so the actor
+    /// Adds the request context, agent delegation and sign-in provisioning (BO-PLT-05, BO-PLT-06), the audit of elevated requests (BO-PLT-06) and the idempotency middleware. Call after authentication and authorisation, so the actor
     /// is known and unauthenticated requests are refused before an idempotency record is written.
     /// </summary>
     public static IApplicationBuilder UseCoreInsPlatform(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
-        return app.UseMiddleware<RequestContextMiddleware>().UseMiddleware<UserProvisioningMiddleware>().UseMiddleware<IdempotencyMiddleware>();
+        return app.UseMiddleware<RequestContextMiddleware>().UseMiddleware<CoreIns.Platform.Identity.AgentDelegationMiddleware>().UseMiddleware<UserProvisioningMiddleware>()
+            .UseMiddleware<CoreIns.Platform.Identity.ElevationUseAuditMiddleware>().UseMiddleware<IdempotencyMiddleware>();
     }
 }
