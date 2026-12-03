@@ -8,19 +8,30 @@ namespace CoreIns.Modules.Market.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RiskLocationResolveResponse
 {
-    /// <summary>PRD: "jurisdiction(+subdivision)"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'jurisdiction'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("jurisdiction")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Jurisdiction { get; init; }
+    public required global::CoreIns.Modules.Market.Contracts.Api.RiskLocationJurisdiction Jurisdiction { get; init; }
 
-    /// <summary>PRD: "rule applied"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'ruleApplied'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("ruleApplied")]
+    public required global::CoreIns.Modules.Market.Contracts.Api.RiskLocationRule RuleApplied { get; init; }
+
+    /// <summary>Weakest legal status of the rule and subdivision data used</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("legalStatus")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RuleApplied { get; init; }
+    public string? LegalStatus { get; init; }
+
+    /// <summary>True when a value used is not Settled; callers must not rely on it in Production</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("failClosed")]
+    public required bool FailClosed { get; init; }
+
+    /// <summary>Contract member 'usableInProduction'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("usableInProduction")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public bool? UsableInProduction { get; init; }
+
+    /// <summary>Contract member 'notes'.</summary>
+    [global::System.Text.Json.Serialization.JsonPropertyName("notes")]
+    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public global::System.Collections.Generic.IReadOnlyList<string>? Notes { get; init; }
 }

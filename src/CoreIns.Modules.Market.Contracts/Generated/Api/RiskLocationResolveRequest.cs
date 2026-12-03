@@ -8,27 +8,39 @@ namespace CoreIns.Modules.Market.Contracts.Api;
 [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
 public sealed record RiskLocationResolveRequest
 {
-    /// <summary>PRD: "risk type"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'riskType'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("riskType")]
-    [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? RiskType { get; init; }
+    public required RiskTypeValue RiskType { get; init; }
 
-    /// <summary>PRD: "attributes"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'attributes'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("attributes")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Attributes { get; init; }
+    public global::CoreIns.Modules.Market.Contracts.Api.RiskLocationAttributes? Attributes { get; init; }
 
-    /// <summary>PRD: "policyholder"</summary>
-    /// <remarks>
-    /// <para>Unspecified: the PRD row gives only a name; the owning work package types it (D-API-04/06).</para>
-    /// </remarks>
+    /// <summary>Contract member 'policyholder'.</summary>
     [global::System.Text.Json.Serialization.JsonPropertyName("policyholder")]
     [global::System.Text.Json.Serialization.JsonIgnore(Condition = global::System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public global::System.Text.Json.JsonElement? Policyholder { get; init; }
+    public global::CoreIns.Modules.Market.Contracts.Api.RiskLocationPolicyholder? Policyholder { get; init; }
+
+    /// <summary>Generated contract member.</summary>
+    [global::System.Text.Json.Serialization.JsonConverter(typeof(global::System.Text.Json.Serialization.JsonStringEnumConverter<RiskTypeValue>))]
+    [global::System.CodeDom.Compiler.GeneratedCode("CoreIns.ContractGen", "1.0")]
+    public enum RiskTypeValue
+    {
+        /// <summary><c>BUILDING</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("BUILDING")]
+        Building,
+
+        /// <summary><c>VEHICLE</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("VEHICLE")]
+        Vehicle,
+
+        /// <summary><c>TRAVEL</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("TRAVEL")]
+        Travel,
+
+        /// <summary><c>OTHER</c></summary>
+        [global::System.Text.Json.Serialization.JsonStringEnumMemberName("OTHER")]
+        Other,
+    }
 }

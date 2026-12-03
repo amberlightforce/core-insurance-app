@@ -163,6 +163,11 @@ public static class MarketModule
         services.AddSingleton<StatutoryClockAndCodeService>();
         services.AddScoped<MarketCurrencyService>();
         services.AddScoped<IMarketCurrencyService>(sp => sp.GetRequiredService<MarketCurrencyService>());
+        services.AddSingleton<MarketRiskLocationService>();
+        services.AddSingleton<IMarketRiskLocationService>(sp => sp.GetRequiredService<MarketRiskLocationService>());
+        services.TryAddSingleton<CrossBorderRegister>();
+        services.AddSingleton<MarketCrossBorderService>();
+        services.AddSingleton<IMarketCrossBorderService>(sp => sp.GetRequiredService<MarketCrossBorderService>());
 
         // SPI 4 treatment (SL3-MKT-TREATMENT): rows are pack data in the state, the calculator holds no default. Scoped: it prices under the
         // configuration hash pinned for the unit of work (REQ-MKT-051).

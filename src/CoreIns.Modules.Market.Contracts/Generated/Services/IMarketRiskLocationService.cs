@@ -17,6 +17,7 @@ public interface IMarketRiskLocationService
     /// <para>Maturity: pre-release (D-API-06): the owner may still tighten inputs and outputs until the first consumer work package that calls it merges.</para>
     /// <para>Status: full. Wave W8.</para>
     /// <para>Exposure: ui; consumers: POL.</para>
+    /// <para>Errors: MKT-ERR-CFG-VALIDATION (422).</para>
     /// </remarks>
     global::System.Threading.Tasks.Task<global::CoreIns.Modules.Market.Contracts.Api.RiskLocationResolveResponse> ResolveAsync(global::CoreIns.Modules.Market.Contracts.Api.RiskLocationResolveRequest request, global::System.Threading.CancellationToken cancellationToken = default);
 }

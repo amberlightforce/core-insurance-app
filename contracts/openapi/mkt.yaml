@@ -3005,6 +3005,11 @@ paths:
 
         PRD inputs: risk type, attributes, policyholder
         PRD outputs: jurisdiction(+subdivision), rule applied
+
+        BO-MKT-10. Applies the Solvency II Art. 13(13) rule by risk type: buildings in the State where the property is, vehicles in the
+        State of registration, travel of four months or less in the State where the policy was taken out, otherwise the policyholder's
+        residence (the establishment for a legal person). Also returns the canonical risk location (country, NUTS subdivision, postcode
+        area) that accumulation views and policy events can use. The rule values are Unverified, so the answer carries failClosed.
       tags:
       - RiskLocation
       x-requirement:
@@ -3023,7 +3028,10 @@ paths:
       x-consumers:
       - POL
       x-permission: mkt.RiskLocation.resolve
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-CFG-VALIDATION
+        note: 'a required input is missing or malformed (risk type, country, postcode, dates)'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1525
       parameters:
@@ -3059,6 +3067,10 @@ paths:
 
         PRD inputs: entity, host State, class, date
         PRD outputs: authorised + reason; DOMESTIC/FOS/FOE
+
+        BO-MKT-10. DOMESTIC when the host State is the entity's home State, FOE when an establishment authorisation covers the host
+        State and class on the date, otherwise FOS. Authorised only when a registered authorisation covers the date and class. The
+        answer also names the State whose premium tax applies. Values that are not Settled carry failClosed.
       tags:
       - CrossBorder
       x-requirement:
@@ -3079,7 +3091,10 @@ paths:
       x-consumers:
       - POL
       x-permission: mkt.CrossBorder.check
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-CFG-VALIDATION
+        note: 'a required input is missing or malformed (risk type, country, postcode, dates)'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1526
       x-prd-param-names:
@@ -3136,7 +3151,10 @@ paths:
       x-exposure:
       - ui
       x-permission: mkt.CrossBorder.basis
-      x-error-codes: []
+      x-error-codes:
+      - code: MKT-ERR-CFG-VALIDATION
+        note: 'a required input is missing or malformed (risk type, country, postcode, dates)'
+        status: 422
       x-source:
       - PRD-17 §9.1 l.1526
       x-prd-param-names:
@@ -5213,68 +5231,270 @@ components:
         validity:
           $ref: common.yaml#/components/schemas/Unspecified
           description: 'PRD: "validity"'
+    RiskLocationAttributes:
+      type: object
+      description: Facts of the risk the Art. 13(13) rule reads. Which ones are required depends on the risk type.
+      properties:
+        propertyCountry:
+          type: string
+          description: State where the insured property is (BUILDING)
+        registrationCountry:
+          type: string
+          description: State of registration (VEHICLE)
+        policyTakenOutCountry:
+          type: string
+          description: State where the policy was taken out (TRAVEL)
+        travelStart:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        travelEnd:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        postcode:
+          type: string
+          maxLength: 16
+          description: Postcode of the located place, read in the located State; gives the subdivision and postcode area. Optional.
+    RiskLocationPolicyholder:
+      type: object
+      description: Where the policyholder lives or, for a legal person, is established
+      properties:
+        legalPerson:
+          type: boolean
+        residenceCountry:
+          type: string
+        residencePostcode:
+          type: string
+          maxLength: 16
+        establishmentCountry:
+          type: string
+        establishmentPostcode:
+          type: string
+          maxLength: 16
     RiskLocationResolveRequest:
       type: object
       description: 'mkt.RiskLocation.resolve request. PRD inputs: "risk type, attributes, policyholder"'
+      required:
+      - riskType
       properties:
         riskType:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "risk type"'
+          type: string
+          enum: [BUILDING, VEHICLE, TRAVEL, OTHER]
         attributes:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "attributes"'
+          $ref: '#/components/schemas/RiskLocationAttributes'
         policyholder:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "policyholder"'
+          $ref: '#/components/schemas/RiskLocationPolicyholder'
+    RiskLocationJurisdiction:
+      type: object
+      description: The canonical risk location
+      required:
+      - country
+      properties:
+        country:
+          type: string
+          description: ISO 3166-1 alpha-2 State the risk is located in
+        subdivision:
+          type:
+          - string
+          - 'null'
+          description: NUTS code (level 2) of the postcode, when the pack data knows it
+        subdivisionLegalStatus:
+          type:
+          - string
+          - 'null'
+        postcode:
+          type:
+          - string
+          - 'null'
+          description: Postcode as normalised
+        postcodeArea:
+          type:
+          - string
+          - 'null'
+          description: Coarse postcode area for accumulation (Greece, first three digits of the five-digit postcode)
+    RiskLocationRule:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          description: SII-13-13-BUILDINGS, SII-13-13-VEHICLES, SII-13-13-TRAVEL or SII-13-13-RESIDENCE
+        name:
+          type: string
+        source:
+          type: string
+        legalStatus:
+          type: string
     RiskLocationResolveResponse:
       type: object
       description: 'mkt.RiskLocation.resolve result. PRD outputs: "jurisdiction(+subdivision), rule applied"'
+      required:
+      - jurisdiction
+      - ruleApplied
+      - failClosed
       properties:
         jurisdiction:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "jurisdiction(+subdivision)"'
+          $ref: '#/components/schemas/RiskLocationJurisdiction'
         ruleApplied:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "rule applied"'
+          $ref: '#/components/schemas/RiskLocationRule'
+        legalStatus:
+          type: string
+          description: Weakest legal status of the rule and subdivision data used
+        failClosed:
+          type: boolean
+          description: True when a value used is not Settled; callers must not rely on it in Production
+        usableInProduction:
+          type: boolean
+        notes:
+          type: array
+          items:
+            type: string
     CrossBorderCheckRequest:
       type: object
       description: 'mkt.CrossBorder.check request. PRD inputs: "entity, host State, class, date"'
+      required:
+      - entity
+      - hostState
       properties:
         entity:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "entity"'
+          type: string
+          description: Legal entity code (for example GR-TEST) or its two-letter home State
         hostState:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "host State"'
+          type: string
+          description: State of the risk location (ISO 3166-1 alpha-2); from mkt.RiskLocation.resolve
         class:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "class"'
+          type: string
+          description: Class of business, for example MOTOR. Empty means any class.
+    CrossBorderAuthorisationRef:
+      type: object
+      properties:
+        ref:
+          type: string
+        basis:
+          type: string
+          enum: [FOS, FOE]
+        effectiveFrom:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        effectiveTo:
+          oneOf:
+          - $ref: ../events/common.schema.json#/$defs/LocalDate
+          - type: 'null'
+        legalStatus:
+          type: string
+    CrossBorderTaxBasis:
+      type: object
+      description: Which State's premium tax applies and why
+      properties:
+        jurisdiction:
+          type: string
+          description: State whose premium tax applies
+        basis:
+          type: string
+          enum: [HOME_STATE, STATE_OF_RISK_LOCATION]
+        legalStatus:
+          type: string
+        source:
+          type: string
     CrossBorderCheckResponse:
       type: object
       description: 'mkt.CrossBorder.check result. PRD outputs: "authorised + reason; DOMESTIC/FOS/FOE"'
+      required:
+      - authorised
+      - reason
+      - domesticFosFoe
+      - failClosed
       properties:
         authorised:
           type: boolean
-          description: 'PRD: "authorised + reason"'
+          description: True when the business is domestic or a registered authorisation covers the host State, class and date
         reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "authorised + reason"'
+          type: string
+          enum: [NOT_CROSS_BORDER, AUTHORISED, NO_AUTHORISATION_ON_RECORD]
+          description: Why the answer is what it is
         domesticFosFoe:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "DOMESTIC/FOS/FOE"'
+          type: string
+          enum: [DOMESTIC, FOS, FOE]
+          description: Business basis, DOMESTIC (home State), FOS (freedom to provide services) or FOE (freedom of establishment)
+        entityCountry:
+          type: string
+          description: Home State of the legal entity
+        hostState:
+          type: string
+          description: Host State as normalised (ISO 3166-1 alpha-2)
+        class:
+          type:
+          - string
+          - 'null'
+        validAt:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        authorisation:
+          oneOf:
+          - $ref: '#/components/schemas/CrossBorderAuthorisationRef'
+          - type: 'null'
+          description: The registered authorisation relied on, when there is one
+        taxBasis:
+          $ref: '#/components/schemas/CrossBorderTaxBasis'
+        legalStatus:
+          type: string
+          description: Weakest legal status of the values the answer rests on
+        failClosed:
+          type: boolean
+          description: True when the answer rests on a value that is not Settled; callers must not rely on it in Production
+        usableInProduction:
+          type: boolean
+        notes:
+          type: array
+          items:
+            type: string
     CrossBorderBasisResponse:
       type: object
       description: 'mkt.CrossBorder.basis result. PRD outputs: "authorised + reason; DOMESTIC/FOS/FOE"'
+      required:
+      - authorised
+      - reason
+      - domesticFosFoe
+      - failClosed
       properties:
         authorised:
           type: boolean
-          description: 'PRD: "authorised + reason"'
+          description: True when the business is domestic or a registered authorisation covers the host State, class and date
         reason:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "authorised + reason"'
+          type: string
+          enum: [NOT_CROSS_BORDER, AUTHORISED, NO_AUTHORISATION_ON_RECORD]
+          description: Why the answer is what it is
         domesticFosFoe:
-          $ref: common.yaml#/components/schemas/Unspecified
-          description: 'PRD: "DOMESTIC/FOS/FOE"'
+          type: string
+          enum: [DOMESTIC, FOS, FOE]
+          description: Business basis, DOMESTIC (home State), FOS (freedom to provide services) or FOE (freedom of establishment)
+        entityCountry:
+          type: string
+          description: Home State of the legal entity
+        hostState:
+          type: string
+          description: Host State as normalised (ISO 3166-1 alpha-2)
+        class:
+          type:
+          - string
+          - 'null'
+        validAt:
+          $ref: ../events/common.schema.json#/$defs/LocalDate
+        authorisation:
+          oneOf:
+          - $ref: '#/components/schemas/CrossBorderAuthorisationRef'
+          - type: 'null'
+          description: The registered authorisation relied on, when there is one
+        taxBasis:
+          $ref: '#/components/schemas/CrossBorderTaxBasis'
+        legalStatus:
+          type: string
+          description: Weakest legal status of the values the answer rests on
+        failClosed:
+          type: boolean
+          description: True when the answer rests on a value that is not Settled; callers must not rely on it in Production
+        usableInProduction:
+          type: boolean
+        notes:
+          type: array
+          items:
+            type: string
     StatutoryClockSetGetResponse:
       type: object
       description: 'mkt.StatutoryClockSet.get result. PRD outputs: "values"'
